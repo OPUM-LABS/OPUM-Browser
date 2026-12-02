@@ -23,13 +23,17 @@ import java.util.Locale
 /**
  * What the start-page tiles show, and where it comes from (2026-12-02). Online sources need no key or account and
  * get no more than the request itself (a neutral client name, no cookies): weather and place search from Open-Meteo,
- * exchange rates from Frankfurter (the European Central Bank's daily rates). Answers are kept in memory and in a small
+ * exchange rates from Frankfurter (the European Central Bank's daily rates), "on this day" from Wikipedia, coin prices
+ * from CoinGecko, headlines from the feed the user picked. Answers are kept in memory and in a small
  * file in the cache folder, so the start page shows the last values at once and asks again only when they are old
  * ([WEATHER_MAX_AGE], [RATES_MAX_AGE]). The other tiles read the app's own data. Blocking: call off the main thread.
  */
 object TileData {
     const val WEATHER_MAX_AGE = 30 * 60 * 1000L
     const val RATES_MAX_AGE = 6 * 60 * 60 * 1000L
+    const val CRYPTO_MAX_AGE = 10 * 60 * 1000L
+    const val FEED_MAX_AGE = 30 * 60 * 1000L
+    private const val DAY_MAX_AGE = 12 * 60 * 60 * 1000L
     private const val AGENT = "OPUM Browser"
     private const val CACHE_FILE = "home_tiles.json"
 
@@ -60,8 +64,8 @@ object TileData {
         }
     }
 
-    /** A place from the place search; [label] adds region and country. */
-    class Place(val name: String, val label: String, val lat: Double, val lon: Double)
+    /** A place from the place search; [label] adds region and country, [zone] is its time zone ("Europe/Zurich"). */
+    class Place(val name: String, val label: String, val lat: Double, val lon: Double, val zone: String = "")
 
     /** Places matching [query] (at most 8), named in the app's language; empty when offline or nothing matches. */
     fun searchPlaces(query: String): List<Place> {
@@ -91,7 +95,7 @@ object TileData {
                 val r = results.optJSONObject(i) ?: continue
                 val name = r.optString("name").ifEmpty { continue }
                 val parts = listOf(name, r.optString("admin1"), r.optString("country")).filter { it.isNotEmpty() }.distinct()
-                out.add(Place(name, parts.joinToString(", "), r.optDouble("latitude"), r.optDouble("longitude")))
+                out.add(Place(name, parts.joinToString(", "), r.optDouble("latitude"), r.optDouble("longitude"), r.optString("timezone")))
             }
         } catch (e: Exception) {
             AppLog.skipped("TileData.searchPlaces", e)
@@ -145,8 +149,8 @@ object TileData {
         0 -> if (day) "☀️" else "🌙"
         1 -> if (day) "⛅" else "🌙"
         2 -> "⛅"
-        3 -> "☁️"
-        45, 48 -> "🌫️"
+        // fog too: Android's fog emoji is drawn on a pale square that looks like a white box on the tile
+        3, 45, 48 -> "☁️"
         in 51..57, in 80..82 -> "🌦️"
         in 61..67 -> "🌧️"
         in 71..77, 85, 86 -> "❄️"
@@ -213,6 +217,197 @@ object TileData {
         null
     }
 
+    // ---- coin prices ----
+
+    /** A coin CoinGecko knows by [id], shown as [symbol]. */
+    class Coin(val id: String, val symbol: String)
+
+    val COINS = listOf(
+        Coin("bitcoin", "BTC"), Coin("ethereum", "ETH"), Coin("solana", "SOL"), Coin("ripple", "XRP"),
+        Coin("cardano", "ADA"), Coin("dogecoin", "DOGE"), Coin("litecoin", "LTC"), Coin("polkadot", "DOT"),
+        Coin("monero", "XMR"), Coin("tron", "TRX"),
+    )
+
+    /** Currencies coin prices can be shown in (CoinGecko's names, upper case here). */
+    val COIN_CURRENCIES = listOf("USD", "EUR", "CHF", "GBP", "JPY", "CAD", "AUD", "SEK", "NOK", "DKK", "PLN", "CZK", "BRL", "INR", "KRW", "CNY")
+
+    fun defaultCoinCurrency(): String = defaultBase().takeIf { it in COIN_CURRENCIES } ?: "USD"
+
+    /** A coin's price and its change over the last day in percent (null when unknown). */
+    class Price(val coin: Coin, val value: Double, val change: Double?)
+
+    fun cachedCrypto(coins: List<String>, currency: String): List<Price>? =
+        peek(cryptoKey(coins, currency))?.let { parseCrypto(it.text, coins, currency) }
+
+    fun crypto(context: Context, coins: List<String>, currency: String): List<Price>? {
+        if (coins.isEmpty()) return null
+        val key = cryptoKey(coins, currency)
+        val old = cached(context, key)
+        if (old != null && System.currentTimeMillis() - old.at < CRYPTO_MAX_AGE) return parseCrypto(old.text, coins, currency)
+        val cur = currency.lowercase(Locale.ROOT)
+        val text = get("https://api.coingecko.com/api/v3/simple/price?ids=${enc(coins.joinToString(","))}&vs_currencies=${enc(cur)}&include_24hr_change=true")
+        val prices = text?.let { parseCrypto(it, coins, currency) }?.takeIf { it.isNotEmpty() }
+        if (prices != null) store(context, key, text)
+        return prices ?: old?.let { parseCrypto(it.text, coins, currency) }
+    }
+
+    private fun cryptoKey(coins: List<String>, currency: String) = "c:$currency:${coins.joinToString(",")}"
+
+    internal fun parseCrypto(text: String, coins: List<String>, currency: String): List<Price>? = try {
+        val o = JSONObject(text)
+        val cur = currency.lowercase(Locale.ROOT)
+        coins.mapNotNull { id ->
+            val c = o.optJSONObject(id) ?: return@mapNotNull null
+            if (!c.has(cur)) return@mapNotNull null
+            val coin = COINS.firstOrNull { it.id == id } ?: Coin(id, id.uppercase(Locale.ROOT))
+            Price(coin, c.getDouble(cur), if (c.has("${cur}_24h_change")) c.optDouble("${cur}_24h_change") else null)
+        }
+    } catch (e: Exception) {
+        AppLog.skipped("TileData.parseCrypto", e)
+        null
+    }
+
+    // ---- on this day ----
+
+    /** Something that happened on this day in [year]; [url] is its article. */
+    class Event(val year: Int, val text: String, val url: String?)
+
+    /** Today's events in the app's language (English where that Wikipedia has none); null when offline. */
+    fun onThisDay(context: Context): List<Event>? {
+        val today = java.time.LocalDate.now()
+        val lang = Locale.getDefault().language.ifEmpty { "en" }
+        for (l in listOf(lang, "en").distinct()) {
+            val key = "d:$l:$today"
+            val old = cached(context, key)
+            if (old != null && System.currentTimeMillis() - old.at < DAY_MAX_AGE) return parseEvents(old.text)
+            val url = "https://$l.wikipedia.org/api/rest_v1/feed/onthisday/selected/%02d/%02d".format(Locale.ROOT, today.monthValue, today.dayOfMonth)
+            val text = get(url, 1024 * 1024) ?: continue
+            val events = parseWikipedia(text)
+            if (events.isEmpty()) continue
+            // only what the tile needs goes into the cache
+            store(context, key, formatEvents(events))
+            return events
+        }
+        return null
+    }
+
+    /** Today's events already in memory. */
+    fun cachedOnThisDay(): List<Event>? {
+        val today = java.time.LocalDate.now()
+        val lang = Locale.getDefault().language.ifEmpty { "en" }
+        return listOf(lang, "en").firstNotNullOfOrNull { peek("d:$it:$today") }?.let { parseEvents(it.text) }
+    }
+
+    internal fun parseWikipedia(text: String): List<Event> = try {
+        val list = JSONObject(text).optJSONArray("selected") ?: JSONArray()
+        (0 until list.length()).mapNotNull { i ->
+            val e = list.optJSONObject(i) ?: return@mapNotNull null
+            // soft hyphens and the like make the line break oddly in a small tile
+            val t = e.optString("text").replace("\u00AD", "").replace(PICTURED, "").trim().ifEmpty { return@mapNotNull null }
+            val page = e.optJSONArray("pages")?.optJSONObject(0)
+            val url = page?.optJSONObject("content_urls")?.optJSONObject("mobile")?.optString("page")?.takeIf { it.startsWith("https://") }
+            Event(e.optInt("year"), t, url)
+        }
+    } catch (e: Exception) {
+        AppLog.skipped("TileData.parseWikipedia", e)
+        emptyList()
+    }
+
+    /** "(pictured)" and its translations point at Wikipedia's main-page photo, which the tile does not show. */
+    private val PICTURED = Regex(
+        "\\s*\\((?:pictured|im Bild|abgebildet|sur la photo|en photo|illustration|nella foto|in foto|en la imagen|en la foto|" +
+            "na foto|na imagem|на фото|на снимке|на изображении|на світлині|resimde|na zdjęciu|képen)[^)]*\\)",
+    )
+
+    private fun formatEvents(events: List<Event>): String {
+        val array = JSONArray()
+        for (e in events) array.put(JSONObject().put("y", e.year).put("t", e.text).put("u", e.url ?: ""))
+        return array.toString()
+    }
+
+    private fun parseEvents(text: String): List<Event>? = try {
+        val array = JSONArray(text)
+        (0 until array.length()).map { i -> array.getJSONObject(i).let { Event(it.getInt("y"), it.getString("t").replace(PICTURED, ""), it.optString("u").ifEmpty { null }) } }
+    } catch (e: Exception) {
+        AppLog.skipped("TileData.parseEvents", e)
+        null
+    }
+
+    // ---- a feed's headlines ----
+
+    class Headline(val title: String, val url: String)
+
+    fun cachedHeadlines(feed: String): List<Headline>? = peek("f:$feed")?.let { parseHeadlines(it.text) }
+
+    /** The feed's own name from its last reading (kept with the headlines), null before. */
+    fun feedName(feed: String): String? = peek("fn:$feed")?.text
+
+    /** The newest articles of [feed] (read with the RSS reader), the cached ones while fresh or when offline. */
+    fun headlines(context: Context, feed: String): List<Headline>? {
+        val key = "f:$feed"
+        val old = cached(context, key)
+        if (old != null && System.currentTimeMillis() - old.at < FEED_MAX_AGE) return parseHeadlines(old.text)
+        val items = ch.opumlabs.opumbrowser.quick.RssFeeds.readOne(context, feed)
+        val fresh = items?.mapNotNull { item -> item.path?.let { Headline(item.label ?: return@mapNotNull null, it) } }?.take(5)
+        if (fresh != null) {
+            val array = JSONArray()
+            for (h in fresh) array.put(JSONObject().put("t", h.title).put("u", h.url))
+            store(context, key, array.toString())
+            // the reader knows the feed's name now
+            val name = ch.opumlabs.opumbrowser.quick.RssFeeds.titleOf(feed)
+            if (name != feedName(feed)) store(context, "fn:$feed", name)
+            return fresh
+        }
+        return old?.let { parseHeadlines(it.text) }
+    }
+
+    private fun parseHeadlines(text: String): List<Headline>? = try {
+        val array = JSONArray(text)
+        (0 until array.length()).map { i -> array.getJSONObject(i).let { Headline(it.getString("t"), it.getString("u")) } }
+    } catch (e: Exception) {
+        AppLog.skipped("TileData.parseHeadlines", e)
+        null
+    }
+
+    // ---- translate ----
+
+    /** Languages DeepL translates into. */
+    val DEEPL_LANGUAGES = listOf(
+        "ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hu", "id", "it", "ja", "ko", "lt", "lv",
+        "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk", "zh",
+    )
+
+    /** The app's language when DeepL has it, else English. */
+    fun defaultTranslateTo(): String {
+        val lang = Locale.getDefault().language.let { if (it == "no") "nb" else it }
+        return if (lang in DEEPL_LANGUAGES) lang else "en"
+    }
+
+    /**
+     * DeepL's page with [text] to translate into [to] (it reads the text after the "#", which is not sent to the server).
+     * DeepL no longer takes "auto" as the source there (the text stays empty, 2026-12-02); with any source language it
+     * fills the text and still detects the real one, so the link names one that differs from the target.
+     */
+    internal fun translateUrl(text: String, to: String): String =
+        "https://www.deepl.com/translator#${if (to == "en") "de" else "en"}/$to/" +
+            URLEncoder.encode(text.trim().replace("/", "\\/"), "UTF-8").replace("+", "%20")
+
+    // ---- world clock ----
+
+    /** A city of the world clock: its name and time zone. */
+    class City(val name: String, val zone: String)
+
+    /** The clock's cities from its setting: a line "name|zone" each; unknown zones are left out. */
+    internal fun cities(raw: String?): List<City> = raw.orEmpty().split('\n').mapNotNull { line ->
+        val name = line.substringBeforeLast('|', "").trim()
+        val zone = line.substringAfterLast('|').trim()
+        if (name.isEmpty() || zone.isEmpty() || !zoneKnown(zone)) null else City(name, zone)
+    }
+
+    internal fun formatCities(list: List<City>): String = list.joinToString("\n") { "${it.name.replace('|', ' ')}|${it.zone}" }
+
+    private fun zoneKnown(zone: String): Boolean = try { java.time.ZoneId.of(zone); true } catch (_: Exception) { false }
+
     // ---- the app's own data ----
 
     class Visit(val title: String, val url: String, val icon: Bitmap?)
@@ -252,6 +447,34 @@ object TileData {
         return out
     }
 
+    /** A finished download: [id] is its row, for the downloads list to show it. */
+    class Download(val id: Long, val name: String, val size: Long, val time: Long)
+
+    /** The last finished downloads of the space in use, with the rules of the downloads list (incognito sees only its own). */
+    fun latestDownloads(context: Context, count: Int): List<Download> {
+        val secret = SyncSettings.secretMode.value
+        if (secret && SecretSettings.secretDown.value == 0L) return emptyList()
+        val since = if (secret) SecretSettings.secretDown.value else 0L
+        val out = ArrayList<Download>()
+        try {
+            DbUtil.query(
+                ch.opumlabs.opumbrowser.db.book.DbBookDown.get(context).writableDatabase, "DbBookDown_table",
+                arrayOf("_id", "_name", "_path", "_size", "_time"),
+                "_secret=? AND _time>? AND _status=?", arrayOf(Workspaces.dataKey(), since.toString(), ch.opumlabs.opumbrowser.down.DownStatus.DONE.toString()),
+                "_time DESC",
+            )?.use {
+                while (it.moveToNext() && out.size < count) {
+                    val path = it.getString(2)
+                    val name = it.getString(1)?.takeIf { n -> n.isNotBlank() } ?: path?.substringAfterLast('/')?.takeIf { n -> n.isNotBlank() } ?: continue
+                    out.add(Download(it.getLong(0), name, it.getLong(3), it.getLong(4)))
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("TileData.latestDownloads", e)
+        }
+        return out
+    }
+
     /** Requests the web filter blocked today and since install. */
     fun blocked(context: Context): Pair<Long, Long> = PageStats.blockedToday(context) to PageStats.totalBlocked(context)
 
@@ -259,7 +482,7 @@ object TileData {
 
     private fun enc(text: String): String = URLEncoder.encode(text, "UTF-8")
 
-    private fun get(url: String): String? {
+    private fun get(url: String, max: Int = 256 * 1024): String? {
         var conn: HttpURLConnection? = null
         return try {
             conn = URL(url).openConnection() as HttpURLConnection
@@ -269,7 +492,7 @@ object TileData {
             conn.setRequestProperty("User-Agent", AGENT)
             conn.setRequestProperty("Accept", "application/json")
             if (conn.responseCode != 200) return null
-            conn.inputStream.use { input -> input.readBytes().takeIf { it.size < 256 * 1024 }?.toString(Charsets.UTF_8) }
+            conn.inputStream.use { input -> input.readBytes().takeIf { it.size < max }?.toString(Charsets.UTF_8) }
         } catch (e: Exception) {
             AppLog.skipped("TileData.get", e)
             null

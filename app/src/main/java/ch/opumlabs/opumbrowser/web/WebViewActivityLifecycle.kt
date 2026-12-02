@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.web
 
+import androidx.lifecycle.lifecycleScope
+import ch.opumlabs.opumbrowser.async.launchWork
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
@@ -1126,6 +1128,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     superOnResume()
     // inactive tabs to the archive (Settings > Tabs), a moment after the screen is back
     TabArchive.schedule(this)
+    refreshDailyPicture()
     val createBusy = miscState.resumeAfterCreate
     miscState.resumeAfterCreate = false
     isPaused = false
@@ -1493,5 +1496,33 @@ fun WebViewActivity.watchWindowHeight() {
         barsState.barsRelayoutPending = false
         val handler = mainHandler ?: return
         handler.postDelayed(windowHeightCheck(this), 800L)
+    }
+}
+
+/** Wikipedia's picture of the day as the start page's background: a new one once a day, then the page is redrawn with it. */
+fun WebViewActivity.refreshDailyPicture() {
+    val dp = ch.opumlabs.opumbrowser.quick.DailyPicture
+    if (dp.themeStale) {
+        dp.themeStale = false
+        onThemeChanged(true)
+    }
+    if (!dp.due() || dp.busy) return
+    dp.busy = true
+    val metrics = resources.displayMetrics
+    val context = applicationContext
+    lifecycleScope.launchWork(context, "DailyPicture.refresh", {
+        try {
+            dp.refresh(context, metrics.widthPixels, metrics.heightPixels)
+        } finally {
+            dp.busy = false
+        }
+    }) { changed ->
+        if (!changed || isFinishing) return@launchWork
+        if (ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode()) {
+            onThemeChanged(false)
+        } else {
+            ch.opumlabs.opumbrowser.pref.PrefWeb.saveQuickBack(context, true)
+            onThemeChanged(true)
+        }
     }
 }

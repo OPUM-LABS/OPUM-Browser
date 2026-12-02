@@ -592,8 +592,11 @@ when (requestCode) {
                                                 ) {
                                                     showToast(this, AppR.string.invalid_path)
                                                 } else if (isDarkMode()) {
+                                                    // an own picture replaces the picture of the day
+                                                    ch.opumlabs.opumbrowser.quick.DailyPicture.setEnabled(appContext, false)
                                                     onThemeChanged(false)
                                                 } else {
+                                                    ch.opumlabs.opumbrowser.quick.DailyPicture.setEnabled(appContext, false)
                                                     saveQuickBack(appContext, true)
                                                     onThemeChanged(true)
                                                 }

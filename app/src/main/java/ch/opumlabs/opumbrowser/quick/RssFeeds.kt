@@ -135,6 +135,12 @@ object RssFeeds {
         loadedAt = System.currentTimeMillis()
     }
 
+    /** Blocking: one feed's articles newest first (a start-page tile's feed), null when it cannot be read. */
+    fun readOne(context: Context?, feed: String): List<QuickAdapter.QuickItem>? {
+        val agent = try { WebData.defaultUserAgent(context) } catch (_: Exception) { "Mozilla/5.0" }
+        return try { read(feed, agent)?.sortedByDescending { it.time } } catch (_: Throwable) { null }
+    }
+
     /** One feed's articles, or null when it could not be read as RSS / Atom. */
     private fun read(feed: String, agent: String): List<QuickAdapter.QuickItem>? {
         val body = Jsoup.connect(feed).userAgent(agent).ignoreContentType(true).timeout(15_000)

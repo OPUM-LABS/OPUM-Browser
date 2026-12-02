@@ -64,6 +64,8 @@ class QuickHomeHeader(context: Context) : QuickRowView(context) {
     var books by mutableStateOf<List<Book>>(emptyList())
     var hasBooks by mutableStateOf(false)
     var dark by mutableStateOf(false)
+    /** The start page has a background picture (the tiles get a dark glass). */
+    var picture by mutableStateOf(false)
     /** Spacer height in px; the strip is left out when it does not fit. */
     var heightPx by mutableIntStateOf(0)
     var onNews: () -> Unit = {}
@@ -86,7 +88,7 @@ class QuickHomeHeader(context: Context) : QuickRowView(context) {
         Box(Modifier.fillMaxSize()) {
             if (atBottom) {
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
-                    HomeTilesBlock(tiles, dark, tileHost)
+                    HomeTilesBlock(tiles, dark, tileHost, picture = picture)
                     if (stripShown) Strip(Modifier) { adding = true }
                 }
             } else if (stripShown) {

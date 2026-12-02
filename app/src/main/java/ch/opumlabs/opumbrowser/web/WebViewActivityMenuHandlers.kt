@@ -281,6 +281,8 @@ internal fun quickMenuListener(wa: WebViewActivity): MyPopupListener {
                     val popMenuItems: ArrayList<PopMenuItem> = ArrayList<PopMenuItem>()
                     popMenuItems.add(PopMenuItem(0, AppR.string.do_change))
                     popMenuItems.add(PopMenuItem(1, AppR.string.not_used))
+                    // Wikipedia's picture of the day, a new one every day (2026-12-02)
+                    popMenuItems.add(PopMenuItem(2, AppR.string.daily_picture, ch.opumlabs.opumbrowser.quick.DailyPicture.enabled()).apply { isShown = true })
                     val quickSubMenu = MyPopupMenu(
                         webViewActivity,
                         webViewActivity.pageState.webBody,

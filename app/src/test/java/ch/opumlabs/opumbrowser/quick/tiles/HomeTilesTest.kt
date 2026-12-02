@@ -107,4 +107,57 @@ class HomeTilesTest {
         assertEquals(TileData.Sky.NIGHT, TileData.sky(3, false))
         assertEquals(TileData.Sky.RAIN, TileData.sky(61, false))
     }
+
+    @Test
+    fun cryptoPricesKeepTheChosenOrder() {
+        val text = """{"ethereum":{"chf":1407.23,"chf_24h_change":-1.02},"bitcoin":{"chf":50225,"chf_24h_change":1.6},"solana":{"usd":1}}"""
+        val prices = TileData.parseCrypto(text, listOf("bitcoin", "ethereum", "solana"), "CHF")!!
+        assertEquals(listOf("BTC", "ETH"), prices.map { it.coin.symbol })
+        assertEquals(50225.0, prices[0].value, 0.001)
+        assertEquals(-1.02, prices[1].change!!, 0.001)
+        assertNull(TileData.parseCrypto("not json", listOf("bitcoin"), "CHF"))
+    }
+
+    @Test
+    fun onThisDayReadsYearTextAndArticle() {
+        val text = """{"selected":[{"text":"Ein Selbst­mord","year":2001,"pages":[{"content_urls":{"mobile":{"page":"https://de.wikipedia.org/wiki/X"}}}]},{"text":"","year":1}]}"""
+        val events = TileData.parseWikipedia(text)
+        assertEquals(1, events.size)
+        assertEquals(2001, events[0].year)
+        assertEquals("Ein Selbstmord", events[0].text)
+        assertEquals("https://de.wikipedia.org/wiki/X", events[0].url)
+        assertTrue(TileData.parseWikipedia("{}").isEmpty())
+        // the main page's photo is not on the tile
+        val pictured = """{"selected":[{"text":"Benazir Bhutto (pictured) took office","year":1988}]}"""
+        assertEquals("Benazir Bhutto took office", TileData.parseWikipedia(pictured)[0].text)
+    }
+
+    @Test
+    fun clockCitiesRoundTrip() {
+        val cities = listOf(TileData.City("Tokyo", "Asia/Tokyo"), TileData.City("New|York", "America/New_York"))
+        val back = TileData.cities(TileData.formatCities(cities))
+        assertEquals(listOf("Tokyo", "New York"), back.map { it.name })
+        assertEquals(listOf("Asia/Tokyo", "America/New_York"), back.map { it.zone })
+        // an unknown zone and broken lines are left out
+        assertTrue(TileData.cities("Nowhere|Mars/Base\nno zone\n").isEmpty())
+        assertTrue(TileData.cities(null).isEmpty())
+    }
+
+    @Test
+    fun translateLinkCarriesTheText() {
+        assertEquals("https://www.deepl.com/translator#en/de/a%20b%20%5C%2F%20c", TileData.translateUrl(" a b / c ", "de"))
+        // the source named differs from the target (DeepL detects the real one)
+        assertTrue(TileData.translateUrl("x", "en").startsWith("https://www.deepl.com/translator#de/en/"))
+    }
+
+    @Test
+    fun dailyPictureInAScreenSizeWithoutTracking() {
+        val feed = """{"image":{"thumbnail":{"source":"https://thumb.wikimedia.org/c/thumb/4/47/F.jpg/960px-F.jpg?utm_source=x"},"image":{"source":"https://upload.wikimedia.org/c/4/47/F.jpg?utm_source=x","width":5221,"height":3480}}}"""
+        // a 3:2 picture must be 3600 wide to fill a 2400 high portrait screen
+        assertEquals("https://thumb.wikimedia.org/c/thumb/4/47/F.jpg/3840px-F.jpg", ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl(feed, 2400, 3840))
+        assertEquals("https://thumb.wikimedia.org/c/thumb/4/47/F.jpg/1920px-F.jpg", ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl(feed, 2400, 1920))
+        val small = feed.replace("5221", "1500").replace("3480", "1000")
+        assertEquals("https://upload.wikimedia.org/c/4/47/F.jpg", ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl(small, 2400, 3840))
+        assertNull(ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl("{}", 2400, 3840))
+    }
 }

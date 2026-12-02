@@ -63,6 +63,11 @@ class QuickSettingsActivity : OpumComposeActivity() {
         val bigIcon = rememberPref({ !PdfSettings.quickSmall.value }) { PdfSettings.edit(context) { set(PdfSettings.quickSmall, !it) } }
         val plus = rememberPref({ ZtriSettings.quickPlus.value }) { ZtriSettings.edit(context) { set(ZtriSettings.quickPlus, it) } }
         val tiles = rememberPref({ ZtwoSettings.tilesUse.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.tilesUse, it) } }
+        // off here takes the picture away too (the start page is redrawn when the browser comes back)
+        val daily = rememberPref({ ch.opumlabs.opumbrowser.quick.DailyPicture.enabled() }) {
+            ch.opumlabs.opumbrowser.quick.DailyPicture.setEnabled(context, it)
+            if (!it) ch.opumlabs.opumbrowser.quick.DailyPicture.clear(applicationContext)
+        }
         var showColumns by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
 
@@ -79,6 +84,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
             settingsFooter(getString(R.string.quick_guide_1) + "\n" + getString(R.string.quick_guide_2))
             settingsDivider()
             item { SettingSwitchRow(stringResource(R.string.home_tiles), tiles.value, tiles::set, summary = stringResource(R.string.home_tiles_summary)) }
+            item { SettingSwitchRow(stringResource(R.string.daily_picture), daily.value, daily::set, summary = stringResource(R.string.daily_picture_summary)) }
         }
 
         if (showColumns) {

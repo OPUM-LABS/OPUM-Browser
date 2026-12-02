@@ -90,6 +90,12 @@ object BrowserSettings : SettingStore() {
     val quickBack = bool("mQuickBack") { false }
     /** Quick back in secret mode. */
     val quickBackSecret = bool("mQckBckSec") { false }
+    /** The start page's background is Wikipedia's picture of the day (2026-12-02), in normal / secret mode. */
+    val dailyPicture = bool("mDailyPic") { false }
+    val dailyPictureSecret = bool("mDailyPicSec") { false }
+    /** The day (yyyy-MM-dd) whose picture is the background, per mode. */
+    val dailyPictureDay = string("mDailyPicDay") { "" }
+    val dailyPictureDaySecret = string("mDailyPicDaySec") { "" }
     val darkHome = bool("mDarkHome") { true }
     /** Suggestion engine (-1 = none chosen). */
     val sugEngine = int("mSugEng") { -1 }

@@ -1,0 +1,214 @@
+package ch.opumlabs.opumbrowser.quick
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import ch.opumlabs.opumbrowser.main.AppLog
+import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+import ch.opumlabs.opumbrowser.pref.store.SyncSettings
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Wikipedia's picture of the day as the start page's background (2026-12-02, owner's wish), set per mode like the own
+ * background picture. Once a day, when the browser comes back, the day's picture is fetched in a size that fills the
+ * screen (Wikimedia's thumbnails, without their tracking parameters), cropped to the middle for portrait and landscape and
+ * written where the own background picture lives (`FileNames.backupDirPath2`), so everything that shows that picture
+ * shows this one. Choosing an own picture or "Not used" turns it off.
+ */
+object DailyPicture {
+    private const val AGENT = "OPUM Browser"
+
+    /** Wikimedia's thumbnail widths (other widths are made on demand and may be refused). */
+    private val WIDTHS = intArrayOf(960, 1280, 1920, 3840)
+
+    /** On in the mode in use. */
+    fun enabled(): Boolean =
+        if (SyncSettings.secretMode.value) BrowserSettings.dailyPictureSecret.value else BrowserSettings.dailyPicture.value
+
+    fun setEnabled(context: Context?, on: Boolean) {
+        val secret = SyncSettings.secretMode.value
+        BrowserSettings.edit(context) {
+            set(if (secret) BrowserSettings.dailyPictureSecret else BrowserSettings.dailyPicture, on)
+            // a new start fetches the picture again
+            set(if (secret) BrowserSettings.dailyPictureDaySecret else BrowserSettings.dailyPictureDay, "")
+        }
+    }
+
+    /** A fetch is under way (the browser came back twice). */
+    @Volatile
+    var busy = false
+
+    /** The background was taken away outside the browser screen (settings): it redraws when it comes back. */
+    @Volatile
+    var themeStale = false
+
+    /** Removes the background picture of the mode in use, as "Not used" does (the files go in the background). */
+    fun clear(context: Context) {
+        val secret = SyncSettings.secretMode.value
+        if (!(if (secret) BrowserSettings.quickBackSecret.value else BrowserSettings.quickBack.value)) return
+        ch.opumlabs.opumbrowser.pref.PrefWeb.saveQuickBack(context, false)
+        themeStale = true
+        ch.opumlabs.opumbrowser.main.Background.run(context) {
+            for (land in listOf(false, true)) {
+                val path = FileNames.backupDirPath2(context, secret, land) ?: continue
+                try {
+                    ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path))
+                    File(path).delete()
+                } catch (e: Exception) {
+                    AppLog.skipped("DailyPicture.clear", e)
+                }
+            }
+        }
+    }
+
+    /** True when the mode in use wants a picture it does not have yet today. */
+    fun due(): Boolean {
+        if (!enabled()) return false
+        val day = if (SyncSettings.secretMode.value) BrowserSettings.dailyPictureDaySecret.value else BrowserSettings.dailyPictureDay.value
+        return day != LocalDate.now().toString()
+    }
+
+    /**
+     * Blocking: fetches today's picture and writes the background files; true when they changed. [width] × [height] is
+     * the screen in portrait.
+     */
+    fun refresh(context: Context, width: Int, height: Int): Boolean {
+        if (!due()) return false
+        val secret = SyncSettings.secretMode.value
+        val today = LocalDate.now()
+        val feed = get("https://en.wikipedia.org/api/rest_v1/feed/featured/%d/%02d/%02d".format(Locale.ROOT, today.year, today.monthValue, today.dayOfMonth), 2 * 1024 * 1024)
+            ?: return false
+        // on a metered network a smaller picture will do (it is stretched a little)
+        val metered = try {
+            (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered
+        } catch (_: Exception) {
+            true
+        }
+        val url = pictureUrl(String(feed, Charsets.UTF_8), max(width, height), if (metered) 1920 else WIDTHS.last()) ?: return false
+        val bytes = get(url, 12 * 1024 * 1024) ?: return false
+        val source = decode(bytes, max(width, height)) ?: return false
+        try {
+            val portrait = FileNames.backupDirPath2(context, secret, false) ?: return false
+            val landscape = FileNames.backupDirPath2(context, secret, true) ?: return false
+            if (!write(crop(source, min(width, height), max(width, height)), portrait)) return false
+            write(crop(source, max(width, height), min(width, height)), landscape)
+            for (path in listOf(portrait, landscape)) {
+                try {
+                    ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path))
+                } catch (e: Exception) {
+                    AppLog.skipped("DailyPicture.refresh", e)
+                }
+            }
+        } finally {
+            source.recycle()
+        }
+        BrowserSettings.edit(context) {
+            set(if (secret) BrowserSettings.dailyPictureDaySecret else BrowserSettings.dailyPictureDay, today.toString())
+        }
+        return true
+    }
+
+    /**
+     * The address of the day's picture in the smallest thumbnail that still covers a screen with a [long] side in both
+     * orientations (at most [widest] wide; the original when it is smaller), without tracking parameters; null when the
+     * day has no picture.
+     */
+    internal fun pictureUrl(feed: String, long: Int, widest: Int): String? = try {
+        val image = JSONObject(feed).optJSONObject("image")
+        val original = image?.optJSONObject("image")
+        val thumb = image?.optJSONObject("thumbnail")?.optString("source").orEmpty().substringBefore('?')
+        val source = original?.optString("source").orEmpty().substringBefore('?')
+        val w = original?.optInt("width") ?: 0
+        val h = original?.optInt("height") ?: 0
+        if (source.isEmpty() || w <= 0 || h <= 0) {
+            null
+        } else {
+            // wide enough to cover the screen's height in portrait and its width in landscape
+            val needed = max(long.toLong() * w / h, long.toLong()).toInt()
+            val pick = WIDTHS.filter { it <= widest }.let { fit -> fit.firstOrNull { it >= needed } ?: fit.lastOrNull() ?: WIDTHS.first() }
+            val sized = Regex("/\\d+px-").find(thumb)
+            if (pick >= w || sized == null) source else thumb.replaceRange(sized.range, "/${pick}px-")
+        }
+    } catch (e: Exception) {
+        AppLog.skipped("DailyPicture.pictureUrl", e)
+        null
+    }
+
+    private fun get(url: String, maxBytes: Int): ByteArray? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 20_000
+            conn.useCaches = false
+            conn.setRequestProperty("User-Agent", AGENT)
+            if (conn.responseCode != 200) return null
+            if (conn.contentLengthLong > maxBytes) return null
+            conn.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > maxBytes) return null
+                }
+                out.toByteArray()
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("DailyPicture.get", e)
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    /** Decodes the picture, halved while its short side stays at least [long] (enough for both crops). */
+    private fun decode(bytes: ByteArray, long: Int): Bitmap? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= long) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    } catch (e: Throwable) {
+        AppLog.skipped("DailyPicture.decode", e)
+        null
+    }
+
+    /** The middle of [source] filling [width] × [height]. */
+    private fun crop(source: Bitmap, width: Int, height: Int): Bitmap {
+        val scale = max(width.toFloat() / source.width, height.toFloat() / source.height)
+        val w = (width / scale).toInt().coerceIn(1, source.width)
+        val h = (height / scale).toInt().coerceIn(1, source.height)
+        val left = (source.width - w) / 2
+        val top = (source.height - h) / 2
+        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(source, Rect(left, top, left + w, top + h), Rect(0, 0, width, height), Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
+    }
+
+    private fun write(bitmap: Bitmap, path: String): Boolean = try {
+        val file = File(path)
+        file.parentFile?.mkdirs()
+        val temp = File("$path.part")
+        FileOutputStream(temp).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        temp.renameTo(file)
+    } catch (e: Exception) {
+        AppLog.skipped("DailyPicture.write", e)
+        false
+    } finally {
+        bitmap.recycle()
+    }
+}

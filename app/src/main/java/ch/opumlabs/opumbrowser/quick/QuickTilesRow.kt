@@ -16,10 +16,11 @@ import ch.opumlabs.opumbrowser.quick.tiles.TileHost
  */
 class QuickTilesRow(context: Context) : QuickRowView(context) {
     var dark by mutableStateOf(false)
+    var picture by mutableStateOf(false)
     var host = TileHost(open = {}, inert = { false })
 
     @Composable
     override fun Content() {
-        HomeTilesBlock(HomeTiles.visible(), dark, host)
+        HomeTilesBlock(HomeTiles.visible(), dark, host, picture = picture)
     }
 }

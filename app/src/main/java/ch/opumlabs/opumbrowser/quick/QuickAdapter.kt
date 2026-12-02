@@ -606,6 +606,7 @@ class QuickAdapter(
         header.heightPx = headerHeight
         header.atBottom = ZtwoSettings.quickDown.value
         header.dark = homeDark()
+        header.picture = ColorUtil.isDarkMode()
         header.showAddTile = HomeTiles.enabled()
         header.tileHost = tileHost
         header.inert = { editMode }
@@ -1108,6 +1109,7 @@ class QuickAdapter(
         quickItem.quickHolder = quickHolder
         quickHolder.tilesRow?.let { row ->
             row.dark = homeDark()
+            row.picture = ColorUtil.isDarkMode()
             row.host = tileHost
             return
         }

@@ -16,7 +16,14 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     WEATHER("weather", R.string.tile_weather, false),
     TRACKERS("trackers", R.string.tile_trackers, true),
     RATES("rates", R.string.tile_rates, false),
-    RECENT("recent", R.string.tile_recent, true);
+    RECENT("recent", R.string.tile_recent, true),
+    NOTE("note", R.string.tile_note, false),
+    DOWNLOADS("downloads", R.string.tile_downloads, true),
+    CLOCK("clock", R.string.tile_clock, false),
+    TRANSLATE("translate", R.string.tile_translate, true),
+    ON_THIS_DAY("onthisday", R.string.tile_on_this_day, true),
+    FEED("feed", R.string.tile_feed, false),
+    CRYPTO("crypto", R.string.tile_crypto, false);
 
     companion object {
         fun of(key: String?): TileType? = entries.firstOrNull { it.key == key }
