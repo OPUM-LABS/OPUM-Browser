@@ -82,4 +82,12 @@ class HomeTilesTest {
         assertEquals(1.0842, r.rates.getValue("EUR"), 0.0)
         assertNull(TileData.parseRates("{}", "CHF", 1L))
     }
+
+    @Test
+    fun umlautsForSearch() {
+        assertEquals("Zürich", TileData.umlautSpelling("Zuerich"))
+        assertEquals("Köln", TileData.umlautSpelling("Koeln"))
+        assertEquals("Ägypten", TileData.umlautSpelling("Aegypten"))
+        assertEquals("Bern", TileData.umlautSpelling("Bern"))
+    }
 }

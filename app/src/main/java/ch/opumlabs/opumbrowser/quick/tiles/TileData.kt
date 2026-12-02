@@ -50,6 +50,19 @@ object TileData {
     fun searchPlaces(query: String): List<Place> {
         val q = query.trim()
         if (q.length < 2) return emptyList()
+        val found = findPlaces(q)
+        if (found.isNotEmpty()) return found
+        // "Zuerich", "Koeln": the search knows only the umlaut spelling
+        val umlauts = umlautSpelling(q)
+        return if (umlauts != q) findPlaces(umlauts) else found
+    }
+
+    /** "ae", "oe", "ue" written for "ä", "ö", "ü" (keyboards without umlauts), keeping the case of the first letter. */
+    internal fun umlautSpelling(text: String): String =
+        text.replace("ae", "ä").replace("oe", "ö").replace("ue", "ü")
+            .replace("Ae", "Ä").replace("Oe", "Ö").replace("Ue", "Ü")
+
+    private fun findPlaces(q: String): List<Place> {
         val lang = Locale.getDefault().language.ifEmpty { "en" }
         val text = get(
             "https://geocoding-api.open-meteo.com/v1/search?name=${enc(q)}&count=8&language=${enc(lang)}&format=json"

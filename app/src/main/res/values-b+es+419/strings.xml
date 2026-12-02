@@ -127,4 +127,9 @@
     <string name="lock_with">Bloquear con</string>
     <string name="lock_with_app">El bloqueo de la app</string>
     <string name="lock_with_own">Un bloqueo propio</string>
+    <string name="home_tiles_summary">Clima, tipos de cambio y más en la página de inicio</string>
+    <string name="tile_add">Agregar mosaico</string>
+    <string name="tile_add_title">Agregar un mosaico</string>
+    <string name="tile_weather">Clima</string>
+    <string name="tile_settings">Configuración del mosaico</string>
 </resources>
