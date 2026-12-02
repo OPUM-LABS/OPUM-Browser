@@ -1749,5 +1749,7 @@ Veuillez réessayer plus tard."</string>
     <string name="tile_feed_yours">Vos flux</string>
     <string name="tile_crypto_in">Cours en</string>
     <string name="daily_picture">Image du jour</string>
-    <string name="daily_picture_summary">Un nouveau fond pour la page d\'accueil chaque jour, de Wikipédia</string>
+    <string name="daily_picture_summary">Un nouveau fond pour la page d\'accueil chaque jour</string>
+    <string name="daily_picture_source">Source des images</string>
+    <string name="daily_picture_source_info">Les images de Wikipédia sont surtout larges : un téléphone tenu à la verticale en montre le centre. Les images de Bing existent aussi au format portrait. Bing appartient à Microsoft, qui voit votre adresse IP quand l\'image est chargée.</string>
 </resources>

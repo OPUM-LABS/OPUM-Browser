@@ -276,7 +276,10 @@ internal fun quickMenuListener(wa: WebViewActivity): MyPopupListener {
             }
             if (webViewActivity.dialogsState.quickSubMenu == null) {
                 webViewActivity.closeSubMenu()
+                // [view] is the ⋮ button: the Background menu takes the first menu's place there (it used to open on
+                // top of it, so the first menu's last row showed below and it looked like one menu, 2026-12-02)
                 if (view != null) {
+                    webViewActivity.closeQuickSettingsMenu()
                     webViewActivity.pageState.cameraUri = null
                     val popMenuItems: ArrayList<PopMenuItem> = ArrayList<PopMenuItem>()
                     popMenuItems.add(PopMenuItem(0, AppR.string.do_change))
@@ -292,7 +295,6 @@ internal fun quickMenuListener(wa: WebViewActivity): MyPopupListener {
                         QuickSubMenuListener(webViewActivity)
                     )
                     webViewActivity.dialogsState.quickSubMenu = quickSubMenu
-                    quickSubMenu.menuKind = 3
                     webViewActivity.popupMenu = quickSubMenu
                     webViewActivity.webCoord?.let { webCoord ->
                         webCoord.post { quickMenuHoldListener(webViewActivity) }

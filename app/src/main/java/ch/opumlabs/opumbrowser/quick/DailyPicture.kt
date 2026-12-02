@@ -21,8 +21,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Wikipedia's picture of the day as the start page's background (2026-12-02, owner's wish), set per mode like the own
- * background picture. Once a day, when the browser comes back, the day's picture is fetched in a size that fills the
+ * A picture of the day as the start page's background (2026-12-02, owner's wish), set per mode like the own
+ * background picture. It comes from Wikipedia's featured picture (mostly wide: phones held upright show its middle) or,
+ * if the user chooses, from Bing's picture of the day, which comes in an upright size as well (Microsoft sees the IP
+ * address; the settings say so). Once a day, when the browser comes back, the day's picture is fetched in a size that fills the
  * screen (Wikimedia's thumbnails, without their tracking parameters), cropped to the middle for portrait and landscape and
  * written where the own background picture lives (`FileNames.backupDirPath2`), so everything that shows that picture
  * shows this one. Choosing an own picture or "Not used" turns it off.
@@ -32,6 +34,21 @@ object DailyPicture {
 
     /** Wikimedia's thumbnail widths (other widths are made on demand and may be refused). */
     private val WIDTHS = intArrayOf(960, 1280, 1920, 3840)
+
+    const val WIKIPEDIA = 0
+    const val BING = 1
+
+    fun source(): Int = if (BrowserSettings.dailyPictureSource.value == BING) BING else WIKIPEDIA
+
+    /** Changes the source; both modes fetch their picture again. */
+    fun setSource(context: Context?, source: Int) {
+        if (source == source()) return
+        BrowserSettings.edit(context) {
+            set(BrowserSettings.dailyPictureSource, source)
+            set(BrowserSettings.dailyPictureDay, "")
+            set(BrowserSettings.dailyPictureDaySecret, "")
+        }
+    }
 
     /** On in the mode in use. */
     fun enabled(): Boolean =
@@ -88,22 +105,20 @@ object DailyPicture {
         if (!due()) return false
         val secret = SyncSettings.secretMode.value
         val today = LocalDate.now()
-        val feed = get("https://en.wikipedia.org/api/rest_v1/feed/featured/%d/%02d/%02d".format(Locale.ROOT, today.year, today.monthValue, today.dayOfMonth), 2 * 1024 * 1024)
-            ?: return false
         // on a metered network a smaller picture will do (it is stretched a little)
         val metered = try {
             (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered
         } catch (_: Exception) {
             true
         }
-        val url = pictureUrl(String(feed, Charsets.UTF_8), max(width, height), if (metered) 1920 else WIDTHS.last()) ?: return false
-        val bytes = get(url, 12 * 1024 * 1024) ?: return false
-        val source = decode(bytes, max(width, height)) ?: return false
+        val long = max(width, height)
+        // the pictures the portrait and the landscape crop are made from (often the same one)
+        val (upright, wide) = (if (source() == BING) bing(long, metered) else wikipedia(today, long, metered)) ?: return false
         try {
             val portrait = FileNames.backupDirPath2(context, secret, false) ?: return false
             val landscape = FileNames.backupDirPath2(context, secret, true) ?: return false
-            if (!write(crop(source, min(width, height), max(width, height)), portrait)) return false
-            write(crop(source, max(width, height), min(width, height)), landscape)
+            if (!write(crop(upright, min(width, height), long), portrait)) return false
+            write(crop(wide, long, min(width, height)), landscape)
             for (path in listOf(portrait, landscape)) {
                 try {
                     ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path))
@@ -112,12 +127,44 @@ object DailyPicture {
                 }
             }
         } finally {
-            source.recycle()
+            upright.recycle()
+            wide.recycle()
         }
         BrowserSettings.edit(context) {
             set(if (secret) BrowserSettings.dailyPictureDaySecret else BrowserSettings.dailyPictureDay, today.toString())
         }
         return true
+    }
+
+    /** Wikipedia's featured picture, once for both crops. */
+    private fun wikipedia(today: LocalDate, long: Int, metered: Boolean): Pair<Bitmap, Bitmap>? {
+        val feed = get("https://en.wikipedia.org/api/rest_v1/feed/featured/%d/%02d/%02d".format(Locale.ROOT, today.year, today.monthValue, today.dayOfMonth), 2 * 1024 * 1024)
+            ?: return null
+        val url = pictureUrl(String(feed, Charsets.UTF_8), long, if (metered) 1920 else WIDTHS.last()) ?: return null
+        val picture = decode(get(url, 12 * 1024 * 1024) ?: return null, long) ?: return null
+        return picture to picture
+    }
+
+    /** Bing's picture of the day: its upright size for portrait, the wide one for landscape (UHD on a free network). */
+    private fun bing(long: Int, metered: Boolean): Pair<Bitmap, Bitmap>? {
+        val market = Locale.getDefault().toLanguageTag().takeIf { it.contains('-') } ?: "en-US"
+        val archive = get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=" + java.net.URLEncoder.encode(market, "UTF-8"), 256 * 1024)
+            ?: return null
+        val base = bingBase(String(archive, Charsets.UTF_8)) ?: return null
+        val wide = decode(get(base + (if (metered || long <= 1920) "_1920x1080.jpg" else "_UHD.jpg"), 12 * 1024 * 1024) ?: return null, long)
+            ?: return null
+        // without the upright picture the wide one is cropped, as with Wikipedia
+        val upright = get(base + "_1080x1920.jpg", 4 * 1024 * 1024)?.let { decode(it, long) } ?: wide
+        return upright to wide
+    }
+
+    /** "https://www.bing.com/th?id=OHR.Name_ROW123" from Bing's picture archive (the sizes are added to it); null if none. */
+    internal fun bingBase(archive: String): String? = try {
+        val base = JSONObject(archive).optJSONArray("images")?.optJSONObject(0)?.optString("urlbase").orEmpty()
+        if (base.startsWith("/") && !base.startsWith("//")) "https://www.bing.com$base" else null
+    } catch (e: Exception) {
+        AppLog.skipped("DailyPicture.bingBase", e)
+        null
     }
 
     /**

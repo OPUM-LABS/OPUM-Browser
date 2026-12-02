@@ -18,6 +18,7 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ColumnCountDialog
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
+import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
 import ch.opumlabs.opumbrowser.ui.components.settingsDivider
@@ -68,6 +69,9 @@ class QuickSettingsActivity : OpumComposeActivity() {
             ch.opumlabs.opumbrowser.quick.DailyPicture.setEnabled(context, it)
             if (!it) ch.opumlabs.opumbrowser.quick.DailyPicture.clear(applicationContext)
         }
+        val dailySource = rememberPref({ ch.opumlabs.opumbrowser.quick.DailyPicture.source() }) {
+            ch.opumlabs.opumbrowser.quick.DailyPicture.setSource(context, it)
+        }
         var showColumns by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
 
@@ -85,6 +89,16 @@ class QuickSettingsActivity : OpumComposeActivity() {
             settingsDivider()
             item { SettingSwitchRow(stringResource(R.string.home_tiles), tiles.value, tiles::set, summary = stringResource(R.string.home_tiles_summary)) }
             item { SettingSwitchRow(stringResource(R.string.daily_picture), daily.value, daily::set, summary = stringResource(R.string.daily_picture_summary)) }
+            item {
+                SettingSegmentedRow(
+                    title = stringResource(R.string.daily_picture_source),
+                    // names of the services, the same in every language
+                    options = listOf("Wikipedia", "Bing"),
+                    selectedIndex = dailySource.value,
+                    onSelect = dailySource::set,
+                )
+            }
+            settingsFooter(getString(R.string.daily_picture_source_info))
         }
 
         if (showColumns) {

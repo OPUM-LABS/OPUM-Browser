@@ -1726,5 +1726,7 @@ Silakan coba lagi nanti."</string>
     <string name="tile_feed_yours">Umpan Anda</string>
     <string name="tile_crypto_in">Harga dalam</string>
     <string name="daily_picture">Gambar hari ini</string>
-    <string name="daily_picture_summary">Latar belakang halaman awal baru setiap hari, dari Wikipedia</string>
+    <string name="daily_picture_summary">Latar belakang halaman awal baru setiap hari</string>
+    <string name="daily_picture_source">Sumber gambar</string>
+    <string name="daily_picture_source_info">Gambar Wikipedia kebanyakan lebar, jadi ponsel yang dipegang tegak menampilkan bagian tengahnya. Gambar Bing juga tersedia dalam ukuran tegak. Bing milik Microsoft, yang melihat alamat IP Anda saat gambar dimuat.</string>
 </resources>

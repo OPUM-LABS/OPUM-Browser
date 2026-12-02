@@ -1749,5 +1749,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_feed_yours">Os seus feeds</string>
     <string name="tile_crypto_in">Preços em</string>
     <string name="daily_picture">Imagem do dia</string>
-    <string name="daily_picture_summary">Um novo fundo para a página inicial todos os dias, da Wikipédia</string>
+    <string name="daily_picture_summary">Um novo fundo para a página inicial todos os dias</string>
+    <string name="daily_picture_source">Origem das imagens</string>
+    <string name="daily_picture_source_info">As imagens da Wikipédia são sobretudo largas, por isso um telemóvel na vertical mostra o centro. As imagens do Bing também existem em formato vertical. O Bing pertence à Microsoft, que vê o seu endereço IP quando a imagem é carregada.</string>
 </resources>

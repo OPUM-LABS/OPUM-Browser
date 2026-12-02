@@ -1762,5 +1762,7 @@ Spróbuj ponownie później."</string>
     <string name="tile_feed_yours">Twoje kanały</string>
     <string name="tile_crypto_in">Ceny w</string>
     <string name="daily_picture">Zdjęcie dnia</string>
-    <string name="daily_picture_summary">Codziennie nowe tło strony początkowej, z Wikipedii</string>
+    <string name="daily_picture_summary">Codziennie nowe tło strony początkowej</string>
+    <string name="daily_picture_source">Źródło zdjęć</string>
+    <string name="daily_picture_source_info">Zdjęcia z Wikipedii są zwykle szerokie, więc telefon trzymany pionowo pokazuje ich środek. Zdjęcia z Bing są dostępne także w pionie. Bing należy do Microsoftu, który widzi Twój adres IP podczas wczytywania zdjęcia.</string>
 </resources>

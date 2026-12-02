@@ -96,6 +96,8 @@ object BrowserSettings : SettingStore() {
     /** The day (yyyy-MM-dd) whose picture is the background, per mode. */
     val dailyPictureDay = string("mDailyPicDay") { "" }
     val dailyPictureDaySecret = string("mDailyPicDaySec") { "" }
+    /** Where the picture of the day comes from: 0 Wikipedia, 1 Bing (2026-12-02; Bing also has upright pictures). */
+    val dailyPictureSource = int("mDailyPicSrc") { 0 }
     val darkHome = bool("mDarkHome") { true }
     /** Suggestion engine (-1 = none chosen). */
     val sugEngine = int("mSugEng") { -1 }

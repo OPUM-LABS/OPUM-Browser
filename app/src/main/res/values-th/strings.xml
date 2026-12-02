@@ -1724,5 +1724,7 @@
     <string name="tile_feed_yours">ฟีดของคุณ</string>
     <string name="tile_crypto_in">ราคาเป็น</string>
     <string name="daily_picture">ภาพประจำวัน</string>
-    <string name="daily_picture_summary">พื้นหลังหน้าเริ่มต้นใหม่ทุกวัน จาก Wikipedia</string>
+    <string name="daily_picture_summary">พื้นหลังหน้าเริ่มต้นใหม่ทุกวัน</string>
+    <string name="daily_picture_source">แหล่งที่มาของภาพ</string>
+    <string name="daily_picture_source_info">ภาพจาก Wikipedia ส่วนใหญ่เป็นแนวนอน โทรศัพท์ที่ถือแนวตั้งจึงแสดงส่วนกลางของภาพ ภาพจาก Bing มีขนาดแนวตั้งด้วย Bing เป็นของ Microsoft ซึ่งเห็นที่อยู่ IP ของคุณเมื่อโหลดภาพ</string>
 </resources>

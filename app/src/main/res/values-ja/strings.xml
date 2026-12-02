@@ -1725,5 +1725,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_feed_yours">あなたのフィード</string>
     <string name="tile_crypto_in">価格の通貨</string>
     <string name="daily_picture">今日の写真</string>
-    <string name="daily_picture_summary">毎日新しいスタートページの背景（Wikipediaより）</string>
+    <string name="daily_picture_summary">毎日新しいスタートページの背景</string>
+    <string name="daily_picture_source">画像の提供元</string>
+    <string name="daily_picture_source_info">Wikipediaの画像はほとんどが横長なので、縦向きのスマホでは中央部分が表示されます。Bingの画像は縦長サイズもあります。BingはMicrosoftのサービスで、画像を読み込むときにIPアドレスがMicrosoftに見えます。</string>
 </resources>

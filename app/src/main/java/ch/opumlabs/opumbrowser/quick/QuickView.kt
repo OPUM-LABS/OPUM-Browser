@@ -466,17 +466,19 @@ class QuickView(var ctx: Context?) : RelativeLayout(ctx) {
                 return
             }
         }
+        // on a background picture the button sits on a round glass so it stays visible on any photo; the same glass
+        // as the start-page tiles (2026-12-02, was a solid black / white disc)
         if (AppState.darkUi || BrowserSettings.darkHome.value) {
             this.settingsButton?.setImageResource(AppR.drawable.outline_more_vert_dark_24)
             this.settingsButton?.setMaxAlpha(0.7f)
             this.settingsButton?.applyFillRadius(MainApp.dp8.toFloat(), true)
-            this.settingsButton?.applyColors(0xFF000000.toInt(), 0xA1757575.toInt())
+            this.settingsButton?.applyColors(0x99101317.toInt(), 0xA1757575.toInt())
             return
         }
         this.settingsButton?.setImageResource(AppR.drawable.outline_more_vert_black_24)
         this.settingsButton?.setMaxAlpha(0.7f)
         this.settingsButton?.applyFillRadius(MainApp.dp8.toFloat(), true)
-        this.settingsButton?.applyColors(-1, 0xA1757575.toInt())
+        this.settingsButton?.applyColors(0xB3FFFFFF.toInt(), 0xA1757575.toInt())
     }
 
     fun refreshGrid(newsUse: Boolean, newsTitle: Boolean) {

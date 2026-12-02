@@ -1737,5 +1737,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_feed_yours">Akışlarınız</string>
     <string name="tile_crypto_in">Fiyat birimi</string>
     <string name="daily_picture">Günün resmi</string>
-    <string name="daily_picture_summary">Her gün başlangıç sayfası için yeni bir arka plan, Vikipedi\'den</string>
+    <string name="daily_picture_summary">Her gün başlangıç sayfası için yeni bir arka plan</string>
+    <string name="daily_picture_source">Resim kaynağı</string>
+    <string name="daily_picture_source_info">Vikipedi\'nin resimleri çoğunlukla geniştir, bu yüzden dik tutulan bir telefon ortalarını gösterir. Bing\'in resimleri dikey boyutta da gelir. Bing, resim yüklenirken IP adresinizi gören Microsoft\'a aittir.</string>
 </resources>

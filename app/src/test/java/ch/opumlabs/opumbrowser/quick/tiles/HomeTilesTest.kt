@@ -160,4 +160,14 @@ class HomeTilesTest {
         assertEquals("https://upload.wikimedia.org/c/4/47/F.jpg", ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl(small, 2400, 3840))
         assertNull(ch.opumlabs.opumbrowser.quick.DailyPicture.pictureUrl("{}", 2400, 3840))
     }
+
+    @Test
+    fun bingPictureAddress() {
+        val archive = """{"images":[{"url":"/th?id=OHR.Cliffs_ROW90_1920x1080.jpg&rf=x&pid=hp","urlbase":"/th?id=OHR.Cliffs_ROW90"}]}"""
+        assertEquals("https://www.bing.com/th?id=OHR.Cliffs_ROW90", ch.opumlabs.opumbrowser.quick.DailyPicture.bingBase(archive))
+        // only a path on Bing itself, never another host
+        assertNull(ch.opumlabs.opumbrowser.quick.DailyPicture.bingBase("""{"images":[{"urlbase":"//evil.example/x"}]}"""))
+        assertNull(ch.opumlabs.opumbrowser.quick.DailyPicture.bingBase("{}"))
+        assertNull(ch.opumlabs.opumbrowser.quick.DailyPicture.bingBase("not json"))
+    }
 }
