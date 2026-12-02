@@ -1,0 +1,109 @@
+package ch.opumlabs.opumbrowser.main
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+
+/**
+ * The glass look (2026-12-02, owner's choice, Settings › Appearance › Theme): see-through bars with a light edge, a
+ * blurred copy of the start page's picture behind the bars and tiles, the page softly blurred behind menus and
+ * dialogs, and see-through menus. Off, everything looks as before. Web pages behind the bars are not blurred: that
+ * would mean copying the page on every scrolled frame; there the bars are tinted glass only.
+ */
+object Glass {
+    /** The look is on (new installs: yes; installs from before keep the solid look). */
+    fun on(): Boolean = BrowserSettings.glass.value
+
+    /** How see-through (%) a glass bar is at its transparency slider's 0 and 90 % (the tint never gets weaker than 45 %). */
+    private const val LEAST = 20
+    private const val MOST = 55
+
+    /**
+     * The see-through percentage a bar uses for its slider value [alpha] (0–90): as set while glass is off; with glass
+     * the slider spans [LEAST]..[MOST], so the bar is always a little see-through and stays readable on bright pages.
+     */
+    fun barAlpha(alpha: Int): Int {
+        val set = alpha.coerceIn(0, 90)
+        return if (on()) LEAST + set * (MOST - LEAST) / 90 else set
+    }
+
+    /** The light edge of a glass bar or card: light on dark glass, a soft dark line on light glass. */
+    fun edgeFor(barColor: Int): Int {
+        val r = (barColor shr 16) and 0xFF
+        val g = (barColor shr 8) and 0xFF
+        val b = barColor and 0xFF
+        val light = (0.299 * r + 0.587 * g + 0.114 * b) > 140
+        return if (light) 0x1A000000 else 0x33FFFFFF
+    }
+
+    /** Width of the blurred copy (px): small, so blurring it costs nearly nothing and drawing it enlarged softens it more. */
+    private const val SMALL = 120
+    private const val RADIUS = 4
+
+    private var blurredFrom: Bitmap? = null
+    private var blurred: Bitmap? = null
+
+    /**
+     * A blurred copy of [source] (the start page's picture), made once per picture and kept; null while there is no
+     * picture. Main thread (the bars and tiles draw with it).
+     */
+    fun blurredOf(source: Bitmap?): Bitmap? {
+        if (source == null || source.isRecycled || source.width <= 0 || source.height <= 0) return null
+        if (source === blurredFrom) blurred?.let { if (!it.isRecycled) return it }
+        val made = try {
+            blur(source)
+        } catch (e: Throwable) {
+            AppLog.skipped("Glass.blurredOf", e)
+            null
+        }
+        blurredFrom = source
+        blurred = made
+        return made
+    }
+
+    /** Shrinks [source] to [SMALL] px wide and blurs it with three box passes (close to a Gaussian blur). */
+    internal fun blur(source: Bitmap): Bitmap {
+        val w = SMALL
+        val h = (SMALL.toLong() * source.height / source.width).toInt().coerceAtLeast(1)
+        val small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(small).drawBitmap(source, Rect(0, 0, source.width, source.height), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+        val pixels = IntArray(w * h)
+        small.getPixels(pixels, 0, w, 0, 0, w, h)
+        val temp = IntArray(w * h)
+        repeat(3) {
+            boxPass(pixels, temp, w, h, RADIUS, horizontal = true)
+            boxPass(temp, pixels, w, h, RADIUS, horizontal = false)
+        }
+        small.setPixels(pixels, 0, w, 0, 0, w, h)
+        return small
+    }
+
+    /** One box blur pass of [radius] along rows or columns, edges repeated. */
+    internal fun boxPass(src: IntArray, dst: IntArray, w: Int, h: Int, radius: Int, horizontal: Boolean) {
+        val lines = if (horizontal) h else w
+        val len = if (horizontal) w else h
+        val size = radius * 2 + 1
+        for (line in 0 until lines) {
+            fun at(i: Int): Int {
+                val c = i.coerceIn(0, len - 1)
+                return if (horizontal) line * w + c else c * w + line
+            }
+            var a = 0; var r = 0; var g = 0; var b = 0
+            for (i in -radius..radius) {
+                val p = src[at(i)]
+                a += p ushr 24; r += (p shr 16) and 0xFF; g += (p shr 8) and 0xFF; b += p and 0xFF
+            }
+            for (i in 0 until len) {
+                dst[at(i)] = ((a / size) shl 24) or ((r / size) shl 16) or ((g / size) shl 8) or (b / size)
+                val out = src[at(i - radius)]
+                val inn = src[at(i + radius + 1)]
+                a += (inn ushr 24) - (out ushr 24)
+                r += ((inn shr 16) and 0xFF) - ((out shr 16) and 0xFF)
+                g += ((inn shr 8) and 0xFF) - ((out shr 8) and 0xFF)
+                b += (inn and 0xFF) - (out and 0xFF)
+            }
+        }
+    }
+}
