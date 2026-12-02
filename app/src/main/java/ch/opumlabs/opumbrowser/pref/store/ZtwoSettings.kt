@@ -87,6 +87,10 @@ object ZtwoSettings : SettingStore() {
     val rssFeeds = string("mRssFeeds") { "" }
     /** The News button on the start page (2026-11-20; News and RSS are one page). */
     val newsButton = bool("mNewsButton") { true }
+    /** Tiles on the start page (2026-12-02): the "Add tile" chip and the tiles themselves. */
+    val tilesUse = bool("mTilesUse") { true }
+    /** The start page's tiles, in order, as JSON ([ch.opumlabs.opumbrowser.quick.tiles.HomeTiles]). */
+    val tiles = string("mTiles") { "" }
     /** The News page's last tab: "top" (Google News), "all" (my feeds) or a feed address. */
     val newsTab = string("mNewsTab") { "" }
     /**

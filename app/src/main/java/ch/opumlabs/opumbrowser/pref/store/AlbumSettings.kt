@@ -23,6 +23,10 @@ object AlbumSettings : SettingStore() {
     val uboOfferDone = bool("mUboOfferDone") { false }
     /** Requests the web filter blocked since the app was installed (shown in the Web Filter dialog; `PageStats`). */
     val uboBlockedTotal = long("mUboBlockedTotal") { 0L }
+    /** The day ([java.time.LocalDate.toEpochDay]) [uboBlockedToday] counts (the "Trackers blocked" home tile, 2026-12-02). */
+    val uboBlockedDay = long("mUboBlockedDay") { 0L }
+    /** Requests the web filter blocked on [uboBlockedDay]. */
+    val uboBlockedToday = long("mUboBlockedToday") { 0L }
     val transMode = int("mTransMode2") { 0 }
     val transIcon = bool("mTransIcon") { false }
     val transPage = bool("mTransPage") { false }

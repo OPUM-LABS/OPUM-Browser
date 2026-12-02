@@ -63,6 +63,8 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.WebData
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.quick.tiles.HomeTiles
+import ch.opumlabs.opumbrowser.quick.tiles.TileHost
 
 class QuickAdapter(
     var appContext: Context?,
@@ -393,6 +395,8 @@ class QuickAdapter(
         var sourceIcon: MyRoundImage? = null
         /** The start page's spacer row (item kind 9). */
         var homeHeader: QuickHomeHeader? = null
+        /** The start page's tile row under the shortcuts (item kind 10, shortcuts at the top). */
+        var tilesRow: QuickTilesRow? = null
         var tileMode: Int = 0
         var thumb: MyRoundImage? = null
         var bar: MyProgressBar? = null
@@ -516,7 +520,8 @@ class QuickAdapter(
     private var homeBooksJob: kotlinx.coroutines.Job? = null
 
     /** True while the start page's spacer row shows the home strip (news on, or bookmarks). */
-    fun homeStripWanted(): Boolean = this.darkState && this.listMode == 0 && (ZtwoSettings.newsButton.value || homeBooks.isNotEmpty())
+    fun homeStripWanted(): Boolean =
+        this.darkState && this.listMode == 0 && (ZtwoSettings.newsButton.value || homeBooks.isNotEmpty() || HomeTiles.enabled())
 
     /** Forget the loaded bookmarks so the next bind reads them again (the start page was shown again). */
     fun refreshHomeBooks() {
@@ -593,10 +598,17 @@ class QuickAdapter(
     }
 
     /** Fills the spacer row's home strip. */
+    /** The start page draws in its dark colours. */
+    private fun homeDark(): Boolean = if (!ColorUtil.isDarkBars(darkState)) AppState.darkUi else (AppState.darkUi || BrowserSettings.darkHome.value)
+
     private fun bindHomeHeader(header: QuickHomeHeader) {
+        HomeTiles.sync()
         header.heightPx = headerHeight
         header.atBottom = ZtwoSettings.quickDown.value
-        header.dark = if (!ColorUtil.isDarkBars(darkState)) AppState.darkUi else (AppState.darkUi || BrowserSettings.darkHome.value)
+        header.dark = homeDark()
+        header.showAddTile = HomeTiles.enabled()
+        header.tileHost = tileHost
+        header.inert = { editMode }
         header.showNews = ZtwoSettings.newsButton.value
         header.books = homeBooks
         header.hasBooks = homeBooks.isNotEmpty()
@@ -620,11 +632,27 @@ class QuickAdapter(
         fun lastVisible(): Int
     }
 
+    /** The tiles changed (added, removed, resized, moved): size the spacer again and redraw. */
+    private val tilesChanged: () -> Unit = {
+        if (lastAvail >= 0) updateHeaderHeight(lastAvail, lastDown)
+        notifyDataSetChanged()
+    }
+
     init {
         listMode = listModeParam
         updateHeaderFooter()
         listLoader = MainListLoader(appContext, false, tileLoadListener())
+        HomeTiles.listeners.add(tilesChanged)
     }
+
+    /** The row that holds the tiles under the shortcuts ([tilesRowShown]); one object, so the grid keeps its key. */
+    private val tilesItem = QuickItem().also { it.itemKind = 10 }
+
+    /** The start page has tiles and the shortcuts sit at the top: the tiles get a row of their own below them. */
+    fun tilesRowShown(): Boolean = darkState && listMode == 0 && !ZtwoSettings.quickDown.value && HomeTiles.shown().isNotEmpty()
+
+    /** What the tiles may do on the start page: open an address, nothing while the shortcuts are being edited. */
+    private val tileHost = TileHost(open = { homeListener?.openBook(it) }, inert = { editMode })
 
     fun bookCount(): Int {
         val items = this.items
@@ -660,8 +688,8 @@ class QuickAdapter(
             }
             pos = (pos - size) - offset
         }
-        // the start page shows no news (they have their own page)
-        if (darkState && listMode == 0) return null
+        // the start page shows no news (they have their own page); after the shortcuts may come the tile row
+        if (darkState && listMode == 0) return if (pos == 0 && tilesRowShown()) tilesItem else null
         if (!darkState || !newsEnabled()) return null
         val list = newsItems ?: return null
         if (pos < 0 || pos >= list.size) return null
@@ -748,6 +776,7 @@ class QuickAdapter(
     }
 
     fun release() {
+        HomeTiles.listeners.remove(tilesChanged)
         frozenCount = getItemCount()
         iconJobs.clear()
         iconScope.coroutineContext[kotlinx.coroutines.Job]?.cancelChildren()
@@ -817,6 +846,21 @@ class QuickAdapter(
     }
 
     fun updateHeaderHeight(headerHeight: Int, quickDown: Boolean) {
+        HomeTiles.sync()
+        sizeHeader(headerHeight, quickDown)
+        // shortcuts at the bottom: the tiles sit in the spacer above the strip; when they need more than the free
+        // space the spacer grows and the page scrolls
+        val ctx = appContext ?: return
+        if (darkState && listMode == 0 && quickDown) {
+            val tiles = HomeTiles.heightPx(ctx)
+            if (tiles > 0) {
+                val strip = if (homeStripWanted()) Math.round(QuickHomeHeader.STRIP_DP * ctx.resources.displayMetrics.density) else 0
+                this.headerHeight = maxOf(this.headerHeight, tiles + strip)
+            }
+        }
+    }
+
+    private fun sizeHeader(headerHeight: Int, quickDown: Boolean) {
         lastAvail = headerHeight
         lastDown = quickDown
         reservedRows = extraRowsHeight()
@@ -989,7 +1033,7 @@ class QuickAdapter(
                 size++
             }
         }
-        if (darkState && listMode == 0) return size
+        if (darkState && listMode == 0) return size + (if (tilesRowShown()) 1 else 0)
         return if (darkState && newsEnabled()) (newsItems?.size ?: 0) + size else size
     }
 
@@ -1002,6 +1046,10 @@ class QuickAdapter(
         if (itemKind == 9) {
             syncRows()
             return headerHeight + 9
+        }
+        if (itemKind == 10) {
+            // the tile row; its height is part of the type, so a new height makes a new row
+            return TILES_ROW_TYPE - (appContext?.let { HomeTiles.heightPx(it) } ?: 0)
         }
         if (itemKind == 2) {
             return 2
@@ -1058,6 +1106,11 @@ class QuickAdapter(
         }
         val quickItem = itemAt(position) ?: return
         quickItem.quickHolder = quickHolder
+        quickHolder.tilesRow?.let { row ->
+            row.dark = homeDark()
+            row.host = tileHost
+            return
+        }
         val tileState = quickItem.itemKind
         if (tileState == 1) {
             view.setAlpha(if (editMode) 0.4f else 1.0f)
@@ -1353,6 +1406,14 @@ class QuickAdapter(
         if (context == null) {
             throw IllegalStateException("no view holder for view type")
         }
+        if (viewType <= TILES_ROW_TYPE) {
+            val row = QuickTilesRow(context)
+            row.layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, (TILES_ROW_TYPE - viewType).coerceAtLeast(1))
+            val holder = QuickHolder(row)
+            holder.tileMode = viewType
+            holder.tilesRow = row
+            return holder
+        }
         if (recentMode) {
             // a recent search (search panel)
             val row = QuickSearchRow(context)
@@ -1455,6 +1516,9 @@ class QuickAdapter(
     }
 
     companion object {
+        /** View types at or below this are the tile row; the row's height in px is subtracted from it. */
+        const val TILES_ROW_TYPE = -1000
+
         @JvmStatic
         fun bottomPad(): Int {
             if (ZtriSettings.quickUse.value || ZtwoSettings.quickDown.value) {

@@ -1677,4 +1677,39 @@
     <string name="bsync_git" translatable="false">Git</string>
     <string name="bsync_nc" translatable="false">Nextcloud Bookmarks</string>
     <string name="bsync_saved_label">%1$s (saved)</string>
+    <!-- start page tiles (2026-12-02) -->
+    <string name="home_tiles">Home tiles</string>
+    <string name="home_tiles_summary">Weather, exchange rates and more on the start page</string>
+    <string name="tile_add">Add tile</string>
+    <string name="tile_add_title">Add a tile</string>
+    <string name="tile_weather">Weather</string>
+    <string name="tile_trackers">Trackers blocked</string>
+    <string name="tile_rates">Exchange rates</string>
+    <string name="tile_recent">Continue reading</string>
+    <string name="tile_weather_desc">Forecast for a city of your choice</string>
+    <string name="tile_trackers_desc">What the ad blocker stopped today</string>
+    <string name="tile_rates_desc">Daily rates of the European Central Bank</string>
+    <string name="tile_recent_desc">The last pages you visited</string>
+    <string name="tile_settings">Tile settings</string>
+    <string name="tile_full_width">Full width</string>
+    <string name="tile_move_earlier">Move earlier</string>
+    <string name="tile_move_later">Move later</string>
+    <string name="tile_remove">Remove tile</string>
+    <string name="tile_choose_city">Choose a city</string>
+    <string name="tile_city_hint">City</string>
+    <string name="tile_no_city">No city found</string>
+    <string name="tile_offline">No connection</string>
+    <string name="tile_blocked_today">blocked today</string>
+    <string name="tile_blocked_total">%1$s in total</string>
+    <string name="tile_rates_from">From</string>
+    <string name="tile_rates_show">Show (up to 3)</string>
+    <string name="tile_no_recent">No recent pages</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_storm">Thunderstorm</string>
 </resources>

@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.ui.settings
 
 import android.app.Activity
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
+import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import android.content.Context
 import android.content.Intent
@@ -30,9 +31,11 @@ class QuickSettingsActivity : OpumComposeActivity() {
     private var startPort = 0
     private var startLand = 0
     private var startUse = false
+    private var startTiles = false
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         startUse = ZtriSettings.quickUse.value
+        startTiles = ZtwoSettings.tilesUse.value
         startSmall = PdfSettings.quickSmall.value
         startPlus = ZtriSettings.quickPlus.value
         startPort = ZtriSettings.quickPort.value
@@ -42,7 +45,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
 
     override fun finish() {
         val changed = !(startSmall == PdfSettings.quickSmall.value && startPlus == ZtriSettings.quickPlus.value && startPort == ZtriSettings.quickPort.value && startLand == ZtriSettings.quickLand.value)
-        val reload = startUse != ZtriSettings.quickUse.value
+        val reload = startUse != ZtriSettings.quickUse.value || startTiles != ZtwoSettings.tilesUse.value
         if (changed || reload) {
             val result = Intent()
             if (changed) result.putExtra("change", true)
@@ -59,6 +62,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
         // The switch shows "big icon", the stored preference is the opposite ("small").
         val bigIcon = rememberPref({ !PdfSettings.quickSmall.value }) { PdfSettings.edit(context) { set(PdfSettings.quickSmall, !it) } }
         val plus = rememberPref({ ZtriSettings.quickPlus.value }) { ZtriSettings.edit(context) { set(ZtriSettings.quickPlus, it) } }
+        val tiles = rememberPref({ ZtwoSettings.tilesUse.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.tilesUse, it) } }
         var showColumns by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
 
@@ -73,6 +77,8 @@ class QuickSettingsActivity : OpumComposeActivity() {
             item { SettingSwitchRow(stringResource(R.string.add_icon), plus.value, plus::set) }
             item { SettingRow(title = stringResource(R.string.column_count), onClick = { showColumns = true }) }
             settingsFooter(getString(R.string.quick_guide_1) + "\n" + getString(R.string.quick_guide_2))
+            settingsDivider()
+            item { SettingSwitchRow(stringResource(R.string.home_tiles), tiles.value, tiles::set, summary = stringResource(R.string.home_tiles_summary)) }
         }
 
         if (showColumns) {
@@ -102,6 +108,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
                     use.reload(ZtriSettings.quickUse.value)
                     bigIcon.reload(!PdfSettings.quickSmall.value)
                     plus.reload(ZtriSettings.quickPlus.value)
+                    tiles.reload(ZtwoSettings.tilesUse.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -113,6 +120,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
         if (!ZtriSettings.quickUse.value) ZtriSettings.reset(context, listOf(ZtriSettings.quickUse))
         if (!PdfSettings.quickSmall.value) PdfSettings.reset(context, listOf(PdfSettings.quickSmall))
         if (!ZtriSettings.quickPlus.value) ZtriSettings.reset(context, listOf(ZtriSettings.quickPlus))
+        if (!ZtwoSettings.tilesUse.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.tilesUse))
         if (ZtriSettings.quickPort.value != 5 || ZtriSettings.quickLand.value != 5) {
             ZtriSettings.editLocal { set(ZtriSettings.quickPort, 5) }
             ZtriSettings.editLocal { set(ZtriSettings.quickLand, 5) }

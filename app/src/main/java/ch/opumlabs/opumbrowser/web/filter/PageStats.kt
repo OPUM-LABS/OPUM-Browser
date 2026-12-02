@@ -13,7 +13,8 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
  * What the web filter did on the page each WebView shows, for the Web Filter dialog (`DialogSetAdblock`), like the
  * popup of the uBlock Origin extension: requests checked / blocked per domain and tracking parameters removed. A page's
  * numbers start with its main-frame request (`WebClean.intercept`); requests of later in-page navigations add to them.
- * Also keeps the number of requests blocked since install (`AlbumSettings.uboBlockedTotal`, saved now and then).
+ * Also keeps the number of requests blocked since install (`AlbumSettings.uboBlockedTotal`, saved now and then) and
+ * today (`uboBlockedToday`, for the "Trackers blocked" home tile).
  * Only what passes the filter is counted: nothing while the Ad blocker is off or the site is allowed.
  */
 object PageStats {
@@ -48,6 +49,9 @@ object PageStats {
 
     private val total = AtomicLong(-1L)
     private val unsaved = AtomicLong()
+    /** The day [today] counts ([java.time.LocalDate.toEpochDay]); −1 until read from the settings. */
+    private var day = -1L
+    private var today = 0L
 
     /** A main-frame request for [url] in [view]: the page's numbers start again (counting [url] itself). */
     @JvmStatic
@@ -114,13 +118,43 @@ object PageStats {
         return total.get().coerceAtLeast(0L)
     }
 
+    /** Requests blocked today (local time). */
+    @JvmStatic
+    fun blockedToday(context: Context?): Long {
+        loadTotal()
+        save(context)
+        synchronized(this) {
+            rollDay()
+            return today
+        }
+    }
+
     private fun loadTotal() {
         if (total.get() < 0L) total.compareAndSet(-1L, AlbumSettings.uboBlockedTotal.value)
+        synchronized(this) {
+            if (day < 0L) {
+                day = AlbumSettings.uboBlockedDay.value
+                today = AlbumSettings.uboBlockedToday.value
+            }
+        }
+    }
+
+    /** A new day started since [today] was counted: it starts at 0. Call while holding the lock. */
+    private fun rollDay() {
+        val now = java.time.LocalDate.now().toEpochDay()
+        if (day != now) {
+            day = now
+            today = 0L
+        }
     }
 
     private fun addTotal(context: Context?) {
         loadTotal()
         total.incrementAndGet()
+        synchronized(this) {
+            rollDay()
+            today++
+        }
         if (unsaved.incrementAndGet() >= 50) save(context)
     }
 
@@ -129,7 +163,14 @@ object PageStats {
         val app = context?.applicationContext
         // settings are written on the main thread (requests are counted on WebView's network threads)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            AlbumSettings.edit(app) { set(AlbumSettings.uboBlockedTotal, total.get().coerceAtLeast(0L)) }
+            val (d, t) = synchronized(this) { day to today }
+            AlbumSettings.edit(app) {
+                set(AlbumSettings.uboBlockedTotal, total.get().coerceAtLeast(0L))
+                if (d >= 0L) {
+                    set(AlbumSettings.uboBlockedDay, d)
+                    set(AlbumSettings.uboBlockedToday, t)
+                }
+            }
         }
     }
 }

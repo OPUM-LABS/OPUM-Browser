@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,12 +42,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.quick.tiles.AddTileSheet
+import ch.opumlabs.opumbrowser.quick.tiles.HomeTiles
+import ch.opumlabs.opumbrowser.quick.tiles.HomeTilesBlock
+import ch.opumlabs.opumbrowser.quick.tiles.TileHost
 
 /**
  * The start page's spacer row (`QuickAdapter` item kind 9) with the home strip drawn along its lower edge, right
  * above the shortcuts (or along its upper edge when the shortcuts sit at the top): a "News" chip that opens the news
- * page, the most recent bookmarks (favicon + name), and "All bookmarks". The rest of the spacer stays empty on
- * purpose: the bars and the shortcuts sit at the bottom so they are in thumb reach on large phones.
+ * page, the most recent bookmarks (favicon + name), "All bookmarks" and "Add tile". With the shortcuts at the bottom
+ * the start page's tiles sit right above the strip (2026-12-02; with them at the top, [QuickTilesRow] holds them
+ * under the shortcuts); the rest of the spacer stays empty on purpose: the bars and the shortcuts sit at the bottom
+ * so they are in thumb reach on large phones.
  */
 class QuickHomeHeader(context: Context) : QuickRowView(context) {
     class Book(val id: Long, val path: String, val title: String, val icon: Bitmap?)
@@ -61,20 +69,35 @@ class QuickHomeHeader(context: Context) : QuickRowView(context) {
     var onNews: () -> Unit = {}
     var onBook: (Book) -> Unit = {}
     var onAllBooks: () -> Unit = {}
+    /** Tiles are on: the strip ends with the "Add tile" chip. */
+    var showAddTile by mutableStateOf(false)
+    var tileHost = TileHost(open = {}, inert = { false })
+    /** True while the shortcuts are being edited (the chips do nothing then). */
+    var inert: () -> Boolean = { false }
 
-    val stripShown get() = showNews || hasBooks
+    val stripShown get() = showNews || hasBooks || showAddTile
 
     @Composable
     override fun Content() {
         val density = resources.displayMetrics.density
-        if (!stripShown || heightPx < (STRIP_DP * density).toInt()) return
+        var adding by remember { mutableStateOf(false) }
+        val tiles = if (atBottom) HomeTiles.visible() else emptyList()
+        if (tiles.isEmpty() && (!stripShown || heightPx < (STRIP_DP * density).toInt())) return
         Box(Modifier.fillMaxSize()) {
-            Strip(Modifier.align(if (atBottom) Alignment.BottomStart else Alignment.TopStart))
+            if (atBottom) {
+                Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
+                    HomeTilesBlock(tiles, dark, tileHost)
+                    if (stripShown) Strip(Modifier) { adding = true }
+                }
+            } else if (stripShown) {
+                Strip(Modifier.align(Alignment.TopStart)) { adding = true }
+            }
         }
+        if (adding) AddTileSheet(dark) { adding = false }
     }
 
     @Composable
-    private fun Strip(modifier: Modifier) {
+    private fun Strip(modifier: Modifier, onAddTile: () -> Unit) {
         val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
         val chip = if (dark) Color(0x24FFFFFF) else Color(0x0F000000)
         // centred while it fits (owner's request); scrolls sideways when the bookmarks make it wider than the screen
@@ -104,6 +127,20 @@ class QuickHomeHeader(context: Context) : QuickRowView(context) {
                         painterResource(if (dark) R.drawable.outline_kid_star_dark_24 else R.drawable.outline_kid_star_black_24),
                         null, Modifier.size(18.dp),
                     )
+                }
+            }
+            if (showAddTile) {
+                // a hint with its name while there is no tile yet, just the plus once there are some
+                val addIcon = if (dark) R.drawable.outline_add_dark_24 else R.drawable.outline_add_black_24
+                if (HomeTiles.visible().isEmpty()) {
+                    Chip(stringResource(R.string.tile_add), chip, text, onClick = { if (!inert()) onAddTile() }) {
+                        Image(painterResource(addIcon), null, Modifier.size(18.dp))
+                    }
+                } else {
+                    Box(
+                        Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).background(chip).clickable { if (!inert()) onAddTile() },
+                        contentAlignment = Alignment.Center,
+                    ) { Image(painterResource(addIcon), stringResource(R.string.tile_add), Modifier.size(18.dp)) }
                 }
             }
         }
