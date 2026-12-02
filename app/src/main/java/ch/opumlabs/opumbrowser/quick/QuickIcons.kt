@@ -147,9 +147,10 @@ object QuickIcons {
             if (!rel.contains("icon") || rel.contains("mask")) continue
             val href = attr(tag, "href")?.replace("&amp;", "&") ?: continue
             if (href.startsWith("data:") || href.lowercase().substringBefore('?').endsWith(".svg")) continue
-            val size = attr(tag, "sizes")?.lowercase()?.split(' ')?.mapNotNull { it.substringBefore('x').toIntOrNull() }?.maxOrNull()
-                ?: if (rel.contains("apple")) 180 else 32
-            if (size < minSize) continue
+            val declared = attr(tag, "sizes")?.lowercase()?.split(' ')?.mapNotNull { it.substringBefore('x').toIntOrNull() }?.maxOrNull()
+            // only a declared size can rule an icon out: google.com's 144 px icon has no `sizes` (the download is checked anyway)
+            if (declared != null && declared < minSize) continue
+            val size = declared ?: if (rel.contains("apple")) 180 else 32
             val url = try { java.net.URL(java.net.URL(base), href).toString() } catch (_: Exception) { continue }
             out.add(size to url)
         }
