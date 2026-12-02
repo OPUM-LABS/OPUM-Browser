@@ -85,6 +85,9 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
     init {
         slotSide = size
         setOnClickListener { }
+        // touch only: a clickable view is focusable by default (focusable "auto"), so after Enter on a hardware keyboard
+        // the address bar handed focus to a floating button, which then showed Android's grey focus box around it
+        focusable = NOT_FOCUSABLE
         setOnLongClickListener {
             if (!alive || !touching || !tapping || moving) return@setOnLongClickListener false
             if (ZtriSettings.moveLong.value) {
