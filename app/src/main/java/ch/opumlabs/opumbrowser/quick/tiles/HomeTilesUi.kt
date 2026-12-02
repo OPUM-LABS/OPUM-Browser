@@ -2,6 +2,8 @@ package ch.opumlabs.opumbrowser.quick.tiles
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,7 +31,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,8 +89,34 @@ private class TileColors(private val dark: Boolean) {
         TileType.RECENT -> if (dark) Color(0xFFB39DFA) else Color(0xFF6A4FD8)
     }
 
-    /** The tint laid over [card]. */
-    fun tint(type: TileType): Color = accent(type).copy(alpha = if (dark) 0.13f else 0.10f)
+    /** The weather tile's colour follows the sky at the place (owner, 2026-12-02). */
+    fun sky(sky: TileData.Sky): Color = when (sky) {
+        TileData.Sky.SUN -> if (dark) Color(0xFFFFB35C) else Color(0xFFD97800)
+        TileData.Sky.PARTLY -> accent(TileType.WEATHER)
+        TileData.Sky.CLOUD -> if (dark) Color(0xFFAEB8C2) else Color(0xFF66727F)
+        TileData.Sky.RAIN -> if (dark) Color(0xFF5FB8CC) else Color(0xFF1B7A90)
+        TileData.Sky.SNOW -> if (dark) Color(0xFFC6E2F7) else Color(0xFF4F86B3)
+        TileData.Sky.STORM -> if (dark) Color(0xFFA696E0) else Color(0xFF5A4AA6)
+        TileData.Sky.NIGHT -> if (dark) Color(0xFF8C9BF5) else Color(0xFF3446A8)
+    }
+
+    /** How strongly a tile's colour tints its card. */
+    val tintAlpha = if (dark) 0.13f else 0.10f
+}
+
+/** The colour of the tile being drawn (the weather tile's follows the sky); null outside a tile. */
+private val LocalTileAccent = compositionLocalOf<Color?> { null }
+
+/** The corner icon of the tile being drawn when it differs from its kind's (the weather tile's follows the sky). */
+private val LocalTileIcon = compositionLocalOf<Int?> { null }
+
+private fun TileData.Sky.icon(): Int = when (this) {
+    TileData.Sky.SUN, TileData.Sky.PARTLY -> R.drawable.outline_sunny_black_24
+    TileData.Sky.CLOUD -> R.drawable.ic_tile_cloud
+    TileData.Sky.RAIN -> R.drawable.ic_tile_rain
+    TileData.Sky.SNOW -> R.drawable.ic_tile_snow
+    TileData.Sky.STORM -> R.drawable.outline_electric_bolt_black_24
+    TileData.Sky.NIGHT -> R.drawable.outline_dark_mode_black_24
 }
 
 /** The icon in the tile's upper corner. */
@@ -125,20 +155,25 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
+    // the weather tile tells its sky once it knows it; the colour then fades over
+    var sky by remember(tile.id) { mutableStateOf<TileData.Sky?>(null) }
+    val accent by animateColorAsState(sky?.let { colors.sky(it) } ?: colors.accent(tile.type), tween(600), label = "tileAccent")
     val at = all.indexOfFirst { it.id == tile.id }
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.card).background(colors.tint(tile.type))
+        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
             .combinedClickable(
                 onClick = { if (!host.inert()) tap(context, tile, host) { settings = true } },
                 onLongClick = { if (!host.inert()) menu = true },
             )
             .padding(12.dp),
     ) {
-        when (tile.type) {
-            TileType.WEATHER -> WeatherTile(tile, colors)
-            TileType.TRACKERS -> TrackersTile(tile, colors)
-            TileType.RATES -> RatesTile(tile, colors)
-            TileType.RECENT -> RecentTile(tile, colors, host) { if (!host.inert()) menu = true }
+        CompositionLocalProvider(LocalTileAccent provides accent, LocalTileIcon provides sky?.icon()) {
+            when (tile.type) {
+                TileType.WEATHER -> WeatherTile(tile, colors) { sky = it }
+                TileType.TRACKERS -> TrackersTile(tile, colors)
+                TileType.RATES -> RatesTile(tile, colors)
+                TileType.RECENT -> RecentTile(tile, colors, host) { if (!host.inert()) menu = true }
+            }
         }
         OpumTheme(darkTheme = dark) {
             BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
@@ -182,17 +217,16 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openSettings: 
 
 /** The kind's icon in its colour on a round tint: in the tile's corner and in the list of tiles to add. */
 @Composable
-private fun TileBadge(type: TileType, colors: TileColors, size: Dp, alpha: Float = 1f) {
-    val accent = colors.accent(type)
+private fun TileBadge(type: TileType, colors: TileColors, size: Dp, alpha: Float = 1f, accent: Color = colors.accent(type), icon: Int = type.icon()) {
     Box(Modifier.size(size).alpha(alpha).clip(CircleShape).background(accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
-        Image(painterResource(type.icon()), null, Modifier.size(size * 0.65f), colorFilter = ColorFilter.tint(accent))
+        Image(painterResource(icon), null, Modifier.size(size * 0.65f), colorFilter = ColorFilter.tint(accent))
     }
 }
 
 @Composable
 private fun Label(text: String, colors: TileColors, type: TileType) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TileBadge(type, colors, 20.dp)
+        TileBadge(type, colors, 20.dp, accent = LocalTileAccent.current ?: colors.accent(type), icon = LocalTileIcon.current ?: type.icon())
         Spacer(Modifier.width(6.dp))
         Text(text, style = TextStyle(color = colors.soft, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -211,7 +245,7 @@ private fun Small(text: String, colors: TileColors, modifier: Modifier = Modifie
 private fun deg(value: Double): String = "${Math.round(value)}°"
 
 @Composable
-private fun WeatherTile(tile: HomeTile, colors: TileColors) {
+private fun WeatherTile(tile: HomeTile, colors: TileColors, onSky: (TileData.Sky?) -> Unit) {
     val context = LocalContext.current
     val city = tile.cfg("name")
     val lat = tile.cfg("lat")
@@ -237,6 +271,7 @@ private fun WeatherTile(tile: HomeTile, colors: TileColors) {
         }
     }
     val w = weather
+    LaunchedEffect(w?.code, w?.day) { onSky(w?.let { TileData.sky(it.code, it.day) }) }
     Row(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f)) {
             Label(city, colors, TileType.WEATHER)
@@ -246,7 +281,7 @@ private fun WeatherTile(tile: HomeTile, colors: TileColors) {
                 Small(stringResource(if (failed) R.string.tile_offline else R.string.tile_weather), colors)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(TileData.weatherSymbol(w.code), fontSize = 22.sp)
+                    Text(TileData.weatherSymbol(w.code, w.day), fontSize = 22.sp)
                     Spacer(Modifier.width(6.dp))
                     Big(deg(w.now), colors)
                 }

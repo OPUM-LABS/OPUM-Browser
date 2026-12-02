@@ -70,6 +70,9 @@ class HomeTilesTest {
         assertEquals(45, w.days[1].code)
         assertEquals(-1.2, w.days[1].min, 0.0)
         assertEquals(42L, w.at)
+        assertTrue(w.day) // answers cached before is_day was asked count as day
+        val night = TileData.parseWeather(text.replace("\"weather_code\":2}", "\"weather_code\":2,\"is_day\":0}"), false, 0L)
+        assertEquals(false, night!!.day)
         assertNull(TileData.parseWeather("{}", false, 0L))
     }
 
@@ -89,5 +92,19 @@ class HomeTilesTest {
         assertEquals("Köln", TileData.umlautSpelling("Koeln"))
         assertEquals("Ägypten", TileData.umlautSpelling("Aegypten"))
         assertEquals("Bern", TileData.umlautSpelling("Bern"))
+    }
+
+    @Test
+    fun skyFollowsTheWeather() {
+        assertEquals(TileData.Sky.SUN, TileData.sky(0, true))
+        assertEquals(TileData.Sky.PARTLY, TileData.sky(2, true))
+        assertEquals(TileData.Sky.CLOUD, TileData.sky(45, true))
+        assertEquals(TileData.Sky.RAIN, TileData.sky(81, true))
+        assertEquals(TileData.Sky.SNOW, TileData.sky(73, true))
+        assertEquals(TileData.Sky.STORM, TileData.sky(95, true))
+        // dry skies turn to night after sunset; rain, snow and storms keep their colour
+        assertEquals(TileData.Sky.NIGHT, TileData.sky(0, false))
+        assertEquals(TileData.Sky.NIGHT, TileData.sky(3, false))
+        assertEquals(TileData.Sky.RAIN, TileData.sky(61, false))
     }
 }

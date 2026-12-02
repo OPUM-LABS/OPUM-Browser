@@ -41,7 +41,24 @@ object TileData {
     // ---- weather ----
 
     class Day(val date: String, val code: Int, val max: Double, val min: Double)
-    class Weather(val now: Double, val code: Int, val days: List<Day>, val fahrenheit: Boolean, val at: Long)
+    /** [day] = the sun is up at the place (Open-Meteo's is_day; true for answers cached before it was asked). */
+    class Weather(val now: Double, val code: Int, val days: List<Day>, val fahrenheit: Boolean, val at: Long, val day: Boolean = true)
+
+    /** The sky in a few moods, for the weather tile's colour. */
+    enum class Sky { SUN, PARTLY, CLOUD, RAIN, SNOW, STORM, NIGHT }
+
+    /** The mood of a WMO weather code; a dry sky after sunset is [Sky.NIGHT]. */
+    fun sky(code: Int, day: Boolean): Sky = when (code) {
+        in 51..67, in 80..82 -> Sky.RAIN
+        in 71..77, 85, 86 -> Sky.SNOW
+        in 95..99 -> Sky.STORM
+        else -> when {
+            !day -> Sky.NIGHT
+            code == 0 -> Sky.SUN
+            code == 3 || code == 45 || code == 48 -> Sky.CLOUD
+            else -> Sky.PARTLY
+        }
+    }
 
     /** A place from the place search; [label] adds region and country. */
     class Place(val name: String, val label: String, val lat: Double, val lon: Double)
@@ -97,7 +114,7 @@ object TileData {
         val unit = if (fahrenheit) "&temperature_unit=fahrenheit" else ""
         val text = get(
             "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}" +
-                "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+                "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min" +
                 "&timezone=auto&forecast_days=4$unit"
         )
         val weather = text?.let { parseWeather(it, fahrenheit, System.currentTimeMillis()) }
@@ -116,16 +133,18 @@ object TileData {
         val max = daily.getJSONArray("temperature_2m_max")
         val min = daily.getJSONArray("temperature_2m_min")
         val days = (0 until times.length()).map { Day(times.getString(it), codes.optInt(it), max.optDouble(it), min.optDouble(it)) }
-        Weather(current.getDouble("temperature_2m"), current.optInt("weather_code"), days, fahrenheit, at)
+        Weather(current.getDouble("temperature_2m"), current.optInt("weather_code"), days, fahrenheit, at, current.optInt("is_day", 1) != 0)
     } catch (e: Exception) {
         AppLog.skipped("TileData.parseWeather", e)
         null
     }
 
     /** A picture for a WMO weather code (as used by Open-Meteo). */
-    fun weatherSymbol(code: Int): String = when (code) {
-        0 -> "☀️"
-        1, 2 -> "⛅"
+    fun weatherSymbol(code: Int, day: Boolean = true): String = when (code) {
+        // a clear or nearly clear night shows the moon
+        0 -> if (day) "☀️" else "🌙"
+        1 -> if (day) "⛅" else "🌙"
+        2 -> "⛅"
         3 -> "☁️"
         45, 48 -> "🌫️"
         in 51..57, in 80..82 -> "🌦️"
