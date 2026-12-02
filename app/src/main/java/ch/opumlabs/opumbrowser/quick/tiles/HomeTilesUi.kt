@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -48,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,10 +72,29 @@ import java.util.Locale
 class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
 
 /** Colours of the tiles, matching the home strip's chips. */
-private class TileColors(dark: Boolean) {
+private class TileColors(private val dark: Boolean) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     val soft = text.copy(alpha = 0.62f)
     val card = if (dark) Color(0x24FFFFFF) else Color(0x0F000000)
+
+    /** Each kind's own colour (owner, 2026-12-02): a light tint of the card and its icon, so a tile is known at a glance. */
+    fun accent(type: TileType): Color = when (type) {
+        TileType.WEATHER -> if (dark) Color(0xFF7FB2F0) else Color(0xFF1E6FD0)
+        TileType.TRACKERS -> if (dark) Color(0xFF6FCF8A) else Color(0xFF1E8E3E)
+        TileType.RATES -> if (dark) Color(0xFFF2C14E) else Color(0xFFB07800)
+        TileType.RECENT -> if (dark) Color(0xFFB39DFA) else Color(0xFF6A4FD8)
+    }
+
+    /** The tint laid over [card]. */
+    fun tint(type: TileType): Color = accent(type).copy(alpha = if (dark) 0.13f else 0.10f)
+}
+
+/** The icon in the tile's upper corner. */
+private fun TileType.icon(): Int = when (this) {
+    TileType.WEATHER -> R.drawable.outline_sunny_black_24
+    TileType.TRACKERS -> R.drawable.ic_tile_shield
+    TileType.RATES -> R.drawable.ic_tile_currency
+    TileType.RECENT -> R.drawable.outline_history_black_24
 }
 
 /**
@@ -105,7 +127,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     var settings by remember { mutableStateOf(false) }
     val at = all.indexOfFirst { it.id == tile.id }
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.card)
+        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.card).background(colors.tint(tile.type))
             .combinedClickable(
                 onClick = { if (!host.inert()) tap(context, tile, host) { settings = true } },
                 onLongClick = { if (!host.inert()) menu = true },
@@ -158,13 +180,20 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openSettings: 
 
 // ---- the tiles ----
 
+/** The kind's icon in its colour on a round tint: in the tile's corner and in the list of tiles to add. */
 @Composable
-private fun Label(text: String, colors: TileColors, icon: Int? = null) {
+private fun TileBadge(type: TileType, colors: TileColors, size: Dp, alpha: Float = 1f) {
+    val accent = colors.accent(type)
+    Box(Modifier.size(size).alpha(alpha).clip(CircleShape).background(accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+        Image(painterResource(type.icon()), null, Modifier.size(size * 0.65f), colorFilter = ColorFilter.tint(accent))
+    }
+}
+
+@Composable
+private fun Label(text: String, colors: TileColors, type: TileType) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
-            Image(painterResource(icon), null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(colors.soft))
-            Spacer(Modifier.width(5.dp))
-        }
+        TileBadge(type, colors, 20.dp)
+        Spacer(Modifier.width(6.dp))
         Text(text, style = TextStyle(color = colors.soft, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -189,7 +218,7 @@ private fun WeatherTile(tile: HomeTile, colors: TileColors) {
     val lon = tile.cfg("lon")
     if (city == null || lat == null || lon == null) {
         Column {
-            Label(stringResource(R.string.tile_weather), colors)
+            Label(stringResource(R.string.tile_weather), colors, TileType.WEATHER)
             Spacer(Modifier.height(8.dp))
             Big("🌤️", colors)
             Small(stringResource(R.string.tile_choose_city), colors)
@@ -210,7 +239,7 @@ private fun WeatherTile(tile: HomeTile, colors: TileColors) {
     val w = weather
     Row(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f)) {
-            Label(city, colors)
+            Label(city, colors, TileType.WEATHER)
             Spacer(Modifier.height(4.dp))
             if (w == null) {
                 Big("–", colors)
@@ -259,7 +288,7 @@ private fun TrackersTile(tile: HomeTile, colors: TileColors) {
     }
     val format = remember { NumberFormat.getIntegerInstance() }
     Column {
-        Label(stringResource(R.string.tile_trackers), colors, R.drawable.ic_tile_shield)
+        Label(stringResource(R.string.tile_trackers), colors, TileType.TRACKERS)
         Spacer(Modifier.height(4.dp))
         val c = counts
         Big(if (c == null) "–" else format.format(c.first), colors)
@@ -287,8 +316,9 @@ private fun RatesTile(tile: HomeTile, colors: TileColors) {
     }
     val number = remember { NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 4 } }
     Column {
-        Label("1 $base =", colors, R.drawable.ic_tile_currency)
-        Spacer(Modifier.height(4.dp))
+        Label("1 $base =", colors, TileType.RATES)
+        // three lines must fit under the label in a half tile
+        Spacer(Modifier.height(2.dp))
         val r = rates
         if (r == null) {
             Big("–", colors)
@@ -308,8 +338,8 @@ private fun RatesTile(tile: HomeTile, colors: TileColors) {
         } else {
             for (code in targets) {
                 val value = r.rates[code] ?: continue
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(number.format(value), style = TextStyle(color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+                Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(number.format(value), style = TextStyle(color = colors.text, fontSize = 15.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold))
                     Spacer(Modifier.width(6.dp))
                     Small(code, colors)
                 }
@@ -327,7 +357,7 @@ private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost, onLon
         visits = withContext(Dispatchers.IO) { TileData.recentVisits(context, count) }
     }
     Column {
-        Label(stringResource(R.string.tile_recent), colors, R.drawable.outline_history_black_24)
+        Label(stringResource(R.string.tile_recent), colors, TileType.RECENT)
         Spacer(Modifier.height(6.dp))
         val list = visits ?: return@Column
         if (list.isEmpty()) {
@@ -370,19 +400,25 @@ fun AddTileSheet(dark: Boolean, onDismiss: () -> Unit) {
             return@OpumTheme
         }
         OpumSheet(onDismiss = onDismiss, title = stringResource(R.string.tile_add_title)) {
+            val colors = remember(dark) { TileColors(dark) }
             for (type in TileType.entries) {
                 val enabled = HomeTiles.canAdd(type)
-                Column(
+                val alpha = if (enabled) 1f else 0.38f
+                Row(
                     Modifier.fillMaxWidth().clickable(enabled = enabled) {
                         when (type) {
                             TileType.WEATHER -> weather = true
                             else -> { HomeTiles.add(context, type); close() }
                         }
                     }.padding(horizontal = 24.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val alpha = if (enabled) 1f else 0.38f
-                    Text(stringResource(type.title), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-                    Text(stringResource(description(type)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+                    TileBadge(type, colors, 40.dp, alpha)
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text(stringResource(type.title), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                        Text(stringResource(description(type)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
