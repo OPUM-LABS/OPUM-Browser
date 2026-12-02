@@ -1,0 +1,79 @@
+
+OPUM Browser Datenschutzerklärung
+
+Stand: 28. November 2026
+
+OPUM Browser wird von OPUM-Labs („wir“, „uns“), Schweiz, entwickelt. Kontakt: app@opum.ch
+
+Diese Übersetzung soll das Verständnis erleichtern. Bei Abweichungen gilt die englische Fassung.
+
+
+Kurz gesagt
+
+OPUM Browser sammelt keine personenbezogenen Daten. Es gibt kein Konto, keine Werbung, keine Analyse und keine Absturzberichte. Was du im Browser tust, bleibt auf deinem Gerät, außer du entscheidest dich, deine Lesezeichen mit einem eigenen Server zu synchronisieren. Wir erhalten weder deinen Verlauf noch deine Lesezeichen, Passwörter oder sonst etwas, das du in der App speicherst.
+
+
+1. Daten auf deinem Gerät
+
+Damit der Browser funktioniert, speichert die App Folgendes nur auf deinem Gerät:
+- offene Tabs, Verlauf, Lesezeichen, Favoriten und deine Downloads;
+- Passwörter und Adressen, nur wenn du sie speichern lässt;
+- Cookies und Websitedaten der besuchten Websites, wie jeder Browser;
+- deine Einstellungen.
+
+Du kannst diese Daten jederzeit in den Einstellungen (Datenschutz, Daten löschen) oder durch Deinstallieren der App löschen. Inkognito-Tabs speichern keinen Verlauf, und ihre Daten werden gelöscht, wie in den Einstellungen (Inkognito) festgelegt.
+
+Sicherungen entstehen nur, wenn du eine startest. Eine Sicherung ist mit einem Passwort deiner Wahl verschlüsselt und wird dort gespeichert, wo du willst (zum Beispiel auf deinem Gerät oder in einem Cloud-Ordner deiner Wahl). Wir können sie weder lesen noch wiederherstellen.
+
+
+2. Verbindungen der App
+
+Wenn du eine Website öffnest, verbindet sich dein Gerät direkt mit dieser Website und mit den Diensten, die sie nutzt. Dafür gelten deren eigene Datenschutzerklärungen. OPUM Browser kann unterwegs viele Werbe- und Tracking-Dienste blockieren (Webfilter).
+
+Außer mit den Websites, die du öffnest, verbindet sich die App mit folgenden Diensten, und nur für die genannten Funktionen:
+- Deine gewählte Suchmaschine: für deine Suchen und, wenn Suchvorschläge eingeschaltet sind, für den Text, den du in die Adressleiste tippst.
+- Anbieter von Filterlisten (zum Beispiel EasyList, AdGuard und die GitHub- / jsDelivr-Server, auf denen Listen liegen): um die Listen des Webfilters herunterzuladen und zu aktualisieren. Abgerufen werden nur die Listendateien.
+- Google News oder die News-Feeds, die du hinzufügst: um News auf der Startseite zu zeigen, wenn du die News einschaltest.
+- Google Übersetzer: wenn du eine Seite oder einen Text übersetzt.
+- Google Lens oder Yandex Bilder: wenn du nach einem Bild suchst; dabei wird die Adresse des Bildes gesendet.
+- Helfer für Video-Downloads (snapsave.app, indown.io, twittervideodownloader.com): wenn du ein Video oder Bild aus einem sozialen Netzwerk wie Instagram oder X herunterlädst; dabei wird die Adresse des Beitrags gesendet, damit die Datei gefunden wird.
+- Lesezeichen-Sync, nur wenn du ihn einrichtest: Die Lesezeichen eines Arbeitsbereichs werden mit dem Server ausgetauscht, den du angibst (dein WebDAV-Ordner, S3-Bucket, Git-Repository oder Nextcloud), mit der Anmeldung, die du angibst, damit sie mit der floccus-Erweiterung deiner anderen Browser übereinstimmen. Mit einer Passphrase (WebDAV und S3) wird die Datei vorher auf deinem Gerät verschlüsselt.
+- Netzwerkprüfung, nur wenn du sie nutzt: Die Adressen, der Port und der DNS-Server, die du eingibst, werden abgefragt, verbunden oder angepingt.
+
+Website-Symbole für Lesezeichen, Favoriten und News werden bei der Website selbst abgefragt. Im Lesemodus werden Vorschaubilder eingebetteter YouTube-Videos von YouTube geladen.
+
+Diese Dienste erhalten die üblichen technischen Daten jeder Internetanfrage, etwa deine IP-Adresse und die angefragte Adresse. Wir erhalten davon nichts.
+
+
+3. Berechtigungen
+
+Die App fragt nur nach Berechtigungen, wenn eine Funktion sie braucht:
+- Standort, Kamera und Mikrofon: nur wenn eine Website danach fragt und du es erlaubst.
+- Kamera: außerdem, wenn du ein Foto für einen Favoriten oder ein Hintergrundbild aufnimmst.
+- Benachrichtigungen: für den Fortschritt von Downloads, die Mediensteuerung und die Erinnerung, solange Inkognito-Tabs offen sind.
+- Lokales Netzwerk: um Adressen in deinem Heimnetz zu öffnen (Router, NAS, eigener Server) und für den Lesezeichen-Sync mit einem Server dort. Android fragt seit Android 17 danach.
+- Apps installieren: um heruntergeladene App-Dateien (APK) zu öffnen, wenn du sie installieren willst.
+- Andere installierte Apps sehen: um Links in der zuständigen App zu öffnen (zum Beispiel einer Video- oder Karten-App) und installierte Schriften anzubieten.
+- Biometrie: zum Entsperren der App-Sperre, wenn du sie einschaltest. Deine Fingerabdruck- oder Gesichtsdaten verlassen das System nie; die App erfährt nur „entsperrt“ oder „nicht entsperrt“.
+- Speicher und Hintergrundbild: um Downloads und Bilder zu speichern und auf deinen Wunsch ein Bild als Hintergrund festzulegen.
+- Verknüpfungen auf dem Startbildschirm: um auf deinen Wunsch eine Website auf den Startbildschirm zu legen.
+
+
+4. E-Mail
+
+Wenn du uns schreibst (zum Beispiel über Einstellungen, Über die App, Feedback senden), erhalten wir deine E-Mail-Adresse und deine Nachricht. Wir nutzen sie nur, um dir zu antworten, und löschen sie, wenn sie nicht mehr gebraucht wird.
+
+
+5. Kinder
+
+OPUM Browser ist ein Webbrowser für alle. Wir sammeln wissentlich von niemandem Daten, auch nicht von Kindern.
+
+
+6. Änderungen
+
+Ändert sich diese Erklärung, kommt die neue Fassung mit der App, und das Datum oben wird angepasst.
+
+
+7. Deine Rechte und Kontakt
+
+Da wir keine personenbezogenen Daten sammeln, haben wir in der Regel nichts über dich gespeichert. Für Fragen zum Datenschutz schreib an app@opum.ch.

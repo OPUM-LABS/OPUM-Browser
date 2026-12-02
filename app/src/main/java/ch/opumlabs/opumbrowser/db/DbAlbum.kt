@@ -1,0 +1,165 @@
+package ch.opumlabs.opumbrowser.db
+
+import ch.opumlabs.opumbrowser.main.Background
+import ch.opumlabs.opumbrowser.main.AppLog
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabase.CursorFactory
+import android.database.sqlite.SQLiteOpenHelper
+import ch.opumlabs.opumbrowser.data.DataAlbum
+import ch.opumlabs.opumbrowser.main.MainUri
+import ch.opumlabs.opumbrowser.main.MainUri.UriItem
+
+import java.io.File
+import ch.opumlabs.opumbrowser.main.FileNames
+
+class DbAlbum(context: Context?, nameParam: String?, factory: CursorFactory?, version: Int) :
+    SQLiteOpenHelper(context, nameParam, factory, version) {
+
+    internal class ItemForTask(val context: Context?,
+                               val path: String?,
+                               val size: Long,
+                               val time: Long,
+                               val count: Int
+    ) : Runnable {
+        override fun run() {
+            val dbAlbum: DbAlbum? = Companion.cached
+            val path = this.path
+            if (path.isNullOrEmpty()) {
+                return
+            }
+            val context = this.context
+            val childItem = DataAlbum.instance(context).itemFor(path) ?: return
+            val sizeNow = size
+            childItem.count = sizeNow.toInt()
+            val time = this.time
+            childItem.index = time.toInt()
+            val count = this.count
+            childItem.page = count
+            val args = arrayOf<String?>(path)
+            val writableDatabase = get(context).writableDatabase
+            val exists = DbUtil.existsWhere(writableDatabase, "DbAlbum_table", null, "_path=?", args)
+            if (exists != 0) {
+                if (exists == 1) {
+                    val contentValues = ContentValues()
+                    contentValues.put("_count", childItem.count)
+                    contentValues.put("_index", childItem.index)
+                    contentValues.put("_page", childItem.page)
+                    DbUtil.updateWhere(
+                        writableDatabase,
+                        "DbAlbum_table",
+                        contentValues,
+                        "_path=?",
+                        args
+                    )
+                    return
+                }
+                MainUri.createIn(context, path, null)?.let { uriItem ->
+                    val contentValues = ContentValues()
+                    contentValues.put("_dir", uriItem.dirPath)
+                    contentValues.put("_dname", uriItem.dirName)
+                    contentValues.put("_path", path)
+                    contentValues.put("_name", uriItem.name)
+                    contentValues.put("_time", uriItem.time)
+                    contentValues.put("_size", uriItem.size)
+                    contentValues.put("_icon", FileNames.cacheFilePathFor(context, path))
+                    contentValues.put("_count", sizeNow)
+                    contentValues.put("_index", time)
+                    contentValues.put("_page", count)
+                    DbUtil.insert(writableDatabase, "DbAlbum_table", contentValues)
+                }
+            }
+        }
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE DbAlbum_table (_id INTEGER PRIMARY KEY, _dir TEXT, _dname TEXT, _path TEXT, _name TEXT, _time INTEGER, _size INTEGER, _icon TEXT, _count INTEGER, _index INTEGER, _page INTEGER, _rsv1 TEXT, _rsv2 TEXT, _rsv3 TEXT, _rsv4 INTEGER, _rsv5 INTEGER, _rsv6 INTEGER);")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        db.execSQL("DROP TABLE IF EXISTS DbAlbum_table")
+        db.execSQL("CREATE TABLE DbAlbum_table (_id INTEGER PRIMARY KEY, _dir TEXT, _dname TEXT, _path TEXT, _name TEXT, _time INTEGER, _size INTEGER, _icon TEXT, _count INTEGER, _index INTEGER, _page INTEGER, _rsv1 TEXT, _rsv2 TEXT, _rsv3 TEXT, _rsv4 INTEGER, _rsv5 INTEGER, _rsv6 INTEGER);")
+    }
+
+    companion object {
+        var cached: DbAlbum? = null
+
+        @JvmStatic
+        fun get(context: Context?): DbAlbum {
+            cached?.let { existing ->
+                return existing
+            }
+            synchronized(DbAlbum::class.java) {
+                cached?.let { return it }
+                val dbAlbum = DbAlbum(FileNames.appContextOf(context), "DbAlbum.db", null, 2)
+                cached = dbAlbum
+                return dbAlbum
+            }
+        }
+
+        @JvmStatic
+        fun addItem(context: Context?, uriItem: UriItem?) {
+            if (context == null || uriItem == null || uriItem.uriString.isNullOrEmpty()) {
+                return
+            }
+            val args = arrayOf<String?>(uriItem.uriString)
+            var cursor: Cursor? = null
+            try {
+                val writableDatabase = get(context).writableDatabase
+                cursor = DbUtil.query(writableDatabase, "DbAlbum_table", null, "_path=?", args, null)
+                if (cursor == null || !cursor.moveToFirst()) {
+                    if (uriItem.time == 0L) {
+                        uriItem.time = System.currentTimeMillis()
+                    }
+                    if (uriItem.size == 0L) {
+                        uriItem.size = FileNames.fileSizeOf(context, uriItem.uriString)
+                    }
+                    val contentValues = ContentValues()
+                    contentValues.put("_dir", uriItem.dirPath)
+                    contentValues.put("_dname", uriItem.dirName)
+                    contentValues.put("_path", uriItem.uriString)
+                    contentValues.put("_name", uriItem.name)
+                    contentValues.put("_time", uriItem.time)
+                    contentValues.put("_size", uriItem.size)
+                    contentValues.put("_icon", FileNames.cacheFilePathFor(context, uriItem.uriString))
+                    contentValues.put("_count", 0 as Int?)
+                    contentValues.put("_index", 0 as Int?)
+                    contentValues.put("_page", 0 as Int?)
+                    DbUtil.insert(writableDatabase, "DbAlbum_table", contentValues)
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("DbAlbum.addItem", e)
+            }
+            cursor?.close()
+        }
+
+        @JvmStatic
+        fun removePath(context: Context?, url: String?) {
+            if (context == null || url.isNullOrEmpty()) {
+                return
+            }
+            ch.opumlabs.opumbrowser.glide.ImageCache.removeUrl(url)
+            val cacheFilePath = FileNames.cacheFilePathFor(context, url)
+            if (!cacheFilePath.isNullOrEmpty()) {
+                File(cacheFilePath).delete()
+            }
+            DbUtil.deleteWhere(
+                get(context).writableDatabase,
+                "DbAlbum_table",
+                "_path=?",
+                arrayOf<String?>(url)
+            )
+        }
+
+        @JvmStatic
+        fun updateAsync(context: Context?, path: String?, size: Long, time: Long, count: Int) {
+            if (path.isNullOrEmpty()) {
+                return
+            }
+            val appContext: Context = FileNames.appContextOf(context) ?: return
+            Background.run(appContext, ItemForTask(appContext, path, size, time, count))
+        }
+    }
+}

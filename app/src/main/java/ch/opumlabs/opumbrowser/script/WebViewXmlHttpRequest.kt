@@ -1,0 +1,330 @@
+package ch.opumlabs.opumbrowser.script
+
+import ch.opumlabs.opumbrowser.main.Background
+import ch.opumlabs.opumbrowser.main.AppLog
+import android.content.Context
+import android.util.Base64
+import android.webkit.WebView
+import org.json.JSONObject
+import java.io.IOException
+import java.io.OutputStream
+import java.io.UnsupportedEncodingException
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
+import ch.opumlabs.opumbrowser.main.PageScripts
+
+class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: String?) {
+    var appContext: Context? = null
+    var targetWeb: WebView? = null
+    var requestUrl: String? = null
+    var requestMethod: String? = null
+    var contextJson: JSONObject? = null
+    var headersJson: JSONObject? = null
+    var uploadJson: JSONObject? = null
+    var bodyData: String? = null
+    var onLoadFn: String? = null
+    var onErrorFn: String? = null
+    var onProgressFn: String? = null
+    var onStateFn: String? = null
+    var mimeTypeOverride: String? = null
+    var authUser: String? = null
+    var authPassword: String? = null
+    var onTimeoutFn: String? = null
+    var timeoutMs: Int = 0
+    var synchronous: Boolean = false
+
+    private fun sendNowNow() {
+        sendNow()
+    }
+
+    init {
+        if (!detailsJson.isNullOrEmpty()) {
+            this.appContext = context
+            this.targetWeb = webView
+            try {
+                val details = JSONObject(detailsJson)
+                val string = details.getString("url")
+                this.requestUrl = string
+                if (!string.isNullOrEmpty()) {
+                    val requestMethod = details.getString("method")
+                    this.requestMethod = requestMethod
+                    if (!requestMethod.isNullOrEmpty()) {
+                        this.contextJson = details.optJSONObject("context")
+                        this.headersJson = details.optJSONObject("headers")
+                        this.uploadJson = details.optJSONObject("upload")
+                        this.bodyData = details.optString("data")
+                        this.onLoadFn = details.optString("onload")
+                        this.onErrorFn = details.optString("onerror")
+                        this.onProgressFn = details.optString("onprogress")
+                        this.onStateFn = details.optString("onreadystatechange")
+                        this.mimeTypeOverride = details.optString("overrideMimeType")
+                        this.authUser = details.optString("user")
+                        this.authPassword = details.optString("password")
+                        this.onTimeoutFn = details.optString("ontimeout")
+                        this.timeoutMs = details.optInt("timeout")
+                        this.synchronous = details.optBoolean("synchronous")
+                    }
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("WebViewXmlHttpRequest.sendNowNow", e)
+            }
+        }
+    }
+
+    fun send(): WebViewXmlHttpResponse {
+        if (synchronous) {
+            return sendNow()
+        }
+        val webViewXmlHttpResponse = WebViewXmlHttpResponse(contextJson)
+        val context = appContext ?: return webViewXmlHttpResponse
+        Background.run(context, Runnable { sendNowNow() })
+        return webViewXmlHttpResponse
+    }
+
+    /**
+     * Performs the GM_xmlhttpRequest synchronously, reporting readyState 1-4 through onreadystatechange, download
+     * progress through onprogress, then onload; failures go to onerror / ontimeout (upload.onerror when sending
+     * the body fails). Only status 200 bodies are read.
+     */
+    fun sendNow(): WebViewXmlHttpResponse {
+        val mimeOverride = mimeTypeOverride
+        val onState = onStateFn
+        val resp = WebViewXmlHttpResponse(contextJson)
+        if (requestUrl.isNullOrEmpty() || requestMethod.isNullOrEmpty()) {
+            return resp
+        }
+        var url: URL?
+        try {
+            url = URL(requestUrl)
+        } catch (_: Exception) {
+            url = null
+        }
+        val onError = onErrorFn
+        if (url == null) {
+            callBack(resp, onError)
+            return resp
+        }
+        var conn: HttpURLConnection? = null
+        var out: OutputStream? = null
+        var reader: UnicodeReader? = null
+        var uploading = false
+        try {
+            conn = url.openConnection() as HttpURLConnection
+            resp.readyState = 1
+            callBack(resp, onState)
+            val body = bodyBytes()
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Length", body.size.toString())
+            }
+            conn.requestMethod = requestMethod
+            if (headersJson != null) {
+                applyHeaders(conn)
+            }
+            if (!authUser.isNullOrEmpty() && !authPassword.isNullOrEmpty()) {
+                applyAuth(conn)
+            }
+            if (!mimeOverride.isNullOrEmpty()) {
+                conn.setRequestProperty("Content-Type", mimeOverride)
+            }
+            if (timeoutMs > 0) {
+                conn.connectTimeout = timeoutMs
+                conn.readTimeout = timeoutMs
+            }
+            conn.connect()
+            if (body != null) {
+                uploading = true
+                out = conn.outputStream
+                out.write(body)
+                out.flush()
+                out.close()
+                callUploadLoad(resp)
+                uploading = false
+            }
+            val status = conn.responseCode
+            resp.status = status
+            resp.statusText = conn.responseMessage
+            resp.finalUrl = conn.getURL().toString()
+            resp.readyState = 2
+            callBack(resp, onState)
+            if (status != 200) {
+                conn.disconnect()
+                callBack(resp, onError)
+                return resp
+            }
+            Companion.headerText(conn)?.let { headers ->
+                resp.responseHeaders = headers
+            }
+            val length = conn.contentLength
+            if (length > 0) {
+                resp.lengthComputable = true
+                resp.total = length.toLong()
+            }
+            resp.readyState = 3
+            callBack(resp, onState)
+            reader = UnicodeReader(conn.inputStream, conn.contentEncoding)
+            val chars = CharArray(4096)
+            var sb: StringBuilder? = null
+            var loaded = 0
+            while (true) {
+                val read = reader.reader.read(chars, 0, 4096)
+                if (read <= 0) break
+                if (loaded > 0 && length > 0) {
+                    resp.loaded = loaded.toLong()
+                    callBack(resp, onProgressFn)
+                }
+                if (sb == null) {
+                    sb = StringBuilder()
+                }
+                sb.append(chars, 0, read)
+                loaded += read
+            }
+            reader.close()
+            reader = null
+            conn.disconnect()
+            if (sb != null) {
+                resp.responseText = sb.toString()
+            }
+            resp.readyState = 4
+            callBack(resp, onState)
+            callBack(resp, onLoadFn)
+            conn = null
+        } catch (_: SocketTimeoutException) {
+            callBack(resp, onTimeoutFn)
+        } catch (_: UnsupportedEncodingException) {
+            callBack(resp, onError)
+        } catch (_: IOException) {
+            if (!uploading) {
+                callBack(resp, onError)
+            } else {
+                val upload = uploadJson
+                if (upload != null && upload.length() != 0) {
+                    callBack(resp, upload.optString("onerror"))
+                }
+            }
+        } catch (_: Exception) {
+            callBack(resp, onError)
+        }
+        if (out != null) {
+            try {
+                out.close()
+            } catch (_: Exception) {
+            }
+        }
+        if (reader != null) {
+            try {
+                reader.close()
+            } catch (_: Exception) {
+            }
+        }
+        if (conn != null) {
+            try {
+                conn.disconnect()
+            } catch (_: Exception) {
+            }
+        }
+        return resp
+    }
+
+    fun callBack(webViewXmlHttpResponse: WebViewXmlHttpResponse, onError: String?) {
+        val webView: WebView? = targetWeb
+        if (onError.isNullOrEmpty() || webView == null) {
+            return
+        }
+        PageScripts.evalJs(
+            webView,
+            "(function(){unsafeWindow.$onError(JSON.parse(${webViewXmlHttpResponse.toJson()}));})();",
+            true
+        )
+    }
+
+    fun callUploadLoad(webViewXmlHttpResponse: WebViewXmlHttpResponse) {
+        val upload = uploadJson
+        if (upload == null || upload.length() == 0) {
+            return
+        }
+        callBack(webViewXmlHttpResponse, upload.optString("onload"))
+    }
+
+    fun bodyBytes(): ByteArray? {
+        val bodyData = this.bodyData
+        if (bodyData.isNullOrEmpty()) {
+            return null
+        }
+        try {
+            return bodyData.toByteArray(charset("UTF-8"))
+        } catch (_: Exception) {
+            return null
+        }
+    }
+
+    fun applyAuth(httpURLConnection: HttpURLConnection) {
+        try {
+            val credentials = Base64.encodeToString(
+                (authUser + ":" + authPassword).toByteArray(
+                    charset("UTF-8")
+                ), 0
+            )
+            val sb = StringBuilder("Basic ")
+            sb.append(credentials)
+            httpURLConnection.setRequestProperty("Authorization", sb.toString())
+        } catch (e: Exception) {
+            AppLog.skipped("WebViewXmlHttpRequest.applyAuth", e)
+        }
+    }
+
+    fun applyHeaders(httpURLConnection: HttpURLConnection) {
+        val headers = headersJson ?: return
+        try {
+            val itKeys = headers.keys()
+            while (itKeys.hasNext()) {
+                val next = itKeys.next()
+                val valueText = headers.getString(next)
+                if (!next.isNullOrEmpty() && !valueText.isNullOrEmpty()) {
+                    httpURLConnection.setRequestProperty(next, valueText)
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("WebViewXmlHttpRequest.applyHeaders", e)
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        fun headerText(httpURLConnection: HttpURLConnection): String? {
+            try {
+                val setEntrySet = httpURLConnection.headerFields.entries
+                var sb: StringBuilder? = null
+                for (entry in setEntrySet) {
+                    val key = entry.key
+                    val value: MutableList<String?>? = entry.value
+                    if (!key.isNullOrEmpty() && !value.isNullOrEmpty()) {
+                        if (sb == null) {
+                            sb = StringBuilder()
+                        }
+                        sb.append(key.lowercase())
+                        sb.append(": ")
+                        val size = value.size
+                        if (size == 1) {
+                            sb.append(value[0])
+                        } else {
+                            for (index in 0..<size) {
+                                sb.append(value[index])
+                                if (index != size - 1) {
+                                    sb.append("; ")
+                                }
+                            }
+                        }
+                    }
+                }
+                if (sb != null) {
+                    return sb.toString()
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("WebViewXmlHttpRequest.headerText", e)
+            }
+            return null
+        }
+    }
+}

@@ -1,0 +1,385 @@
+# OPUM Browser – Questions & answers
+
+**English** · [Deutsch](FAQ.de.md)
+
+In the app, this page is under **Settings › About › Help & FAQ**.
+
+Can't find a setting? Tap the magnifier on the **Settings** page and type a word: every setting can be found there.
+This page answers the questions that need more than one setting to explain.
+
+- [Getting started](#getting-started)
+- [Privacy and workspaces](#privacy-and-workspaces)
+- [Passwords and addresses](#passwords-and-addresses)
+- [Backup, new phone and sync](#backup-new-phone-and-sync)
+- [When something doesn't work](#when-something-doesnt-work)
+- [Reading and tools](#reading-and-tools)
+- [Tabs](#tabs)
+- [Privacy and permissions](#privacy-and-permissions)
+
+---
+
+## Getting started
+
+### How do I make OPUM my default browser, and what changes?
+
+**Settings › General › Set as default browser** opens Android's choice of browser. Pick OPUM Browser.
+After that, links you tap in other apps (mail, chat, notes) open in OPUM. Nothing else changes, and you can switch back
+the same way at any time.
+
+### Where is setting X?
+
+Tap the magnifier at the top of the **Settings** page and type part of its name, such as "dark", "cookie" or "swipe".
+The results show the page each setting is on; tap one to go there.
+
+### How do I move the bars and buttons, or use only one bar?
+
+**Settings › Toolbars & controls › Layout** shows a small phone with your bars:
+
+- Hold a button to drag it to another place, onto the other bar, or down onto the list to remove it.
+- Drag a button up from the list below to add it. Drop a button onto another one to make a group (up to 5 buttons
+  behind one).
+- Hold the tab under the top bar and drag it to move the whole bar to the bottom of the screen.
+- Tap a button to choose what it does when you hold it or swipe up on it. Tap a bar to change its height and
+  transparency.
+- **Single bar** puts everything into one bar at the bottom.
+- With both bars at the bottom, **Bars side by side in landscape** puts them next to each other in one row when the
+  screen is wider than tall (tablets, a phone on its side).
+
+Save with the tick at the top right.
+
+### What gestures are there, and how do I change them?
+
+**Settings › Toolbars & controls › Gesture**:
+
+- **Edge swipes**: swipe in from the left or right edge to go back or forward, or to switch tabs. Tap a zone to change
+  what it does.
+- **Pull to refresh**: pull the top of the page down to reload it.
+- **Diagonal swipes**: swipe up or down, then sideways, without lifting your finger.
+- **Two-finger gestures**: swipe with two fingers side by side. Each direction can move or close the tab, run an action
+  or do nothing.
+
+Press and hold a button in a bar for more options. In the Layout editor each bottom-bar button can also have its own
+hold and swipe-up action.
+
+---
+
+## Privacy and workspaces
+
+### What is the difference between a workspace and incognito?
+
+A **workspace** is a separate, permanent browser inside OPUM, for example "Work" and "Home". Each workspace has its own
+tabs, history, bookmarks, favourites, saved passwords and addresses, cookies and site data. Settings are shared. A
+workspace stays until you delete it, and you can lock it.
+
+**Incognito** is temporary. Its tabs, history, logins (cookies) and download entries are deleted when you leave it;
+downloaded files stay. While you are in incognito, the bookmarks, favourites and saved passwords are those of the
+workspace you came from.
+
+Use a workspace to keep things apart for good, and incognito for a quick visit that leaves no trace.
+
+**Settings › Workspaces** lists them and adds new ones. To switch, use **Workspaces** in the menu; the browser starts
+again in the chosen workspace. "Main" is the normal browser and is always there.
+
+### What does incognito keep?
+
+Nothing of what you visit: no history, cookies, logins or download entries survive leaving incognito. Downloaded files
+stay where you saved them. In **Settings › Incognito** you can also:
+
+- show a notification while incognito tabs are open;
+- delete incognito tabs when the app closes;
+- use the private keyboard (it doesn't save what you type) and block screenshots, under **Security & passwords**;
+- set cookies, Do Not Track and Global Privacy Control for incognito.
+
+### Can I lock the app or parts of it? What if I forget the PIN?
+
+**Settings › Security & passwords › App lock** locks with a PIN, a pattern, or your fingerprint or face. Under **Lock
+applies to** choose the whole app or only locked workspaces. You can also lock the saved-password list and the list of
+blocked links, either with the app lock or with a lock of their own.
+
+A fingerprint lock also opens with the phone's own screen lock (its PIN, pattern or password), for example when no
+fingerprint is set up any more.
+
+If you forget a PIN or pattern, tap **Reset password** on the lock screen. This deletes the data you chose under **Deleted when the
+lock is reset**. With "Locked workspaces only", just the data of the locked workspaces is deleted (tabs, history,
+bookmarks, passwords and more) and their lock is removed. There is no other way to recover it: OPUM has no account and
+cannot reset it for you.
+
+### What does the Web Filter block, and how do I allow a site that breaks?
+
+**Settings › Web Filter** blocks:
+
+- **Ads and cookie banners**, with filter lists you choose (EasyList, AdGuard and more);
+- **Pop-ups and overlays**, and with **Block area** any object you long-press on a page;
+- **Blocked links and images**: addresses you block yourself.
+
+When the filter blocks a whole site, a page says so, with one tap to go back or to allow it.
+
+If a site doesn't work right, open **This site** in the menu (or tap the lock in the address bar), then **Site
+settings**, and turn off **Block ads** or **Block pop-ups** for that site only. All exceptions are listed under **Sites
+where ads are allowed** and **Sites where pop-ups are allowed**, and per site in **Settings › Privacy › Site settings**.
+
+---
+
+## Passwords and addresses
+
+### How are my passwords and addresses protected if I never set a password?
+
+They are encrypted on the phone (AES-256-GCM) with a key that Android keeps in its secure key store (the Android
+Keystore). The key never leaves this phone and cannot be copied out of it, not even by OPUM. Someone who copies OPUM's
+files to another device sees only unreadable data.
+
+What this doesn't protect against: anyone who can unlock your phone and open OPUM. Turn on the **App lock**, or a lock
+for the password list, if other people use your phone.
+
+Because the key is bound to this phone, the only way to take passwords and addresses to a new phone is a backup (see
+[How do I move everything to a new phone?](#how-do-i-move-everything-to-a-new-phone)). The backup is encrypted with
+your backup password.
+
+### Should I use OPUM's password manager or another app (Bitwarden, 1Password, …)?
+
+**Settings › Security & passwords › Password › Password manager**:
+
+- **OPUM** (default): OPUM offers to save logins, shows a fill bar on login pages and fills only when you tap.
+  Passwords stay on this phone and in your backups.
+- **Another app**: Bitwarden, 1Password or another password app saves and fills logins through Android's autofill.
+  OPUM's own manager is then off: no save prompts, no fill bar, no password button. Logins already saved in OPUM stay in
+  the list, so you can export them (CSV) for the other app or delete them. **Choose the autofill app** opens Android's
+  setting for it.
+
+With another app, that app also fills addresses.
+
+### Why does OPUM offer to save a login or an address, and how do I stop it?
+
+When you send a login form or an address form, OPUM asks whether to save what you typed. Nothing is saved without your
+tap, and nothing is filled until you tap a saved entry.
+
+- Logins: **Settings › Security & passwords › Password**. Turn off saving, turn off the **Fill bar on login pages**, or
+  see the **Sites never saved** where you chose "Never".
+- Addresses: **Settings › Security & passwords › Addresses › Save and fill addresses**. The same page lists your saved
+  addresses, where you can change and delete them.
+
+---
+
+## Backup, new phone and sync
+
+### How do I move everything to a new phone?
+
+1. On the old phone: **Settings › Backup & restore › Create a backup**. Keep all boxes ticked, choose a password and
+   save the file somewhere you can reach from the new phone (a cloud folder, a USB stick, your computer).
+2. On the new phone: install OPUM Browser, then **Settings › Backup & restore › Restore a backup**. Pick the file and
+   enter the password. The browser restarts.
+
+You will have to sign in to websites again: cookies and site data are not part of a backup.
+
+With a lock on fingerprint or face: OPUM doesn't store your fingerprint, it asks Android, which accepts any fingerprint
+or face set up on the phone. So the new phone's fingerprint unlocks OPUM. Set it up in Android before restoring (the
+Backup & restore page offers **Set up fingerprint** when none is there). Until then, the phone's screen lock (its PIN,
+pattern or password) opens OPUM instead. On a phone with neither, the restore turns the fingerprint lock off and says
+so.
+
+### What is in a backup? Can I restore only part of it? What if I forget the password?
+
+A backup can hold settings, favourites, bookmarks, history, tabs, passwords and addresses, for every workspace. Untick
+what you don't want. Cookies, site data and downloaded files are never included.
+
+When you restore, untick what you want to keep as it is: only the ticked parts are replaced.
+
+The backup is encrypted with the password you choose. **It cannot be recovered**: without the password the file can't
+be opened, by you or by anyone else. Store it in your password manager.
+
+### Which bookmark sync should I choose?
+
+Bookmark sync keeps OPUM's bookmarks the same as Chrome, Firefox, Edge or Brave on your computer, through the free
+[floccus](https://floccus.org) extension and a server of your own. There is no OPUM server in between.
+
+Choose by what you already have:
+
+| You have | Choose |
+|---|---|
+| Nextcloud with the Bookmarks app | **Nextcloud Bookmarks** |
+| Nextcloud (files only), a NAS or any WebDAV folder | **WebDAV** |
+| An S3 bucket (Amazon S3, Backblaze B2, Cloudflare R2, Wasabi, MinIO, …) | **S3** |
+| A Git host (GitHub, GitLab, Gitea) | **Git**, with a repository of its own |
+
+Set up a floccus profile of the same kind in your desktop browser, with the same server, file and passphrase. With
+WebDAV and S3, a **Passphrase** encrypts the file on the phone before it is sent.
+
+**Settings › Backup & restore › Bookmark sync** is set up separately for each workspace. Deletions are synced too.
+For the first sync, **Use the server's bookmarks** or **Use this phone's bookmarks** decides which side wins once.
+
+### My sync server has its own certificate. What does "Trust this certificate" do, and is it safe?
+
+A NAS or home server often uses a certificate it made itself, which Android doesn't know, so the connection is refused.
+**Trust this certificate** shows the certificate's SHA-256 fingerprint. If it matches the fingerprint shown on your
+server, confirm it. From then on OPUM accepts exactly this certificate for this server, and nothing else.
+
+It's safe as long as you compare the fingerprint. If it doesn't match, someone may be between you and the server: don't
+confirm.
+
+For a server in your home network, OPUM may also need the **Local network** permission (same page).
+
+---
+
+## When something doesn't work
+
+### A page doesn't load. How do I find out why?
+
+OPUM's error page says what went wrong, as far as the phone can tell:
+
+- no network at all;
+- a Wi-Fi that needs a sign-in first (hotel, train);
+- a network without internet access;
+- the site's name couldn't be found (DNS), with a hint if Private DNS is on;
+- the site doesn't answer;
+- a local address that can't be reached (see the next question).
+
+It also shows which network is in use (Wi-Fi, mobile data, VPN), with buttons for the next step, such as **Wi-Fi
+settings**.
+
+For more, open **Network check**, from the error page or from **Settings › Privacy › Site settings › Network check**:
+
+- the phone's networks, their addresses, gateway and DNS servers;
+- DNS lookup, optionally against a DNS server you enter;
+- port check, ping and traceroute.
+
+You can copy the results to send them along with a bug report.
+
+### A local address (router, NAS, 192.168.x.x) doesn't open, even though Wi-Fi is on.
+
+The error page tells you which of these it is:
+
+- **Permission missing**: since Android 17, apps need the "Local network" permission to reach devices at home. Tap
+  **Allow local network** on the error page, or turn it on in **Settings › Privacy › Site settings › Local network**.
+- **The phone is using mobile data**: Wi-Fi is connected but Android doesn't use it, usually because it thinks this
+  Wi-Fi has no internet. In Android's Wi-Fi settings, allow this Wi-Fi without internet, or turn mobile data off for a
+  moment.
+- **A VPN is on**: many VPNs don't let traffic into the local network. Allow it in the VPN app or turn the VPN off.
+- **Not connected to that Wi-Fi**: connect to the Wi-Fi of that network.
+- **The device doesn't answer**: check that it is on and that the address and port are right. **Network check** can
+  ping it and test the port.
+
+### What does the red warning in the address bar mean, and when is "Continue anyway" OK?
+
+The red triangle instead of the lock means the site's certificate isn't valid: it is expired, made for another name, or
+not issued by a trusted authority. Tap it to see **Certificate not valid** with the reason and the certificate itself.
+
+**Continue anyway** is reasonable for your own devices that use a self-made certificate (router, NAS, home server), when
+you recognise the certificate. Never continue on a bank, a shop or any site where you sign in: someone may be reading
+along. After you continue, the warning stays in the address bar for that site.
+
+To never get the choice, turn on **Block sites with certificate errors** in **Settings › Privacy › Cookies, JavaScript
+and HTTPS**.
+
+### A site looks broken or won't let me sign in. What can I try?
+
+One at a time, reloading after each:
+
+1. Open **This site** in the menu, then **Site settings**, and turn off **Block ads** and **Block pop-ups** for this
+   site.
+2. Try **Desktop** in the menu, for sites that send phones a limited version.
+3. Some sign-ins need **Third party cookies** (**Settings › Privacy › Cookies, JavaScript and HTTPS**).
+4. **This site › Clear site data** removes what the site stored on the phone (you will be signed out of it).
+5. If you use user scripts, turn them off for a test (**Settings › Web pages › User scripts and developer**).
+
+If it still doesn't work, please [report it](#how-do-i-report-a-bug).
+
+### Videos stop in the background or don't go full screen.
+
+**Settings › Media**:
+
+- **Background playback** keeps the sound going when you leave the app or turn off the screen.
+- **Buttons on a video** adds buttons for full screen, picture-in-picture (PIP), download and playback speed to videos
+  on a page.
+- **YouTube autoplay** and **Unmute YouTube** are there too.
+
+### How do I report a bug?
+
+**Settings › About › Send feedback** opens an e-mail to app@opum.ch with the app and Android version already filled in
+(and the page address, if you came from a page). You can also open an issue on
+[GitHub](https://github.com/OPUM-LABS/OPUM-Browser/issues).
+
+Helpful to include:
+
+- what you did, what you expected and what happened instead;
+- the address of the page;
+- a screenshot;
+- for network problems, the copied results of **Network check**.
+
+---
+
+## Reading and tools
+
+### How do reader mode, translate and read aloud work, and is anything sent anywhere?
+
+- **Reader mode** (menu) shows the text of the page without clutter. It works on the phone; nothing is sent.
+- **Translate** (menu, or the translate button on foreign pages) uses Google Translate, so the text of the page is sent
+  to Google. Set it up in **Settings › Translate & read aloud › Translator**, including automatic translation and sites
+  that are never translated.
+- **Read aloud** (menu) uses Android's speech engine. Whether that works offline depends on the engine you use; choose
+  it in **Settings › Translate & read aloud › Text to Speech**.
+
+### How do I take a screenshot of a whole page?
+
+Tap **Screenshot** in the menu. A small preview appears with Share, Edit and **Long screenshot**, which captures the
+whole page from top to bottom.
+
+### Where do downloads go, and can I change it?
+
+By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand
+downloads to another app, get a notification when a download finishes, and set how many run at the same time.
+
+---
+
+## Tabs
+
+### How do tab groups and the tab overview layouts work?
+
+- **Layouts**: the button at the top of the tab overview switches between **Thumbnail**, **List**, **Simple**,
+  **Stack** and **Carousel** mode.
+- **Groups**: in the thumbnail or list layout, hold a tab and drop it onto another one to group them, or tap **New
+  group**. A group shows its tabs on its own page. **Automatic grouping** (**Settings › Tabs › Opening tabs**) puts tabs
+  that a site opens in a group with it.
+- **Tidying up**: tabs you haven't opened for a while can move to **Archived tabs** by themselves (**Settings › Tabs ›
+  Closing tabs**). The tab overview also offers to close duplicate tabs. A closed tab can be brought back with Undo.
+
+### How do I bring my bookmarks and passwords over from another browser?
+
+**Settings › Backup & restore**:
+
+- **Import bookmarks**: an HTML bookmark file from Chrome, Firefox, Edge or Brave.
+- **Import passwords**: a CSV file from Chrome or Firefox.
+
+**Export bookmarks** and **Export passwords** work the other way. An exported password file is not encrypted: delete
+it once you have imported it. To keep bookmarks the same in both browsers all the time, use
+[bookmark sync](#which-bookmark-sync-should-i-choose).
+
+---
+
+## Privacy and permissions
+
+### Does OPUM collect data about me? What leaves the phone?
+
+No. There is no account, no analytics, no ads and no crash reporting, and OPUM Labs receives nothing from the app.
+
+Apart from the sites you open, the app only connects when you use a feature that needs it:
+
+- your search engine, for searches and suggestions;
+- the providers of the Web Filter's lists, to download them;
+- Google News or your own feeds, if you turn the news on;
+- Google Translate, when you translate;
+- Google Lens or Yandex, when you search for an image;
+- your own sync server, if you set up bookmark sync.
+
+The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
+Policy**).
+
+### Why does OPUM ask for permissions?
+
+Only when a feature needs them:
+
+- **Location, camera, microphone**: when a website asks and you allow it.
+- **Notifications**: for downloads, media controls and the incognito reminder.
+- **Local network**: to open addresses in your home network.
+- **Biometrics**: to unlock the app lock. OPUM only learns "unlocked" or not.
+- **Install apps**: to open an APK you downloaded.
+- **Seeing other apps**: to open links in the app that handles them.

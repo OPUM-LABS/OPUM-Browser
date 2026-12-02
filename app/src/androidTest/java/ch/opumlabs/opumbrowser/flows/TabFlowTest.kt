@@ -1,0 +1,63 @@
+package ch.opumlabs.opumbrowser.flows
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
+import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.flows.Browser.find
+import ch.opumlabs.opumbrowser.flows.Browser.has
+import ch.opumlabs.opumbrowser.flows.Browser.str
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Tabs end to end: new tab from the menu, close a card and undo, a card opens its tab. The tab count is read from the
+ * tab button's label ("Tab list, N"); the overview header shows the workspace name instead.
+ */
+@RunWith(AndroidJUnit4::class)
+@LargeTest
+class TabFlowTest {
+    @Test
+    fun newTabAddsOne() {
+        Browser.start()
+        assertEquals("one tab on a fresh install", 1, Browser.tabCount())
+        Browser.menu(str(R.string.new_url))
+        assertTrue("two tabs after New tab", Browser.hasTabCount(2))
+    }
+
+    @Test
+    fun closeTabAndUndo() {
+        Browser.start()
+        Browser.menu(str(R.string.new_url))
+        assertTrue(Browser.hasTabCount(2))
+        Browser.overview()
+
+        find(By.desc(str(R.string.close))).click()
+        find(By.text(str(R.string.undelete))).click()
+        Browser.device.pressBack()
+        assertTrue("undo brings it back", Browser.hasTabCount(2))
+
+        Browser.overview()
+        find(By.desc(str(R.string.close))).click()
+        assertTrue("undo offered", has(By.text(str(R.string.undelete))))
+        Browser.device.pressBack()
+        assertTrue("closed without undo", Browser.hasTabCount(1))
+    }
+
+    @Test
+    fun cardOpensTabAndClosesOverview() {
+        Browser.start()
+        Browser.menu(str(R.string.new_url))
+        Browser.overview()
+        // the cards: the big clickable nodes (each card is one node with its title; its close button is its own node)
+        val minHeight = Browser.device.displayHeight / 8
+        val cards = Browser.device.findObjects(By.clickable(true)).filter { it.visibleBounds.height() > minHeight }
+        assertTrue("cards found: ${cards.size}", cards.isNotEmpty())
+        cards[0].click()
+        assertTrue("overview closed", Browser.device.wait(Until.gone(By.text(str(R.string.new_group))), 5_000) == true)
+        assertTrue("browser toolbar back", has(Browser.tabButton))
+    }
+}

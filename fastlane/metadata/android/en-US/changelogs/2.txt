@@ -1,0 +1,1 @@
+Colour code now built from source (for F-Droid). No changes in the app.

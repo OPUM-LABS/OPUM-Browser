@@ -1,0 +1,336 @@
+package ch.opumlabs.opumbrowser.dialog
+
+import android.app.Activity
+import ch.opumlabs.opumbrowser.main.RequestCode
+import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.Bitmap
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.ImageView.ScaleType
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import ch.opumlabs.opumbrowser.R as AppR
+import ch.opumlabs.opumbrowser.main.MainApp
+import ch.opumlabs.opumbrowser.main.MainItem
+import ch.opumlabs.opumbrowser.main.MainItem.ViewItem
+import ch.opumlabs.opumbrowser.main.AppIntents.requestCamera
+import ch.opumlabs.opumbrowser.main.AppIntents.requestStoragePermission
+import ch.opumlabs.opumbrowser.main.MainUtil.showToast
+import ch.opumlabs.opumbrowser.main.ViewItemListener
+import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
+import ch.opumlabs.opumbrowser.view.MyRoundImage
+import ch.opumlabs.opumbrowser.web.WebShortcut
+
+import java.io.File
+import ch.opumlabs.opumbrowser.main.StreamUtil
+import ch.opumlabs.opumbrowser.main.UrlUtil
+import ch.opumlabs.opumbrowser.main.ScreenUtil
+import ch.opumlabs.opumbrowser.main.AppIntents
+import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.main.FileNames
+
+/**
+ * Home-screen shortcut for the current page (URL [pageUrl], name [shortName]): the icon (page
+ * favicon, cached site icon or a letter; tap for Default image / Image / Camera, picked images go through the crop
+ * screen, [onPickResult]) with the old "new" dot, the Name field and Apply. The icon is still drawn by an off-screen
+ * [MyRoundImage] ([iconImage]) so the launcher gets the same picture; the pin request (`ShortcutManager`, or the old install
+ * broadcast) is the old code. [EditShortListener] gives the page icon and hears a pinned shortcut. Compose now (on
+ * [ComposeBottomDialog]); same constructor, shows itself.
+ */
+class DialogEditShort(
+    mainActivity: android.app.Activity?,
+    pageUrl: String?,
+    shortName: String?,
+    editShortListener: EditShortListener?,
+) : ComposeBottomDialog(mainActivity) {
+    var hostActivity: android.app.Activity? = mainActivity
+    var appContext: Context? = context
+    var shortListener: EditShortListener? = editShortListener
+    var pageUrl: String? = pageUrl
+    /** Off-screen icon view: draws the favicon / picked image / letter; [preview] and the shortcut icon come from it. */
+    var iconImage: MyRoundImage? = null
+    var applying: Boolean = false
+    /** True while showing the default icon (a late page favicon may replace it, [setIcon]). */
+    var iconLoading: Boolean = false
+    var cameraUri: Uri? = null
+    var picturePath: String? = null
+    /** True while the icon is the letter of the name (follows the name field). */
+    var iconReady: Boolean = false
+
+    val mainHandler = Handler(Looper.getMainLooper())
+
+    private var preview by mutableStateOf<Bitmap?>(null)
+    private var name by mutableStateOf(shortName ?: "")
+    private var menu by mutableStateOf(false)
+    private var dot by mutableStateOf(ZoneSettings.notiShort.value)
+
+    /** Background work. */
+
+    interface EditShortListener {
+        fun onCreated()
+        val icon: Bitmap?
+    }
+
+    init {
+        val size = MainApp.dp40
+        val image = MyRoundImage(context)
+        image.setScaleType(ScaleType.CENTER_CROP)
+        image.setCircleRadius(size / 2.0f)
+        image.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY))
+        image.layout(0, 0, size, size)
+        iconImage = image
+        loadIcon(null, true)
+        setSheet {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box {
+                    Box(Modifier.size(48.dp).clip(CircleShape).clickable { openMenu() }) {
+                        val bmp = preview
+                        if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.size(48.dp))
+                    }
+                    if (dot) {
+                        Box(
+                            Modifier.align(Alignment.TopStart).size(10.dp).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.error),
+                        )
+                    }
+                    ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(AppR.string.default_image)) }, onClick = { menu = false; pick(0) })
+                        DropdownMenuItem(text = { Text(stringResource(AppR.string.image)) }, onClick = { menu = false; pick(1) })
+                        DropdownMenuItem(text = { Text(stringResource(AppR.string.camera)) }, onClick = { menu = false; pick(2) })
+                    }
+                }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        if (iconReady && it.isNotEmpty()) {
+                            iconImage?.showBoxLetter(AppR.mipmap.ic_launcher, it)
+                            refresh()
+                        }
+                    },
+                    placeholder = { Text(stringResource(AppR.string.name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { apply() }),
+                    modifier = Modifier.weight(1f).padding(start = 16.dp),
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { apply() }) { Text(stringResource(AppR.string.apply)) }
+            }
+        }
+        show()
+    }
+
+    private fun refresh() {
+        preview = ScreenUtil.viewSnapshot(iconImage, 1.0f)
+    }
+
+    private fun openMenu() {
+        if (hostActivity == null) return
+        if (ZoneSettings.notiShort.value) {
+            ZoneSettings.edit(appContext) { set(ZoneSettings.notiShort, false) }
+            dot = false
+        }
+        cameraUri = null
+        picturePath = null
+        menu = true
+    }
+
+    private fun pick(index: Int) {
+        when (index) {
+            1 -> requestStoragePermission(hostActivity, RequestCode.CAMERA_OR_FILE)
+            2 -> if (!requestCamera(hostActivity, 30)) cameraUri = StreamUtil.newMediaUri(RequestCode.CAMERA_OR_FILE, hostActivity, false)
+            else -> loadIcon(null, true)
+        }
+    }
+
+    private fun apply() {
+        if (applying) return
+        applying = true
+        mainHandler.post {
+            save()
+            applying = false
+        }
+    }
+
+    /** A late page favicon replaces the default icon. */
+    fun setIcon(bitmap: Bitmap?) {
+        val image = iconImage ?: return
+        if (!iconLoading || !ImageUtil.isBitmapOk(bitmap)) return
+        iconReady = false
+        image.setImageBitmap(bitmap)
+        refresh()
+    }
+
+    /** Pins the shortcut to the page [input] named [label] with the current icon. */
+    fun createShortcut(input: String?, label: String, bitmap: Bitmap?) {
+        val ctx = appContext ?: return
+        val intent = Intent(ctx, WebShortcut::class.java)
+        intent.data = Uri.parse(input)
+        intent.action = Intent.ACTION_VIEW
+        val shortcutManager = ctx.getSystemService(ShortcutManager::class.java)
+        if (shortcutManager == null || !shortcutManager.isRequestPinShortcutSupported()) {
+            mainHandler.post { showToast(appContext, AppR.string.not_supported) }
+            return
+        }
+        val icon = (if (ImageUtil.isBitmapOk(bitmap)) Icon.createWithBitmap(bitmap) else null)
+            ?: Icon.createWithResource(ctx, AppR.mipmap.ic_launcher)
+        shortcutManager.requestPinShortcut(
+            ShortcutInfo.Builder(ctx, System.currentTimeMillis().toString())
+                .setIntent(intent).setShortLabel(label).setIcon(icon).build(),
+            null,
+        )
+        mainHandler.post {
+            shortListener?.onCreated()
+            dismiss()
+        }
+    }
+
+    /** Activity results: 9 = picked / camera image (goes to the crop screen), 12 = cropped icon file. */
+    fun onPickResult(requestCode: Int, resultCode: Int, intent: Intent?): Boolean {
+        if (requestCode == RequestCode.CAMERA_OR_FILE) {
+            var uri = cameraUri
+            cameraUri = null
+            if (resultCode == Activity.RESULT_OK) {
+                val data = intent?.data
+                if (data != null) uri = data
+                AppIntents.keepUriPermission(appContext, uri)
+                if (hostActivity != null) {
+                    if (uri == null) {
+                        showToast(appContext, AppR.string.invalid_path)
+                        return true
+                    }
+                    val dst = FileNames.newCacheFilePath(appContext)
+                    picturePath = dst
+                    if (dst.isNullOrEmpty()) {
+                        showToast(appContext, AppR.string.invalid_path)
+                        return true
+                    }
+                    val crop = Intent(appContext, ch.opumlabs.opumbrowser.ui.viewer.ImageCropActivity::class.java)
+                    crop.data = uri
+                    crop.putExtra("EXTRA_DST", picturePath)
+                    crop.putExtra("EXTRA_ICON", true)
+                    (hostActivity as? ch.opumlabs.opumbrowser.main.ActivityHost)?.launchExternalForResult(crop, RequestCode.IMAGE_FILE)
+                    return true
+                }
+            }
+        } else {
+            if (requestCode != RequestCode.IMAGE_FILE) return false
+            val picturePathNow = picturePath
+            picturePath = null
+            if (resultCode == Activity.RESULT_OK) {
+                if (picturePathNow.isNullOrEmpty() || !File(picturePathNow).exists()) {
+                    showToast(appContext, AppR.string.invalid_path)
+                    return true
+                }
+                loadIcon(picturePathNow, false)
+                return true
+            }
+        }
+        return true
+    }
+
+    /** Apply: checks the name (and the page URL), then pins in the background. */
+    fun save() {
+        val label = name.trim { it <= ' ' }
+        if (label.isNullOrEmpty()) {
+            showToast(appContext, AppR.string.input_name)
+            return
+        }
+        val url = pageUrl?.trim { it <= ' ' }
+        if (url.isNullOrEmpty()) {
+            showToast(appContext, AppR.string.input_url)
+            return
+        }
+        // the icon view is drawn here on the UI thread; pinning the shortcut then runs in the background
+        val snapshot = ScreenUtil.viewSnapshot(iconImage, 1.0f)
+        runInBackground(Runnable { createShortcut(url, label, snapshot) })
+    }
+
+    /** Icon: image file [str] ([loading] false), or the default (page favicon, cached site icon, letter). */
+    fun loadIcon(url: String?, loading: Boolean) {
+        val image = iconImage ?: return
+        iconLoading = loading
+        if (!loading && !url.isNullOrEmpty()) {
+            val viewItem = ViewItem()
+            viewItem.itemType = 1
+            viewItem.url = url
+            viewItem.cacheType = 2
+            ch.opumlabs.opumbrowser.glide.ThumbLoader.loadFor(viewItem, image, object : ViewItemListener {
+                override fun onFailed(viewItem: MainItem.ViewItem?, view: View?, failReason: Exception?) {
+                    val img = iconImage ?: return
+                    iconReady = true
+                    img.showBoxLetter(AppR.mipmap.ic_launcher, name.trim())
+                    refresh()
+                }
+
+                override fun onComplete(viewItem: MainItem.ViewItem?, view: View?, bitmap: Bitmap?) {
+                    val img = iconImage ?: return
+                    iconReady = false
+                    img.setImageBitmap(bitmap)
+                    refresh()
+                }
+            })
+            return
+        }
+        var icon = shortListener?.icon
+        if (!ImageUtil.isBitmapOk(icon)) icon = ImageUtil.cachedIcon(UrlUtil.shortHostOf(pageUrl))
+        if (ImageUtil.isBitmapOk(icon)) {
+            iconReady = false
+            image.setImageBitmap(icon)
+        } else {
+            iconReady = true
+            image.showBoxLetter(AppR.mipmap.ic_launcher, name.trim())
+        }
+        refresh()
+    }
+
+    override fun dismiss() {
+        iconImage?.release()
+        iconImage = null
+        hostActivity = null
+        shortListener = null
+        cameraUri = null
+        picturePath = null
+        super.dismiss()
+    }
+
+    companion object {
+    }
+}

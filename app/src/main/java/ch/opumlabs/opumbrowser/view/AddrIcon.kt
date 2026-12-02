@@ -1,0 +1,75 @@
+package ch.opumlabs.opumbrowser.view
+
+import ch.opumlabs.opumbrowser.main.Background
+import android.graphics.Bitmap
+import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
+import android.view.View
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import ch.opumlabs.opumbrowser.db.book.DbBookSearch
+import ch.opumlabs.opumbrowser.main.MainConst
+import ch.opumlabs.opumbrowser.main.ImageUtil
+
+/**
+ * One icon button of the address editor ([EditorBar]) as plain state: the engine icon, clear, copy and delete. It keeps
+ * the method names `WebViewActivity` used on the old `MyIconView` widgets (`setImageResource`, `setMaxAlpha`,
+ * `setBgPreColor`, `setVisibility`, `setOnClickListener`, `applyShape`, `updateEngineIcon`, `release`), so the activity code that themes and wires them
+ * did not change; the bar reads this state and draws it.
+ */
+class AddrIcon(private val owner: EditorBar) {
+    var res by mutableIntStateOf(0)
+    var bitmap by mutableStateOf<Bitmap?>(null)
+    var visible by mutableStateOf(true)
+    var alpha by mutableFloatStateOf(1f)
+    var press by mutableIntStateOf(0)
+    var click: View.OnClickListener? = null
+
+    fun setImageResource(resource: Int) { res = resource; bitmap = null }
+    fun setImageBitmap(image: Bitmap?) { bitmap = image }
+    fun setMaxAlpha(value: Float) { alpha = value }
+    fun setBgPreColor(color: Int) { press = color }
+    fun setOnClickListener(listener: View.OnClickListener?) { click = listener }
+
+    /** Old style flags of `MyIconView` (circle highlight); the Material icon needs none. */
+    @Suppress("UNUSED_PARAMETER")
+
+    /** Releases the icon (the old widget released its resources here). */
+    fun release() { click = null; bitmap = null }
+
+    /** Shows the current search engine: built-in engine's site icon, custom colour dot, or the saved icon (loaded off the main thread). */
+    fun updateEngineIcon() {
+        val type = ZtwoSettings.searchType.value
+        if (type < 10) {
+            // the engine's own site icon (as in the wizard and the engine list); the glyph if it cannot be read
+            setImageResource(MainConst.engineIcons[type])
+            ch.opumlabs.opumbrowser.ui.components.EngineIcons.get(owner.context, type)?.let { setImageBitmap(it) }
+            return
+        }
+        val colour = ZtwoSettings.searchColor.value
+        if (colour != 0) {
+            setImageResource(DbBookSearch.iconRes(colour))
+            return
+        }
+        val cached = DbBookSearch.cachedIcon(ZtwoSettings.searchUser.value)
+        if (ImageUtil.isBitmapOk(cached)) {
+            setImageBitmap(cached)
+            return
+        }
+        val context = owner.context
+        val url = ZtwoSettings.searchUser.value
+        val id = (ZtwoSettings.searchType.value - 100).toLong()
+        Background.run(context, Runnable {
+            val loaded = DbBookSearch.iconById(context, id)
+            DbBookSearch.cacheEngineIcon(url, loaded)
+            owner.post {
+                if (ImageUtil.isBitmapOk(loaded)) setImageBitmap(loaded) else setImageResource(DbBookSearch.iconRes(-65536))
+            }
+        })
+    }
+
+    /** Called by the bar when this icon is tapped; the listeners get the bar as the `View` (their anchor). */
+    fun performClick() { click?.onClick(owner) }
+}

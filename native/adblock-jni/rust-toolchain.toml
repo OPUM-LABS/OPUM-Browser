@@ -1,0 +1,6 @@
+# The Rust version the checked-in libopumadblock.so files are built with. F-Droid builds them again from this source
+# and must get the same bytes (reproducible build), so the version is fixed; change it only together with a rebuild.
+[toolchain]
+channel = "1.100.0"
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android", "i686-linux-android"]
+profile = "minimal"

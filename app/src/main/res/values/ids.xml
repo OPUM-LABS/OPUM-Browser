@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ids the code gives to views it creates itself (no layout declares them). -->
+    <item type="id" name="edit_text"/>
+    <item type="id" name="item_frame_view"/>
+    <item type="id" name="photo_editor_image"/>
+    <item type="id" name="quick_view_set"/>
+    <item type="id" name="web_bot_view"/>
+    <item type="id" name="web_cast_ctrl"/>
+    <item type="id" name="web_top_view"/>
+</resources>

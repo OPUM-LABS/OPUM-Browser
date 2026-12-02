@@ -1,0 +1,47 @@
+# The browser's own page path (2026-11-21): page view and frame, nested scrolling container, toolbars, page scrollbar.
+# Compiled when the app is installed, so scrolling a page is not slower after each new APK until Android compiles
+# the app in the background (the libraries ship their own rules; the app code had none). R8 maps the names.
+Lch/opumlabs/opumbrowser/web/WebViewActivity;
+HSPLch/opumlabs/opumbrowser/web/WebViewActivity;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebNestView*;
+HSPLch/opumlabs/opumbrowser/web/WebNestView*;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebNestFrame*;
+HSPLch/opumlabs/opumbrowser/web/WebNestFrame*;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebNestLayout*;
+HSPLch/opumlabs/opumbrowser/web/WebNestLayout*;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebViewActivityBarsKt*;
+HSPLch/opumlabs/opumbrowser/web/WebViewActivityBarsKt*;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebViewActivityPageKt*;
+HSPLch/opumlabs/opumbrowser/web/WebViewActivityPageKt*;->**(**)**
+Lch/opumlabs/opumbrowser/web/WebViewActivityLifecycleKt*;
+HSPLch/opumlabs/opumbrowser/web/WebViewActivityLifecycleKt*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyWebCoord*;
+HSPLch/opumlabs/opumbrowser/view/MyWebCoord*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyWebBody*;
+HSPLch/opumlabs/opumbrowser/view/MyWebBody*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyWebView*;
+HSPLch/opumlabs/opumbrowser/view/MyWebView*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyWebSafe*;
+HSPLch/opumlabs/opumbrowser/view/MyWebSafe*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyBarView*;
+HSPLch/opumlabs/opumbrowser/view/MyBarView*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyBarFrame*;
+HSPLch/opumlabs/opumbrowser/view/MyBarFrame*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyScrollBar*;
+HSPLch/opumlabs/opumbrowser/view/MyScrollBar*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyFadeView*;
+HSPLch/opumlabs/opumbrowser/view/MyFadeView*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyFadeFrame*;
+HSPLch/opumlabs/opumbrowser/view/MyFadeFrame*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyFadeLinear*;
+HSPLch/opumlabs/opumbrowser/view/MyFadeLinear*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyFadeRelative*;
+HSPLch/opumlabs/opumbrowser/view/MyFadeRelative*;->**(**)**
+Lch/opumlabs/opumbrowser/view/FadeHelper*;
+HSPLch/opumlabs/opumbrowser/view/FadeHelper*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyTouchFrame*;
+HSPLch/opumlabs/opumbrowser/view/MyTouchFrame*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MyProgressBar*;
+HSPLch/opumlabs/opumbrowser/view/MyProgressBar*;->**(**)**
+Lch/opumlabs/opumbrowser/view/MySizeFrame*;
+HSPLch/opumlabs/opumbrowser/view/MySizeFrame*;->**(**)**

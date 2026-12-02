@@ -1,0 +1,1 @@
+Farbcode wird jetzt aus dem Quellcode gebaut (für F-Droid). Keine Änderungen in der App.
