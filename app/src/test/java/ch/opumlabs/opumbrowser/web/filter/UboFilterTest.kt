@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.web.filter
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,5 +69,17 @@ class UboFilterTest {
         assertEquals("image/gif", UboFilter.decodeDataUrl("data:image/gif;base64,R0lGODlhAQABAAAAACw=")!!.first)
         assertNull(UboFilter.decodeDataUrl("https://x.test/"))
         assertNull(UboFilter.decodeDataUrl("data:text/plain;base64,%%%"))
+    }
+
+    @Test
+    fun campaignParametersDoNotMakeAnAdLink() {
+        // Cloudflare's own link on its challenge page
+        val path = UboFilter.adCheckPath("https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m")
+        assertEquals("/", path)
+        assertFalse(ch.opumlabs.opumbrowser.web.WebClean.looksLikeAdPath(path))
+        assertEquals("/a?id=3", UboFilter.adCheckPath("https://x.test/a?utm_medium=x&id=3#top"))
+        assertEquals("", UboFilter.adCheckPath("https://x.test"))
+        // a real ad link stays one
+        assertTrue(ch.opumlabs.opumbrowser.web.WebClean.looksLikeAdPath(UboFilter.adCheckPath("https://ads.test/click?utm_source=a")))
     }
 }

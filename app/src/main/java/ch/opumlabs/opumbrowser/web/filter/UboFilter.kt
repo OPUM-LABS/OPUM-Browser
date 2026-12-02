@@ -73,8 +73,7 @@ object UboFilter {
                 val host = UrlUtil.hostOfUrl(url, true)
                 val openerHost = UrlUtil.hostOfUrl(opener, false)
                 if (!host.isNullOrEmpty() && !openerHost.isNullOrEmpty() && !UrlUtil.sameSite(openerHost, host)) {
-                    val start = url.indexOf("://").let { if (it < 0) 0 else url.indexOf('/', it + 3) }
-                    val path = if (start < 0) "" else url.substring(start)
+                    val path = adCheckPath(url)
                     if (ch.opumlabs.opumbrowser.web.WebClean.looksLikeAdHost(host) ||
                         ch.opumlabs.opumbrowser.web.WebClean.looksLikeAdPath(path)
                     ) "ad-like address" else null
@@ -87,6 +86,21 @@ object UboFilter {
         Log.d(TAG, "pop-up blocked ($why): $url")
         return true
     }
+    /**
+     * The path and query of [url] for the ad-link check, without `utm_*` parameters: they only name a campaign
+     * ("utm_campaign" read as an ad "camp"aign, and "utm_source=" as a source link), so plain links such as Cloudflare's
+     * own link on its "Verify you are human" page were blocked as ad pop-ups (2026-12-03).
+     */
+    internal fun adCheckPath(url: String): String {
+        val start = url.indexOf("://").let { if (it < 0) 0 else url.indexOf('/', it + 3) }
+        if (start < 0) return ""
+        val path = url.substring(start).substringBefore('#')
+        val q = path.indexOf('?')
+        if (q < 0) return path
+        val kept = path.substring(q + 1).split('&').filter { it.isNotEmpty() && !it.startsWith("utm_", ignoreCase = true) }
+        return if (kept.isEmpty()) path.substring(0, q) else path.substring(0, q) + "?" + kept.joinToString("&")
+    }
+
     @Volatile
     private var status: String = "not loaded"
     private val building = AtomicBoolean(false)
