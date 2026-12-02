@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Build
 import android.os.Handler
 import android.view.GestureDetector
@@ -64,11 +63,9 @@ import ch.opumlabs.opumbrowser.down.DownStatus
 import ch.opumlabs.opumbrowser.help.KeyHelper
 import ch.opumlabs.opumbrowser.main.AppActions
 import ch.opumlabs.opumbrowser.main.AppLog
-import ch.opumlabs.opumbrowser.main.BitmapUtil.decodeResource
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmapCopy
-import ch.opumlabs.opumbrowser.main.ImageUtil.isBitmapOk
 import ch.opumlabs.opumbrowser.main.MainActivity.MainHeightListener
 import ch.opumlabs.opumbrowser.main.MainActivity.MainInsetListener
 import ch.opumlabs.opumbrowser.main.MainApp
@@ -113,7 +110,6 @@ import ch.opumlabs.opumbrowser.web.WebViewActivity
 import ch.opumlabs.opumbrowser.web.WebViewActivity.Companion.newTabUrl
 import ch.opumlabs.opumbrowser.widget.WidgetSearchProviderDark
 import ch.opumlabs.opumbrowser.widget.WidgetSearchProviderLight
-import java.io.ByteArrayOutputStream
 import java.lang.Exception
 import java.util.ArrayList
 
@@ -724,46 +720,22 @@ internal fun createSetup(webViewActivity: WebViewActivity): Runnable {
             val context = webViewActivity.appContext
             val dbBookQuick = DbBookQuick.cached
             if (context != null) {
-                val siteUrls = arrayOf<String?>(
-                    "https://www.google.com/",
-                    "https://m.youtube.com/",
-                    "https://m.facebook.com/",
-                    "https://www.instagram.com/",
-                    "https://x.com/"
+                // first launch: the default start page favourites; their icons are fetched from each site (QuickIcons)
+                val sites = listOf(
+                    "https://www.wikipedia.org/" to "Wikipedia",
+                    "https://m.youtube.com/" to "YouTube",
+                    "https://www.reddit.com/" to "Reddit",
+                    "https://www.openstreetmap.org/" to "Maps", // "OpenStreetMap" is cut on a tile
+                    "https://www.deepl.com/translator" to "DeepL",
                 )
-                val args =
-                    arrayOf<String?>("Google", "YouTube", "Facebook", "Instagram", "X")
-                val siteIcons = intArrayOf(
-                    AppR.drawable.baseline_search_google,
-                    AppR.drawable.baseline_search_youtube,
-                    AppR.drawable.ic_facebook,
-                    AppR.drawable.ic_instagram,
-                    AppR.drawable.ic_twitter
-                )
-                for (index in 0..4) {
-                    val uriString = siteUrls[index]
+                for ((index, site) in sites.withIndex()) {
+                    val (uriString, title) = site
                     if (!DbBookQuick.hasPath(context, uriString)) {
                         val contentValues = android.content.ContentValues().also { cv -> cv.put("_path", uriString) }
-                        contentValues.put("_title", args[index])
+                        contentValues.put("_title", title)
                         contentValues.put("_order", index)
                         contentValues.put("_secret", ch.opumlabs.opumbrowser.pref.store.Workspaces.sharedNumber())
-                        val bitmap = decodeResource(context.resources, siteIcons[index])
-                        if (isBitmapOk(bitmap)) {
-                            try {
-                                val byteArrayOutputStream = ByteArrayOutputStream()
-                                bitmap.compress(
-                                    Bitmap.CompressFormat.PNG,
-                                    100,
-                                    byteArrayOutputStream
-                                )
-                                contentValues.put("_icon", byteArrayOutputStream.toByteArray())
-                                byteArrayOutputStream.close()
-                            } catch (e: Exception) {
-                                AppLog.skipped("WebViewActivityLifecycleHandlers.lockedSetup", e)
-                            }
-                        } else {
-                            contentValues.put("_rsv4", nextColor())
-                        }
+                        contentValues.put("_rsv4", nextColor())
                         insert(DbBookQuick.get(context).writableDatabase, "DbBookQuick_table", contentValues)
                     }
                 }
