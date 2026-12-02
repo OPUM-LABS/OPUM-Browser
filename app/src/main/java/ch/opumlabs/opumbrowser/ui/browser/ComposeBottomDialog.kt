@@ -189,6 +189,8 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
                         shape = RoundedCornerShape(topStart = OpumDimens.sheetCorner, topEnd = OpumDimens.sheetCorner),
                         // glass look: the blurred page shows a little through the sheet
                         color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = if (blurState.value) GLASS_SHEET else 1f),
+                        // a see-through colour is no theme colour, so the text colour must be given (else it is black)
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                         Column(Modifier.navigationBarsPadding().imePadding()) {
                             SheetHandle(
@@ -235,6 +237,8 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
                         Modifier.widthIn(min = 280.dp, max = 400.dp).backCard(backPreview).clickable(interactionSource = none, indication = null) { },
                         shape = RoundedCornerShape(OpumDimens.sheetCorner),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurState.value) GLASS_SHEET else 1f),
+                        // a see-through colour is no theme colour, so the text colour must be given (else it is black)
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                         Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) { content() }
                     }

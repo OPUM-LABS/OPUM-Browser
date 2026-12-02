@@ -13,9 +13,9 @@ class GlassTest {
     @Test
     fun glassBarsAreAlwaysALittleSeeThroughButReadable() {
         BrowserSettings.editLocal { set(BrowserSettings.glass, true) }
-        assertEquals(20, Glass.barAlpha(0))
-        assertEquals(55, Glass.barAlpha(90))
-        assertEquals(55, Glass.barAlpha(200))
+        assertEquals(15, Glass.barAlpha(0))
+        assertEquals(40, Glass.barAlpha(90))
+        assertEquals(40, Glass.barAlpha(200))
         BrowserSettings.editLocal { set(BrowserSettings.glass, false) }
         // off: the slider as set
         assertEquals(0, Glass.barAlpha(0))

@@ -161,7 +161,16 @@ class WebViewActivity : MainActivity() {
     var launchedExternally: Boolean = false
     var videoFrame: WebVideoFrame? = null
     var launchUrl: String? = null
+    /**
+     * The start page is shown. The bars are round only there (with a background picture): a change reshapes them, or a
+     * web page kept the start page's round bar (seen once the glass look drew its edge, 2026-12-03).
+     */
     var onStartPage: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (webCoord != null) pageBars.tintBarFrames(barsState.themeColor)
+        }
     var setupLock: Any? = null
     var webDestroy: MainWebDestroy? = null
     var webCoord: MyWebCoord? = null

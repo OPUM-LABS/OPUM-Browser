@@ -16,9 +16,12 @@ object Glass {
     /** The look is on (new installs: yes; installs from before keep the solid look). */
     fun on(): Boolean = BrowserSettings.glass.value
 
-    /** How see-through (%) a glass bar is at its transparency slider's 0 and 90 % (the tint never gets weaker than 45 %). */
-    private const val LEAST = 20
-    private const val MOST = 55
+    /**
+     * How see-through (%) a glass bar is at its transparency slider's 0 and 90 % (the tint never gets weaker than 60 %:
+     * at 55 % a page's text showed through the address, 2026-12-03).
+     */
+    private const val LEAST = 15
+    private const val MOST = 40
 
     /**
      * The see-through percentage a bar uses for its slider value [alpha] (0–90): as set while glass is off; with glass
