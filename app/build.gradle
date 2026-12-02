@@ -163,7 +163,7 @@ tasks.matching { it.name in ['packageRelease', 'bundleRelease'] }.configureEach 
 
 tasks.withType(JavaCompile).configureEach {
     options.deprecation = false
-    options.compilerArgs += ['-Xlint:none', '-nowarn', '-Xmaxerrs', '10000']
+    options.compilerArgs += ['-Xlint:none', '-nowarn', '-XDsuppressNotes', '-Xmaxerrs', '10000']
 }
 
 dependencies {

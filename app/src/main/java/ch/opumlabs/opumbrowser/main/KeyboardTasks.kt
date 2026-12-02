@@ -35,6 +35,7 @@ internal class ShowKeyboardTask(val context: Context?,
         try {
             MainApp.inputMethods(context)?.showSoftInput(
                 view,
+                @Suppress("DEPRECATION") // the old flag only below API 37, where it still applies
                 if (Build.VERSION.SDK_INT < 37) InputMethodManager.SHOW_IMPLICIT else 0
             )
         } catch (e: Exception) {
@@ -62,6 +63,7 @@ internal class HideKeyboardTask(val context: Context?,
         try {
             MainApp.inputMethods(context)?.hideSoftInputFromWindow(
                 view.windowToken,
+                @Suppress("DEPRECATION") // the old flag only below API 37, where it still applies
                 if (Build.VERSION.SDK_INT < 37) InputMethodManager.HIDE_NOT_ALWAYS else 0
             )
         } catch (e: Exception) {
