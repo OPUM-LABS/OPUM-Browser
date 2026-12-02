@@ -1764,4 +1764,6 @@
     <string name="daily_picture_summary">Каждый день новый фон начальной страницы</string>
     <string name="daily_picture_source">Источник изображений</string>
     <string name="daily_picture_source_info">Изображения Википедии обычно широкие, поэтому телефон в вертикальном положении показывает их середину. Изображения Bing есть и в вертикальном формате. Bing принадлежит Microsoft, которая видит ваш IP-адрес при загрузке изображения.</string>
+    <string name="glass_look">Стекло</string>
+    <string name="glass_look_summary">Полупрозрачные панели и меню, страница за меню и диалогами слегка размывается</string>
 </resources>

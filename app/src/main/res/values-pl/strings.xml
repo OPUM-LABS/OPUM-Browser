@@ -1765,4 +1765,6 @@ Spróbuj ponownie później."</string>
     <string name="daily_picture_summary">Codziennie nowe tło strony początkowej</string>
     <string name="daily_picture_source">Źródło zdjęć</string>
     <string name="daily_picture_source_info">Zdjęcia z Wikipedii są zwykle szerokie, więc telefon trzymany pionowo pokazuje ich środek. Zdjęcia z Bing są dostępne także w pionie. Bing należy do Microsoftu, który widzi Twój adres IP podczas wczytywania zdjęcia.</string>
+    <string name="glass_look">Szkło</string>
+    <string name="glass_look_summary">Półprzezroczyste paski i menu, strona za menu i oknami dialogowymi jest delikatnie rozmyta</string>
 </resources>

@@ -133,6 +133,15 @@ class ThemeSettingsActivity : OpumComposeActivity() {
                     onSelect = { choice -> ThemeChoice.chooseMode(this@ThemeSettingsActivity, choice); tick++ },
                 )
             }
+            // the glass look (2026-12-02): see-through bars and menus, the page blurred behind menus and dialogs
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.glass_look),
+                    summary = stringResource(R.string.glass_look_summary),
+                    checked = "$tick".let { BrowserSettings.glass.value },
+                    onCheckedChange = { on -> BrowserSettings.edit(context) { set(BrowserSettings.glass, on) }; tick++ },
+                )
+            }
             item {
                 SettingSwitchRow(
                     title = stringResource(R.string.theme_color_bars),
@@ -181,6 +190,7 @@ class ThemeSettingsActivity : OpumComposeActivity() {
             if (BrowserSettings.themeUi.value != 0) { BrowserSettings.editLocal { set(BrowserSettings.themeUi, 0) }; AppState.setThemeDark(false); PrefSet.removeNow(context, 14, "mThemeUi") }
             if (BrowserSettings.themeHead.value != 1) BrowserSettings.reset(context, listOf(BrowserSettings.themeHead))
             if (BrowserSettings.colorTheme.value || !BrowserSettings.themeColor.isDefault || BrowserSettings.colorBars.value) BrowserSettings.reset(context, listOf(BrowserSettings.colorTheme, BrowserSettings.themeColor, BrowserSettings.colorBars))
+            if (!BrowserSettings.glass.value) BrowserSettings.reset(context, listOf(BrowserSettings.glass))
             if (BrowserSettings.wallColors.value != 1) BrowserSettings.edit(context) { set(BrowserSettings.wallColors, 1) } // System colours, as on a new install
             if (BrowserSettings.headIndex.value != 16) { BrowserSettings.editLocal { set(BrowserSettings.headIndex, 16) }; WebData.resetTextSizePref(); PrefSet.removeNow(context, 14, "mHeadIndex") }
             WebData.applyNightMode()

@@ -1421,4 +1421,6 @@ Por favor, tente novamente mais tarde."</string>
     <string name="daily_picture_summary">Um novo fundo para a página inicial todo dia</string>
     <string name="daily_picture_source">Origem das imagens</string>
     <string name="daily_picture_source_info">As imagens da Wikipédia são em geral largas, então um celular na vertical mostra o centro delas. As imagens do Bing também vêm em formato vertical. O Bing pertence à Microsoft, que vê seu endereço IP quando a imagem é carregada.</string>
+    <string name="glass_look">Vidro</string>
+    <string name="glass_look_summary">Barras e menus translúcidos, com a página levemente desfocada atrás de menus e caixas de diálogo</string>
 </resources>

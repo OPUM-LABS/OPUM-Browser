@@ -1,5 +1,9 @@
 package ch.opumlabs.opumbrowser.quick.tiles
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.animateColorAsState
@@ -82,10 +86,12 @@ class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
  * Colours of the tiles, matching the home strip's chips. On a background picture ([picture], always dark) the cards are
  * a dark glass, so their text stays readable on a bright photo.
  */
-private class TileColors(private val dark: Boolean, picture: Boolean = false) {
+private class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     val soft = text.copy(alpha = if (picture) 0.75f else 0.62f)
     val card = when {
+        // on the blurred picture (glass look) the card needs less tint to stay readable
+        picture && glass -> Color(0x80101317)
         picture -> Color(0x99101317)
         dark -> Color(0x24FFFFFF)
         else -> Color(0x0F000000)
@@ -167,7 +173,10 @@ private val TileType.hasSettings: Boolean
 @Composable
 fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifier: Modifier = Modifier, picture: Boolean = false) {
     if (tiles.isEmpty()) return
-    val colors = remember(dark, picture) { TileColors(dark, picture) }
+    // watched, so switching the glass look in the settings shows when the start page comes back
+    val glassOn by ch.opumlabs.opumbrowser.pref.store.BrowserSettings.glass.flow.collectAsState()
+    val glass = picture && glassOn
+    val colors = remember(dark, picture, glass) { TileColors(dark, picture, glass) }
     Column(
         modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = HomeTiles.GAP_DP.dp),
         verticalArrangement = Arrangement.spacedBy(HomeTiles.GAP_DP.dp),
@@ -195,7 +204,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     val accent by animateColorAsState(sky?.let { colors.sky(it) } ?: colors.accent(tile.type), tween(600), label = "tileAccent")
     val at = all.indexOfFirst { it.id == tile.id }
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
+        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
             .combinedClickable(
                 onClick = { if (!host.inert()) tap(context, tile, host, link) { settings = true } },
                 onLongClick = { if (!host.inert()) menu = true },
@@ -1106,4 +1115,30 @@ private fun CryptoSheet(config: Map<String, String>, onDismiss: () -> Unit, onSa
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+/**
+ * The glass look on a picture: the blurred start-page picture behind the card, placed where the picture is on the
+ * screen (it fills the screen), so the card looks like frosted glass over it ([ch.opumlabs.opumbrowser.main.Glass]).
+ */
+@Composable
+private fun Modifier.glassBackdrop(on: Boolean): Modifier {
+    if (!on) return this
+    val context = LocalContext.current
+    val screenW = ch.opumlabs.opumbrowser.main.MainActivity.screenWidth
+    val screenH = ch.opumlabs.opumbrowser.main.MainActivity.screenHeight
+    if (screenW == 0 || screenH == 0) return this
+    val blurred = ch.opumlabs.opumbrowser.main.Glass.blurredOf(ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmap(context, screenW > screenH)) ?: return this
+    val image = remember(blurred) { blurred.asImageBitmap() }
+    var spot by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    return this
+        .onGloballyPositioned { spot = it.positionInWindow() }
+        .drawBehind {
+            drawImage(
+                image,
+                dstOffset = androidx.compose.ui.unit.IntOffset(-spot.x.toInt(), -spot.y.toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(screenW, screenH),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
+            )
+        }
 }

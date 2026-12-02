@@ -124,7 +124,7 @@ fun WebViewActivity.snapshotPrefs() {
     savedSettings.savedShowNavi = BrowserSettings.showNavi.value
     savedSettings.savedAddrType = PdfSettings.addrType.value
     savedSettings.savedScrollPos = ZoneSettings.scrollPos.value
-    savedSettings.savedBarAlphas = EditorSettings.botAlpha.value + EditorSettings.topAlpha.value * 1000
+    savedSettings.savedBarAlphas = barLookKey()
     savedSettings.savedUpAlpha = EditorSettings.upAlpha.value
     savedSettings.savedShowUpPos = ZoneSettings.showUpPos.value
     savedSettings.savedAddPage = ZtwoSettings.addPage.value
@@ -463,8 +463,8 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
                 pageButtons.updateScrollBar()
             }
             val savedEditor = savedSettings.savedBarAlphas
-            // both bars' transparency (top × 1000 + bottom)
-            val newSavedEditor = EditorSettings.botAlpha.value + EditorSettings.topAlpha.value * 1000
+            // both bars' transparency and the glass look ([barLookKey])
+            val newSavedEditor = barLookKey()
             if (savedEditor != newSavedEditor) {
                 savedSettings.savedBarAlphas = newSavedEditor
                 pageBars.tintBarFrames(themeColor)
@@ -832,3 +832,8 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
     val webCoord = this.webCoord ?: return
     webCoord.post(applySettingsChangeTask(this))
 }
+
+/** Both bars' transparency and the glass look in one number (glass × 1 000 000 + top × 1000 + bottom), to see a change. */
+internal fun barLookKey(): Int =
+    EditorSettings.botAlpha.value + EditorSettings.topAlpha.value * 1000 +
+        (if (ch.opumlabs.opumbrowser.pref.store.BrowserSettings.glass.value) 1_000_000 else 0)

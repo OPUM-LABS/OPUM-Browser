@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.view
 
+import androidx.compose.ui.graphics.toArgb
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupWindow
@@ -110,8 +111,16 @@ class MyPopupMenu(
             val content = Content(host)
             content.set(dark) {
                 val shape = if (tailDp != 0) BubbleShape(12.dp, tailDp.dp, tailX, tailOnTop = !up) else RoundedCornerShape(12.dp)
+                // glass look ([ch.opumlabs.opumbrowser.main.Glass]): a little see-through with a light edge and a softer
+                // shadow (a full shadow would show through as a dark cloud); no blur behind such a small menu
+                val glass = ch.opumlabs.opumbrowser.main.Glass.on()
+                val tone = MaterialTheme.colorScheme.surfaceContainer
                 Surface(
-                    shape = shape, tonalElevation = 3.dp, shadowElevation = 8.dp,
+                    shape = shape, tonalElevation = 3.dp, shadowElevation = if (glass) 2.dp else 8.dp,
+                    color = if (glass) tone.copy(alpha = 0.92f) else MaterialTheme.colorScheme.surface,
+                    // a see-through colour is not a theme colour, so the text colour is not found by itself
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = if (glass) androidx.compose.foundation.BorderStroke(1.dp, Color(ch.opumlabs.opumbrowser.main.Glass.edgeFor(tone.toArgb()))) else null,
                     modifier = Modifier.padding(8.dp),
                 ) {
                     androidx.compose.foundation.layout.Column(

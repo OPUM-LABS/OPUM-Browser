@@ -26,6 +26,7 @@ import ch.opumlabs.opumbrowser.web.WebViewActivity
 import kotlin.math.max
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.main.Glass
 
 class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity) {
     var isTop: Boolean = false
@@ -41,30 +42,54 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     var secondBar: View? = null
     var tabBarView: View? = null
 
+    /** The rounded bar's shape (round bars): the clip and, with the glass look, its light edge. */
+    private fun roundRect(): android.graphics.Rect {
+        val width = width
+        val height = height
+        val dp4Px = MainApp.dp4
+        if (!isTop || !hasBottomTitle()) return android.graphics.Rect(dp4Px, 0, width - dp4Px, height)
+        return when (BrowserSettings.tabBar.value) {
+            1 -> android.graphics.Rect(dp4Px, 0, width - dp4Px, height - dp4Px)
+            2 -> android.graphics.Rect(dp4Px, dp4Px, width - dp4Px, height)
+            else -> android.graphics.Rect(dp4Px, MainApp.dp8, width - dp4Px, height - MainApp.dp8)
+        }
+    }
+
     internal inner class BarOutline : ViewOutlineProvider() {
         override fun getOutline(view: View?, outline: Outline?) {
-            if (outline != null) {
-                val barFrame = this@MyBarFrame
-                if (barFrame.roundOn) {
-                    val width = barFrame.width
-                    val height = barFrame.height
-                    val dp4Px = MainApp.dp4
-                    if (!barFrame.isTop || !hasBottomTitle()) {
-                        outline.setRoundRect(dp4Px, 0, width - dp4Px, height, MainApp.dp16.toFloat())
-                        return
-                    }
-                    val tabBar = BrowserSettings.tabBar.value
-                    if (tabBar == 1) {
-                        outline.setRoundRect(dp4Px, 0, width - dp4Px, height - dp4Px, MainApp.dp16.toFloat())
-                    } else if (tabBar == 2) {
-                        outline.setRoundRect(dp4Px, dp4Px, width - dp4Px, height, MainApp.dp16.toFloat())
-                    } else {
-                        val dp8Px = MainApp.dp8
-                        outline.setRoundRect(dp4Px, dp8Px, width - dp4Px, height - dp8Px, MainApp.dp16.toFloat())
-                    }
-                }
-            }
+            if (outline != null && this@MyBarFrame.roundOn) outline.setRoundRect(roundRect(), MainApp.dp16.toFloat())
         }
+    }
+
+    /** On the start page (its picture shows behind the bar with the glass look). */
+    private var onStartPage = false
+    private val glassPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val glassSpot = IntArray(2)
+    private val glassFrom = android.graphics.Rect()
+    private val glassTo = android.graphics.RectF()
+    private val edgeRect = android.graphics.RectF()
+
+    /**
+     * The glass look on the start page: the blurred picture under the bar's tint, placed where the picture is on the
+     * screen (it fills the screen, see `PageShade.drawDarkBackdrop`). False when there is nothing to draw.
+     */
+    private fun drawGlassBackdrop(canvas: Canvas): Boolean {
+        if (!Glass.on() || !ColorUtil.isDarkBars(onStartPage)) return false
+        val screenW = MainActivity.screenWidth
+        val screenH = MainActivity.screenHeight
+        if (screenW == 0 || screenH == 0) return false
+        val blurred = Glass.blurredOf(ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmap(context, screenW > screenH)) ?: return false
+        getLocationInWindow(glassSpot)
+        glassFrom.set(0, 0, blurred.width, blurred.height)
+        glassTo.set(-glassSpot[0].toFloat(), -glassSpot[1].toFloat(), (screenW - glassSpot[0]).toFloat(), (screenH - glassSpot[1]).toFloat())
+        canvas.drawBitmap(blurred, glassFrom, glassTo, glassPaint)
+        return true
+    }
+
+    /** With the glass look the bar casts no shadow: it would show through the see-through bar as a dark band. */
+    private fun applyGlassShadow() {
+        val elevation = if (Glass.on()) 0f else MainApp.dp4 * 0.75f
+        if (getElevation() != elevation) setElevation(elevation)
     }
 
     private fun updateLayoutNow() {
@@ -246,14 +271,21 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
             return
         }
         val lineColor = this.lineColor
+        drawGlassBackdrop(canvas)
         if (lineColor != 0) {
             canvas.drawColor(lineColor)
         }
         target = canvas
         super.dispatchDraw(target)
-        // the hairline on the edge that faces the page, drawn over the bars so nothing covers it
+        // the hairline on the edge that faces the page, drawn over the bars so nothing covers it; a round glass bar
+        // gets its light edge all the way round
         val paint = linePaint
-        if (lineAlpha != 0 && paint != null) {
+        if (lineAlpha != 0 && paint != null && roundOn) {
+            edgeRect.set(roundRect())
+            edgeRect.inset(lineHalf, lineHalf)
+            val corner = MainApp.dp16.toFloat() - lineHalf
+            target.drawRoundRect(edgeRect, corner, corner, paint)
+        } else if (lineAlpha != 0 && paint != null) {
             val lineHalf = this.lineHalf
             if (isTop) {
                 val bottom = height.toFloat()
@@ -320,74 +352,36 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     }
 
     fun applyTint(roundOn: Boolean, onStartPage: Boolean) {
-        val newLineColor: Int
-        val found: Boolean
-        var lineAlpha = 0
         val tint = ColorUtil.barTint(ColorUtil.bottomBarColor(), onStartPage)
-        val alpha = EditorSettings.botAlpha.value
-        var tinted = true
         // a step off pure white / black, so the bar stands apart from a white / black page (2026-11-19); the theme
         // colour when the bars take it
-        newLineColor = PrefEditor.withAlpha(if (tint == 0) BAR_LIGHT else if (tint == 1) BAR_DARK else tint, alpha)
-        if (lineColor != newLineColor) {
-            lineColor = newLineColor
-            found = true
-        } else {
-            found = false
-        }
-        val paint = linePaint
-        if (paint == null) {
-            tinted = found
-        } else {
-            if (!roundOn) {
-                lineAlpha = dividerFor(newLineColor)
-            }
-            if (this.lineAlpha != lineAlpha) {
-                this.lineAlpha = lineAlpha
-                paint.setColor(lineAlpha)
-            } else {
-                tinted = found
-            }
-        }
-        setRoundClip(roundOn)
-        if (tinted) {
-            invalidate()
-        }
+        setTone(if (tint == 0) BAR_LIGHT else if (tint == 1) BAR_DARK else tint, EditorSettings.botAlpha.value, roundOn, onStartPage)
     }
 
     fun applyTintFor(themeColor: Int, roundOn: Boolean, onStartPage: Boolean) {
-        val lineColor: Int
-        val found: Boolean
         val tint = ColorUtil.barTint(themeColor, onStartPage)
-        var tinted = true
-        val base = if (tint == 0) BAR_LIGHT else if (tint == 1) BAR_DARK else tint
         // the top bar's transparency (layout editor, 2026-11-19), like the bottom bar's in [applyTint]
-        lineColor = PrefEditor.withAlpha(base, EditorSettings.topAlpha.value)
-        var lineAlpha = 0
-        if (this.lineColor != lineColor) {
-            this.lineColor = lineColor
-            found = true
-        } else {
-            found = false
+        setTone(if (tint == 0) BAR_LIGHT else if (tint == 1) BAR_DARK else tint, EditorSettings.topAlpha.value, roundOn, onStartPage)
+    }
+
+    /** The bar's colour [base] at the transparency slider's [alpha] ([Glass.barAlpha]), its edge line and its shape. */
+    private fun setTone(base: Int, alpha: Int, roundOn: Boolean, startPage: Boolean) {
+        // the glass look redraws on the start page (its picture may be new)
+        var changed = glassRedraw(startPage)
+        val color = PrefEditor.withAlpha(base, Glass.barAlpha(alpha))
+        if (lineColor != color) {
+            lineColor = color
+            changed = true
         }
         val paint = linePaint
-        if (paint == null) {
-            tinted = found
-        } else {
-            if (!roundOn) {
-                lineAlpha = dividerFor(lineColor)
-            }
-            if (this.lineAlpha != lineAlpha) {
-                this.lineAlpha = lineAlpha
-                paint.setColor(lineAlpha)
-            } else {
-                tinted = found
-            }
+        val edge = edgeColor(color, roundOn)
+        if (paint != null && lineAlpha != edge) {
+            lineAlpha = edge
+            paint.setColor(edge)
+            changed = true
         }
         setRoundClip(roundOn)
-        if (tinted) {
-            invalidate()
-        }
+        if (changed) invalidate()
     }
 
     public override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
@@ -409,6 +403,17 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     fun setIsTop(isTop: Boolean) {
         this.isTop = isTop
     }
+
+    /** Redraw needed for the glass look on the start page; also sets the shadow and remembers [startPage]. */
+    private fun glassRedraw(startPage: Boolean): Boolean {
+        onStartPage = startPage
+        applyGlassShadow()
+        return Glass.on() && ColorUtil.isDarkBars(startPage)
+    }
+
+    /** The line on the bar: the light glass edge (round bars too), else the divider (square bars only). */
+    private fun edgeColor(barColor: Int, roundOn: Boolean): Int =
+        if (Glass.on()) Glass.edgeFor(barColor) else if (roundOn) 0 else dividerFor(barColor)
 
     companion object {
         /** Bar tones: a step off pure white / black so the bars do not melt into a white / black page. */

@@ -1788,4 +1788,6 @@
     <string name="daily_picture_summary">خلفية جديدة لصفحة البداية كل يوم</string>
     <string name="daily_picture_source">مصدر الصور</string>
     <string name="daily_picture_source_info">صور ويكيبيديا عريضة في الغالب، لذا يعرض الهاتف المحمول رأسيًا وسطها. تتوفر صور Bing بحجم رأسي أيضًا. تتبع Bing لشركة Microsoft التي ترى عنوان IP الخاص بك عند تحميل الصورة.</string>
+    <string name="glass_look">زجاج</string>
+    <string name="glass_look_summary">أشرطة وقوائم شفافة، مع تمويه الصفحة برفق خلف القوائم ومربعات الحوار</string>
 </resources>

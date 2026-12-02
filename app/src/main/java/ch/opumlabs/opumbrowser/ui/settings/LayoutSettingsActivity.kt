@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
+import androidx.compose.ui.graphics.toArgb
+import ch.opumlabs.opumbrowser.main.Glass
 import ch.opumlabs.opumbrowser.ui.components.AppSlider
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -676,7 +678,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
     ) {
         val dark = AppState.darkUi
         val base = if (dark) MyBarFrameColors.dark else MyBarFrameColors.light
-        val tone = base.copy(alpha = 1f - alpha / 100f)
+        val tone = base.copy(alpha = 1f - Glass.barAlpha(alpha) / 100f)
         val select by rememberUpdatedState(onSelectBar)
         val hasAddress = ADDRESS_BAR in ids
         dnd.trim(zone, ids.size)
@@ -687,7 +689,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 .dropZone(dnd, zone).dropMarker(dnd, zone)
                 .pointerInput(zone) { detectTapGestures(onTap = { select(zone) }) },
         ) {
-            Box(Modifier.fillMaxWidth().height(1.dp).align(if (pageEdgeTop) Alignment.TopCenter else Alignment.BottomCenter).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)))
+            Box(Modifier.fillMaxWidth().height(1.dp).align(if (pageEdgeTop) Alignment.TopCenter else Alignment.BottomCenter).background(barEdge(base)))
             Row(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 ids.forEachIndexed { index, id ->
                     val slot = when {
@@ -853,8 +855,9 @@ internal fun LayoutBarPicture(
     // the theme colour when the bars take it, else the plain bar colour
     val base = if (barColor != 0) Color(barColor) else if (dark) MyBarFrameColors.dark else MyBarFrameColors.light
     val hasAddress = ADDRESS_BAR in ids
-    Box(modifier.fillMaxWidth().height(h).background(base.copy(alpha = 1f - alpha / 100f))) {
-        Box(Modifier.fillMaxWidth().height(1.dp).align(if (pageEdgeTop) Alignment.TopCenter else Alignment.BottomCenter).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)))
+    // with the glass look the bar is always a little see-through and gets the light edge ([Glass])
+    Box(modifier.fillMaxWidth().height(h).background(base.copy(alpha = 1f - Glass.barAlpha(alpha) / 100f))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).align(if (pageEdgeTop) Alignment.TopCenter else Alignment.BottomCenter).background(barEdge(base)))
         Row(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             for (id in ids) {
                 val slot = if (id != ADDRESS_BAR && hasAddress) Modifier.width(h) else Modifier.weight(1f)
@@ -863,6 +866,11 @@ internal fun LayoutBarPicture(
         }
     }
 }
+
+/** The line on a preview bar's page side: the glass edge with the glass look, else the plain divider. */
+@Composable
+private fun barEdge(base: Color): Color =
+    if (Glass.on()) Color(Glass.edgeFor(base.toArgb())) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
 
 /** The editor's state, compared with the saved one to know whether there is anything to save. */
 private data class LayoutSnapshot(

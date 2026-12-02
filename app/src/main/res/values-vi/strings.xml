@@ -1728,4 +1728,6 @@ Vui lòng thử lại sau."</string>
     <string name="daily_picture_summary">Mỗi ngày một hình nền mới cho trang bắt đầu</string>
     <string name="daily_picture_source">Nguồn ảnh</string>
     <string name="daily_picture_source_info">Ảnh của Wikipedia thường nằm ngang, nên điện thoại cầm dọc sẽ hiển thị phần giữa. Ảnh của Bing cũng có khổ dọc. Bing thuộc về Microsoft, công ty thấy địa chỉ IP của bạn khi ảnh được tải.</string>
+    <string name="glass_look">Kính</string>
+    <string name="glass_look_summary">Thanh và menu trong suốt, trang phía sau menu và hộp thoại được làm mờ nhẹ</string>
 </resources>

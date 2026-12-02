@@ -1728,4 +1728,6 @@
     <string name="daily_picture_summary">每天一个新的首页背景</string>
     <string name="daily_picture_source">图片来源</string>
     <string name="daily_picture_source_info">维基百科的图片大多是横向的，竖握手机时显示图片的中间部分。Bing 的图片也有竖向尺寸。Bing 属于 Microsoft，加载图片时它会看到你的 IP 地址。</string>
+    <string name="glass_look">玻璃</string>
+    <string name="glass_look_summary">半透明的栏和菜单，菜单和对话框后面的页面会轻微模糊</string>
 </resources>
