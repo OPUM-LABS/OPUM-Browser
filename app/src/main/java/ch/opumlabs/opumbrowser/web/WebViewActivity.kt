@@ -160,10 +160,7 @@ class WebViewActivity : MainActivity() {
     var launchedExternally: Boolean = false
     var videoFrame: WebVideoFrame? = null
     var launchUrl: String? = null
-    /**
-     * The start page is shown. The bars are round only there (with a background picture): a change reshapes them, or a
-     * web page kept the start page's round bar (seen once the glass look drew its edge, 2026-12-03).
-     */
+    /** The start page is shown. A change re-tints the bars (the start page's picture shows behind them). */
     var onStartPage: Boolean = false
         set(value) {
             if (field == value) return

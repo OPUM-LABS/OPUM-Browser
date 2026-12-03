@@ -169,7 +169,6 @@ class BarFace(context: Context) {
     var hostPreOffset: Int = 0
     var pillRect: RectF? = null
     var hostPreRect: RectF? = null
-    var bgSmall: Boolean = false
     private var hostPreColor: Int = 0
     var leftIconRes: Int = 0
     var hostPreAlpha: Int = 0
@@ -981,7 +980,6 @@ class BarFace(context: Context) {
         pillColor = 0
         pillPaint = null
         pillRect = null
-        bgSmall = false
         leftIconRes = 0
         leftIcon = null
         leftIconX = 0
@@ -1189,11 +1187,10 @@ class BarFace(context: Context) {
         return true
     }
 
-    fun setupBackground(barColor: Int, iconColor: Int, onStartPage: Boolean, darkBars: Boolean) {
+    fun setupBackground(barColor: Int, iconColor: Int) {
         var found: Boolean
         var changed = true
         faceKind = 1
-        var small = false
         clearTab()
         if (pillPaint == null) {
             val paint = Paint()
@@ -1203,13 +1200,6 @@ class BarFace(context: Context) {
             found = true
         } else {
             found = false
-        }
-        if (!PdfSettings.topToBottom.value && darkBars && ColorUtil.isDarkBars(onStartPage)) {
-            small = true
-        }
-        if (bgSmall != small) {
-            bgSmall = small
-            pillRect = null
         }
         if (pillRect == null) {
             pillRect = RectF()
@@ -1234,10 +1224,7 @@ class BarFace(context: Context) {
 
     fun layoutBackground(centerY: Float, width: Int) {
         val rect = pillRect ?: return
-        var halfHeight = (MainApp.dp48 / 2) - MainApp.dp8
-        if (bgSmall) {
-            halfHeight -= MainApp.dp4
-        }
+        val halfHeight = (MainApp.dp48 / 2) - MainApp.dp8
         val dp8Px = MainApp.dp8
         val halfHeightF = halfHeight.toFloat()
         rect.set(dp8Px.toFloat(), centerY - halfHeightF, (width - dp8Px).toFloat(), centerY + halfHeightF)

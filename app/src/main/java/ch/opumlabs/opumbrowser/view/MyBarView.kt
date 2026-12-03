@@ -263,7 +263,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
             if (icon != null) icon.visibility = View.VISIBLE
             view?.setVisibility(View.VISIBLE)
             if (id == 1 && view != null) {
-                view.setupBackground(newColorType, iconColor, onStartPage, barKind == 1)
+                view.setupBackground(newColorType, iconColor)
                 view.setupHost(hostColor, newColorType, host, hostText, title, secret)
             } else if (id == 30 && view != null) {
                 view.setupTab(currentTabIndex, size, newColorType)
@@ -350,7 +350,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
             val view = entry.host
             val icon = entry.icon
             if (id == 1 && view != null) {
-                view.setupBackground(newColorType, iconColor, onStartPage, barKind == 1)
+                view.setupBackground(newColorType, iconColor)
                 view.setupHost(hostColor, newColorType, context, host, title, secret)
             } else if (id == 30 && view != null) {
                 view.setupTab(currentTabIndex, size, newColorType)

@@ -22,7 +22,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookUser.Companion.get
 import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeUrl
 import ch.opumlabs.opumbrowser.main.FileNames.isImagePath
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
-import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkBars
 import ch.opumlabs.opumbrowser.main.MainUtil.isSecretLocked
 import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeWatch
 import ch.opumlabs.opumbrowser.main.MainUtil.hasVideoButton
@@ -67,7 +66,6 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.ui.browser.ComposeTabBar
 import android.view.ViewGroup.MarginLayoutParams
-import ch.opumlabs.opumbrowser.view.MyBarFrame
 import ch.opumlabs.opumbrowser.view.MyBarView
 import ch.opumlabs.opumbrowser.pref.PrefFloat
 import java.lang.StringBuilder
@@ -247,10 +245,6 @@ fun WebViewActivity.applyChangedPrefs(themeColor: Int, themeLight: Int) {
             }
             webViewActivity.pageBars.tintBars(webViewActivity.pageState.barsTinted)
             webViewActivity.pageBars.updateNavButtons()
-            val barFrame: MyBarFrame? = if (found && isDarkBars(webViewActivity.onStartPage)) webViewActivity.barsState.topBarFrame else null
-            if (found && isDarkBars(webViewActivity.onStartPage) && barFrame != null) {
-                barFrame.reapplyRound()
-            }
             barsChanged = true
         } else {
             barsChanged = false
@@ -302,10 +296,6 @@ fun WebViewActivity.applyChangedPrefs(themeColor: Int, themeLight: Int) {
                 pageBars.addTabBar(themeColor, themeLight)
                 pageTabs.bindTabBar(themeColor, themeLight)
                 tintChanged = true
-            }
-            val barFrame: MyBarFrame? = if (!found && isDarkBars(webViewActivity.onStartPage)) webViewActivity.barsState.topBarFrame else null
-            if (!found && isDarkBars(webViewActivity.onStartPage) && barFrame != null) {
-                barFrame.reapplyRound()
             }
             layoutChanged = true
         } else {

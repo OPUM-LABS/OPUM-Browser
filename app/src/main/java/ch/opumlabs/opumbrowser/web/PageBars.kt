@@ -955,9 +955,9 @@ class PageBars(val wa: WebViewActivity) {
 
     fun tintBarFrames(themeColor: Int) {
         with(wa) {
-            val darkBars = isDarkBars(onStartPage)
-            barsState.topBarFrame?.applyTintFor(themeColor, darkBars, onStartPage)
-            barsState.bottomBarFrame?.applyTint(darkBars, onStartPage)
+            // full width on the start page too, like on web pages (the floating round bar went, owner 2026-12-03)
+            barsState.topBarFrame?.applyTintFor(themeColor, onStartPage)
+            barsState.bottomBarFrame?.applyTint(onStartPage)
 
         }
     }

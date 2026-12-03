@@ -142,16 +142,22 @@ fun StartPageScreen(
 
 /**
  * Hands the page's scrolling to the browser's bars (as a web page does through `WebNestView`): they slide away while
- * the favourites or the news scroll down and come back on the way up. Android's sign is the other way round.
+ * the favourites or the news scroll down and come back on the way up. Android's sign is the other way round. They hide
+ * only as far as the page really scrolled (after it, in [onPostScroll]): a page that fits on the screen keeps its bars
+ * (owner, 2026-12-03; they slid away on any drag before).
  */
 private class BarsConnection(private val actions: StartActions) : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (available.y < 0f) return Offset.Zero
         val bars = actions.barScroll() ?: return Offset.Zero
         return Offset(0f, -bars.preScroll(-available.y.roundToInt()).toFloat())
     }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        actions.barScroll()?.postScroll(-consumed.y.roundToInt(), -available.y.roundToInt())
+        val bars = actions.barScroll() ?: return Offset.Zero
+        // the page scrolled down: the bars go by as much (as they would before a web page scrolls)
+        if (consumed.y < 0f) bars.preScroll(-consumed.y.roundToInt())
+        bars.postScroll(-consumed.y.roundToInt(), -available.y.roundToInt())
         return Offset.Zero
     }
 
