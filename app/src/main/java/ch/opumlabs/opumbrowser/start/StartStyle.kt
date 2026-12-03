@@ -1,0 +1,64 @@
+package ch.opumlabs.opumbrowser.start
+
+import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.main.Glass
+import ch.opumlabs.opumbrowser.main.MainConst
+import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+import ch.opumlabs.opumbrowser.ui.state.AppState
+
+/**
+ * The start page's colours, worked out once per draw from the theme and the background picture (as the old adapter
+ * did per row): [picture] is a background picture behind the page, [dark] the page draws in its dark colours.
+ */
+data class StartStyle(
+    val picture: Boolean,
+    val dark: Boolean,
+    /** The app's own dark theme (not the start page's dark-on-a-picture choice). */
+    val darkUi: Boolean,
+    /** The glass look: frosted cards behind the favourites. */
+    val glass: Boolean,
+) {
+    /** The page's own colour behind everything (0 = the picture shows). */
+    val background: Int
+        get() = when {
+            picture -> 0
+            darkUi -> 0xFF000000.toInt()
+            else -> 0xFFFFFFFF.toInt()
+        }
+
+    /** The colour of a favourite's disc and the folder mosaic's ground. */
+    val tileBack: Int
+        get() = when {
+            picture -> if (dark) 0xFF000000.toInt() else -1
+            darkUi -> 0xFF212121.toInt()
+            else -> MainConst.HOME_BG_LIGHT
+        }
+
+    /** A favourite's name. */
+    val labelColor: Int
+        get() = when {
+            !picture -> if (darkUi) MainConst.TEXT_LIGHT else 0xFF000000.toInt()
+            dark -> -1
+            else -> 0xFF000000.toInt()
+        }
+
+    /** The selection checks are drawn for a dark page. */
+    val darkCheck: Boolean get() = if (!picture) darkUi else dark
+
+    /** Icons drawn for a dark page (the "add" plus, letters). */
+    val darkIcons: Boolean get() = ColorUtil.isDarkPage(true)
+
+    companion object {
+        /** The style now. */
+        fun now(): StartStyle {
+            val picture = ColorUtil.isDarkBars(true)
+            val darkUi = AppState.darkUi
+            return StartStyle(
+                picture = picture,
+                dark = if (!picture) darkUi else (darkUi || BrowserSettings.darkHome.value),
+                darkUi = darkUi,
+                glass = Glass.on(),
+            )
+        }
+    }
+}

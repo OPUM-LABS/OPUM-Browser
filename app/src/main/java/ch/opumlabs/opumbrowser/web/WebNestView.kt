@@ -191,6 +191,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     var namuUrl: String? = null
     var fileSourceUrl: String? = null
     var quickPanel: QuickView? = null
+    /** The native start page while the rewrite is tried out (debug builds only, [ch.opumlabs.opumbrowser.start.StartPageHost.wanted]). */
+    var startHost: ch.opumlabs.opumbrowser.start.StartPageHost? = null
     var bookUrl: String? = null
     var startPage: Boolean = false
     /** Content blocking (ads, clean-up) of this page. */
@@ -991,7 +993,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
      * child views, so the favourites and the News button could not be reached.
      */
     override fun getAccessibilityNodeProvider(): android.view.accessibility.AccessibilityNodeProvider? =
-        if (quickPanel != null) null else super.getAccessibilityNodeProvider()
+        if (quickPanel != null || startHost != null) null else super.getAccessibilityNodeProvider()
 
     override fun destroy() {
         if (alive) {
@@ -1016,6 +1018,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 quickView.releaseView()
                 quickPanel = null
             }
+            startHost?.release()
+            startHost = null
             scrollHelper = null
             viewListener = null
             quickListener = null
@@ -1464,6 +1468,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     val transPos: Int
         get() {
+            startHost?.let { return it.news.firstShown }
             val quickView = this.quickPanel ?: return 0
             return quickView.transPos
         }

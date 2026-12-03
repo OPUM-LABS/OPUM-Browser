@@ -242,10 +242,12 @@ internal fun WebNestView.setListener(webViewListener: WebViewListener?) {
 
 internal fun WebNestView.setNewsPrepared(list: MutableList<QuickItem?>?) {
     quickPanel?.setNewsPrepared(list)
+    startHost?.news?.onTranslated(list)
 }
 
 internal fun WebNestView.setNewsProgress(newsProgress: Int) {
     quickPanel?.newsProgress = newsProgress
+    startHost?.news?.onProgress(newsProgress)
 }
 
 internal fun WebNestView.setNoAutofill(noAutofill: Boolean) {
@@ -294,6 +296,7 @@ internal fun WebNestView.setTextSize(textSizeState: Int) {
 
 internal fun WebNestView.setTransLoaded(isOk: Boolean) {
     quickPanel?.setTransLoaded(isOk)
+    startHost?.news?.onTranslatedDone(isOk)
 }
 
 internal fun WebNestView.setUrlChanged(currentUrl: String?) {

@@ -339,6 +339,7 @@ class PageQuick(val wa: WebViewActivity) {
         val webViewActivity = wa
         fun newsRefresh() {
             val page: WebNestView? = webViewActivity.currentPage
+            if (!webViewActivity.isPaused && ZtwoSettings.newsUse.value) page?.startHost?.news?.resume()
             val quickView: QuickView? = page?.quickPanel
             if (webViewActivity.isPaused || page == null || quickView == null || !ZtwoSettings.newsUse.value || !quickView.onStartPage || quickView.newsTime == 0L || quickView.loading) return
             val quickAdapter = quickView.itemAdapter ?: return
@@ -359,6 +360,7 @@ class PageQuick(val wa: WebViewActivity) {
                 webViewActivity.newsState.newsListType = 0
                 webViewActivity.pageButtons.setRssLoading(false)
                 val currentPage = webViewActivity.currentPage
+                currentPage?.startHost?.news?.onList(list, isOk)
                 val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
                 if (currentPage != null && quickView != null) {
                     quickView.newsTime = DataNews.instance(quickView.ctx).loadedAt

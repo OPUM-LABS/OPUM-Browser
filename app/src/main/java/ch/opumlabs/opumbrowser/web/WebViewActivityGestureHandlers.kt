@@ -762,6 +762,9 @@ fun WebViewActivity.startEdgeGesture() {
             return
         }
     }
+    if (this.currentPage?.startHost?.handleBack() == true) {
+        return
+    }
     val quickView = this.currentPage?.quickPanel
     if (quickView != null && quickView.handleBack()) {
         return

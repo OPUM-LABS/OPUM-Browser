@@ -562,7 +562,7 @@ fun WebViewActivity.rssButtonAllowed(): kotlin.Boolean {
     val page = currentPage
     return !SyncSettings.splash.value && page != null && onStartPage && !page.quickPanelOpen() && dialogsState.newsSearchDialog == null && dialogsState.downUrlDialog == null && !quickState.editingAddress && !barsState.keyboardOpen && quickState.quickSchEdit == null && quickState.quickSubView == null && videoFrame == null &&
         // news lives on its own page (2026-11-19): the button shows there only, not over the shortcuts
-        page.quickPanel?.itemAdapter?.let { it.newsPage && !it.rssPage } == true
+        (page.quickPanel?.itemAdapter?.let { it.newsPage && !it.rssPage } == true || page.startHost?.news?.onTop == true)
 }
 
 fun WebViewActivity.playVideoUrl(source: String?, videoListListenerFlag: kotlin.Boolean, mode: Int) {
