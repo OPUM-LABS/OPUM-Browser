@@ -1103,16 +1103,16 @@ class ComposeTabOverview(
     /**
      * Opens [tab] from a tap on its card (2026-11-21): the card's picture zooms to the page area in about a quarter
      * second, then the overview closes onto the page, instead of the page flashing in. Straight [select] when the card's
-     * place is not known (rows, a card not laid out), for the start page, in the mini sheet, or when the system turns
-     * animations off.
+     * place is not known (rows, a card not laid out), for a start page without a picture, in the mini sheet, or when
+     * the system turns animations off.
      */
     private fun open(pane: Pane, tab: WebTabItem) {
         if (opening != null || finished) return
         val from = cardBounds[tab.uid]
-        // the start page has no picture to zoom (the card would be black) and no web page for the wait after it: it
-        // simply shows when the overview closes
-        if (mini || from == null || from.isEmpty || !hasPicture(tab.tabUrl) || !android.animation.ValueAnimator.areAnimatorsEnabled()) { select(pane, tab); return }
-        opening = Opening(pane, tab, from, (if (hasPicture(tab.tabUrl)) fresh[tab.uid] else null) ?: cachedSnapshot(tab, pane.secret))
+        val bitmap = (if (hasPicture(tab.tabUrl)) fresh[tab.uid] else null) ?: cachedSnapshot(tab, pane.secret)
+        // a start page with no picture yet would zoom a blank card: it simply shows when the overview closes
+        if (mini || from == null || from.isEmpty || (bitmap == null && tab.tabUrl == START_URL) || !android.animation.ValueAnimator.areAnimatorsEnabled()) { select(pane, tab); return }
+        opening = Opening(pane, tab, from, bitmap)
     }
 
     /** The page area (the current tab's frame, above the bottom toolbar) in this dialog window's coordinates, or null (then the whole window). */
@@ -1156,6 +1156,25 @@ class ComposeTabOverview(
     }
 
     /**
+     * The house over a start page's picture (2026-12-03): a watermark that tells the start page apart from a site,
+     * light on any picture (a soft shadow under it). [alpha] fades it with the card during a zoom.
+     */
+    @Composable
+    private fun StartMark(modifier: Modifier, alpha: Float = 1f) {
+        if (alpha <= 0f) return
+        Box(modifier.size(56.dp).graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.Black.copy(alpha = 0.25f),
+                modifier = Modifier.size(56.dp).offset(y = 1.dp),
+            )
+            Icon(
+                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.White.copy(alpha = 0.6f),
+                modifier = Modifier.size(56.dp),
+            )
+        }
+    }
+
+    /**
      * The page on its way into or out of its card (2026-11-27): the picture at [r] (the card's picture area, in the
      * zoom box's pixels) with the card itself around it, as [TabCard] draws it: the surface, the corners rounding from
      * square to 14 dp and the outline growing in as [cardness] goes from 0 (page) to 1 (card), the title row below the
@@ -1186,6 +1205,7 @@ class ComposeTabOverview(
                     // clipped: the page picture is taller than the card's picture area and must not run under the title row
                     Box(Modifier.fillMaxWidth().height(r.height.toDp()).clipToBounds().background(if (dark) Color.Black else Color.White)) {
                         if (bitmap != null) ZoomPicture(bitmap)
+                        if (bitmap != null && tab.tabUrl == START_URL) StartMark(Modifier.align(Alignment.Center), c)
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp)
                                 .graphicsLayer { this.alpha = ((c - 0.7f) / 0.3f).coerceIn(0f, 1f) }
@@ -1369,9 +1389,9 @@ class ComposeTabOverview(
     // drops every request whose view is not a tagged list row; the overview's Compose view has no tag, so no
     // snapshot or favicon was ever shown.) A card that scrolls away cancels its load.
 
-    // saved pages get snapshots too, the start page its house instead (a small copy of it tells nothing apart);
-    // favicons only for web pages
-    private fun hasPicture(url: String?) = !url.isNullOrEmpty() && url != START_URL
+    // saved pages and the start page get snapshots too (the start page's with a house over it, [StartMark], since
+    // 2026-12-03; before, a plain house that looked like a placeholder); favicons only for web pages
+    private fun hasPicture(url: String?) = !url.isNullOrEmpty()
     private fun hasFavicon(url: String?) = !(url.isNullOrEmpty() || url.startsWith("file:///") || url.startsWith("/data/"))
 
     private fun snapshotKey(tab: WebTabItem, secret: Boolean) =
@@ -2641,6 +2661,7 @@ class ComposeTabOverview(
             Box(Modifier.fillMaxSize().background(if (dark) Color.Black else Color.White)) {
                 // the page at its full width, as far down as the card reaches (never cut at the sides; 2026-11-27)
                 Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.FillWidth, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
+                if (tab.tabUrl == START_URL) StartMark(Modifier.align(Alignment.Center))
             }
             return
         }
@@ -2730,6 +2751,12 @@ class ComposeTabOverview(
             val frame = activity.tabsState.currentFrame
             val swapped = frame != null && frame === open.tab.webFrame && frame.isShown
             val web = if (swapped) firstWebView(frame) else null
+            // a start page has no web page to wait for: it is there once it has drawn a frame
+            val start = (web as? ch.opumlabs.opumbrowser.web.WebNestView)?.startHost
+            if (start != null) {
+                if (start.isShown && start.width > 0) start.postOnAnimation { handler.post { finish() } } else handler.postDelayed({ check() }, 16L)
+                return
+            }
             if (web != null && web.isAttachedToWindow && web.url != null && (web.contentHeight > 0 || web.progress >= 60)) web.postVisualStateCallback(0L, object : android.webkit.WebView.VisualStateCallback() {
                 override fun onComplete(requestId: Long) { handler.post { finish() } }
             }) else handler.postDelayed({ check() }, 16L)
