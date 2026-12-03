@@ -850,6 +850,8 @@ object ImageUtil {
         val bitmap = BitmapUtil.decodeFile(landPath)
         if (isBitmapOk(bitmap)) {
             ch.opumlabs.opumbrowser.glide.ImageCache.put(cacheKey, bitmap)
+            // the glass look's frosted bars and cards drawn before the picture was there draw again
+            Glass.pictureLoaded()
         }
         return bitmap
     }

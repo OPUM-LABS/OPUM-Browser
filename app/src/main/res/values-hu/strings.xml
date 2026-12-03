@@ -1742,5 +1742,5 @@ Kérlek, próbáld újra később."</string>
     <string name="daily_picture_source">Képforrás</string>
     <string name="daily_picture_source_info">A Wikipédia képei többnyire szélesek, ezért egy állva tartott telefon a közepüket mutatja. A Bing képei álló méretben is elérhetők. A Bing a Microsofté, amely a kép betöltésekor látja az Ön IP-címét.</string>
     <string name="glass_look">Üveg</string>
-    <string name="glass_look_summary">Áttetsző sávok és menük, a menük és párbeszédablakok mögött az oldal lágyan elmosódik</string>
+    <string name="glass_look_summary">Áttetsző sávok és menük, a sávok mögött az oldal lágyan elmosódik</string>
 </resources>

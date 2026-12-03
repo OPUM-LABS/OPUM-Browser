@@ -1728,5 +1728,5 @@
     <string name="daily_picture_source">แหล่งที่มาของภาพ</string>
     <string name="daily_picture_source_info">ภาพจาก Wikipedia ส่วนใหญ่เป็นแนวนอน โทรศัพท์ที่ถือแนวตั้งจึงแสดงส่วนกลางของภาพ ภาพจาก Bing มีขนาดแนวตั้งด้วย Bing เป็นของ Microsoft ซึ่งเห็นที่อยู่ IP ของคุณเมื่อโหลดภาพ</string>
     <string name="glass_look">กระจก</string>
-    <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังเมนูและกล่องโต้ตอบจะเบลออย่างนุ่มนวล</string>
+    <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังแถบจะเบลออย่างนุ่มนวล</string>
 </resources>

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.quick.tiles
 
+import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.positionInWindow
@@ -1116,30 +1117,4 @@ private fun CryptoSheet(config: Map<String, String>, onDismiss: () -> Unit, onSa
         }
         Spacer(Modifier.height(8.dp))
     }
-}
-
-/**
- * The glass look on a picture: the blurred start-page picture behind the card, placed where the picture is on the
- * screen (it fills the screen), so the card looks like frosted glass over it ([ch.opumlabs.opumbrowser.main.Glass]).
- */
-@Composable
-private fun Modifier.glassBackdrop(on: Boolean): Modifier {
-    if (!on) return this
-    val context = LocalContext.current
-    val screenW = ch.opumlabs.opumbrowser.main.MainActivity.screenWidth
-    val screenH = ch.opumlabs.opumbrowser.main.MainActivity.screenHeight
-    if (screenW == 0 || screenH == 0) return this
-    val blurred = ch.opumlabs.opumbrowser.main.Glass.blurredOf(ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmap(context, screenW > screenH)) ?: return this
-    val image = remember(blurred) { blurred.asImageBitmap() }
-    var spot by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    return this
-        .onGloballyPositioned { spot = it.positionInWindow() }
-        .drawBehind {
-            drawImage(
-                image,
-                dstOffset = androidx.compose.ui.unit.IntOffset(-spot.x.toInt(), -spot.y.toInt()),
-                dstSize = androidx.compose.ui.unit.IntSize(screenW, screenH),
-                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
-            )
-        }
 }

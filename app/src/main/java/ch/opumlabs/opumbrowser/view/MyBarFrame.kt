@@ -80,7 +80,13 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         val screenW = MainActivity.screenWidth
         val screenH = MainActivity.screenHeight
         if (screenW == 0 || screenH == 0) return false
-        val blurred = Glass.blurredOf(ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmap(context, screenW > screenH)) ?: return false
+        val blurred = Glass.blurredOf(ch.opumlabs.opumbrowser.main.ImageUtil.backupBitmap(context, screenW > screenH))
+        if (blurred == null) {
+            // the picture is still loading (the browser was just started): draw again when it is there, else the bar
+            // stayed clear over the sharp picture (2026-12-03)
+            Glass.redrawOnPicture(this)
+            return false
+        }
         getLocationInWindow(glassSpot)
         glassFrom.set(0, 0, blurred.width, blurred.height)
         glassTo.set(-glassSpot[0].toFloat(), -glassSpot[1].toFloat(), (screenW - glassSpot[0]).toFloat(), (screenH - glassSpot[1]).toFloat())

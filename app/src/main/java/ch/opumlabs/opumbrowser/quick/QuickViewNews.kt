@@ -212,6 +212,7 @@ fun QuickView.openNewsPage() {
     if (adapter.newsPage || adapter.editMode) return
     RssFeeds.migrateCustomNews(ctx)
     adapter.newsPage = true
+    applyNewsBackdrop()
     showNewsTab(ZtwoSettings.newsTab.value ?: "")
 }
 
@@ -276,6 +277,7 @@ fun QuickView.closeNewsPage() {
     if (!adapter.newsPage) return
     adapter.newsPage = false
     adapter.rssPage = false
+    applyNewsBackdrop()
     adapter.notifyDataSetChanged()
     webActivity()?.pageButtons?.updateRssButton(false)
     // back to the shortcuts at the bottom (more than one row: the first rows scrolled up as when the page opens)

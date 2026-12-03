@@ -1744,5 +1744,5 @@
     <string name="daily_picture_source">Picture source</string>
     <string name="daily_picture_source_info">Wikipedia\'s pictures are mostly wide, so a phone held upright shows their middle. Bing\'s pictures also come in an upright size. Bing belongs to Microsoft, which sees your IP address when the picture is loaded.</string>
     <string name="glass_look">Glass</string>
-    <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind menus and dialogs</string>
+    <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind the bars</string>
 </resources>

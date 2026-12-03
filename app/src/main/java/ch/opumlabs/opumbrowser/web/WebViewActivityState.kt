@@ -434,6 +434,8 @@ class WebBarsState {
     /** A window background update waiting or running. */
     var postWindowBackgroundUpdateJob: kotlinx.coroutines.Job? = null
     val postWindowBackgroundUpdateBusy: Boolean get() = postWindowBackgroundUpdateJob.running
+    /** Another window background update was asked for while one ran ([postWindowBackgroundUpdate]). */
+    var windowBackgroundAgain = false
     var themeColor: Int = 0
     var appBlockSnackbar: MySnackbar? = null
     var showStatusBar: Boolean = false

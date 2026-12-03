@@ -97,36 +97,10 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
     override fun onStart() {
         super.onStart()
         backPreview.register()
-        applyBlur()
     }
 
-    /** The glass look's blur of the page behind is on (Compose state: the scrim and the sheet follow it). */
-    private val blurState = androidx.compose.runtime.mutableStateOf(false)
-
-    /**
-     * The glass look ([ch.opumlabs.opumbrowser.main.Glass], 2026-12-02): the page behind a sheet or card is softly
-     * blurred (Android's window blur; a phone can switch it off, e.g. in battery saver, and then only the scrim shows).
-     * Not for sheets without a shade ([noDim], [scrimAlpha] 0) or full-window layouts ([setScreen]).
-     *
-     * The full radius is set at once: [onStart] runs before the window is added, so the first frame is already
-     * blurred. Growing the radius frame by frame (until 2026-12-03) rewrote the window's attributes each frame, and
-     * each write laid out and redrew the whole sheet again (~110 ms a frame on a Pixel 7): the blur came late.
-     */
-    private fun applyBlur() {
-        val w = window ?: return
-        val want = previewOn && !noDim && scrimAlpha > 0f && ch.opumlabs.opumbrowser.main.Glass.on() &&
-            try { w.windowManager.isCrossWindowBlurEnabled } catch (_: Throwable) { false }
-        if (want == blurState.value) return
-        blurState.value = want
-        if (!want) {
-            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            return
-        }
-        w.attributes = w.attributes.apply {
-            flags = flags or android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            blurBehindRadius = (BLUR_DP * context.resources.displayMetrics.density).toInt()
-        }
-    }
+    // 2026-12-03 (owner): no blur of the page behind sheets any more. Android's window blur made the sheets open
+    // slowly on a Pixel 7 even when set only once; with the glass look a sheet is only a little see-through.
 
     override fun onStop() {
         backPreview.unregister()
@@ -144,7 +118,6 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
         get() = noDimState.value
         set(value) {
             noDimState.value = value
-            if (isShowing) applyBlur()
         }
 
     /** True while the dialog is open. */
@@ -162,7 +135,7 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
             OpumTheme(darkTheme = AppState.darkUi) {
                 val none = remember { MutableInteractionSource() }
                 Box(
-                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor() * (if (blurState.value) BLUR_SCRIM else 1f)))
+                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()))
                         .clickable(interactionSource = none, indication = null) { dismissFromScrim() }
                         // a tall sheet stops below the status bar (the scrim still covers it)
                         .statusBarsPadding().padding(top = 32.dp),
@@ -181,8 +154,8 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
                             .offset { IntOffset(0, drag.value.roundToInt()) }
                             .clickable(interactionSource = none, indication = null) { },
                         shape = RoundedCornerShape(topStart = OpumDimens.sheetCorner, topEnd = OpumDimens.sheetCorner),
-                        // glass look: the blurred page shows a little through the sheet
-                        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = if (blurState.value) GLASS_SHEET else 1f),
+                        // glass look: a little of the page shows through (no blur: see the note above onStop)
+                        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = if (ch.opumlabs.opumbrowser.main.Glass.on()) GLASS_SHEET else 1f),
                         // a see-through colour is no theme colour, so the text colour must be given (else it is black)
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
@@ -222,7 +195,7 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
             OpumTheme(darkTheme = AppState.darkUi) {
                 val none = remember { MutableInteractionSource() }
                 Box(
-                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor() * (if (blurState.value) BLUR_SCRIM else 1f)))
+                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()))
                         .clickable(interactionSource = none, indication = null) { dismissFromScrim() }
                         .systemBarsPadding().imePadding().padding(24.dp),
                     contentAlignment = Alignment.Center,
@@ -230,7 +203,8 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
                     Surface(
                         Modifier.widthIn(min = 280.dp, max = 400.dp).backCard(backPreview).clickable(interactionSource = none, indication = null) { },
                         shape = RoundedCornerShape(OpumDimens.sheetCorner),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurState.value) GLASS_SHEET else 1f),
+                        // glass look: a little of the page shows through (no blur: see the note above onStop)
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (ch.opumlabs.opumbrowser.main.Glass.on()) GLASS_SHEET else 1f),
                         // a see-through colour is no theme colour, so the text colour must be given (else it is black)
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
@@ -271,11 +245,10 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
     /** Redraws the sheet with the current app theme (`AppState.darkUi`), for sheets that switch the theme while open. */
     protected fun refreshTheme() { themeTick.intValue++ }
 
+
     private companion object {
-        /** The glass look: blur of the page behind (dp), the scrim's share under it, the sheet's opacity on it. */
-        const val BLUR_DP = 24
-        const val BLUR_SCRIM = 0.55f
-        const val GLASS_SHEET = 0.86f
+        /** The glass look: the sheet's opacity (high, as the page behind is not blurred). */
+        const val GLASS_SHEET = 0.96f
     }
 
     /** How dark the scrim behind the sheet is; the screen-filter editor wants none so the page shows its real colours. */

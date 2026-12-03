@@ -287,12 +287,19 @@ fun WebViewActivity.setSystemBarsHidden(savedG: kotlin.Boolean, savedWebU: kotli
 
 fun WebViewActivity.postWindowBackgroundUpdate() {
     if (barsState.postWindowBackgroundUpdateBusy) {
+        // a newer colour came while the last one was being applied: it is applied right after (2026-12-03: dropped,
+        // the black chosen before the start page was known stayed behind the start page's picture, and the picture
+        // went black once the news page closed; seen when a debugger slowed the start)
+        barsState.windowBackgroundAgain = true
         return
     }
     val activity = this
     barsState.postWindowBackgroundUpdateJob = startJob {
-        nextTurn()
-        applyWindowBackground(activity)
+        do {
+            barsState.windowBackgroundAgain = false
+            nextTurn()
+            applyWindowBackground(activity)
+        } while (barsState.windowBackgroundAgain)
     }
 }
 

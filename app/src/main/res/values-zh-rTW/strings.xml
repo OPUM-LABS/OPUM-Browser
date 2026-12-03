@@ -1729,5 +1729,5 @@
     <string name="daily_picture_source">圖片來源</string>
     <string name="daily_picture_source_info">維基百科的圖片大多是橫向的，直握手機時會顯示圖片的中間部分。Bing 的圖片也有直向尺寸。Bing 屬於 Microsoft，載入圖片時它會看到你的 IP 位址。</string>
     <string name="glass_look">玻璃</string>
-    <string name="glass_look_summary">半透明的列和選單，選單和對話框後面的頁面會輕微模糊</string>
+    <string name="glass_look_summary">半透明的列和選單，列後面的頁面會輕微模糊</string>
 </resources>

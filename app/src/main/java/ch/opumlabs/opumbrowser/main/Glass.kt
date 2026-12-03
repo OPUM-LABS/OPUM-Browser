@@ -8,9 +8,10 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 
 /**
  * The glass look (2026-12-02, owner's choice, Settings › Appearance › Theme): see-through bars with a light edge, a
- * blurred copy of the start page's picture behind the bars and tiles, the page softly blurred behind menus and
- * dialogs, and see-through menus. Off, everything looks as before. Since 2026-12-03 (owner) a web page is blurred
- * behind the bars too: the bar draws the page's part under it again through a GPU blur (`MyBarFrame`), no copy.
+ * blurred copy of the start page's picture behind the bars and tiles, and see-through pop-up menus. Off, everything
+ * looks as before. Since 2026-12-03 (owner) a web page is blurred behind the bars too: the bar draws the page's part
+ * under it again through a GPU blur (`MyBarFrame`), no copy. The window blur behind menus and dialogs was dropped the
+ * same day: it made the menu open slowly on a Pixel 7.
  */
 object Glass {
     /** The look is on (new installs: yes; installs from before keep the solid look). */
@@ -52,6 +53,30 @@ object Glass {
     /** Width of the blurred copy (px): small, so blurring it costs nearly nothing and drawing it enlarged softens it more. */
     private const val SMALL = 120
     private const val RADIUS = 4
+
+    /**
+     * Bumped when the start page's picture has been read into the cache ([pictureLoaded]): Compose surfaces that read it
+     * draw their frosted backdrop again. Main thread.
+     */
+    val pictureVersion = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** Views that found no picture yet and are drawn again when it is there. Main thread. */
+    private val waiting = ArrayList<java.lang.ref.WeakReference<android.view.View>>()
+
+    /** [view] drew without the picture (still loading): it is drawn again once the picture is there. Main thread. */
+    fun redrawOnPicture(view: android.view.View) {
+        if (waiting.none { it.get() === view }) waiting.add(java.lang.ref.WeakReference(view))
+    }
+
+    /** The start page's picture is in the cache now (any thread): frosted surfaces drawn before it draw again. */
+    fun pictureLoaded() {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            pictureVersion.intValue++
+            val views = waiting.mapNotNull { it.get() }
+            waiting.clear()
+            views.forEach { it.invalidate() }
+        }
+    }
 
     private var blurredFrom: Bitmap? = null
     private var blurred: Bitmap? = null

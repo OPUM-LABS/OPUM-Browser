@@ -1741,5 +1741,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="daily_picture_source">Resim kaynağı</string>
     <string name="daily_picture_source_info">Vikipedi\'nin resimleri çoğunlukla geniştir, bu yüzden dik tutulan bir telefon ortalarını gösterir. Bing\'in resimleri dikey boyutta da gelir. Bing, resim yüklenirken IP adresinizi gören Microsoft\'a aittir.</string>
     <string name="glass_look">Cam</string>
-    <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; menülerin ve iletişim kutularının arkasındaki sayfa hafifçe bulanıklaşır</string>
+    <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; çubukların arkasındaki sayfa hafifçe bulanıklaşır</string>
 </resources>

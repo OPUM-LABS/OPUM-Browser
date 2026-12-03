@@ -811,6 +811,29 @@ class QuickView(var ctx: Context?) : RelativeLayout(ctx) {
         return ZtwoSettings.quickDown.value && onStartPage
     }
 
+    /** The glass look's blurred picture behind the news page; made on first use. */
+    private var newsGlass: GlassPictureDrawable? = null
+
+    /** The news page is open on the start page's picture with the glass look: its background is the blurred picture. */
+    private fun newsBackdropOn(): Boolean =
+        onStartPage && isDarkMode() && ch.opumlabs.opumbrowser.main.Glass.on() && itemAdapter?.newsPage == true
+
+    /** Draws or takes away the news page's blurred picture when the news page opens or closes. */
+    fun applyNewsBackdrop() = invalidate()
+
+    /**
+     * The news page's blurred picture is drawn here, under the list, and never set as the background: swapping the
+     * background left the start page black after the news page closed while a debugger slowed the app (2026-12-03).
+     */
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (newsBackdropOn() && width > 0 && height > 0) {
+            val glass = newsGlass ?: GlassPictureDrawable(this).also { newsGlass = it }
+            glass.setBounds(0, 0, width, height)
+            glass.draw(canvas)
+        }
+        super.dispatchDraw(canvas)
+    }
+
     fun setColor(night: Boolean) {
         if (gridView != null) {
             if (onStartPage) {

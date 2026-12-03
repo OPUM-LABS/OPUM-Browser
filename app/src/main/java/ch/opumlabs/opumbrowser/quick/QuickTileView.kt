@@ -1,5 +1,10 @@
 package ch.opumlabs.opumbrowser.quick
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import ch.opumlabs.opumbrowser.main.MainConst
 import android.content.Context
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -67,6 +72,11 @@ class QuickTileView(context: Context, private val compact: Boolean) : QuickRowVi
     var labelShown by mutableStateOf(true)
     /** The start page has a background picture: the name gets a dark shadow, so it reads on bright parts of it. */
     var labelShadow by mutableStateOf(false)
+    /**
+     * The glass look (owner, 2026-12-03): a frosted card behind the shortcut, the blurred start-page picture under a
+     * dark tint when there is a picture ([labelShadow]), else a faint card.
+     */
+    var frosted by mutableStateOf(false)
     /** Compact tile: the disc behind the icon (0 = none). */
     var discColor by mutableIntStateOf(0)
 
@@ -179,6 +189,7 @@ class QuickTileView(context: Context, private val compact: Boolean) : QuickRowVi
         // a tile without a shown name (the "add" tile) still tells TalkBack what it is
         val described = if (!labelShown && label.isNotEmpty()) Modifier.semantics { contentDescription = label } else Modifier
         Box(Modifier.fillMaxSize().then(described)) {
+            if (frosted && labelShown) FrostedCard()
             if (compact) {
                 val disc = discColor
                 if (disc != 0) {
@@ -208,6 +219,24 @@ class QuickTileView(context: Context, private val compact: Boolean) : QuickRowVi
                 Check(Modifier.align(Alignment.TopCenter).offset(x = -(with(density) { MainApp.dp16.toDp() } / 2)))
             }
         }
+    }
+
+    @Composable
+    private fun BoxScope.FrostedCard() {
+        val picture = labelShadow
+        // the name is light on a dark page
+        val dark = picture || Color(labelColor).luminance() > 0.5f
+        val card = when {
+            picture -> Color(0x66101317)
+            dark -> Color(0x1AFFFFFF)
+            else -> Color(0x0F000000)
+        }
+        val shape = RoundedCornerShape(16.dp)
+        Box(
+            Modifier.align(Alignment.TopCenter).padding(top = 3.dp).fillMaxWidth().height(76.dp).padding(horizontal = 4.dp)
+                .clip(shape).glassBackdrop(picture).background(card)
+                .border(1.dp, if (dark) Color(0x26FFFFFF) else Color(0x14000000), shape)
+        )
     }
 
     @Composable
