@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_page.png" width="200" alt="A web page with the bars at the top and the bottom">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_tabs.png" width="200" alt="Tab overview as a grid">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_menu.png" width="200" alt="The menu">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_start.png" width="200" alt="The start page with the picture of the day, favourites and tiles">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_page.png" width="200" alt="A web page with the glass bars at the top and the bottom">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_tabs.png" width="200" alt="Tab overview as a grid">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_dark.png" width="200" alt="A web page in dark mode">
 </p>
 
@@ -83,9 +83,9 @@ archive themselves when you stop using them.
 </table>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_reader.png" width="200" alt="Reader mode">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_block.png" width="200" alt="A site blocked by the Web Filter">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_layout.png" width="200" alt="The layout editor">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_menu.png" width="200" alt="The menu">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_reader.png" width="200" alt="Reader mode">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_block.png" width="200" alt="A site blocked by the Web Filter">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_workspaces.png" width="200" alt="Workspaces">
 </p>
 
