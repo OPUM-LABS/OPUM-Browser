@@ -41,6 +41,6 @@ internal object TabOverviewSizes {
         else -> zoom
     }
 
-    /** How many card edges show behind a closed group: one per further tab, at most three. */
-    fun stackEdges(tabs: Int): Int = (tabs - 1).coerceIn(0, 3)
+    /** How many cards peek out behind a closed group (the deck): one per further tab, at most two. */
+    fun stackEdges(tabs: Int): Int = (tabs - 1).coerceIn(0, 2)
 }

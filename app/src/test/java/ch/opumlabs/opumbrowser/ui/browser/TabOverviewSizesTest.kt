@@ -38,9 +38,9 @@ class TabOverviewSizesTest {
     }
 
     @Test
-    fun stackShowsAtMostThreeEdges() {
+    fun deckShowsAtMostTwoCardsBehind() {
         assertEquals(0, TabOverviewSizes.stackEdges(1))
         assertEquals(1, TabOverviewSizes.stackEdges(2))
-        assertEquals(3, TabOverviewSizes.stackEdges(9))
+        assertEquals(2, TabOverviewSizes.stackEdges(9))
     }
 }

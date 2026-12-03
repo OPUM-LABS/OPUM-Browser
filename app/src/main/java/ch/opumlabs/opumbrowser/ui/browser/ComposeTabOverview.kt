@@ -131,6 +131,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -2057,24 +2058,24 @@ class ComposeTabOverview(
         val iconBackground = if (entry.group) Color(if (head.groupColor == 0) -65536 else head.groupColor) else Color(if (AppState.darkUi) 0xFF3F3F3F.toInt() else 0xFF424242.toInt())
         val checked: Boolean? = if (selecting) this@ComposeTabOverview.selected.contains(entry) else null
         val rowHeight = if (simple) 48.dp else 68.dp
-        // a closed group shows as a small stack: up to two row edges behind it, up and to the left (2026-12-03)
-        val edges = if (entry.group) TabOverviewSizes.stackEdges(tabs.size).coerceAtMost(2) else 0
+        // a closed group shows as a small deck: up to two narrower rows peek out above it (2026-12-03)
+        val edges = if (entry.group) TabOverviewSizes.stackEdges(tabs.size) else 0
         val step = 4.dp
+        val groupTint = Color(if (head.groupColor == 0) -65536 else head.groupColor)
+        val base = MaterialTheme.colorScheme.surfaceContainer
         // on a tablet the list rows have room for a small picture of the page (the group's last used tab)
         val picture = !simple && LocalConfiguration.current.smallestScreenWidthDp >= 600
         Box(modifier.fillMaxWidth().height(rowHeight + step * edges)) {
         for (i in edges downTo 1) {
-            val inset = step * (edges - i)
-            Surface(
-                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, outline.copy(alpha = 0.55f)),
-                modifier = Modifier.padding(start = inset, top = inset).fillMaxWidth().height(rowHeight).padding(end = step * i),
-            ) {}
+            Box(
+                Modifier.align(Alignment.TopCenter).padding(top = step * (edges - i)).fillMaxWidth(1f - 0.05f * i).height(rowHeight)
+                    .background(deckColor(base, groupTint, i), RoundedCornerShape(12.dp)),
+            )
         }
         Surface(
-            shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(if (isCurrent) 2.5.dp else 1.dp, outline),
-            modifier = Modifier.padding(start = step * edges, top = step * edges).fillMaxWidth().height(rowHeight).halo(isCurrent, accent, 12.dp)
+            shape = RoundedCornerShape(12.dp), color = base, shadowElevation = if (edges > 0) 2.dp else 0.dp,
+            border = BorderStroke(if (isCurrent) 2.5.dp else 1.dp, if (entry.group && !isCurrent) MaterialTheme.colorScheme.outlineVariant else outline),
+            modifier = Modifier.padding(top = step * edges).fillMaxWidth().height(rowHeight).halo(isCurrent, accent, 12.dp)
                 // a row opens with the zoom too, from the row (replaces a card's place left from another layout)
                 .then(if (entry.group) Modifier else Modifier.onGloballyPositioned { cardBounds[head.uid] = it.boundsInWindow() }),
         ) {
@@ -2114,6 +2115,19 @@ class ComposeTabOverview(
             }
         }
         }
+    }
+
+    /**
+     * A card behind a closed group ([depth] 1 = right behind the front one): the group colour over the card colour,
+     * fainter further back. A dark surface takes more of the colour, or the cards sink into the background (2026-12-04).
+     */
+    private fun deckColor(base: Color, group: Color, depth: Int): Color {
+        val dark = AppState.darkUi
+        val share = when {
+            depth == 1 -> if (dark) 0.8f else 0.55f
+            else -> if (dark) 0.55f else 0.28f
+        }
+        return lerp(base, group, share)
     }
 
     /** The tab a closed group shows in front: the one used last. */
@@ -2591,9 +2605,9 @@ class ComposeTabOverview(
     }
 
     /**
-     * A group as a stack of cards (2026-12-03, owner's sketch): the front card shows the tab used last, up to three card
-     * edges in the group colour peek out behind it (up and to the left, one per further tab); under the picture the
-     * folder icon, name, tab count and a menu (Edit, Delete).
+     * A group as a deck of cards (2026-12-03, owner's choice): the front card shows the tab used last; up to two narrower
+     * cards in the group colour peek out above it, lighter further back; under the picture, on a strip in the group
+     * colour, the folder icon, name, tab count and a menu (Edit, Delete).
      */
     @Composable
     private fun GroupCard(pane: Pane, entry: Entry, token: View, modifier: Modifier, checked: Boolean?, aspect: Float = 0.9f) {
@@ -2604,31 +2618,31 @@ class ComposeTabOverview(
         val head = tabs.first()
         val accent = accent()
         val groupColor = Color(if (head.groupColor == 0) -65536 else head.groupColor)
-        val outline = if (selected) accent else groupColor.copy(alpha = 0.7f)
+        val outline = if (selected) accent else MaterialTheme.colorScheme.outlineVariant
         val title = head.groupName?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.group_title)
         val groupTitle = title
         val edges = TabOverviewSizes.stackEdges(tabs.size)
-        val step = 5.dp
+        val step = 7.dp
+        val base = MaterialTheme.colorScheme.surfaceContainer
         Box(Modifier.fillMaxWidth().cardSize(aspect, pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier)) {
+        // the deck (owner's choice, 2026-12-03): narrower cards peek out above the front one, lighter further back
         for (i in edges downTo 1) {
-            val inset = step * (edges - i)
-            Surface(
-                shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, groupColor.copy(alpha = 0.6f)),
-                modifier = Modifier.fillMaxSize().padding(start = inset, top = inset, end = step * i, bottom = step * i),
-            ) { Box(Modifier.fillMaxSize().background(groupColor.copy(alpha = 0.08f + 0.04f * i))) }
+            Box(
+                Modifier.align(Alignment.TopCenter).padding(top = step * (edges - i)).fillMaxWidth(1f - 0.09f * i).fillMaxHeight()
+                    .background(deckColor(base, groupColor, i), RoundedCornerShape(14.dp)),
+            )
         }
         Surface(
-            shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(if (selected) 2.5.dp else 1.5.dp, outline),
-            modifier = Modifier.fillMaxSize().padding(start = step * edges, top = step * edges).halo(selected, accent, 14.dp),
+            shape = RoundedCornerShape(14.dp), color = base, shadowElevation = if (edges > 0) 3.dp else 0.dp,
+            border = BorderStroke(if (selected) 2.5.dp else 1.dp, outline),
+            modifier = Modifier.fillMaxSize().padding(top = step * edges).halo(selected, accent, 14.dp),
         ) {
-            Column(Modifier.background(groupColor.copy(alpha = 0.10f))) {
+            Column {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Box(Modifier.fillMaxSize()) { Thumb(frontTab(entry), token, pane.secret) }
                     if (checked != null) Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
                 }
-                Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(CARD_STRIP).background(groupColor.copy(alpha = 0.16f)).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     // icon, name and count take all the room up to the menu (the name no longer shares it with a spacer)
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.baseline_folder_white_24), contentDescription = null, tint = groupColor, modifier = Modifier.size(20.dp))
