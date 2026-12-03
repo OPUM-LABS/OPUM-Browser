@@ -45,12 +45,13 @@ android {
     defaultConfig {
         testInstrumentationRunnerArguments
         testInstrumentationRunnerArguments
+        testInstrumentationRunnerArguments
         applicationId = 'ch.opumlabs.opumbrowser'
         minSdk = 32
         //noinspection ExpiringTargetSdkVersion,ExpiredTargetSdkVersion
         targetSdk = 37
-        versionCode = 4
-        versionName = '1.0.3'
+        versionCode = 5
+        versionName = '1.0.4'
 
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments['clearPackageData'] = 'true'
