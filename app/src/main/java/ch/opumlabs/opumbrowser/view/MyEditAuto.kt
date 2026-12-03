@@ -54,6 +54,8 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     var hostActivity: MainActivity? = null
     var dropDown: ListPopupWindow? = null
     var dropFilter: Filter? = null
+    /** Gets the typed text (the search panel's suggestions), after the same checks as [dropFilter]. */
+    var onTyped: ((String?) -> Unit)? = null
 
     private fun noOpClick(): OnClickListener {
         return object : OnClickListener {
@@ -86,6 +88,7 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
                 (this@MyEditAuto.dropFilter)?.let { filter ->
                     filter.filter(editable)
                 }
+                onTyped?.invoke(filterText)
             }
         }
 
@@ -320,6 +323,7 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         hostActivity = null
         dropDown = null
         dropFilter = null
+        onTyped = null
         lastFilterText = null
     }
 
@@ -573,6 +577,12 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     fun setDropDownBackgroundDrawable(drawable: Drawable?) {
         val listPopupWindow = dropDown ?: return
         listPopupWindow.setBackgroundDrawable(drawable)
+    }
+
+    /** Sends the typed text to [listener] from now on (null: to nobody). */
+    fun setTypedListener(listener: ((String?) -> Unit)?) {
+        onTyped = listener
+        lastFilterText = null
     }
 
     fun setDropDownFilter(filter: Filter?) {

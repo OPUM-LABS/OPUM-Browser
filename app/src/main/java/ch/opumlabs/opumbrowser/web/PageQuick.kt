@@ -144,35 +144,7 @@ class PageQuick(val wa: WebViewActivity) {
     }
 
     fun addQuickSearch() {
-        with(wa) {
-            if (this.quickState.quickSearch != null || webCoord == null) {
-                return
-            }
-            val quickSearch = QuickSearch(this)
-            quickSearch.dataActivity = this
-            this.quickState.quickSearch = quickSearch
-            quickSearch.setVisibility(View.GONE)
-            val quickSearchNow = quickSearch
-            val onStartPage = this.onStartPage
-            val reversed = !isSingleBarMode()
-            val wvaQuickSearchEditListener = quickSearchEditListener(this)
-            quickSearchNow.ownerActivity = this
-            quickSearchNow.dataActivity = this
-            quickSearchNow.searchListener = wvaQuickSearchEditListener
-            val columns = QuickSearch.columnsFor(quickSearchNow.isLandscapeNow())
-            quickSearchNow.darkState = onStartPage
-            quickSearchNow.darkModeState = isDarkMode()
-            quickSearchNow.darkHomeState = BrowserSettings.darkHome.value
-            quickSearchNow.darkUiState = AppState.darkUi
-            quickSearchNow.reversed = reversed
-            quickSearchNow.columns = columns
-            quickSearchNow.quickSmallState = PdfSettings.quickSmall.value
-            quickSearchNow.quickPlusState = ZtriSettings.quickPlus.value
-            quickSearchNow.clipShownState = quickSearchNow.clipShown
-            floatingState.overlays?.addCoordView(this.quickState.quickSearch, ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MATCH_PARENT))
-            webCoord?.post { this.pageQuick.quickSearchRefresh() }
-
-        }
+        wa.addSearchPanel()
     }
 
     fun showQuickAddDialog(url: String?, quickItem: QuickItem?, fromHtml: kotlin.Boolean) {
@@ -293,10 +265,6 @@ class PageQuick(val wa: WebViewActivity) {
     fun quickRecentRefresh() {
         val webViewActivity = wa
         if (webViewActivity.quickState.editingAddress) {
-            val quickSearch = webViewActivity.quickState.quickSearch
-            if (quickSearch != null) {
-                quickSearch.clipShown = hasClipboard(quickSearch.dataActivity)
-            }
             val recent = DataBookRecent.instance(webViewActivity.appContext).items
             if (if (recent == null || recent.isEmpty()) !(!DbBookRecent.isEnabled() || (ZtriSettings.qckSchType.value != 2 && (BrowserSettings.sugType.value and 2) != 2)) else !(ZtriSettings.qckSchType.value != 2 || !DataBookRecent.instance(
                     webViewActivity.appContext
@@ -306,7 +274,6 @@ class PageQuick(val wa: WebViewActivity) {
                 val dataBookRecent = DataBookRecent.instance(webViewActivity.appContext)
                 dataBookRecent.items = items
                 dataBookRecent.changed = false
-                webViewActivity.quickState.quickSearch?.loadRecent()
             }
             if (!webViewActivity.quickState.editingAddress) return
             val webBody = webViewActivity.pageState.webBody ?: return
@@ -335,7 +302,7 @@ class PageQuick(val wa: WebViewActivity) {
         return Runnable {
             if (webViewActivity.quickState.editingAddress) {
                 webViewActivity.applyEditColor(true)
-                webViewActivity.quickState.quickSearch?.applyState(true, webViewActivity.onStartPage, !webViewActivity.isSingleBarMode())
+                webViewActivity.showSearchPanel(true)
                 val handler = webViewActivity.mainHandler
                 if (handler == null) {
                     return@Runnable
@@ -433,7 +400,7 @@ class PageQuick(val wa: WebViewActivity) {
     fun refreshFavourites() {
         wa.currentPage?.startHost?.refresh()
         wa.quickState.favourites?.model?.reload()
-        wa.quickState.quickSearch?.loadItems()
+        wa.searchShortcutsChanged()
     }
 
     fun quickBackListener(): KeyBackListener {

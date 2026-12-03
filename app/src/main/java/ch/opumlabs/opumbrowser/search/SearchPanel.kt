@@ -157,10 +157,10 @@ class SearchPanel(
                             .clip(RoundedCornerShape(16.dp)).background(if (darkPage) Color(0xFF212121) else Color.White)
                             .padding(horizontal = if (darkBars) 4.dp else 8.dp),
                     ) {
-                        ShortcutFavourites(model.favourites, model.plus, model.columns, model.dark, actions)
+                        ShortcutFavourites(model.favourites, model.plus, model.columns, darkPage, actions)
                     }
                 }
-                if (recent) ShortcutRecent(model.recent, reversed, model.dark, actions)
+                if (recent) ShortcutRecent(model.recent, reversed, darkPage, actions)
                 if (clip && reversed) ClipRowPart(reversed)
             }
             if (!reversed) TypeButton(darkPage)

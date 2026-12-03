@@ -1,0 +1,205 @@
+package ch.opumlabs.opumbrowser.web
+
+import android.graphics.Bitmap
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.compose.ui.geometry.Rect
+import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.glide.ImageCache
+import ch.opumlabs.opumbrowser.list.ListKind
+import ch.opumlabs.opumbrowser.main.FileNames.copyText
+import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.main.MainConst
+import ch.opumlabs.opumbrowser.main.MainUtil
+import ch.opumlabs.opumbrowser.main.MainUtil.showToast
+import ch.opumlabs.opumbrowser.main.UrlExtract
+import ch.opumlabs.opumbrowser.main.UrlUtil
+import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+import ch.opumlabs.opumbrowser.pref.store.SuggestOrder
+import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
+import ch.opumlabs.opumbrowser.search.BrowserSearchSource
+import ch.opumlabs.opumbrowser.search.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchPanel
+import ch.opumlabs.opumbrowser.search.SearchPanelModel
+import ch.opumlabs.opumbrowser.search.SearchSuggestions
+import ch.opumlabs.opumbrowser.search.SuggestSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+// The search panel over the page while the address is edited (2026-12-03, search panel rewrite, stage 4): created
+// once with the browser's views ([addSearchPanel]), shown and hidden with the address edit ([showSearchPanel]).
+
+/** Creates the panel (hidden) over the page. */
+internal fun WebViewActivity.addSearchPanel() {
+    if (quickState.searchPanel != null || webCoord == null) return
+    val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+    val model = SearchPanelModel(BrowserSearchSource(this), scope, Dispatchers.IO)
+    val panel = SearchPanel(this, model, BrowserSearchActions(this))
+    panel.visibility = View.GONE
+    quickState.searchPanel = panel
+    floatingState.overlays?.addCoordView(panel, ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MATCH_PARENT))
+}
+
+/** Shows the panel as the address edit starts ([on]), or hides it as the edit ends. */
+internal fun WebViewActivity.showSearchPanel(on: Boolean) {
+    val panel = quickState.searchPanel ?: return
+    val model = panel.model
+    if (!on) {
+        panel.dismissMenu()
+        dialogsState.editAuto?.setTypedListener(null)
+        model.end()
+        panel.visibility = View.GONE
+        return
+    }
+    val reversed = !isSingleBarMode()
+    model.dark = onStartPage
+    model.plus = ZtriSettings.quickPlus.value
+    model.columns = searchColumns(isLandscapeScreen())
+    model.hasClip = MainUtil.hasClipboard(appContext)
+    model.clipText = null
+    dialogsState.editAuto?.setTypedListener { searchTyped(it) }
+    if (panel.visibility != View.VISIBLE) {
+        model.begin(ZtriSettings.qckSchType.value, suggestSettings(reversed))
+        panel.visibility = View.VISIBLE
+    } else {
+        // shown already (a second start of the same edit): the shortcuts are read again
+        model.reversed = reversed
+        model.loadShortcuts()
+    }
+}
+
+/** The text in the address field changed. */
+internal fun WebViewActivity.searchTyped(text: String?) {
+    val panel = quickState.searchPanel ?: return
+    if (!quickState.editingAddress) return
+    // no suggestions at all: the shortcuts stay
+    if (BrowserSettings.sugEngine.value == 0 && BrowserSettings.sugType.value == 0) return
+    panel.model.search(text.orEmpty())
+}
+
+/** The lists to suggest from (history, bookmarks, favourites) were read. */
+internal fun WebViewActivity.searchListsLoaded(history: List<SearchItem?>?, bookmarks: List<SearchItem?>?, favourites: List<SearchItem?>?) {
+    val panel = quickState.searchPanel ?: return
+    panel.model.setLists(SearchSuggestions.Lists(history?.filterNotNull(), bookmarks?.filterNotNull(), favourites?.filterNotNull()))
+}
+
+/** The shortcuts (favourites, recent searches) changed elsewhere: the panel reads them again. */
+internal fun WebViewActivity.searchShortcutsChanged() {
+    quickState.searchPanel?.model?.loadShortcuts()
+}
+
+/** Text was copied while the address is edited: the panel offers it. */
+internal fun WebViewActivity.searchClipCopied(text: String?) {
+    val model = quickState.searchPanel?.model ?: return
+    if (text.isNullOrEmpty()) return
+    model.clipText = text
+    model.hasClip = true
+}
+
+private fun WebViewActivity.suggestSettings(reversed: Boolean) = SuggestSettings(
+    order = SuggestOrder.current(),
+    reversed = reversed,
+    korean = MainUtil.isKoreanLocale(),
+    findInPage = START_URL != pageState.pageUrl,
+    engine = BrowserSettings.sugEngine.value != 0,
+    label = { source ->
+        getString(
+            when (source) {
+                SearchSuggestions.HISTORY -> R.string.history
+                SearchSuggestions.BOOKMARKS -> R.string.bookmark
+                else -> R.string.quick_access
+            },
+        )
+    },
+)
+
+/** Favourites per row in the panel ([ZtriSettings.quickPort] / [ZtriSettings.quickLand], 5 when unset). */
+internal fun searchColumns(landscape: Boolean): Int {
+    var port = ZtriSettings.quickPort.value
+    if (port == 0) {
+        ZtriSettings.editLocal { set(ZtriSettings.quickPort, 5) }
+        port = 5
+    }
+    var land = ZtriSettings.quickLand.value
+    if (land == 0) {
+        ZtriSettings.editLocal { set(ZtriSettings.quickLand, 5) }
+        land = 5
+    }
+    val columns = if (landscape) land else port
+    return if (columns == 0) 5 else columns
+}
+
+/** What the panel's taps do. */
+private class BrowserSearchActions(private val wa: WebViewActivity) : SearchPanel.Actions {
+    private val edit get() = quickSearchEditListener(wa)
+
+    override fun openSite(path: String) = edit.openUrl(0, UrlExtract.normalizeUrl(null, path))
+
+    override fun addFavourite() = edit.openUrl(1, null)
+
+    override fun openFolder(path: String, anchor: Rect) = edit.openFolder(path, anchor)
+
+    override fun edit(path: String) = edit.openEditor(path)
+
+    override fun openRecent(item: SearchItem) = wa.onSearchItemClick(item)
+
+    override fun copyRecent(item: SearchItem) {
+        val title = item.title
+        if (title.isNullOrEmpty()) {
+            showToast(wa, R.string.empty)
+            return
+        }
+        copyText(wa, R.string.copied_clipboard, "Copied text", title)
+        wa.searchClipCopied(title)
+    }
+
+    override fun deleteRecent(item: SearchItem) {
+        wa.quickState.searchPanel?.model?.deleteRecent(item)
+    }
+
+    override fun fillRecent(item: SearchItem) {
+        val path = item.path
+        if (!path.isNullOrEmpty()) fillText(path)
+        else if (!item.title.isNullOrEmpty()) fillText("${item.title} ")
+    }
+
+    override fun openSuggestion(item: SearchItem) = wa.onSearchItemClick(item)
+
+    override fun fillText(text: String) {
+        val field = wa.dialogsState.editAuto ?: return
+        field.setTextAt(text.length, text)
+    }
+
+    override fun openText(text: String) = wa.finishAddressEdit(text)
+
+    override fun copySuggestion(item: SearchItem) {
+        val path = item.path
+        val copied = if (path.isNullOrEmpty()) item.title else path
+        if (copied.isNullOrEmpty()) return
+        copyText(wa, R.string.copied_clipboard, if (path.isNullOrEmpty()) "Copied text" else "Copied URL", copied)
+        wa.searchClipCopied(copied)
+    }
+
+    override fun endEdit() = edit.onClose()
+
+    override fun icon(item: SearchItem): Bitmap? {
+        val path = item.path
+        val type = item.type
+        if (path.isNullOrEmpty() || type == 37) return null
+        // a favourite with its own colour shows its letter
+        if (type == 32 && item.letterColor != 0 && item.letterColor != MainConst.ICON_LIGHT) return null
+        // a site the engine suggests gets its favicon like a history entry
+        val listType = if (type == 0) ListKind.HISTORY else type
+        val byHost = listType == ListKind.HISTORY || listType == ListKind.TAB_BAR
+        val cached = if (byHost) ImageUtil.cachedIcon(UrlUtil.shortHostOf(path)) else ImageCache.get(ImageCache.key(2, path))
+        if (ImageUtil.isBitmapOk(cached)) return cached
+        val loaded = try {
+            ImageUtil.loadAlbumThumb(listType, item.id, wa.appContext, path)
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        if (byHost) ImageUtil.cacheIcon(UrlUtil.shortHostOf(path), loaded) else ImageCache.put(ImageCache.key(2, path), loaded)
+        return loaded
+    }
+}

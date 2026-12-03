@@ -427,7 +427,7 @@ fun WebViewActivity.updateFileUrl(fileSourceUrl: String?) {
 }
 
 fun WebViewActivity.onSearchItemClick(searchItem: SearchItem?) {
-    if (currentPage == null || quickState.searchAdapter == null || searchItem == null) {
+    if (currentPage == null || quickState.searchPanel == null || searchItem == null) {
         return
     }
     val itemKind = searchItem.itemKind

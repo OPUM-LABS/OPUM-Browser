@@ -141,7 +141,6 @@ class QuickSearchImeAnimation(val wa: WebViewActivity) : WindowInsetsAnimationCo
     private fun imeAnimationDone() {
         val webViewActivity = wa
         webViewActivity.barsState.imeAnimating = false
-        webViewActivity.quickState.quickSearch?.setBusyMode(false)
     }
 
     override fun onEnd(windowInsetsAnimationCompat: WindowInsetsAnimationCompat) {
@@ -152,7 +151,6 @@ class QuickSearchImeAnimation(val wa: WebViewActivity) : WindowInsetsAnimationCo
     override fun onPrepare(windowInsetsAnimationCompat: WindowInsetsAnimationCompat) {
         val webViewActivity = wa
         webViewActivity.barsState.imeAnimating = true
-        webViewActivity.quickState.quickSearch?.setBusyMode(true)
     }
 
     override fun onProgress(windowInsetsCompat: WindowInsetsCompat, list: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
@@ -426,7 +424,7 @@ internal fun editorCopyUrlClick(webViewActivity: WebViewActivity): View.OnClickL
     fun copyUrlTask(path: String?) {
         val copiedClipboard = AppR.string.copied_clipboard
         copyText(webViewActivity, copiedClipboard, "Copied URL", path)
-        webViewActivity.quickState.quickSearch?.setLoadClip(path)
+        webViewActivity.runOnUiThread { webViewActivity.searchClipCopied(path) }
     }
     return View.OnClickListener { view ->
         if (webViewActivity.dialogsState.editAuto == null || webViewActivity.isAnyDialogOpen()) {

@@ -365,6 +365,8 @@ class WebQuickState {
     var searchJob: kotlinx.coroutines.Job? = null
     var quickSearch: QuickSearch? = null
     var searchAdapter: WebSearchAdapter? = null
+    /** The search panel over the page while the address is edited (search panel rewrite). */
+    var searchPanel: ch.opumlabs.opumbrowser.search.SearchPanel? = null
 }
 
 /** The browser activity's downloads state (moved out of `WebViewActivity`). */

@@ -551,18 +551,7 @@ class WebViewActivity : MainActivity() {
                     if (ZtwoSettings.autoComp.value) {
                         editAuto.setAutoList(domainList)
                     }
-                    val webSearchAdapter = WebSearchAdapter(
-                        webViewActivity,
-                        history,
-                        bookmarks,
-                        quickLinks,
-                        webViewActivity.onStartPage,
-                        !webViewActivity.isSingleBarMode(),
-                        BrowserQuickSearchListener(webViewActivity)
-                    )
-                    webViewActivity.quickState.searchAdapter = webSearchAdapter
-                    webViewActivity.dialogsState.editAuto?.setDropDownFilter(webSearchAdapter.searchFilter)
-                    webViewActivity.quickState.quickSearch?.setAutoAdapter(webViewActivity.quickState.searchAdapter)
+                    webViewActivity.searchListsLoaded(history, bookmarks, quickLinks)
                 }
             }
         }

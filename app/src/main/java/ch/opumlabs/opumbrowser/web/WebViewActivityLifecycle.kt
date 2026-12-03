@@ -309,13 +309,7 @@ fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration
     } else {
         dialogsState.preImageDialog?.applyLandscape(isLandscape)
     }
-    quickState.searchAdapter?.let { webSearchAdapter ->
-        webSearchAdapter.query = null
-        val items = webSearchAdapter.items
-        if (!items.isNullOrEmpty()) {
-            webSearchAdapter.notifyDataSetChanged()
-        }
-    }
+    quickState.searchPanel?.model?.columns = searchColumns(isLandscape)
     pageVideo.applyVideoOrientation(true)
     if (orientationChanged == isDarkBars(onStartPage)) {
         this.webCoord?.let { webCoord ->
@@ -1058,11 +1052,6 @@ fun WebViewActivity.lifecycleOnPause(superOnPause: () -> Unit) {
         if (pageState.popupPage != null) {
             destroyPopupPage()
         }
-        val quickSearch = this.quickState.quickSearch
-        val clipView: ClipRow? = if (quickSearch != null) quickSearch.clipView else null
-        if (quickSearch != null && clipView != null) {
-            clipView.hidePreview()
-        }
         stopTts()
     }
     val isClosing = this.isClosing
@@ -1196,7 +1185,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
                 captureState.printJob = null
             }
         }
-        quickState.quickSearch?.loadItems()
+        searchShortcutsChanged()
         dialogsState.bookmarksDialog?.refresh(true)
         dialogsState.historyDialog?.refresh(true)
         dialogsState.setTransDialog?.refreshState(true)

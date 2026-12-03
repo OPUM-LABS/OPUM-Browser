@@ -10,6 +10,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Where the search panel reads and writes (the browser's stores; a test gives its own). Called on the IO dispatcher. */
@@ -94,6 +96,8 @@ class SearchPanelModel(
     private var settings = SuggestSettings(emptyList(), reversed = true)
     private var lists = SearchSuggestions.Lists()
     private var searchJob: Job? = null
+    /** Searches run one after another: an older one can't drop the engine request of a newer one. */
+    private val searchLock = Mutex()
     private var shortcutsJob: Job? = null
 
     /** An address edit starts: the stored [type], how to suggest and the lists to search; the shortcuts load. */
@@ -142,11 +146,14 @@ class SearchPanelModel(
         }
         val settings = this.settings
         val lists = this.lists
+        // the older search's request ends at once instead of running to its timeout
+        scope.launch(io) { source.stopEngine() }
         searchJob = scope.launch {
             val found = withContext(io) {
-                source.stopEngine()
-                val engine = if (settings.engine) source.engine(typed) else emptyList()
-                SearchSuggestions.build(typed, source.recentForSuggestions(), lists, engine, settings)
+                searchLock.withLock {
+                    val engine = if (settings.engine) source.engine(typed) else emptyList()
+                    SearchSuggestions.build(typed, source.recentForSuggestions(), lists, engine, settings)
+                }
             }
             rows = found
             query = typed.lowercase()

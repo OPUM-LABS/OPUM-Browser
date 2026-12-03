@@ -332,7 +332,7 @@ fun WebViewActivity.handleActivityResult(requestCode: Int, resultCode: Int, inte
                                             // the favourite is stored: the start page, the editor and the search panel read them again
                                             this.currentPage?.startHost?.refresh()
                                             this.quickState.favourites?.model?.reload()
-                                            this.quickState.quickSearch?.loadItems()
+                                            searchShortcutsChanged()
                                             return
                                         }
                                         if (requestCode == RequestCode.MAIN_SETTINGS) {
@@ -420,10 +420,7 @@ fun WebViewActivity.handleActivityResult(requestCode: Int, resultCode: Int, inte
                                             if (intent.getBooleanExtra("change", false)) this.currentPage?.startHost?.refresh()
                                             if (intent.getBooleanExtra("reload", false)) {
                                                 this.currentPage?.startHost?.refresh()
-                                                this.quickState.quickSearch?.let { quickSearch ->
-                                                    quickSearch.loadItems()
-                                                    return
-                                                }
+                                                searchShortcutsChanged()
                                                 return
                                             }
                                             return

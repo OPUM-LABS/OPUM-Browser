@@ -747,7 +747,7 @@ class PageBars(val wa: WebViewActivity) {
             if (!editing) {
                 this.currentPage?.let { currentPage ->
                     applyEditColor(false)
-                    quickState.quickSearch?.applyState(false, onStartPage, !isSingleBarMode())
+                    showSearchPanel(false)
                     closeFavourites(onlyFolder = true)
                 }
             } else if (quickState.editingAddress) {
@@ -790,7 +790,8 @@ class PageBars(val wa: WebViewActivity) {
             } else {
                 barsState.barLayoutMode = 2
             }
-            if (this.quickState.quickSearch != null) {
+            val searchModel = this.quickState.searchPanel?.model
+            if (searchModel != null) {
                 if (isSingleBarMode()) {
                     topPad = barSizeFor(true)
                     keyboardPad = 0
@@ -801,13 +802,8 @@ class PageBars(val wa: WebViewActivity) {
                 if (MainConst.isApi30) {
                     keyboardPad += barsState.keyboardBottomMargin
                 }
-                val quickSearch = this.quickState.quickSearch
-                if (quickSearch != null && (quickSearch.padTop != topPad || quickSearch.padKeyboard != keyboardPad)) {
-                    quickSearch.padTop = topPad
-                    quickSearch.padKeyboard = keyboardPad
-                    quickSearch.setPadding(quickSearch.padLeft, topPad, quickSearch.padRight, quickSearch.padBottom + keyboardPad)
-                    quickSearch.updateBodyPadding()
-                }
+                searchModel.topPad = topPad
+                searchModel.bottomPad = keyboardPad
             }
             if (dialogsState.editAuto != null) {
                 val bottomPad = if (isSingleBarMode()) 0 else barsState.keyboardBottomMargin
