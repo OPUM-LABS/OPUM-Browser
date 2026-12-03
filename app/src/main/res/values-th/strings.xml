@@ -1744,9 +1744,9 @@
     <string name="tile_sun_up">พระอาทิตย์ไม่ตกทั้งวัน</string>
     <string name="tile_sun_down">พระอาทิตย์ไม่ขึ้นทั้งวัน</string>
     <string name="tile_privacy">ความเป็นส่วนตัวสัปดาห์นี้</string>
-    <string name="tile_privacy_desc">สิ่งที่ตัวบล็อกโฆษณาหยุดไว้ใน 7 วันที่ผ่านมา</string>
-    <string name="tile_privacy_blocked">บล็อกใน 7 วัน</string>
-    <string name="tile_privacy_cleaned">บล็อก · ล้างลิงก์ %s รายการ</string>
+    <string name="tile_week_blocked">บล็อกใน 7 วันที่ผ่านมา</string>
+    <string name="tile_week_cleaned">ลิงก์ติดตามที่ล้างแล้ว</string>
+    <string name="tile_week_total">บล็อกตั้งแต่ติดตั้ง</string>
     <string name="tile_saved">หน้าที่บันทึกไว้</string>
     <string name="tile_saved_desc">หน้าที่บันทึกไว้อ่านแบบออฟไลน์</string>
     <string name="tile_no_saved">ยังไม่มีหน้าที่บันทึกไว้</string>

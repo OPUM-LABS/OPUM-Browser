@@ -1746,9 +1746,9 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tile_sun_up">하루 종일 해가 떠 있음</string>
     <string name="tile_sun_down">하루 종일 해가 뜨지 않음</string>
     <string name="tile_privacy">이번 주 개인정보 보호</string>
-    <string name="tile_privacy_desc">지난 7일 동안 광고 차단기가 막은 것</string>
-    <string name="tile_privacy_blocked">7일 동안 차단</string>
-    <string name="tile_privacy_cleaned">차단 · 링크 %s개 정리</string>
+    <string name="tile_week_blocked">지난 7일 동안 차단</string>
+    <string name="tile_week_cleaned">정리한 추적 링크</string>
+    <string name="tile_week_total">설치 후 차단</string>
     <string name="tile_saved">저장한 페이지</string>
     <string name="tile_saved_desc">오프라인으로 읽으려고 저장한 페이지</string>
     <string name="tile_no_saved">저장한 페이지가 아직 없습니다</string>

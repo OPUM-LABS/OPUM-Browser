@@ -132,7 +132,6 @@ internal class TileColors(private val dark: Boolean, picture: Boolean = false, v
         TileType.CONVERT -> if (dark) Color(0xFF90CAF9) else Color(0xFF1565C0)
         TileType.TIMER -> if (dark) Color(0xFFFFAB91) else Color(0xFFD84315)
         TileType.SUN -> if (dark) Color(0xFFFFD54F) else Color(0xFFF57F17)
-        TileType.PRIVACY -> if (dark) Color(0xFF80DEEA) else Color(0xFF00695C)
         TileType.SAVED -> if (dark) Color(0xFFB0BEC5) else Color(0xFF546E7A)
     }
 
@@ -192,14 +191,13 @@ private fun TileType.icon(): Int = when (this) {
     TileType.CONVERT -> R.drawable.ic_tile_convert
     TileType.TIMER -> R.drawable.ic_tile_timer
     TileType.SUN -> R.drawable.ic_tile_sun
-    TileType.PRIVACY -> R.drawable.outline_lock_black_24
     TileType.SAVED -> R.drawable.outline_offline_pin_black_24
 }
 
 /** Kinds with a settings sheet (in the tile's menu). */
 private val TileType.hasSettings: Boolean
     get() = this != TileType.TRACKERS && this != TileType.RECENT && this != TileType.DOWNLOADS && this != TileType.ON_THIS_DAY &&
-        this != TileType.CALC && this != TileType.TODO && this != TileType.TIMER && this != TileType.PRIVACY && this != TileType.SAVED
+        this != TileType.CALC && this != TileType.TODO && this != TileType.TIMER && this != TileType.SAVED
 
 /**
  * The block of start-page tiles (2026-12-02): rows of [HomeTiles.ROW_DP] with [HomeTiles.GAP_DP] between and around
@@ -306,7 +304,6 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.CONVERT -> ConvertTile(tile, colors)
                 TileType.TIMER -> TimerTile(tile, colors)
                 TileType.SUN -> SunTile(tile, colors)
-                TileType.PRIVACY -> PrivacyTile(colors)
                 TileType.SAVED -> SavedTile(tile, colors)
             }
         }
@@ -367,19 +364,10 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
             val city = tile.cfg("name")
             if (city == null) openSettings() else UrlExtract.searchUrlFor(context.getString(R.string.tile_weather) + " " + city)?.let(host.open)
         }
-        TileType.TRACKERS -> try {
-            context.startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.AdsSettingsActivity::class.java))
-        } catch (e: Exception) {
-            ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
-        }
         TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC,
         TileType.TODO, TileType.COUNTDOWN, TileType.CONVERT, TileType.TIMER, TileType.SUN -> openSettings()
-        TileType.PRIVACY -> try {
-            context.startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.AdsSettingsActivity::class.java))
-        } catch (e: Exception) {
-            ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
-        }
-        TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED -> openDetails()
+
+        TileType.TRACKERS, TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED -> openDetails()
         TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
     }
 }
@@ -486,9 +474,11 @@ private fun weekday(date: String): String = try {
 private fun TrackersTile(tile: HomeTile, colors: TileColors) {
     val context = LocalContext.current
     var counts by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var week by remember { mutableStateOf<List<Long>>(emptyList()) }
     LaunchedEffect(Unit) {
         while (true) {
             counts = withContext(Dispatchers.IO) { TileData.blocked(context) }
+            week = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.web.filter.PageStats.lastDays(context, 7).map { it.blocked } }
             delay(5000L)
         }
     }
@@ -497,11 +487,17 @@ private fun TrackersTile(tile: HomeTile, colors: TileColors) {
         Label(stringResource(R.string.tile_trackers), colors, TileType.TRACKERS)
         Spacer(Modifier.height(4.dp))
         val c = counts
-        Big(if (c == null) "–" else format.format(c.first), colors)
-        Small(
-            stringResource(R.string.tile_blocked_today) + if (c != null && tile.full) " · " + stringResource(R.string.tile_blocked_total, format.format(c.second)) else "",
-            colors,
-        )
+        // today, and a bar for each of the last 7 days (owner, 2026-12-03); a tap opens the week ([TileDetails])
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Big(if (c == null) "–" else format.format(c.first), colors)
+                Small(
+                    stringResource(R.string.tile_blocked_today) + if (c != null && tile.full) " · " + stringResource(R.string.tile_blocked_total, format.format(c.second)) else "",
+                    colors,
+                )
+            }
+            if (week.isNotEmpty()) WeekBars(week, colors.accent(TileType.TRACKERS), colors.soft.copy(alpha = 0.25f), Modifier.width(56.dp).height(36.dp))
+        }
     }
 }
 
@@ -914,7 +910,6 @@ private fun description(type: TileType): Int = when (type) {
     TileType.CONVERT -> R.string.tile_convert_desc
     TileType.TIMER -> R.string.tile_timer_desc
     TileType.SUN -> R.string.tile_sun_desc
-    TileType.PRIVACY -> R.string.tile_privacy_desc
     TileType.SAVED -> R.string.tile_saved_desc
 }
 

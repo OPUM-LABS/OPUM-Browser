@@ -1757,9 +1757,9 @@ Bitte versuche es später noch einmal."</string>
     <string name="tile_sun_up">Die Sonne geht nicht unter</string>
     <string name="tile_sun_down">Die Sonne geht nicht auf</string>
     <string name="tile_privacy">Privatsphäre diese Woche</string>
-    <string name="tile_privacy_desc">Was der Werbeblocker in den letzten 7 Tagen gestoppt hat</string>
-    <string name="tile_privacy_blocked">in 7 Tagen blockiert</string>
-    <string name="tile_privacy_cleaned">blockiert · %s Links bereinigt</string>
+    <string name="tile_week_blocked">In den letzten 7 Tagen blockiert</string>
+    <string name="tile_week_cleaned">Bereinigte Tracking-Links</string>
+    <string name="tile_week_total">Seit der Installation blockiert</string>
     <string name="tile_saved">Gespeicherte Seiten</string>
     <string name="tile_saved_desc">Seiten, die Sie zum Offline-Lesen gespeichert haben</string>
     <string name="tile_no_saved">Noch keine gespeicherten Seiten</string>

@@ -1770,9 +1770,9 @@ Riprova tra poco."</string>
     <string name="tile_sun_up">Sole alto tutto il giorno</string>
     <string name="tile_sun_down">Sole basso tutto il giorno</string>
     <string name="tile_privacy">Privacy questa settimana</string>
-    <string name="tile_privacy_desc">Cosa ha fermato il blocco annunci negli ultimi 7 giorni</string>
-    <string name="tile_privacy_blocked">bloccati in 7 giorni</string>
-    <string name="tile_privacy_cleaned">bloccati · %s link ripuliti</string>
+    <string name="tile_week_blocked">Bloccati negli ultimi 7 giorni</string>
+    <string name="tile_week_cleaned">Link di tracciamento ripuliti</string>
+    <string name="tile_week_total">Bloccati dall\'installazione</string>
     <string name="tile_saved">Pagine salvate</string>
     <string name="tile_saved_desc">Pagine salvate per la lettura offline</string>
     <string name="tile_no_saved">Nessuna pagina salvata</string>

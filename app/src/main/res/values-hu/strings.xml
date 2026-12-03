@@ -1758,9 +1758,9 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_sun_up">Egész nap fent a nap</string>
     <string name="tile_sun_down">Egész nap lent a nap</string>
     <string name="tile_privacy">Adatvédelem a héten</string>
-    <string name="tile_privacy_desc">Amit a reklámblokkoló az elmúlt 7 napban megállított</string>
-    <string name="tile_privacy_blocked">blokkolva 7 nap alatt</string>
-    <string name="tile_privacy_cleaned">blokkolva · %s link megtisztítva</string>
+    <string name="tile_week_blocked">Blokkolva az elmúlt 7 napban</string>
+    <string name="tile_week_cleaned">Megtisztított követő linkek</string>
+    <string name="tile_week_total">Blokkolva a telepítés óta</string>
     <string name="tile_saved">Mentett oldalak</string>
     <string name="tile_saved_desc">Offline olvasásra mentett oldalak</string>
     <string name="tile_no_saved">Még nincsenek mentett oldalak</string>

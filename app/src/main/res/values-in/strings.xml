@@ -1746,9 +1746,9 @@ Silakan coba lagi nanti."</string>
     <string name="tile_sun_up">Matahari bersinar sepanjang hari</string>
     <string name="tile_sun_down">Matahari tidak terbit hari ini</string>
     <string name="tile_privacy">Privasi minggu ini</string>
-    <string name="tile_privacy_desc">Yang dihentikan pemblokir iklan dalam 7 hari terakhir</string>
-    <string name="tile_privacy_blocked">diblokir dalam 7 hari</string>
-    <string name="tile_privacy_cleaned">diblokir · %s tautan dibersihkan</string>
+    <string name="tile_week_blocked">Diblokir dalam 7 hari terakhir</string>
+    <string name="tile_week_cleaned">Tautan pelacak dibersihkan</string>
+    <string name="tile_week_total">Diblokir sejak dipasang</string>
     <string name="tile_saved">Halaman tersimpan</string>
     <string name="tile_saved_desc">Halaman yang disimpan untuk dibaca offline</string>
     <string name="tile_no_saved">Belum ada halaman tersimpan</string>

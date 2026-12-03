@@ -1745,9 +1745,9 @@
     <string name="tile_sun_up">太陽整天不落</string>
     <string name="tile_sun_down">太陽整天不升</string>
     <string name="tile_privacy">本週隱私</string>
-    <string name="tile_privacy_desc">廣告封鎖器在過去 7 天擋下的內容</string>
-    <string name="tile_privacy_blocked">7 天內已封鎖</string>
-    <string name="tile_privacy_cleaned">已封鎖 · 已清理 %s 個連結</string>
+    <string name="tile_week_blocked">過去 7 天已封鎖</string>
+    <string name="tile_week_cleaned">已清理的追蹤連結</string>
+    <string name="tile_week_total">安裝以來已封鎖</string>
     <string name="tile_saved">已儲存的網頁</string>
     <string name="tile_saved_desc">儲存下來離線閱讀的網頁</string>
     <string name="tile_no_saved">還沒有已儲存的網頁</string>

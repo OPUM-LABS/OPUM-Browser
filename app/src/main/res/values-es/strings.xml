@@ -1769,9 +1769,9 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="tile_sun_up">Sol todo el día</string>
     <string name="tile_sun_down">Sin sol todo el día</string>
     <string name="tile_privacy">Privacidad esta semana</string>
-    <string name="tile_privacy_desc">Lo que el bloqueador de anuncios detuvo en los últimos 7 días</string>
-    <string name="tile_privacy_blocked">bloqueados en 7 días</string>
-    <string name="tile_privacy_cleaned">bloqueados · %s enlaces limpiados</string>
+    <string name="tile_week_blocked">Bloqueados en los últimos 7 días</string>
+    <string name="tile_week_cleaned">Enlaces de rastreo limpiados</string>
+    <string name="tile_week_total">Bloqueados desde la instalación</string>
     <string name="tile_saved">Páginas guardadas</string>
     <string name="tile_saved_desc">Páginas guardadas para leer sin conexión</string>
     <string name="tile_no_saved">Aún no hay páginas guardadas</string>

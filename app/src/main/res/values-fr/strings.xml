@@ -1769,9 +1769,9 @@ Veuillez réessayer plus tard."</string>
     <string name="tile_sun_up">Soleil levé toute la journée</string>
     <string name="tile_sun_down">Soleil couché toute la journée</string>
     <string name="tile_privacy">Confidentialité cette semaine</string>
-    <string name="tile_privacy_desc">Ce que le bloqueur de pubs a arrêté ces 7 derniers jours</string>
-    <string name="tile_privacy_blocked">bloqués en 7 jours</string>
-    <string name="tile_privacy_cleaned">bloqués · %s liens nettoyés</string>
+    <string name="tile_week_blocked">Bloqués ces 7 derniers jours</string>
+    <string name="tile_week_cleaned">Liens de pistage nettoyés</string>
+    <string name="tile_week_total">Bloqués depuis l\'installation</string>
     <string name="tile_saved">Pages enregistrées</string>
     <string name="tile_saved_desc">Pages enregistrées pour une lecture hors ligne</string>
     <string name="tile_no_saved">Aucune page enregistrée</string>

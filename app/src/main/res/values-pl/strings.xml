@@ -1782,9 +1782,9 @@ Spróbuj ponownie później."</string>
     <string name="tile_sun_up">Słońce przez cały dzień</string>
     <string name="tile_sun_down">Bez słońca przez cały dzień</string>
     <string name="tile_privacy">Prywatność w tym tygodniu</string>
-    <string name="tile_privacy_desc">Co bloker reklam zatrzymał w ostatnich 7 dniach</string>
-    <string name="tile_privacy_blocked">zablokowano w 7 dni</string>
-    <string name="tile_privacy_cleaned">zablokowano · oczyszczono linki: %s</string>
+    <string name="tile_week_blocked">Zablokowane w ostatnich 7 dniach</string>
+    <string name="tile_week_cleaned">Oczyszczone linki śledzące</string>
+    <string name="tile_week_total">Zablokowane od instalacji</string>
     <string name="tile_saved">Zapisane strony</string>
     <string name="tile_saved_desc">Strony zapisane do czytania offline</string>
     <string name="tile_no_saved">Brak zapisanych stron</string>

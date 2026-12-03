@@ -3,7 +3,6 @@ package ch.opumlabs.opumbrowser.quick.tiles
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,13 +51,12 @@ import ch.opumlabs.opumbrowser.ui.components.OpumSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-// More start-page tiles (owner, 2026-12-03): to-do list, countdown, saved pages, privacy this week.
+// More start-page tiles (owner, 2026-12-03): to-do list, countdown, saved pages; the trackers tile's week bars.
 
 // ---- to-do list ----
 
@@ -255,43 +253,11 @@ internal fun SavedTile(tile: HomeTile, colors: TileColors) {
     }
 }
 
-// ---- privacy this week ----
-
-/** Requests blocked in the last 7 days with a small bar per day; on a full tile also the tracking links cleaned. */
-@Composable
-internal fun PrivacyTile(colors: TileColors) {
-    val context = LocalContext.current
-    var days by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.web.filter.WeekCounts.Day>?>(null) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            days = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.web.filter.PageStats.lastDays(context, 7) }
-            delay(30_000L)
-        }
-    }
-    val accent = colors.accent(TileType.PRIVACY)
-    Column {
-        Label(stringResource(R.string.tile_privacy), colors, TileType.PRIVACY)
-        Spacer(Modifier.height(2.dp))
-        val list = days ?: return@Column
-        val blocked = list.sumOf { it.blocked }
-        val cleaned = list.sumOf { it.cleaned }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f)) {
-                Big(NumberFormat.getIntegerInstance().format(blocked), colors)
-                Small(
-                    if (cleaned > 0) stringResource(R.string.tile_privacy_cleaned, NumberFormat.getIntegerInstance().format(cleaned))
-                    else stringResource(R.string.tile_privacy_blocked),
-                    colors,
-                )
-            }
-            WeekBars(list.map { it.blocked }, accent, colors.soft.copy(alpha = 0.25f), Modifier.width(56.dp).height(36.dp))
-        }
-    }
-}
+// ---- the week's bars (trackers tile) ----
 
 /** One bar per day, today at the right. */
 @Composable
-private fun WeekBars(values: List<Long>, color: Color, empty: Color, modifier: Modifier) {
+internal fun WeekBars(values: List<Long>, color: Color, empty: Color, modifier: Modifier) {
     Canvas(modifier) {
         if (values.isEmpty()) return@Canvas
         val most = values.max().coerceAtLeast(1L).toFloat()

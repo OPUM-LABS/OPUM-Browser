@@ -1757,9 +1757,9 @@
     <string name="tile_sun_up">पूरे दिन सूरज रहेगा</string>
     <string name="tile_sun_down">पूरे दिन सूरज नहीं निकलेगा</string>
     <string name="tile_privacy">इस हफ़्ते की निजता</string>
-    <string name="tile_privacy_desc">पिछले 7 दिनों में विज्ञापन अवरोधक ने क्या रोका</string>
-    <string name="tile_privacy_blocked">7 दिनों में रोके गए</string>
-    <string name="tile_privacy_cleaned">रोके गए · %s लिंक साफ़ किए</string>
+    <string name="tile_week_blocked">पिछले 7 दिनों में रोके गए</string>
+    <string name="tile_week_cleaned">साफ़ किए गए ट्रैकिंग लिंक</string>
+    <string name="tile_week_total">इंस्टॉल से अब तक रोके गए</string>
     <string name="tile_saved">सहेजे गए पेज</string>
     <string name="tile_saved_desc">ऑफ़लाइन पढ़ने के लिए सहेजे गए पेज</string>
     <string name="tile_no_saved">अभी कोई सहेजा गया पेज नहीं</string>

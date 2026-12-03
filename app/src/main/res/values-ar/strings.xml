@@ -1805,9 +1805,9 @@
     <string name="tile_sun_up">الشمس ظاهرة طوال اليوم</string>
     <string name="tile_sun_down">الشمس غائبة طوال اليوم</string>
     <string name="tile_privacy">الخصوصية هذا الأسبوع</string>
-    <string name="tile_privacy_desc">ما أوقفه مانع الإعلانات في آخر 7 أيام</string>
-    <string name="tile_privacy_blocked">محظورة في 7 أيام</string>
-    <string name="tile_privacy_cleaned">محظورة · نُظّف %s رابط</string>
+    <string name="tile_week_blocked">محظورة في آخر 7 أيام</string>
+    <string name="tile_week_cleaned">روابط تتبّع نُظّفت</string>
+    <string name="tile_week_total">محظورة منذ التثبيت</string>
     <string name="tile_saved">الصفحات المحفوظة</string>
     <string name="tile_saved_desc">صفحات حفظتها لقراءتها دون اتصال</string>
     <string name="tile_no_saved">لا توجد صفحات محفوظة بعد</string>

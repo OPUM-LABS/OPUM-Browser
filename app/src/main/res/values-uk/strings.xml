@@ -1781,9 +1781,9 @@
     <string name="tile_sun_up">Сонце весь день над обрієм</string>
     <string name="tile_sun_down">Сонце весь день за обрієм</string>
     <string name="tile_privacy">Приватність за тиждень</string>
-    <string name="tile_privacy_desc">Що зупинив блокувальник реклами за 7 днів</string>
-    <string name="tile_privacy_blocked">заблоковано за 7 днів</string>
-    <string name="tile_privacy_cleaned">заблоковано · очищено посилань: %s</string>
+    <string name="tile_week_blocked">Заблоковано за 7 днів</string>
+    <string name="tile_week_cleaned">Очищено посилань зі стеженням</string>
+    <string name="tile_week_total">Заблоковано від встановлення</string>
     <string name="tile_saved">Збережені сторінки</string>
     <string name="tile_saved_desc">Сторінки, збережені для читання офлайн</string>
     <string name="tile_no_saved">Збережених сторінок ще немає</string>

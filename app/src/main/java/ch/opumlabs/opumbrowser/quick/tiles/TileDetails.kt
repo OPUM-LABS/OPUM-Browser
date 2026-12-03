@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,7 +58,11 @@ private const val DETAIL_COUNT = 20
 internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val feed = tile.cfg("url")
-    val title = if (tile.type == TileType.FEED && feed != null) TileData.feedName(feed) ?: RssFeeds.titleOf(feed) else stringResource(tile.type.title)
+    val title = when {
+        tile.type == TileType.FEED && feed != null -> TileData.feedName(feed) ?: RssFeeds.titleOf(feed)
+        tile.type == TileType.TRACKERS -> stringResource(R.string.tile_privacy)
+        else -> stringResource(tile.type.title)
+    }
     val subtitle = if (tile.type == TileType.ON_THIS_DAY) {
         DateUtils.formatDateTime(context, System.currentTimeMillis(), DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR)
     } else null
@@ -69,6 +74,16 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         subtitle = subtitle,
         actions = when {
             tile.type == TileType.DOWNLOADS || tile.type == TileType.SAVED -> ({ TextButton(onClick = { close(); openDownloads(context) }) { Text(stringResource(R.string.tile_downloads)) } })
+            tile.type == TileType.TRACKERS -> ({
+                TextButton(onClick = {
+                    close()
+                    try {
+                        context.startActivity(android.content.Intent(context, ch.opumlabs.opumbrowser.ui.settings.AdsSettingsActivity::class.java))
+                    } catch (e: Exception) {
+                        ch.opumlabs.opumbrowser.main.AppLog.skipped("TileDetails.filter", e)
+                    }
+                }) { Text(stringResource(R.string.clean_mode)) }
+            })
             tile.type == TileType.FEED && site != null -> ({
                 TextButton(onClick = { host.open(site); close() }) { Text(UrlUtil.shortHostOf(site) ?: site) }
             })
@@ -76,6 +91,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         },
     ) {
         when (tile.type) {
+            TileType.TRACKERS -> WeekDetails()
             TileType.RECENT -> RecentDetails(host)
             TileType.DOWNLOADS -> DownloadDetails(pages = false)
             TileType.SAVED -> DownloadDetails(pages = true)
@@ -161,6 +177,52 @@ private fun OpumSheetScope.OnThisDayDetails(host: TileHost) {
         }
         val url = event.url
         DetailLine(text, null, maxLines = 6, enabled = url != null) { if (url != null) { host.open(url); close() } }
+    }
+}
+
+/** The web filter's week: a bar per day with its number, then the totals. */
+@Composable
+private fun WeekDetails() {
+    val context = LocalContext.current
+    var days by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.web.filter.WeekCounts.Day>?>(null) }
+    var totals by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    LaunchedEffect(Unit) {
+        days = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.web.filter.PageStats.lastDays(context, 7) }
+        totals = withContext(Dispatchers.IO) { TileData.blocked(context) }
+    }
+    val list = days ?: return
+    val scheme = MaterialTheme.colorScheme
+    val format = remember { java.text.NumberFormat.getIntegerInstance() }
+    val most = (list.maxOfOrNull { it.blocked } ?: 0L).coerceAtLeast(1L)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
+        for (day in list) {
+            val today = day === list.last()
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(format.format(day.blocked), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
+                Spacer(Modifier.height(4.dp))
+                val share = day.blocked.toFloat() / most
+                Box(
+                    Modifier.width(22.dp).height(if (day.blocked == 0L) 3.dp else (120 * share).coerceAtLeast(4f).dp)
+                        .clip(RoundedCornerShape(5.dp)).background(if (today) scheme.primary else scheme.primary.copy(alpha = 0.45f)),
+                )
+                Spacer(Modifier.height(6.dp))
+                val name = java.time.LocalDate.ofEpochDay(day.day).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
+                Text(name, style = MaterialTheme.typography.labelMedium, color = if (today) scheme.primary else scheme.onSurfaceVariant, maxLines = 1)
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    WeekRow(stringResource(R.string.tile_week_blocked), format.format(list.sumOf { it.blocked }))
+    WeekRow(stringResource(R.string.tile_countdown_today), format.format(list.last().blocked))
+    WeekRow(stringResource(R.string.tile_week_cleaned), format.format(list.sumOf { it.cleaned }))
+    totals?.let { WeekRow(stringResource(R.string.tile_week_total), format.format(it.second)) }
+}
+
+@Composable
+private fun WeekRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

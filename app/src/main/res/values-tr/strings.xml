@@ -1757,9 +1757,9 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_sun_up">Güneş gün boyu batmıyor</string>
     <string name="tile_sun_down">Güneş gün boyu doğmuyor</string>
     <string name="tile_privacy">Bu hafta gizlilik</string>
-    <string name="tile_privacy_desc">Reklam engelleyicinin son 7 günde durdurdukları</string>
-    <string name="tile_privacy_blocked">7 günde engellendi</string>
-    <string name="tile_privacy_cleaned">engellendi · %s bağlantı temizlendi</string>
+    <string name="tile_week_blocked">Son 7 günde engellenen</string>
+    <string name="tile_week_cleaned">Temizlenen izleme bağlantıları</string>
+    <string name="tile_week_total">Kurulumdan beri engellenen</string>
     <string name="tile_saved">Kaydedilen sayfalar</string>
     <string name="tile_saved_desc">Çevrimdışı okumak için kaydettiğiniz sayfalar</string>
     <string name="tile_no_saved">Henüz kaydedilen sayfa yok</string>

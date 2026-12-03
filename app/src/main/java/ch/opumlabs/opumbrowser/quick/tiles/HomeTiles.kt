@@ -30,7 +30,6 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     CONVERT("convert", R.string.tile_convert, false),
     TIMER("timer", R.string.tile_timer, true),
     SUN("sun", R.string.tile_sun, false),
-    PRIVACY("privacy", R.string.tile_privacy, true),
     SAVED("saved", R.string.tile_saved, true);
 
     companion object {

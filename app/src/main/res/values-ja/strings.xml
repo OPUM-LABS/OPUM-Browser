@@ -1745,9 +1745,9 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_sun_up">一日中太陽が沈みません</string>
     <string name="tile_sun_down">一日中太陽が昇りません</string>
     <string name="tile_privacy">今週のプライバシー</string>
-    <string name="tile_privacy_desc">過去7日間に広告ブロッカーが止めたもの</string>
-    <string name="tile_privacy_blocked">7日間でブロック</string>
-    <string name="tile_privacy_cleaned">ブロック · %s件のリンクを整理</string>
+    <string name="tile_week_blocked">過去7日間にブロック</string>
+    <string name="tile_week_cleaned">整理した追跡リンク</string>
+    <string name="tile_week_total">インストール以降にブロック</string>
     <string name="tile_saved">保存したページ</string>
     <string name="tile_saved_desc">オフラインで読むために保存したページ</string>
     <string name="tile_no_saved">保存したページはまだありません</string>

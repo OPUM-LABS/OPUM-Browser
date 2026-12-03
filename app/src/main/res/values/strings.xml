@@ -1752,9 +1752,9 @@
     <string name="tile_sun_up">Sun up all day</string>
     <string name="tile_sun_down">Sun down all day</string>
     <string name="tile_privacy">Privacy this week</string>
-    <string name="tile_privacy_desc">What the ad blocker stopped in the last 7 days</string>
-    <string name="tile_privacy_blocked">blocked in 7 days</string>
-    <string name="tile_privacy_cleaned">blocked · %s links cleaned</string>
+    <string name="tile_week_blocked">Blocked in the last 7 days</string>
+    <string name="tile_week_cleaned">Tracking links cleaned</string>
+    <string name="tile_week_total">Blocked since install</string>
     <string name="tile_saved">Saved pages</string>
     <string name="tile_saved_desc">Pages you saved to read offline</string>
     <string name="tile_no_saved">No saved pages yet</string>

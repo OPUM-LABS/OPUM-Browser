@@ -1745,9 +1745,9 @@
     <string name="tile_sun_up">太阳整天不落</string>
     <string name="tile_sun_down">太阳整天不升</string>
     <string name="tile_privacy">本周隐私</string>
-    <string name="tile_privacy_desc">广告拦截器在过去 7 天拦下的内容</string>
-    <string name="tile_privacy_blocked">7 天内已拦截</string>
-    <string name="tile_privacy_cleaned">已拦截 · 已清理 %s 个链接</string>
+    <string name="tile_week_blocked">过去 7 天已拦截</string>
+    <string name="tile_week_cleaned">已清理的跟踪链接</string>
+    <string name="tile_week_total">安装以来已拦截</string>
     <string name="tile_saved">已保存的网页</string>
     <string name="tile_saved_desc">保存下来离线阅读的网页</string>
     <string name="tile_no_saved">还没有已保存的网页</string>
