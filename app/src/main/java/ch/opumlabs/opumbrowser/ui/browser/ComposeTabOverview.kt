@@ -43,6 +43,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyColumn
@@ -274,6 +278,15 @@ class ComposeTabOverview(
     private var selecting by mutableStateOf(false)
     /** Card layout: 0 thumbnails (grid), 1 list, 2 simple list (`ZoneSettings.tabListType.value`). */
     private var layout by mutableIntStateOf(ZoneSettings.tabListType.value.coerceIn(0, 4))
+    /** Columns added or taken away by pinching the cards (TabOverviewSizes), kept for the next time. */
+    private var zoom by mutableIntStateOf(ZoneSettings.tabZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX))
+
+    private fun pinch(scale: Float) {
+        val next = TabOverviewSizes.pinched(zoom, scale)
+        if (next == zoom) return
+        zoom = next
+        ZoneSettings.edit(activity) { set(ZoneSettings.tabZoom, next) }
+    }
     /** The tab search text (null = search is closed). */
     private var query by mutableStateOf<String?>(null)
     private var swipeDelete by mutableStateOf(ZoneSettings.swipeDelete.value)
@@ -1752,6 +1765,9 @@ class ComposeTabOverview(
         }
         if (layout == 0) { Grid(pane, token, onCloseEntry); return }
         if (layout == 3 || layout == 4) { Carousel(pane, token, layout == 3, onCloseEntry); return }
+        // a wide screen: the rows in columns instead of running across it (2026-12-03)
+        val wideRows = with(LocalDensity.current) { TabOverviewSizes.rowColumns(LocalWindowInfo.current.containerSize.width.toDp().value) > 1 }
+        if (wideRows) { Grid(pane, token, onCloseEntry, rows = layout); return }
         val listState = rememberLazyListState()
         LaunchedEffect(pane) {
             val target = shown.indexOfFirst { pane.currentTab != null && it.tabs.contains(pane.currentTab) }
@@ -2040,14 +2056,35 @@ class ComposeTabOverview(
         val title = entryTitle(entry)
         val iconBackground = if (entry.group) Color(if (head.groupColor == 0) -65536 else head.groupColor) else Color(if (AppState.darkUi) 0xFF3F3F3F.toInt() else 0xFF424242.toInt())
         val checked: Boolean? = if (selecting) this@ComposeTabOverview.selected.contains(entry) else null
+        val rowHeight = if (simple) 48.dp else 68.dp
+        // a closed group shows as a small stack: up to two row edges behind it, up and to the left (2026-12-03)
+        val edges = if (entry.group) TabOverviewSizes.stackEdges(tabs.size).coerceAtMost(2) else 0
+        val step = 4.dp
+        // on a tablet the list rows have room for a small picture of the page (the group's last used tab)
+        val picture = !simple && LocalConfiguration.current.smallestScreenWidthDp >= 600
+        Box(modifier.fillMaxWidth().height(rowHeight + step * edges)) {
+        for (i in edges downTo 1) {
+            val inset = step * (edges - i)
+            Surface(
+                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, outline.copy(alpha = 0.55f)),
+                modifier = Modifier.padding(start = inset, top = inset).fillMaxWidth().height(rowHeight).padding(end = step * i),
+            ) {}
+        }
         Surface(
             shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(if (isCurrent) 2.5.dp else 1.dp, outline),
-            modifier = modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(isCurrent, accent, 12.dp)
+            modifier = Modifier.padding(start = step * edges, top = step * edges).fillMaxWidth().height(rowHeight).halo(isCurrent, accent, 12.dp)
                 // a row opens with the zoom too, from the row (replaces a card's place left from another layout)
                 .then(if (entry.group) Modifier else Modifier.onGloballyPositioned { cardBounds[head.uid] = it.boundsInWindow() }),
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (picture) {
+                    Box(Modifier.padding(vertical = 6.dp, horizontal = 0.dp).width(88.dp).fillMaxHeight().clip(RoundedCornerShape(8.dp))) {
+                        Thumb(frontTab(entry), token, pane.secret)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                }
                 Box(Modifier.size(if (simple) 28.dp else 36.dp).background(iconBackground, CircleShape), contentAlignment = Alignment.Center) {
                     if (entry.group) Image(painterResource(R.drawable.baseline_folder_white_24), contentDescription = null, modifier = Modifier.size(20.dp))
                     else Favicon(head, token)
@@ -2055,7 +2092,8 @@ class ComposeTabOverview(
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                     if (!simple) Text(
-                        if (entry.group) tabs.size.toString() else (head.tabUrl ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        // the start page's own file address means nothing to anyone: no address line for it
+                        if (entry.group) tabs.size.toString() else (head.tabUrl?.takeIf { it != START_URL } ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -2075,10 +2113,18 @@ class ComposeTabOverview(
                 }
             }
         }
+        }
     }
 
+    /** The tab a closed group shows in front: the one used last. */
+    private fun frontTab(entry: Entry): WebTabItem = entry.tabs.maxByOrNull { it.lastUsed } ?: entry.tabs.first()
+
+    /**
+     * The cards ([rows] 0), or on a wide screen the list (1) or simple (2) rows, in columns. Card columns follow the
+     * screen (TabOverviewSizes) and a pinch; rows are 360–560 dp wide.
+     */
     @Composable
-    private fun Grid(pane: Pane, token: View, onCloseEntry: (String, Entry) -> Unit) {
+    private fun Grid(pane: Pane, token: View, onCloseEntry: (String, Entry) -> Unit, rows: Int = 0) {
         val state = rememberLazyGridState()
         var drag by remember { mutableStateOf<GridDrag?>(null) }
         val density = LocalDensity.current
@@ -2115,13 +2161,15 @@ class ComposeTabOverview(
                 if (delta != 0f) state.scrollBy(delta)
             }
         }
+        val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cols = gridColumns(maxWidth)
+        val cols = if (rows != 0) TabOverviewSizes.rowColumns(maxWidth.value) else TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(cols), state = state, modifier = Modifier.fillMaxSize(), userScrollEnabled = drag == null,
+            columns = GridCells.Fixed(cols), state = state, userScrollEnabled = drag == null,
+            modifier = Modifier.fillMaxSize().pinchColumns(rows == 0 && drag == null) { pinch(it) },
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
+            verticalArrangement = Arrangement.spacedBy(if (rows != 0) 10.dp else 12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
         ) {
             items(pane.entries.filter { matches(it) }, key = { System.identityHashCode(it) }) { entry ->
                 val mine = drag?.entry === entry
@@ -2138,7 +2186,9 @@ class ComposeTabOverview(
                     }
                     .zIndex(if (mine) 1f else 0f)
                 val checked: Boolean? = if (selecting) selected.contains(entry) else null
-                if (entry.group) {
+                if (rows != 0) {
+                    EntryRow(pane, entry, token, rows == 2, modifier) { title -> onCloseEntry(title, entry) }
+                } else if (entry.group) {
                     GroupCard(pane, entry, token, modifier, checked)
                 } else {
                     val tab = entry.tabs[0]
@@ -2418,8 +2468,11 @@ class ComposeTabOverview(
             },
             newTab = { newTabInGroup(pane, entry) },
         ) {
+            val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(150.dp), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp),
+                columns = GridCells.Fixed(TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)),
+                modifier = Modifier.fillMaxSize().pinchColumns(true) { pinch(it) }, contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(entry.tabs, key = { it.uid }) { tab ->
@@ -2429,6 +2482,7 @@ class ComposeTabOverview(
                         extra = { dismissMenu -> DropdownMenuItem(text = { Text(stringResource(R.string.group_none)) }, onClick = { dismissMenu(); removeFromGroup(pane, entry, tab) }) },
                     )
                 }
+            }
             }
         }
     }
@@ -2536,7 +2590,11 @@ class ComposeTabOverview(
         }
     }
 
-    /** A group as a card: tinted in the group colour, up to four member pictures, folder icon, name, tab count and a menu (Edit, Delete). */
+    /**
+     * A group as a stack of cards (2026-12-03, owner's sketch): the front card shows the tab used last, up to three card
+     * edges in the group colour peek out behind it (up and to the left, one per further tab); under the picture the
+     * folder icon, name, tab count and a menu (Edit, Delete).
+     */
     @Composable
     private fun GroupCard(pane: Pane, entry: Entry, token: View, modifier: Modifier, checked: Boolean?, aspect: Float = 0.9f) {
         val ctx = LocalContext.current
@@ -2549,28 +2607,30 @@ class ComposeTabOverview(
         val outline = if (selected) accent else groupColor.copy(alpha = 0.7f)
         val title = head.groupName?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.group_title)
         val groupTitle = title
+        val edges = TabOverviewSizes.stackEdges(tabs.size)
+        val step = 5.dp
+        Box(Modifier.fillMaxWidth().cardSize(aspect, pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier)) {
+        for (i in edges downTo 1) {
+            val inset = step * (edges - i)
+            Surface(
+                shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, groupColor.copy(alpha = 0.6f)),
+                modifier = Modifier.fillMaxSize().padding(start = inset, top = inset, end = step * i, bottom = step * i),
+            ) { Box(Modifier.fillMaxSize().background(groupColor.copy(alpha = 0.08f + 0.04f * i))) }
+        }
         Surface(
             shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(if (selected) 2.5.dp else 1.5.dp, outline),
-            modifier = Modifier.fillMaxWidth().cardSize(aspect, pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier).halo(selected, accent, 14.dp),
+            modifier = Modifier.fillMaxSize().padding(start = step * edges, top = step * edges).halo(selected, accent, 14.dp),
         ) {
             Column(Modifier.background(groupColor.copy(alpha = 0.10f))) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    // a one-tab group (a new group's first tab) shows that tab's picture full size
-                    if (tabs.size == 1) Box(Modifier.fillMaxSize()) { Thumb(head, token, pane.secret) }
-                    else Column(Modifier.fillMaxSize().padding(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        for (row in tabs.take(4).chunked(2)) {
-                            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                for (member in row) {
-                                    Box(Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(8.dp))) { Thumb(member, token, pane.secret) }
-                                }
-                                if (row.size == 1) Box(Modifier.weight(1f))
-                            }
-                        }
-                    }
+                    Box(Modifier.fillMaxSize()) { Thumb(frontTab(entry), token, pane.secret) }
                     if (checked != null) Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // icon, name and count take all the room up to the menu (the name no longer shares it with a spacer)
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.baseline_folder_white_24), contentDescription = null, tint = groupColor, modifier = Modifier.size(20.dp))
                     Text(
                         title, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
@@ -2581,7 +2641,7 @@ class ComposeTabOverview(
                         tabs.size.toString(), color = if (groupColor.luminance() > 0.5f) Color.Black else Color.White, style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(start = 6.dp).background(groupColor, RoundedCornerShape(50)).padding(horizontal = 7.dp, vertical = 1.dp),
                     )
-                    Box(Modifier.weight(1f, fill = true))
+                    }
                     var menu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
@@ -2597,6 +2657,7 @@ class ComposeTabOverview(
                     }
                 }
             }
+        }
         }
     }
 
@@ -2830,7 +2891,28 @@ private fun Modifier.gestureExclusion(): Modifier {
 }
 
 /** Grid columns for a content width: two on phones, more on wide screens (cards at least about 150 dp wide). */
-private fun gridColumns(width: androidx.compose.ui.unit.Dp): Int = ((width.value - 12f) / (150f + 12f)).toInt().coerceAtLeast(2)
+/**
+ * Two fingers spread or pinched over the cards: [onScale] gets how far, once both are lifted (2026-12-03). The fingers'
+ * moves are taken before the cards and the scrolling see them, so a pinch neither moves a card nor scrolls.
+ */
+private fun Modifier.pinchColumns(enabled: Boolean, onScale: (Float) -> Unit): Modifier = if (!enabled) this else pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var scale = 1f
+        var pinching = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val pressed = event.changes.count { it.pressed }
+            if (pressed == 0) break
+            if (pressed >= 2) {
+                pinching = true
+                scale *= event.calculateZoom()
+            }
+            if (pinching) event.changes.forEach { it.consume() }
+        }
+        if (pinching) onScale(scale)
+    }
+}
 
 /** The host of [url] without "www.", or null (blank page, files, the start page). */
 private fun hostOf(url: String?): String? {

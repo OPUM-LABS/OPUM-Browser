@@ -37,6 +37,8 @@ object ZoneSettings : SettingStore() {
     val notiShort = bool("mNotiShort") { true }
     val volScroll = bool("mVolScroll") { false }
     val tabListType = int("mTabListType") { 0 }
+    /** Tab overview cards: columns added (+) or taken away (-) by pinching, on top of the screen's own count (2026-12-03). */
+    val tabZoom = int("mTabZoom") { 0 }
     val tabMiniMode = bool("mTabMiniMode") { false }
     val swipeDelete = bool("mSwipeDelete") { true }
     /** Tab overview in landscape: the side rail (header and buttons) on the right instead of the left (2026-11-23). */
