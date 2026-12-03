@@ -28,6 +28,7 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ColorWheelPicker
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
+import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsJump
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
@@ -41,7 +42,7 @@ import ch.opumlabs.opumbrowser.main.WebData
  * Settings › Appearance › Theme and colours (2026-11-25, was part of Appearance): the colours (System, Neutral or an
  * own colour from the wheel), light / dark, whether the bars take the own colour, and the site's colour in the address
  * bar. The phone preview of the other pages ([PhonePreview]) shows the bars in the theme; a tap on a bar jumps to the
- * colour. Rows that do nothing in the current state stay, greyed, with a line saying why (so the search finds them).
+ * colour. The Glass switch and the bars' transparency (one value for both bars) sit together. Rows that do nothing in the current state stay, greyed, with a line saying why (so the search finds them).
  */
 class ThemeSettingsActivity : OpumComposeActivity() {
 
@@ -54,6 +55,8 @@ class ThemeSettingsActivity : OpumComposeActivity() {
         var jump by remember { mutableStateOf<SettingsJump?>(null) }
         var resetting by remember { mutableStateOf(false) }
         val own = "$tick".let { BrowserSettings.colorTheme.value }
+        // the bars' transparency while the slider is dragged (written when the finger lifts)
+        var liveAlpha by remember(tick) { mutableIntStateOf(EditorSettings.botAlpha.value.coerceIn(0, 90)) }
 
         SettingsScaffold(
             title = stringResource(R.string.appear_theme_page),
@@ -67,7 +70,7 @@ class ThemeSettingsActivity : OpumComposeActivity() {
                         PdfSettings.topToBottom.value,
                         TextFormat.parseIntList(MainSettings.topItems.value)?.toList().orEmpty(),
                         TextFormat.parseIntList(MainSettings.botItems.value)?.toList().orEmpty(),
-                        EditorSettings.topAlpha.value.coerceIn(0, 90), EditorSettings.botAlpha.value.coerceIn(0, 90),
+                        liveAlpha, liveAlpha,
                         BrowserSettings.tabBar.value, currentPreviewTabs(),
                     )
                 }
@@ -142,6 +145,16 @@ class ThemeSettingsActivity : OpumComposeActivity() {
                     onCheckedChange = { on -> BrowserSettings.edit(context) { set(BrowserSettings.glass, on) }; tick++ },
                 )
             }
+            // one transparency for both bars (2026-12-03, moved here from the layout editor's per-bar sliders); apart
+            // from Glass on purpose: see-through bars without the blur stay possible
+            item {
+                SettingSliderRow(
+                    title = stringResource(R.string.color_alpha), value = "$tick".let { EditorSettings.botAlpha.value.coerceIn(0, 90) },
+                    range = 0..90, label = { "$it%" },
+                    onValueChange = { v -> EditorSettings.edit(context) { set(EditorSettings.botAlpha, v); set(EditorSettings.topAlpha, v) }; tick++ },
+                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                )
+            }
             item {
                 SettingSwitchRow(
                     title = stringResource(R.string.theme_color_bars),
@@ -191,6 +204,7 @@ class ThemeSettingsActivity : OpumComposeActivity() {
             if (BrowserSettings.themeHead.value != 1) BrowserSettings.reset(context, listOf(BrowserSettings.themeHead))
             if (BrowserSettings.colorTheme.value || !BrowserSettings.themeColor.isDefault || BrowserSettings.colorBars.value) BrowserSettings.reset(context, listOf(BrowserSettings.colorTheme, BrowserSettings.themeColor, BrowserSettings.colorBars))
             if (!BrowserSettings.glass.value) BrowserSettings.reset(context, listOf(BrowserSettings.glass))
+            if (EditorSettings.botAlpha.value != 0 || EditorSettings.topAlpha.value != 0) EditorSettings.reset(context, listOf(EditorSettings.botAlpha, EditorSettings.topAlpha))
             if (BrowserSettings.wallColors.value != 1) BrowserSettings.edit(context) { set(BrowserSettings.wallColors, 1) } // System colours, as on a new install
             if (BrowserSettings.headIndex.value != 16) { BrowserSettings.editLocal { set(BrowserSettings.headIndex, 16) }; WebData.resetTextSizePref(); PrefSet.removeNow(context, 14, "mHeadIndex") }
             WebData.applyNightMode()

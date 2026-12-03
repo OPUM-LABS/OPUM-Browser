@@ -132,7 +132,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         val origBot = remember { keepBot.map { loadedBot[it] } }
         val origLong = remember { keepBot.map { loadedLong[it] } }
         val origSwipe = remember { keepBot.map { loadedSwipe[it] } }
-        val origSizes = remember { listOf(pct(PdfSettings.topHeight.value), pct(PdfSettings.botHeight.value), EditorSettings.botAlpha.value.coerceIn(0, 90), EditorSettings.topAlpha.value.coerceIn(0, 90)) }
+        val origSizes = remember { listOf(pct(PdfSettings.topHeight.value), pct(PdfSettings.botHeight.value)) }
         // button groups on the bars (only those a bar holds)
         val origGroups = remember { BarGroups.parse(MainSettings.barGroups.value).filterKeys { it in origTop || it in origBot } }
         var saved by remember { mutableStateOf(LayoutSnapshot(origTop, origBot, origLong, origSwipe, PdfSettings.topToBottom.value, origSizes, origGroups, PdfSettings.barsSide.value)) }
@@ -145,8 +145,9 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         var barsSide by remember { mutableStateOf(PdfSettings.barsSide.value) }
         var topPct by remember { mutableIntStateOf(origSizes[0]) }
         var botPct by remember { mutableIntStateOf(origSizes[1]) }
-        var botAlpha by remember { mutableIntStateOf(origSizes[2]) }
-        var topAlpha by remember { mutableIntStateOf(origSizes[3]) }
+        // the bars' transparency is set on Appearance › Theme (2026-12-03); the preview only shows it
+        val botAlpha = remember { EditorSettings.botAlpha.value.coerceIn(0, 90) }
+        val topAlpha = remember { EditorSettings.topAlpha.value.coerceIn(0, 90) }
         var selectedBar by remember { mutableStateOf<String?>(null) }
         var resetting by remember { mutableStateOf(false) }
         var action by remember { mutableStateOf<Pair<String, Int>?>(null) } // (bar, index)
@@ -167,7 +168,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 }
             }
         }
-        fun current() = LayoutSnapshot(top.toList(), bot.toList(), longs.toList(), swipes.toList(), topToBottom, listOf(topPct, botPct, botAlpha, topAlpha), groups.toMap(), barsSide)
+        fun current() = LayoutSnapshot(top.toList(), bot.toList(), longs.toList(), swipes.toList(), topToBottom, listOf(topPct, botPct), groups.toMap(), barsSide)
         val changed = current() != saved
 
         fun addBottom(at: Int, id: Int, long: Int, swipe: Int) { bot.add(at, id); longs.add(at, long); swipes.add(at, swipe) }
@@ -195,7 +196,6 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 set(PdfSettings.topHeight, px(topPct))
                 set(PdfSettings.botHeight, px(botPct))
             }
-            EditorSettings.edit(context) { set(EditorSettings.botAlpha, botAlpha); set(EditorSettings.topAlpha, topAlpha) }
             saved = current()
         }
 
@@ -207,7 +207,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             groups.clear()
             topToBottom = preset.toBottom
             barsSide = true
-            topPct = 100; botPct = 100; botAlpha = 0; topAlpha = 0
+            topPct = 100; botPct = 100
             selectedBar = null
         }
 
@@ -376,13 +376,11 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                         )
                     } else {
-                        // each bar keeps its own height and transparency wherever it sits
+                        // each bar keeps its own height wherever it sits
                         BarPanel(
                             title = stringResource(if (sel == TOP) R.string.top_bar else R.string.bot_bar),
                             height = if (sel == TOP) topPct else botPct,
                             onHeight = { if (sel == TOP) topPct = it else botPct = it },
-                            alpha = if (sel == TOP) topAlpha else botAlpha,
-                            onAlpha = { if (sel == TOP) topAlpha = it else botAlpha = it },
                         )
                     }
                     HorizontalDivider()
@@ -735,9 +733,9 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         }
     }
 
-    /** Height and transparency of the selected bar, under the preview (the position is set by dragging the bar's grip). */
+    /** Height of the selected bar, under the preview (the position is set by dragging the bar's grip). */
     @Composable
-    private fun BarPanel(title: String, height: Int, onHeight: (Int) -> Unit, alpha: Int, onAlpha: (Int) -> Unit) {
+    private fun BarPanel(title: String, height: Int, onHeight: (Int) -> Unit) {
         Surface(
             shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -745,7 +743,6 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 PanelSlider(stringResource(R.string.size_height), height, 50, 200, 100, onHeight)
-                PanelSlider(stringResource(R.string.color_alpha), alpha, 0, 90, 0, onAlpha)
             }
         }
     }
@@ -756,7 +753,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(96.dp))
             AppSlider(value = value.toFloat(), valueRange = min.toFloat()..max.toFloat(), onValueChange = { onChange(Math.round(it)) }, modifier = Modifier.weight(1f))
             Text("$value%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(44.dp).padding(start = 6.dp))
-            // back to the default (100 % height, 0 % transparency); greyed out while already there
+            // back to the default (100 % height); greyed out while already there
             IconButton(onClick = { onChange(default) }, enabled = value != default, modifier = Modifier.size(36.dp)) {
                 Icon(Sym.Refresh, contentDescription = stringResource(R.string.reset), modifier = Modifier.size(20.dp))
             }

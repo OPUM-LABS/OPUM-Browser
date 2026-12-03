@@ -16,8 +16,7 @@ import ch.opumlabs.opumbrowser.R
 object SettingSearchIndex {
     /** Page id, title, summary (0 = the page's name), three ints per entry. */
     private val manual = intArrayOf(
-        // the Layout editor's bar panel (tap a bar chip): height and transparency of the top / bottom bar
-        SettingsPage.LAYOUT, R.string.color_alpha, 0,
+        // the Layout editor's bar panel (tap a bar chip): height of the top / bottom bar
         SettingsPage.LAYOUT, R.string.size_height, 0,
         SettingsPage.LAYOUT, R.string.layout_single, 0,
         SettingsPage.LAYOUT, R.string.layout_side, R.string.layout_side_sum,

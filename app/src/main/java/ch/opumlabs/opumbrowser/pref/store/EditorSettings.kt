@@ -28,7 +28,7 @@ object EditorSettings : SettingStore() {
     val gridColor = int("mGridColor") { MainConst.gradientColors[5] }
     val gridPos = float("mGridPos") { MainConst.presetPositions[5] }
     val botAlpha = int("mBotAlpha") { 0 }
-    /** Top bar transparency 0–90 % (added 2026-11-19, set in the layout editor like [botAlpha]). */
+    /** Top bar transparency 0–90 % (added 2026-11-19); since 2026-12-03 one slider on Appearance › Theme sets it and [botAlpha] together. */
     val topAlpha = int("mTopAlpha") { 0 }
     val upAlpha = int("mUpAlpha") { 25 }
     val newsAlpha = int("mNewsAlpha") { MainConst.BUTTON_ALPHA }
