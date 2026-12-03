@@ -58,7 +58,10 @@ class SearchPanelModel(
     var recent by mutableStateOf<List<SearchItem>>(emptyList())
         private set
 
-    /** The copied text the panel offers, or null. */
+    /** The clipboard holds text: the panel offers it ("Copied text"). */
+    var hasClip by mutableStateOf(false)
+
+    /** The copied text when it is known (copied from the panel), else null: it is read when asked for. */
     var clipText by mutableStateOf<String?>(null)
 
     /** The suggestions for [query], nearest the bar first as [SuggestSettings.reversed] says. */
@@ -72,11 +75,14 @@ class SearchPanelModel(
     /** The suggestions show instead of the shortcuts: at least one real suggestion was found. */
     val showsSuggestions: Boolean get() = rows.any { it.itemKind == SearchSuggestions.ROW }
 
-    /** The page behind is dark (the start page or a dark site). */
+    /** The start page is behind (the old panel's dark flag; the colours follow `ColorUtil.isDarkPage` / `isDarkBars`). */
     var dark by mutableStateOf(false)
 
     /** The bar is at the bottom: the panel grows up from it and its lists are upside down. */
     var reversed by mutableStateOf(true)
+
+    /** The favourites end with the "add" tile. */
+    var plus by mutableStateOf(false)
 
     /** Favourites per row. */
     var columns by mutableIntStateOf(5)

@@ -107,86 +107,88 @@ class SearchShortcuts(context: Context) : ch.opumlabs.opumbrowser.ui.browser.Com
     init {
         setPage({ dark }) {
             val list = favourites
-            if (list != null) Favourites(list) else Recent()
+            if (list != null) ShortcutFavourites(list, plus, columns, dark, listener) else ShortcutRecent(recent, reversed, dark, listener)
         }
     }
+}
 
-    @Composable
-    private fun Favourites(list: List<Favourite>) {
-        val style = StartStyle(picture = false, dark = dark, darkUi = dark, glass = Glass.on())
-        val compact = PdfSettings.quickSmall.value
-        val cells: List<Favourite?> = if (plus) list + listOf(null) else list
-        val bounds = remember { HashMap<String, Rect>() }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-            for (row in cells.chunked(columns.coerceAtLeast(1))) {
-                Row(Modifier.fillMaxWidth()) {
-                    for (cell in row) {
-                        val tile = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
-                        if (cell == null) {
-                            FavouriteTile(null, style, compact, false, false, tile.combinedClickable { listener?.addFavourite() })
-                        } else {
-                            FavouriteTile(
-                                cell, style, compact, false, false,
-                                tile.onGloballyPositioned { bounds[cell.path] = it.boundsInWindow() }.combinedClickable(
-                                    onLongClick = { listener?.edit(cell.path) },
-                                ) {
-                                    val now = listener ?: return@combinedClickable
-                                    if (cell.folder) now.openFolder(cell.path, bounds[cell.path] ?: Rect.Zero) else now.openSite(cell.path)
-                                },
-                            )
-                        }
+/** The favourites as tiles in rows of [columns], the "add" tile after them when [plus]. */
+@Composable
+internal fun ShortcutFavourites(list: List<Favourite>, plus: Boolean, columns: Int, dark: Boolean, listener: SearchShortcuts.Listener?) {
+    val style = StartStyle(picture = false, dark = dark, darkUi = dark, glass = Glass.on())
+    val compact = PdfSettings.quickSmall.value
+    val cells: List<Favourite?> = if (plus) list + listOf(null) else list
+    val bounds = remember { HashMap<String, Rect>() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+        for (row in cells.chunked(columns.coerceAtLeast(1))) {
+            Row(Modifier.fillMaxWidth()) {
+                for (cell in row) {
+                    val tile = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                    if (cell == null) {
+                        FavouriteTile(null, style, compact, false, false, tile.combinedClickable { listener?.addFavourite() })
+                    } else {
+                        FavouriteTile(
+                            cell, style, compact, false, false,
+                            tile.onGloballyPositioned { bounds[cell.path] = it.boundsInWindow() }.combinedClickable(
+                                onLongClick = { listener?.edit(cell.path) },
+                            ) {
+                                val now = listener ?: return@combinedClickable
+                                if (cell.folder) now.openFolder(cell.path, bounds[cell.path] ?: Rect.Zero) else now.openSite(cell.path)
+                            },
+                        )
                     }
-                    // the last row keeps the columns' width
-                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
+                // the last row keeps the columns' width
+                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
+}
 
-    @Composable
-    private fun Recent() {
-        val night = ColorUtil.isDarkPage(dark)
-        val text = if (night) Color(0xFFC1C1C1) else Color.Black
-        val press = if (night) Color(0xFF3F3F3F) else Color(0xFFE0E0E0)
-        val history = if (night) R.drawable.outline_history_dark_24 else R.drawable.outline_history_black_24
-        val delete = if (night) R.drawable.outline_close_dark_18 else R.drawable.outline_close_black_18
-        // the arrow points down-left when the panel sits at the bottom
-        val fill = when {
-            reversed -> if (night) R.drawable.outline_south_west_dark_20 else R.drawable.outline_south_west_black_20
-            else -> if (night) R.drawable.outline_north_west_dark_20 else R.drawable.outline_north_west_black_20
-        }
-        val items = if (reversed) recent.asReversed() else recent
-        Column(Modifier.fillMaxWidth()) {
-            for (item in items) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).combinedClickable(
-                        onLongClick = { listener?.copyRecent(item) },
-                    ) { listener?.openRecent(item) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Image(painterResource(history), null, Modifier.padding(start = 12.dp).size(24.dp))
-                    Text(
-                        item.title.orEmpty(),
-                        style = TextStyle(color = text, fontSize = 16.sp),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
-                    )
-                    RowButton(delete, R.string.delete, press) { listener?.deleteRecent(item) }
-                    RowButton(fill, R.string.edit, press) { listener?.fillRecent(item) }
-                }
+/** The recent searches as rows, the newest next to the bar ([reversed]: the bar is below). */
+@Composable
+internal fun ShortcutRecent(recent: List<SearchItem>, reversed: Boolean, dark: Boolean, listener: SearchShortcuts.Listener?) {
+    val night = ColorUtil.isDarkPage(dark)
+    val text = if (night) Color(0xFFC1C1C1) else Color.Black
+    val press = if (night) Color(0xFF3F3F3F) else Color(0xFFE0E0E0)
+    val history = if (night) R.drawable.outline_history_dark_24 else R.drawable.outline_history_black_24
+    val delete = if (night) R.drawable.outline_close_dark_18 else R.drawable.outline_close_black_18
+    // the arrow points down-left when the panel sits at the bottom
+    val fill = when {
+        reversed -> if (night) R.drawable.outline_south_west_dark_20 else R.drawable.outline_south_west_black_20
+        else -> if (night) R.drawable.outline_north_west_dark_20 else R.drawable.outline_north_west_black_20
+    }
+    val items = if (reversed) recent.asReversed() else recent
+    Column(Modifier.fillMaxWidth()) {
+        for (item in items) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).combinedClickable(
+                    onLongClick = { listener?.copyRecent(item) },
+                ) { listener?.openRecent(item) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(painterResource(history), null, Modifier.padding(start = 12.dp).size(24.dp))
+                Text(
+                    item.title.orEmpty(),
+                    style = TextStyle(color = text, fontSize = 16.sp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
+                )
+                RowButton(delete, R.string.delete, press) { listener?.deleteRecent(item) }
+                RowButton(fill, R.string.edit, press) { listener?.fillRecent(item) }
             }
         }
     }
+}
 
-    @Composable
-    private fun RowButton(icon: Int, label: Int, press: Color, onClick: () -> Unit) {
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier.width(48.dp),
-            colors = IconButtonDefaults.iconButtonColors(contentColor = press),
-        ) {
-            Image(painterResource(icon), stringResource(label))
-        }
+@Composable
+private fun RowButton(icon: Int, label: Int, press: Color, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.width(48.dp),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = press),
+    ) {
+        Image(painterResource(icon), stringResource(label))
     }
 }

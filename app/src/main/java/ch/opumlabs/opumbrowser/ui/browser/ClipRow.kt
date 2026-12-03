@@ -76,33 +76,11 @@ class ClipRow(context: Context) : ComposeOverlay(context) {
     @androidx.compose.runtime.Composable
     private fun Content() {
         if (!built) return
-        val rowHeight = with(LocalDensity.current) { MainApp.dp48.toDp() }
-        Row(
-            Modifier.fillMaxSize().clickable { open() },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.width(rowHeight).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.outline_content_copy_black_20), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(
-                text = if (!label) "" else if (preview) (previewText ?: "") else stringResource(R.string.copied_text),
-                fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            IconButton(onClick = { togglePreview() }) {
-                Icon(
-                    painterResource(if (preview) R.drawable.outline_visibility_off_black_20 else R.drawable.outline_visibility_black_20),
-                    null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = { fill() }) {
-                Icon(
-                    painterResource(if (reversed) R.drawable.outline_south_west_black_20 else R.drawable.outline_north_west_black_20),
-                    null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        CopiedTextRow(
+            text = if (!label) "" else if (preview) (previewText ?: "") else stringResource(R.string.copied_text),
+            preview = preview, reversed = reversed, onOpen = { open() }, onTogglePreview = { togglePreview() }, onFill = { fill() },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
     private fun readClip() {
@@ -248,4 +226,47 @@ class ClipRow(context: Context) : ComposeOverlay(context) {
         reversed = reversedOrder
     }
 
+}
+
+/**
+ * The "Copied text" row: the copy icon, [text] (the label or the preview), the eye ([preview] shown or not) and the
+ * fill arrow (down-left when [reversed], the bar below). Used by [ClipRow] and the search panel.
+ */
+@androidx.compose.runtime.Composable
+internal fun CopiedTextRow(
+    text: String,
+    preview: Boolean,
+    reversed: Boolean,
+    onOpen: () -> Unit,
+    onTogglePreview: () -> Unit,
+    onFill: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val rowHeight = with(LocalDensity.current) { MainApp.dp48.toDp() }
+    Row(
+        modifier.clickable(onClick = onOpen),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(rowHeight).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.outline_content_copy_black_20), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(
+            text = text,
+            fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
+        IconButton(onClick = onTogglePreview) {
+            Icon(
+                painterResource(if (preview) R.drawable.outline_visibility_off_black_20 else R.drawable.outline_visibility_black_20),
+                null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onFill) {
+            Icon(
+                painterResource(if (reversed) R.drawable.outline_south_west_black_20 else R.drawable.outline_north_west_black_20),
+                null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
