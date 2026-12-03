@@ -60,6 +60,8 @@ import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Edit one of the app's overlay icons: transparency (slider with - / +), one of eight colours or any colour along the
@@ -253,9 +255,9 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
                 }
             }
             Palette()
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { confirmReset = true }) { Text(stringResource(AppR.string.reset)) }
-                TextButton(onClick = { commit(true) }) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.reset), { confirmReset = true }, filled = false)
+                DialogButton(stringResource(AppR.string.apply), { commit(true) })
             }
         }
     }

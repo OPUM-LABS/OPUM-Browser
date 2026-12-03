@@ -6,7 +6,6 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +39,8 @@ import ch.opumlabs.opumbrowser.ui.browser.SheetSwitchRow
 import ch.opumlabs.opumbrowser.ui.settings.DisplaySettingsActivity
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.WebData
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Dark mode (browser menu > Dark mode): quick light / dark buttons (apply and close), a help button when the WebView
@@ -96,9 +95,9 @@ class DialogSetDark(mainActivity: MainActivity?, setDarkListener: SetDarkListene
                 SheetSwitchRow(stringResource(AppR.string.dark_image), darkImage, { darkImage = it }, summary = stringResource(AppR.string.img_brt_info))
                 SheetLinkRow(stringResource(AppR.string.img_bright), percentText(imageBright), { brightness() }, enabled = darkImage)
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { askReset() }) { Text(stringResource(AppR.string.reset)) }
-                TextButton(onClick = { if (!quickBusy) { quickBusy = true; mainHandler?.post { save(true); quickBusy = false } } }) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.reset), { askReset() }, filled = false)
+                DialogButton(stringResource(AppR.string.apply), { if (!quickBusy) { quickBusy = true; mainHandler?.post { save(true); quickBusy = false } } })
             }
         }
         show()

@@ -1,14 +1,11 @@
 package ch.opumlabs.opumbrowser.dialog
 
-import androidx.compose.foundation.layout.Arrangement
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +21,8 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingChoiceRow
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Cookie settings of the browser: which cookies to accept and what to do with third-party cookies. Compose now (on
@@ -73,8 +72,8 @@ class DialogSetCookie(mainActivity: MainActivity?, dialogApplyListener: DialogAp
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { applyAndClose() }) { Text(stringResource(R.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(R.string.apply), { applyAndClose() })
             }
         }
         show()

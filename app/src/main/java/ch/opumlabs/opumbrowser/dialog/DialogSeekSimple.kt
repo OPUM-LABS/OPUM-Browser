@@ -37,6 +37,8 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import kotlin.math.roundToInt
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * One whole-number setting on a slider with -/+ and Apply (and Reset for most). [kind] is the setting: 0 swipe sensitivity
@@ -161,9 +163,9 @@ class DialogSeekSimple(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
                 )
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                if (seekKind < 9 || seekKind > 12) TextButton(onClick = { resetAsk = true }) { Text(stringResource(R.string.reset)) }
-                TextButton(onClick = { listener?.onValue(value); dismiss() }) { Text(stringResource(R.string.apply)) }
+            DialogButtonRow {
+                if (seekKind < 9 || seekKind > 12) DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
+                DialogButton(stringResource(R.string.apply), { listener?.onValue(value); dismiss() })
             }
             if (resetAsk) {
                 AlertDialog(

@@ -40,6 +40,8 @@ import ch.opumlabs.opumbrowser.pref.store.VideoSettings
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.main.ScreenUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Screen brightness for the video player ([mode] = 1), the image viewer (2) and the PDF/reader pages (0): "System" or
@@ -116,9 +118,9 @@ class DialogSeekBright(
                 )
                 IconButton(onClick = { chooseValue(value + 1) }, enabled = user) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { resetAsk = true }) { Text(stringResource(R.string.reset)) }
-                TextButton(onClick = { apply(true) }) { Text(stringResource(R.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
+                DialogButton(stringResource(R.string.apply), { apply(true) })
             }
             if (resetAsk) {
                 AlertDialog(

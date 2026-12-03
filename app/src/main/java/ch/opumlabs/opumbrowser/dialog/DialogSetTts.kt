@@ -6,7 +6,6 @@ import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.OnInitListener
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -47,6 +45,8 @@ import java.util.Collections
 import java.util.Locale
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.main.ScreenUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Read-aloud voice settings: a sample sentence (tap to hear it; hidden in landscape, [applyLandscape]), the language ("Auto detect"
@@ -180,9 +180,9 @@ class DialogSetTts(mainActivity: MainActivity?) : ComposeBottomDialog(mainActivi
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { askReset() }) { Text(stringResource(AppR.string.reset)) }
-                TextButton(onClick = { saveSettings(true) }) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.reset), { askReset() }, filled = false)
+                DialogButton(stringResource(AppR.string.apply), { saveSettings(true) })
             }
         }
         show()

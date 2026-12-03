@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +23,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Arrangement
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainActivity
@@ -35,6 +33,8 @@ import ch.opumlabs.opumbrowser.ui.browser.SheetChoiceRow
 import ch.opumlabs.opumbrowser.ui.browser.SheetNote
 import ch.opumlabs.opumbrowser.ui.browser.SheetSwitchRow
 import ch.opumlabs.opumbrowser.main.ScreenUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Image viewer layout (image viewer > settings) for the current orientation (landscape or portrait, its own set of
@@ -107,9 +107,9 @@ class DialogSetImage(mainActivity: android.app.Activity?, changedListener: Chang
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { askReset() }) { Text(stringResource(AppR.string.reset)) }
-                TextButton(onClick = { save(true) }) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.reset), { askReset() }, filled = false)
+                DialogButton(stringResource(AppR.string.apply), { save(true) })
             }
         }
         show()

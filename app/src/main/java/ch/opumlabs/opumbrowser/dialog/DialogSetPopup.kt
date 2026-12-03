@@ -6,7 +6,6 @@ import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import android.content.DialogInterface
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,6 +47,8 @@ import ch.opumlabs.opumbrowser.web.WebViewActivity
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Edits the long-press menu for links ([imageMode] = false) or images ([imageMode] = true): the
@@ -129,12 +129,9 @@ class DialogSetPopup(context: Context?) : ComposeBottomDialog(context) {
                 }
             }
             HorizontalDivider()
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { askReset() }) { Text(stringResource(AppR.string.reset)) }
-                TextButton(onClick = { save(true) }, enabled = applyEnabled) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.reset), { askReset() }, filled = false)
+                DialogButton(stringResource(AppR.string.apply), { save(true) }, enabled = applyEnabled)
             }
         }
         show()

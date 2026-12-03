@@ -8,7 +8,6 @@ import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -40,6 +38,8 @@ import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.ui.browser.SheetChoiceRow
 import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Screen filter (browser menu > Screen filter): the filter mode ([MainConst.filterValues] / [MainConst.filterNames]: not used, always,
@@ -89,9 +89,9 @@ class DialogSetScrFil(mainActivity: MainActivity?, dialogSeekListener: DialogSee
                             .background(Color(swatch), CircleShape)
                     )
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { askReset() }) { Text(stringResource(AppR.string.reset)) }
-                    TextButton(onClick = { applyUse(true) }) { Text(stringResource(AppR.string.apply)) }
+                DialogButtonRow {
+                    DialogButton(stringResource(AppR.string.reset), { askReset() }, filled = false)
+                    DialogButton(stringResource(AppR.string.apply), { applyUse(true) })
                 }
             }
         }

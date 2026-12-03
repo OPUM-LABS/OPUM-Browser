@@ -9,7 +9,6 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import android.content.Intent
 import android.os.Handler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +45,8 @@ import ch.opumlabs.opumbrowser.db.book.DbBookTab.Companion.clearSecret
 import ch.opumlabs.opumbrowser.main.WebData.clearCookies
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.WebData
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * Clear browsing data. Six check boxes (mask [deleteMask]: 2 recent searches, 4 history, 8 cookies / site data, 16 cache,
@@ -180,13 +180,11 @@ class DialogSetPrivacy(
                     )
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { apply() }, enabled = !deleting && (exitMode || mask != 0)) {
-                    Text(stringResource(if (exitMode) AppR.string.apply else AppR.string.delete))
-                }
+            DialogButtonRow {
+                DialogButton(
+                    stringResource(if (exitMode) AppR.string.apply else AppR.string.delete), { apply() },
+                    enabled = !deleting && (exitMode || mask != 0), danger = !exitMode,
+                )
             }
         }
         show()

@@ -3,7 +3,6 @@ package ch.opumlabs.opumbrowser.dialog
 import ch.opumlabs.opumbrowser.ui.components.AppSlider
 import android.app.Activity
 import ch.opumlabs.opumbrowser.pref.store.ReadSettings
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +26,8 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * The reader's text size (50..500 %): the slider (and the -1 / +1 buttons) apply live through [DialogSeekListener];
@@ -75,9 +76,9 @@ class DialogSeekText(activity: Activity?, dialogSeekListener: DialogSeekListener
                 )
                 IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { resetAsk = true }) { Text(stringResource(R.string.reset)) }
-                TextButton(onClick = { save(false); dismiss() }) { Text(stringResource(R.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
+                DialogButton(stringResource(R.string.apply), { save(false); dismiss() })
             }
             if (resetAsk) {
                 AlertDialog(

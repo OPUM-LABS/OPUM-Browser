@@ -56,6 +56,8 @@ import ch.opumlabs.opumbrowser.wview.WebFltView
 import ch.opumlabs.opumbrowser.wview.WebFltView.FltTouchListener
 import ch.opumlabs.opumbrowser.wview.WebFltView.FltViewListener
 import kotlin.math.roundToInt
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 
 /**
  * "Text zoom in" for the page: a floating zoom button (switch, its colour, the enlarged size 50-500 %) and the page's
@@ -177,9 +179,9 @@ class DialogSeekWebText(
                 }
                 SliderRow(R.string.zoom_size, zoomSize, zoomIcon, { changeZoomSize(it) })
                 SliderRow(R.string.default_size, textSize, true, { changeTextSize(it) })
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { resetAsk = true }) { Text(stringResource(R.string.reset)) }
-                    TextButton(onClick = { save(true) }) { Text(stringResource(R.string.apply)) }
+                DialogButtonRow {
+                    DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
+                    DialogButton(stringResource(R.string.apply), { save(true) })
                 }
                 if (resetAsk) {
                     AlertDialog(
