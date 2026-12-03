@@ -408,6 +408,15 @@ fun WebViewActivity.applyBodyColors(themeColor: Int, filterTint: Int) {
         navBarColor = blendColors(navBarColor, filterTint)
     }
     captureBarColors(getWindow(), if (PdfSettings.topToBottom.value) topColor else barTone(topColor), barTone(navBarColor))
+    reapplyBarLook()
+}
+
+/**
+ * Sets the status and navigation bar icons (light or dark) again. A handled configuration change (display size) can
+ * leave the system's default white icons on a light bar (2026-12-03), so it runs after every one, not only in dark mode.
+ */
+fun WebViewActivity.reapplyBarLook() {
+    val darkBody = if (tabsState.barsLock == BarsLock.QUICK_EDIT) ColorUtil.isDarkPage(onStartPage) else AppState.darkUi
     val webCoord = this.webCoord ?: return
     webCoord.post { applyBodyColorsTask(this, darkBody, true) }
 }

@@ -146,7 +146,9 @@ internal fun windowHeightListener(webViewActivity: WebViewActivity): MainHeightL
 
 internal fun configChangeRelayout(webViewActivity: WebViewActivity): Runnable {
     fun relayout() {
-        if (webViewActivity.videoFrame == null && isDarkMode()) {
+        if (webViewActivity.videoFrame != null) return
+        webViewActivity.reapplyBarLook()
+        if (isDarkMode()) {
             if (TtsSettings.webLand.value == 0 && TtsSettings.webLand2.value == 0) {
                 return
             }

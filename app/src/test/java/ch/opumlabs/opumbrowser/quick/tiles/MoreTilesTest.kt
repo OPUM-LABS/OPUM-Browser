@@ -67,6 +67,18 @@ class MoreTilesTest {
     }
 
     @Test
+    fun samePageUnderAnotherAddressCountsOnce() {
+        val a = TileData.visitKeys("https://en.m.wikipedia.org/wiki/Sony_Interactive_Entertainment", "Sony Interactive Entertainment")
+        val b = TileData.visitKeys("https://en.wikipedia.org/wiki/Sony_Interactive_Entertainment#History", null)
+        val c = TileData.visitKeys("https://en.wikipedia.org/wiki/SIE", "Sony Interactive Entertainment")
+        val other = TileData.visitKeys("https://de.wikipedia.org/wiki/Sony_Interactive_Entertainment", "Sony Interactive Entertainment")
+        assertTrue(a.intersect(b.toSet()).isNotEmpty())
+        assertTrue(a.intersect(c.toSet()).isNotEmpty())
+        assertTrue(a.intersect(other.toSet()).isEmpty())
+        assertEquals(TileData.visitKeys("http://www.example.com/", null), TileData.visitKeys("https://example.com", null))
+    }
+
+    @Test
     fun timerTimes() {
         assertEquals("4:05", TimerState.format(245_000L))
         assertEquals("1:02:03", TimerState.format(3_723_000L))

@@ -426,6 +426,17 @@ object TileData {
      * The last pages visited in the space in use (one per address), with the rules of the history setting: nothing
      * when history is off, in incognito only what this incognito session saved, nothing older than the history keeps.
      */
+    /**
+     * What makes two history rows the same page for "Continue reading": the address without scheme, "www."/"m.",
+     * the #part and a closing "/", and the title on that site (a redirect keeps the title, not the address).
+     */
+    internal fun visitKeys(url: String, title: String?): List<String> {
+        val bare = url.substringBefore('#').substringAfter("://").trimEnd('/')
+        val host = bare.substringBefore('/').lowercase().removePrefix("www.").removePrefix("m.").replace(".m.", ".")
+        val page = host + bare.drop(bare.substringBefore('/').length)
+        return if (title.isNullOrBlank()) listOf(page) else listOf(page, host + "\u0000" + title.trim())
+    }
+
     fun recentVisits(context: Context, count: Int): List<Visit> {
         if (BrowserSettings.historyTime.value == 0) return emptyList()
         if (SyncSettings.secretMode.value && SecretSettings.secretHist.value == 0L) return emptyList()
@@ -446,10 +457,15 @@ object TileData {
                 val time = it.getColumnIndex("_time")
                 while (it.moveToNext() && out.size < count) {
                     val url = it.getString(path)
-                    if (!android.webkit.URLUtil.isNetworkUrl(url) || !seen.add(url)) continue
+                    if (!android.webkit.URLUtil.isNetworkUrl(url)) continue
+                    val name = it.getString(title)?.takeIf { t -> t.isNotBlank() }
+                    // one page once, also under another address of it (mobile host, #section, a redirect: same title)
+                    val keys = visitKeys(url, name)
+                    if (keys.any { k -> k in seen }) continue
+                    seen.addAll(keys)
                     val host = UrlUtil.shortHostOf(url)
                     val icon = if (host.isNullOrEmpty()) null else try { DbBookIcon.iconOf(context, host) } catch (_: Exception) { null }
-                    out.add(Visit(it.getString(title)?.takeIf { t -> t.isNotBlank() } ?: host ?: url, url, icon, it.getLong(time)))
+                    out.add(Visit(name ?: host ?: url, url, icon, it.getLong(time)))
                 }
             }
         } catch (e: Exception) {
