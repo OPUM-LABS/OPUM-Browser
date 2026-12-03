@@ -13,7 +13,6 @@ import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.widget.ListPopupWindow
 import androidx.appcompat.widget.AppCompatEditText
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainApp
@@ -50,8 +49,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     var appendBaseline: Int = 0
     var lastTextColor: Int = 0
     var halfHeight: Int = 0
-    var hostActivity: MainActivity? = null
-    var dropDown: ListPopupWindow? = null
     /** Gets the typed text (the search panel's suggestions); the same text twice in a row is sent once. */
     var onTyped: ((String?) -> Unit)? = null
 
@@ -63,17 +60,11 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     }
 
     internal inner class SameObjectTextWatcher : TextWatcher {
-        var wasShowing: Boolean = false
-
         override fun afterTextChanged(editable: Editable?) {
             val listener = autoListener
             if (listener != null) {
                 val filterText = if (editable != null) editable.toString() else null
                 if (listener.onText(filterText)) {
-                    return
-                }
-                if (dropDown != null && wasShowing && !isDropDownShowing()) {
-                    lastFilterText = null
                     return
                 }
                 if (ZtwoSettings.autoComp.value) {
@@ -88,9 +79,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         }
 
         override fun beforeTextChanged(charSequence: CharSequence?, start: Int, count: Int, after: Int) {
-            if (dropDown != null) {
-                wasShowing = isDropDownShowing()
-            }
         }
 
         override fun onTextChanged(charSequence: CharSequence?, start: Int, before: Int, count: Int) {
@@ -271,15 +259,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         postInvalidate()
     }
 
-    fun dismissDropDown() {
-        if (dropDown != null) {
-            hostActivity?.activeEditAuto = null
-            if (isDropDownShowing()) {
-                dropDown?.dismiss()
-            }
-        }
-    }
-
     fun clearSuggestions() {
         suggestions = null
         typedText = null
@@ -301,11 +280,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         }
     }
 
-    fun isDropDownShowing(): Boolean {
-        val listPopupWindow = dropDown ?: return false
-        return listPopupWindow.isShowing()
-    }
-
     fun release() {
         alive = false
         autoListener = null
@@ -315,8 +289,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         appendText = null
         appendPaint = null
         appendRect = null
-        hostActivity = null
-        dropDown = null
         onTyped = null
         lastFilterText = null
     }
@@ -368,36 +340,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
             )
         )
 
-    var dropDownHeight: Int
-        get() {
-            val listPopupWindow = this.dropDown ?: return 0
-            return listPopupWindow.height
-        }
-        set(i) {
-            val listPopupWindow = this.dropDown ?: return
-            listPopupWindow.height = i
-        }
-
-    var dropDownHorizontalOffset: Int
-        get() {
-            val listPopupWindow = this.dropDown ?: return 0
-            return listPopupWindow.horizontalOffset
-        }
-        set(i) {
-            val listPopupWindow = this.dropDown ?: return
-            listPopupWindow.horizontalOffset = i
-        }
-
-    var dropDownWidth: Int
-        get() {
-            val listPopupWindow = this.dropDown ?: return 0
-            return listPopupWindow.width
-        }
-        set(i) {
-            val listPopupWindow = this.dropDown ?: return
-            listPopupWindow.width = i
-        }
-
     val selected: String?
         get() {
             val text = editTextValue(this, false)
@@ -434,25 +376,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         post(Runnable { applyPendingTextNow() })
     }
 
-    fun showDropDown() {
-        val listPopupWindow = dropDown ?: return
-        hostActivity?.activeEditAuto = this
-        listPopupWindow.inputMethodMode = 1
-        dropDown?.show()
-    }
-
-    override fun onDetachedFromWindow() {
-        dismissDropDown()
-        super.onDetachedFromWindow()
-    }
-
-    public override fun onDisplayHint(hint: Int) {
-        super.onDisplayHint(hint)
-        if (hint == 4) {
-            dismissDropDown()
-        }
-    }
-
     public override fun onDraw(canvas: Canvas) {
         val text = appendText
         val paint: Paint? = if (text != null) appendPaint else null
@@ -468,29 +391,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         super.onDraw(canvas)
     }
 
-    public override fun onFocusChanged(gainFocus: Boolean, direction: Int, rect: Rect?) {
-        super.onFocusChanged(gainFocus, direction, rect)
-        if (isTemporarilyDetached() || gainFocus) {
-            return
-        }
-        dismissDropDown()
-    }
-
-    override fun onKeyDown(keyCode: Int, keyEvent: KeyEvent): Boolean {
-        val dropDownShowing = isDropDownShowing()
-        if (dropDownShowing && dropDown?.onKeyDown(keyCode, keyEvent) == true) {
-            return true
-        }
-        if (keyCode == KeyEvent.KEYCODE_TAB && dropDownShowing && keyEvent.hasNoModifiers()) {
-            return true
-        }
-        val handled = super.onKeyDown(keyCode, keyEvent)
-        if (handled && dropDownShowing) {
-            dropDown?.clearListSelection()
-        }
-        return handled
-    }
-
     override fun onKeyPreIme(keyCode: Int, keyEvent: KeyEvent): Boolean {
         val listener = backListener
         if (listener != null && keyCode == KeyEvent.KEYCODE_BACK) {
@@ -498,39 +398,7 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
                 return true
             }
         }
-        if ((keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) && isDropDownShowing()) {
-            val action = keyEvent.action
-            if (action == 0) {
-                if (keyEvent.repeatCount == 0) {
-                    val keyDispatcherState = getKeyDispatcherState()
-                    keyDispatcherState?.startTracking(keyEvent, this)
-                    return true
-                }
-            } else if (action == 1) {
-                val keyDispatcherState = getKeyDispatcherState()
-                keyDispatcherState?.handleUpEvent(keyEvent)
-                if (keyEvent.isTracking() && !keyEvent.isCanceled()) {
-                    dismissDropDown()
-                    return true
-                }
-            }
-        }
         return super.onKeyPreIme(keyCode, keyEvent)
-    }
-
-    override fun onKeyUp(keyCode: Int, keyEvent: KeyEvent): Boolean {
-        val dropDownShowing = isDropDownShowing()
-        if (dropDownShowing && dropDown?.onKeyUp(keyCode, keyEvent) == true && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_TAB || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
-            if (keyEvent.hasNoModifiers()) {
-                dismissDropDown()
-            }
-            return true
-        }
-        if (keyCode != KeyEvent.KEYCODE_TAB || !dropDownShowing || !keyEvent.hasNoModifiers()) {
-            return super.onKeyUp(keyCode, keyEvent)
-        }
-        dismissDropDown()
-        return true
     }
 
     public override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
@@ -547,30 +415,8 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         appendBaseline = halfHeight - appendTextHalf
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            return
-        }
-        dismissDropDown()
-    }
-
     fun setAutoList(list: MutableList<String?>?) {
         suggestions = list
-    }
-
-    fun setDropDownAnchor(view: View?) {
-        val listPopupWindow = dropDown ?: return
-        if (view != null) {
-            listPopupWindow.anchorView = view
-        } else {
-            listPopupWindow.anchorView = this
-        }
-    }
-
-    fun setDropDownBackgroundDrawable(drawable: Drawable?) {
-        val listPopupWindow = dropDown ?: return
-        listPopupWindow.setBackgroundDrawable(drawable)
     }
 
     /** Sends the typed text to [listener] from now on (null: to nobody). */
@@ -581,14 +427,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
 
     fun setEditAutoListener(editAutoListener: EditAutoListener?) {
         autoListener = editAutoListener
-    }
-
-    public override fun setFrame(left: Int, top: Int, right: Int, bottom: Int): Boolean {
-        val frame = super.setFrame(left, top, right, bottom)
-        if (isDropDownShowing()) {
-            showDropDown()
-        }
-        return frame
     }
 
     fun setOldKeyListener(keyBackListener: KeyBackListener?) {

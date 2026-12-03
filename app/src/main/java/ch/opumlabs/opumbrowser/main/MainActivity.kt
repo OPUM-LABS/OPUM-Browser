@@ -69,7 +69,6 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
     var backCallback: OnBackInvokedCallback? = null
     var backKeyListener: KeyBackListener? = null
     var popupMenu: MyPopupWrap? = null
-    var activeEditAuto: MyEditAuto? = null
     var decorViewCache: View? = null
     var insetsControllerCache: WindowInsetsControllerCompat? = null
     var isBrowserScreen: Boolean = false
@@ -263,12 +262,6 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
     }
 
     fun dismissPopups(): Boolean {
-        val activeEditAuto: MyEditAuto? = this.activeEditAuto
-        this.activeEditAuto = null
-        if (activeEditAuto != null) {
-            activeEditAuto.dismissDropDown()
-            return true
-        }
         val popupMenu: MyPopupWrap? = this.popupMenu
         this.popupMenu = null
         if (popupMenu == null) {
