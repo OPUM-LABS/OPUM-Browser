@@ -20,4 +20,6 @@ serde_json = "1"
 opt-level = 3
 lto = true
 codegen-units = 1
-strip = true
+# keep the symbol table (function names): the app build strips it from the APK / bundle and puts it in the bundle's
+# native-debug-symbols for Google Play's crash reports (2026-12-03, Play Console warning); debug info is dropped here
+strip = "debuginfo"

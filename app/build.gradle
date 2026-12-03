@@ -33,6 +33,8 @@ if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
 android {
     namespace = 'ch.opumlabs.opumbrowser'
+    // the NDK that strips libopumadblock.so when packaging: the one native/adblock-jni/build.sh builds it with
+    ndkVersion = '29.0.14206865'
     // 37.2: Compose 1.13 (BOM 2026.11.01) needs at least 37.1 to compile against; targetSdk stays 37
     compileSdk {
         version = release(37) {
@@ -75,6 +77,9 @@ android {
             // no git commit in the APK (META-INF/version-control-info.textproto): the same source gives the same APK
             // in this project and in the public repository, so F-Droid's build matches ours (reproducible build)
             vcsInfo.include = false
+            // the filter engine's function names go into the bundle (BUNDLE-METADATA/.../native-debug-symbols) for
+            // Google Play's native crash and ANR reports; the libraries in the app itself are stripped (2026-12-03)
+            ndk { debugSymbolLevel = 'SYMBOL_TABLE' }
         }
         // The release build (R8, shrunk resources) signed with the debug key under its own package, so it installs next to
         // the normal app for stability runs without touching its data (2026-11-21). `./gradlew :app:assembleQa`
