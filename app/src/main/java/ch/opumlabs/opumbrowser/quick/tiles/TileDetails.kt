@@ -68,7 +68,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         title = title,
         subtitle = subtitle,
         actions = when {
-            tile.type == TileType.DOWNLOADS -> ({ TextButton(onClick = { close(); openDownloads(context) }) { Text(stringResource(R.string.tile_downloads)) } })
+            tile.type == TileType.DOWNLOADS || tile.type == TileType.SAVED -> ({ TextButton(onClick = { close(); openDownloads(context) }) { Text(stringResource(R.string.tile_downloads)) } })
             tile.type == TileType.FEED && site != null -> ({
                 TextButton(onClick = { host.open(site); close() }) { Text(UrlUtil.shortHostOf(site) ?: site) }
             })
@@ -77,7 +77,8 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
     ) {
         when (tile.type) {
             TileType.RECENT -> RecentDetails(host)
-            TileType.DOWNLOADS -> DownloadDetails()
+            TileType.DOWNLOADS -> DownloadDetails(pages = false)
+            TileType.SAVED -> DownloadDetails(pages = true)
             TileType.FEED -> if (feed != null) FeedDetails(feed, host)
             TileType.ON_THIS_DAY -> OnThisDayDetails(host)
             else -> Unit
@@ -102,15 +103,15 @@ private fun OpumSheetScope.RecentDetails(host: TileHost) {
 }
 
 @Composable
-private fun OpumSheetScope.DownloadDetails() {
+private fun OpumSheetScope.DownloadDetails(pages: Boolean) {
     val context = LocalContext.current
     var downloads by remember { mutableStateOf<List<TileData.Download>?>(null) }
-    LaunchedEffect(Unit) { downloads = withContext(Dispatchers.IO) { TileData.latestDownloads(context, DETAIL_COUNT) } }
+    LaunchedEffect(Unit) { downloads = withContext(Dispatchers.IO) { TileData.latestDownloads(context, DETAIL_COUNT, pages) } }
     val list = downloads ?: return
-    if (list.isEmpty()) return Empty(stringResource(R.string.tile_no_downloads))
+    if (list.isEmpty()) return Empty(stringResource(if (pages) R.string.tile_no_saved else R.string.tile_no_downloads))
     for (d in list) {
         val size = if (d.size > 0) android.text.format.Formatter.formatShortFileSize(context, d.size) else null
-        DetailLine(AnnotatedString(d.name), listOfNotNull(size, ago(d.time)).joinToString(" · ")) {
+        DetailLine(AnnotatedString(if (pages) TileData.pageTitle(d.name) else d.name), listOfNotNull(size, ago(d.time)).joinToString(" · ")) {
             close(); openDownloads(context, d.id)
         }
     }

@@ -24,7 +24,14 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     ON_THIS_DAY("onthisday", R.string.tile_on_this_day, true),
     FEED("feed", R.string.tile_feed, false),
     CRYPTO("crypto", R.string.tile_crypto, false),
-    CALC("calc", R.string.tile_calc, true);
+    CALC("calc", R.string.tile_calc, true),
+    TODO("todo", R.string.tile_todo, false),
+    COUNTDOWN("countdown", R.string.tile_countdown, false),
+    CONVERT("convert", R.string.tile_convert, false),
+    TIMER("timer", R.string.tile_timer, true),
+    SUN("sun", R.string.tile_sun, false),
+    PRIVACY("privacy", R.string.tile_privacy, true),
+    SAVED("saved", R.string.tile_saved, true);
 
     companion object {
         fun of(key: String?): TileType? = entries.firstOrNull { it.key == key }

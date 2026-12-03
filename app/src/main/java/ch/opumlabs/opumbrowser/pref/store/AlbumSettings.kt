@@ -27,6 +27,8 @@ object AlbumSettings : SettingStore() {
     val uboBlockedDay = long("mUboBlockedDay") { 0L }
     /** Requests the web filter blocked on [uboBlockedDay]. */
     val uboBlockedToday = long("mUboBlockedToday") { 0L }
+    /** The last days' numbers ("Privacy this week" home tile, 2026-12-03; `WeekCounts`). */
+    val uboWeek = string("mUboWeek") { "" }
     val transMode = int("mTransMode2") { 0 }
     val transIcon = bool("mTransIcon") { false }
     val transPage = bool("mTransPage") { false }

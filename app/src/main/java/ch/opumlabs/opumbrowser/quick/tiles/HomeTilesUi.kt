@@ -127,6 +127,13 @@ internal class TileColors(private val dark: Boolean, picture: Boolean = false, v
         TileType.FEED -> if (dark) Color(0xFFFF8A65) else Color(0xFFE64A19)
         TileType.CRYPTO -> if (dark) Color(0xFFFFB74D) else Color(0xFFEF6C00)
         TileType.CALC -> if (dark) Color(0xFF4DD0E1) else Color(0xFF00838F)
+        TileType.TODO -> if (dark) Color(0xFFAED581) else Color(0xFF558B2F)
+        TileType.COUNTDOWN -> if (dark) Color(0xFFCE93D8) else Color(0xFF8E24AA)
+        TileType.CONVERT -> if (dark) Color(0xFF90CAF9) else Color(0xFF1565C0)
+        TileType.TIMER -> if (dark) Color(0xFFFFAB91) else Color(0xFFD84315)
+        TileType.SUN -> if (dark) Color(0xFFFFD54F) else Color(0xFFF57F17)
+        TileType.PRIVACY -> if (dark) Color(0xFF80DEEA) else Color(0xFF00695C)
+        TileType.SAVED -> if (dark) Color(0xFFB0BEC5) else Color(0xFF546E7A)
     }
 
     /** A price going up or down. */
@@ -180,12 +187,19 @@ private fun TileType.icon(): Int = when (this) {
     TileType.FEED -> R.drawable.outline_rss_feed_white_24
     TileType.CRYPTO -> R.drawable.ic_tile_crypto
     TileType.CALC -> R.drawable.ic_tile_calc
+    TileType.TODO -> R.drawable.ic_tile_todo
+    TileType.COUNTDOWN -> R.drawable.ic_tile_countdown
+    TileType.CONVERT -> R.drawable.ic_tile_convert
+    TileType.TIMER -> R.drawable.ic_tile_timer
+    TileType.SUN -> R.drawable.ic_tile_sun
+    TileType.PRIVACY -> R.drawable.outline_lock_black_24
+    TileType.SAVED -> R.drawable.outline_offline_pin_black_24
 }
 
 /** Kinds with a settings sheet (in the tile's menu). */
 private val TileType.hasSettings: Boolean
     get() = this != TileType.TRACKERS && this != TileType.RECENT && this != TileType.DOWNLOADS && this != TileType.ON_THIS_DAY &&
-        this != TileType.CALC
+        this != TileType.CALC && this != TileType.TODO && this != TileType.TIMER && this != TileType.PRIVACY && this != TileType.SAVED
 
 /**
  * The block of start-page tiles (2026-12-02): rows of [HomeTiles.ROW_DP] with [HomeTiles.GAP_DP] between and around
@@ -287,6 +301,13 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.FEED -> FeedTile(tile, colors, host)
                 TileType.CRYPTO -> CryptoTile(tile, colors)
                 TileType.CALC -> CalcTile(tile, colors)
+                TileType.TODO -> TodoTile(tile, colors)
+                TileType.COUNTDOWN -> CountdownTile(tile, colors)
+                TileType.CONVERT -> ConvertTile(tile, colors)
+                TileType.TIMER -> TimerTile(tile, colors)
+                TileType.SUN -> SunTile(tile, colors)
+                TileType.PRIVACY -> PrivacyTile(colors)
+                TileType.SAVED -> SavedTile(tile, colors)
             }
         }
         OpumTheme(darkTheme = dark) {
@@ -317,6 +338,11 @@ private fun TileSettings(type: TileType, config: Map<String, String>, host: Tile
         TileType.FEED -> FeedSheet(config, onDismiss, onSave)
         TileType.CRYPTO -> CryptoSheet(config, onDismiss, onSave)
         TileType.CALC -> CalcSheet(config, onDismiss, onSave)
+        TileType.TODO -> TodoSheet(config, onDismiss, onSave)
+        TileType.COUNTDOWN -> CountdownSheet(config, onDismiss, onSave)
+        TileType.CONVERT -> ConvertSheet(config, onDismiss, onSave)
+        TileType.TIMER -> TimerSheet(config, onDismiss, onSave)
+        TileType.SUN -> CitySheet(config, onDismiss, onSave, units = false)
         else -> Unit
     }
 }
@@ -346,8 +372,14 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
         } catch (e: Exception) {
             ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
         }
-        TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC -> openSettings()
-        TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY -> openDetails()
+        TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC,
+        TileType.TODO, TileType.COUNTDOWN, TileType.CONVERT, TileType.TIMER, TileType.SUN -> openSettings()
+        TileType.PRIVACY -> try {
+            context.startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.AdsSettingsActivity::class.java))
+        } catch (e: Exception) {
+            ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
+        }
+        TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED -> openDetails()
         TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
     }
 }
@@ -560,7 +592,7 @@ private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost) {
 
 /** A line of a list tile (continue reading, downloads, a feed): a tap opens it, a long press is still the tile's. */
 @Composable
-private fun ListLine(text: String, colors: TileColors, onClick: () -> Unit, end: String? = null) {
+internal fun ListLine(text: String, colors: TileColors, onClick: () -> Unit, end: String? = null) {
     Row(
         Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
@@ -845,7 +877,7 @@ fun AddTileSheet(dark: Boolean, onDismiss: () -> Unit) {
                 Row(
                     Modifier.fillMaxWidth().clickable(enabled = enabled) {
                         when (type) {
-                            TileType.WEATHER, TileType.NOTE, TileType.CLOCK, TileType.FEED -> setUp = type
+                            TileType.WEATHER, TileType.NOTE, TileType.CLOCK, TileType.FEED, TileType.COUNTDOWN, TileType.SUN -> setUp = type
                             else -> { HomeTiles.add(context, type); close() }
                         }
                     }.padding(horizontal = 24.dp, vertical = 12.dp),
@@ -877,12 +909,19 @@ private fun description(type: TileType): Int = when (type) {
     TileType.FEED -> R.string.tile_feed_desc
     TileType.CRYPTO -> R.string.tile_crypto_desc
     TileType.CALC -> R.string.tile_calc_desc
+    TileType.TODO -> R.string.tile_todo_desc
+    TileType.COUNTDOWN -> R.string.tile_countdown_desc
+    TileType.CONVERT -> R.string.tile_convert_desc
+    TileType.TIMER -> R.string.tile_timer_desc
+    TileType.SUN -> R.string.tile_sun_desc
+    TileType.PRIVACY -> R.string.tile_privacy_desc
+    TileType.SAVED -> R.string.tile_saved_desc
 }
 
 /** City search for the weather tile (Open-Meteo's place search, no location permission) and °C / °F. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick: (Map<String, String>) -> Unit) {
+private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick: (Map<String, String>) -> Unit, units: Boolean = true) {
     // starts empty (the current city shows as the placeholder), so changing only the unit needs no search
     var query by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
@@ -903,7 +942,8 @@ private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick
             label = { Text(stringResource(R.string.tile_city_hint)) },
             placeholder = config["name"]?.let { { Text(it) } },
         )
-        FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // [units] false: a city alone (the sunrise tile)
+        if (units) FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = !fahrenheit, onClick = { fahrenheit = false }, label = { Text("°C") })
             FilterChip(selected = fahrenheit, onClick = { fahrenheit = true }, label = { Text("°F") })
         }
@@ -915,7 +955,7 @@ private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick
             Text(
                 place.label,
                 Modifier.fillMaxWidth().clickable {
-                    onPick(mapOf("name" to place.name, "lat" to place.lat.toString(), "lon" to place.lon.toString(), "unit" to if (fahrenheit) "f" else "c"))
+                    onPick(mapOf("name" to place.name, "lat" to place.lat.toString(), "lon" to place.lon.toString(), "zone" to place.zone, "unit" to if (fahrenheit) "f" else "c"))
                     close()
                 }.padding(horizontal = 24.dp, vertical = 12.dp),
                 style = MaterialTheme.typography.bodyLarge,
@@ -923,7 +963,7 @@ private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick
             )
         }
         // the unit alone can change without searching again
-        if (config["name"] != null && list == null) {
+        if (units && config["name"] != null && list == null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { onPick(config + ("unit" to if (fahrenheit) "f" else "c")); close() }) { Text(stringResource(R.string.ok)) }
             }

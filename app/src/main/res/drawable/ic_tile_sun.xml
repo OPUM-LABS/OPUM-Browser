@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- a sun on the horizon -->
+  <path
+      android:fillColor="#FF212121"
+      android:pathData="M2,18h20v2H2V18zM12,8c-3.31,0 -6,2.69 -6,6v2h12v-2C18,10.69 15.31,8 12,8zM16,14H8c0,-2.21 1.79,-4 4,-4s4,1.79 4,4zM11,2h2v4h-2V2zM4.22,6.64l1.42,-1.42l2.12,2.12L6.34,8.76L4.22,6.64zM16.24,7.34l2.12,-2.12l1.42,1.42l-2.12,2.12L16.24,7.34z"/>
+</vector>

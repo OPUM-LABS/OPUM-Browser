@@ -461,8 +461,11 @@ object TileData {
     /** A finished download: [id] is its row, for the downloads list to show it. */
     class Download(val id: Long, val name: String, val size: Long, val time: Long)
 
-    /** The last finished downloads of the space in use, with the rules of the downloads list (incognito sees only its own). */
-    fun latestDownloads(context: Context, count: Int): List<Download> {
+    /**
+     * The last finished downloads of the space in use, with the rules of the downloads list (incognito sees only its
+     * own). [pages]: only web pages saved for reading offline (".mht", the "Saved pages" tile, 2026-12-03).
+     */
+    fun latestDownloads(context: Context, count: Int, pages: Boolean = false): List<Download> {
         val secret = SyncSettings.secretMode.value
         if (secret && SecretSettings.secretDown.value == 0L) return emptyList()
         val since = if (secret) SecretSettings.secretDown.value else 0L
@@ -477,6 +480,7 @@ object TileData {
                 while (it.moveToNext() && out.size < count) {
                     val path = it.getString(2)
                     val name = it.getString(1)?.takeIf { n -> n.isNotBlank() } ?: path?.substringAfterLast('/')?.takeIf { n -> n.isNotBlank() } ?: continue
+                    if (pages && !isSavedPage(name, path)) continue
                     out.add(Download(it.getLong(0), name, it.getLong(3), it.getLong(4)))
                 }
             }
@@ -485,6 +489,13 @@ object TileData {
         }
         return out
     }
+
+    /** A web page saved for reading offline (OPUM saves them as MHTML). */
+    internal fun isSavedPage(name: String?, path: String?): Boolean =
+        name.orEmpty().endsWith(".mht", ignoreCase = true) || path.orEmpty().endsWith(".mht", ignoreCase = true)
+
+    /** A saved page's name without ".mht". */
+    fun pageTitle(name: String): String = name.removeSuffix(".mht").removeSuffix(".MHT")
 
     /** Requests the web filter blocked today and since install. */
     fun blocked(context: Context): Pair<Long, Long> = PageStats.blockedToday(context) to PageStats.totalBlocked(context)

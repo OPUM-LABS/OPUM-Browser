@@ -52,6 +52,8 @@ object PageStats {
     /** The day [today] counts ([java.time.LocalDate.toEpochDay]); −1 until read from the settings. */
     private var day = -1L
     private var today = 0L
+    /** The last days' numbers, read with [loadTotal]. */
+    private var week: WeekCounts? = null
 
     /** A main-frame request for [url] in [view]: the page's numbers start again (counting [url] itself). */
     @JvmStatic
@@ -87,7 +89,12 @@ object PageStats {
     fun noteCleaned(original: String?, clean: String?) {
         if (original == null || clean == null) return
         val removed = paramCount(original) - paramCount(clean)
-        if (removed > 0) pendingParams[clean] = removed
+        if (removed > 0) {
+            pendingParams[clean] = removed
+            loadTotal()
+            synchronized(this) { week?.add(java.time.LocalDate.now().toEpochDay(), cleaned = removed.toLong()) }
+            unsaved.incrementAndGet()
+        }
     }
 
     /** Query parameters in [url]. */
@@ -129,12 +136,27 @@ object PageStats {
         }
     }
 
+    /** The [count] days up to today: requests blocked and tracking parameters removed, oldest first. */
+    @JvmStatic
+    fun lastDays(context: Context?, count: Int): List<WeekCounts.Day> {
+        loadTotal()
+        save(context)
+        synchronized(this) {
+            rollDay()
+            return week?.last(count, day) ?: emptyList()
+        }
+    }
+
     private fun loadTotal() {
         if (total.get() < 0L) total.compareAndSet(-1L, AlbumSettings.uboBlockedTotal.value)
         synchronized(this) {
             if (day < 0L) {
                 day = AlbumSettings.uboBlockedDay.value
                 today = AlbumSettings.uboBlockedToday.value
+            }
+            if (week == null) {
+                // a counted day from before the week was kept starts it
+                week = WeekCounts.parse(AlbumSettings.uboWeek.value).also { if (!it.has(day) && today > 0L) it.add(day, blocked = today) }
             }
         }
     }
@@ -154,6 +176,7 @@ object PageStats {
         synchronized(this) {
             rollDay()
             today++
+            week?.add(day, blocked = 1L)
         }
         if (unsaved.incrementAndGet() >= 50) save(context)
     }
@@ -164,8 +187,10 @@ object PageStats {
         // settings are written on the main thread (requests are counted on WebView's network threads)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             val (d, t) = synchronized(this) { day to today }
+            val w = synchronized(this) { week?.format() }
             AlbumSettings.edit(app) {
                 set(AlbumSettings.uboBlockedTotal, total.get().coerceAtLeast(0L))
+                if (w != null) set(AlbumSettings.uboWeek, w)
                 if (d >= 0L) {
                     set(AlbumSettings.uboBlockedDay, d)
                     set(AlbumSettings.uboBlockedToday, t)

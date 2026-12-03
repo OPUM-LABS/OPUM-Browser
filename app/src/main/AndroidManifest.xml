@@ -726,6 +726,10 @@
             android:name="ch.opumlabs.opumbrowser.widget.WidgetBookServiceDark"
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="true"/>
+        <!-- the start page's timer tile: rings when the time is up -->
+        <receiver
+            android:name="ch.opumlabs.opumbrowser.quick.tiles.TimerAlarm"
+            android:exported="false"/>
         <receiver
             android:label="@string/bookmark"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetBookProviderLight"

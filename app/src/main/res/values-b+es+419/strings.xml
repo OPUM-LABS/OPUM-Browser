@@ -138,6 +138,12 @@
     <string name="tile_clock_add">Agregar una ciudad</string>
     <string name="tile_note_empty">Presiona para escribir una nota</string>
     <string name="tile_calc_tap">Presiona para calcular</string>
+    <string name="tile_todo_empty">Presiona para agregar una tarea</string>
+    <string name="tile_todo_add">Agregar una tarea</string>
+    <string name="tile_countdown_choose">Presiona para elegir una fecha</string>
+    <string name="tile_timer_tap">Presiona para poner un temporizador</string>
+    <string name="tile_countdown">Cuenta regresiva</string>
+    <string name="tile_countdown_what">¿Para qué es la cuenta regresiva?</string>
     <string name="tile_translate_tap">Presiona para traducir un texto</string>
     <string name="tile_feed_choose">Presiona para elegir un sitio</string>
     <string name="tile_on_this_day_desc">Lo que pasó un día como hoy, de Wikipedia</string>
