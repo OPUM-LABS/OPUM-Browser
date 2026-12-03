@@ -215,6 +215,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
     }
 
     override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {
+        (webView as? WebNestView)?.historyVisited()
         val newVideo: kotlin.Boolean
         val webViewActivity = wa
         if (webViewActivity.currentPage != null) {

@@ -122,23 +122,7 @@ internal fun WebNestView.removeQuickPanelTask() {
         removeQuickPanel()
         return
     }
-    if (startHost != null) return
-    val activity = context as? WebViewActivity
-    if (activity != null && ch.opumlabs.opumbrowser.start.StartPageHost.wanted(context)) {
-        // the native start page (debug builds while the rewrite is under way)
-        val host = ch.opumlabs.opumbrowser.start.StartPageHost(context, BrowserStartActions(activity))
-        startHost = host
-        addView(host, -1, -1)
-        return
-    }
-    if (quickPanel == null && quickPanelNew == null) {
-        quickPanelNew = QuickView(context)
-        val handler = uiHandler
-        if (handler == null) {
-            return
-        }
-        handler.post { addQuickPanelTask() }
-    }
+    addStartHost()
 }
 
 internal fun WebNestView.addQuickPanelTask() {

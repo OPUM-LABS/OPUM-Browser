@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import java.io.File
 
 /**
  * The view that shows the native start page ([StartPageScreen]) in a tab (2026-12-03, start page rewrite). It reads
@@ -73,6 +72,16 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
         return super.dispatchTouchEvent(event)
     }
 
+    /** A pull down or the reload button: the favourites and the news are read again. */
+    fun refresh() {
+        model.reload()
+        news.resume()
+    }
+
+    /** Touches on the start page stay here: the site under it never gets them. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean = true
+
     /** The back key: true when the start page used it. */
     fun handleBack(): Boolean = model.back()
 
@@ -81,15 +90,5 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
         actions = null
         news.close()
         scope.cancel()
-    }
-
-    companion object {
-        /**
-         * While the rewrite is under way the new start page is shown only in debug builds that have the file
-         * `files/new_start` (`adb shell run-as <app> touch files/new_start`). Not a setting; it goes with the old page.
-         */
-        fun wanted(context: Context): Boolean =
-            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
-                File(context.filesDir, "new_start").exists()
     }
 }

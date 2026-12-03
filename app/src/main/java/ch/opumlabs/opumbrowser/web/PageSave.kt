@@ -104,6 +104,8 @@ class PageSave(private val view: WebNestView) {
             try {
                 val bundle = Bundle()
                 if (view.saveState(bundle) != null) {
+                    // where the start pages sit between the saved sites
+                    bundle.putIntArray(START_TRAIL_KEY, view.trail.save())
                     return bundle
                 }
                 return null

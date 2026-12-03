@@ -1043,6 +1043,10 @@ internal fun scrollBarListener(webViewActivity: WebViewActivity): MyScrollBar.Sc
 
 class BackPageClient(val wa: WebViewActivity) : WebViewClient() {
 
+    override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {
+        (webView as? WebNestView)?.historyVisited()
+    }
+
     private fun backPage() {
         val webViewActivity = wa
         val backPageClientPage = webViewActivity.pageState.backPageClientPage

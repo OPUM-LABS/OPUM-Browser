@@ -1102,6 +1102,8 @@ fun WebViewActivity.loadPageUrl(url: String?, isReload: kotlin.Boolean, pageChan
     if (!url.isNullOrEmpty() && url.startsWith("data:text/html")) {
         url = currentPage?.url
     }
+    // the site under the start page loading by itself: the tab stays on the start page
+    if (currentPage?.trail?.let { it.shown && !it.leaving } == true) url = START_URL
     if (sameObject(pageState.lastLoadUrl, url)) {
         return
     }

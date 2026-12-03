@@ -191,8 +191,18 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     var namuUrl: String? = null
     var fileSourceUrl: String? = null
     var quickPanel: QuickView? = null
-    /** The native start page while the rewrite is tried out (debug builds only, [ch.opumlabs.opumbrowser.start.StartPageHost.wanted]). */
+    /** The native start page, while it shows (2026-12-03, start page rewrite; see WebNestViewStart.kt). */
     var startHost: ch.opumlabs.opumbrowser.start.StartPageHost? = null
+    /** Made on first use: WebView's constructor may ask for the address before this class's fields are set. */
+    private var trailRef: ch.opumlabs.opumbrowser.start.StartTrail? = null
+    /** Where this tab's start pages sit in its history. */
+    val trail: ch.opumlabs.opumbrowser.start.StartTrail
+        get() = trailRef ?: ch.opumlabs.opumbrowser.start.StartTrail().also { trailRef = it }
+    /** A back or forward move of ours is on its way ([historyVisited]). */
+    internal var historyByUs = false
+    /** The address opened from the start page once the move back under it has arrived. */
+    internal var openAfterBack: String? = null
+    internal var openAfterBackReferer: String? = null
     var bookUrl: String? = null
     var startPage: Boolean = false
     /** Content blocking (ads, clean-up) of this page. */
@@ -924,12 +934,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         removeNetError()
         barColor = 0
         barColor2 = 0
-        quickPanel?.let { quickView ->
-            quickView.applySettings()
-            return
-        }
-        val handler = uiHandler ?: return
-        handler.post { removeQuickPanelTask() }
+        addStartHost()
     }
 
 
@@ -1456,7 +1461,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         }
 
     override fun getTitle(): String? {
-        if ("file:///android_asset/shortcut.html" == getUrl()) {
+        if (START_URL == getUrl()) {
             return "OPUM"
         }
         val title = super.getTitle()
@@ -1474,9 +1479,31 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         }
 
     override fun getUrl(): String? {
-        val url = super.getUrl()
+        // while the start page shows, the tab is on the start page whatever site is under it
+        val url = if (trailRef?.shown == true) START_URL else super.getUrl()
         currentUrl = url
         return url
+    }
+
+    /** The address of the site in the WebView (under the start page when it shows). */
+    val realUrl: String? get() = super.getUrl()
+
+    override fun canGoBack(): Boolean = trail.canGoBack(history().first)
+
+    override fun canGoForward(): Boolean {
+        val (index, size) = history()
+        return trail.canGoForward(index, size)
+    }
+
+    /** Back in the WebView's own history (the trail knows). */
+    internal fun webGoBack() {
+        historyByUs = true
+        super.goBack()
+    }
+
+    internal fun webGoForward() {
+        historyByUs = true
+        super.goForward()
     }
 
     val validPageUrl: String?
@@ -1486,14 +1513,15 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         blocking.blockUrl = null
         blocking.adsBlocked = 0
         blocking.popsBlocked = 0
-        super.goBack()
+        runStep(trail.back(history().first))
     }
 
     override fun goForward() {
         blocking.blockUrl = null
         blocking.adsBlocked = 0
         blocking.popsBlocked = 0
-        super.goForward()
+        val (index, size) = history()
+        runStep(trail.forward(index, size))
     }
 
 
@@ -1578,6 +1606,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         val edgePaint = this.shade.edgePaint
         val shadePaint = this.shade.shadePaint
         if (!alive || detached) {
+            return
+        }
+        if (startHost != null) {
+            // the site under the start page is not drawn
+            placeStartHost()
             return
         }
         inOnDraw = true
@@ -1705,6 +1738,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     public override fun onScrollChanged(scrollX: Int, scrollY: Int, oldScrollX: Int, oldScrollY: Int) {
         hasScrolled = true
         scrollTop = scrollY
+        placeStartHost()
         super.onScrollChanged(scrollX, scrollY, oldScrollX, oldScrollY)
         viewListener?.onProgress(scrollY)
     }
@@ -1848,6 +1882,12 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
     override fun reload() {
+        // the start page reads its favourites and news again (a pull down, the reload button)
+        startHost?.let { host ->
+            host.refresh()
+            post { if (alive && trail.shown) webViewClient.onPageFinished(this, START_URL) }
+            return
+        }
         if (alive) {
             loading = true
             styling.overlayUrl = null
@@ -2018,6 +2058,12 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     }
 
     fun openUrl(rawUrl: String?, blobPageUrl: String?) {
+        if (!alive) return
+        if (rawUrl == START_URL) {
+            showHome()
+            return
+        }
+        if (!openFromStart(rawUrl, blobPageUrl)) return
         // tracking parameters ($removeparam rules of the filter lists) are removed before the page is loaded
         val pageUrl = ch.opumlabs.opumbrowser.web.filter.UboFilter.cleanAddress(getContext(), rawUrl) ?: rawUrl
         val found: Boolean
@@ -2082,7 +2128,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         if (CrashGuard.takeSafeStart()) {
             // the app crashed twice right after starting: show the start page instead of the page that was open
             ch.opumlabs.opumbrowser.main.MainUtil.showToast(context, ch.opumlabs.opumbrowser.R.string.safe_start_note)
-            openUrl("file:///android_asset/shortcut.html", null)
+            openUrl(START_URL, null)
             return
         }
         val pages: ArrayList<WebNestFrame.PageItem?>?
@@ -2105,6 +2151,9 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 val webBackForwardListRestoreState = restoreState(bundle)
                 val currentItem: WebHistoryItem? = if (webBackForwardListRestoreState != null) webBackForwardListRestoreState.currentItem else null
                 if (webBackForwardListRestoreState != null && currentItem != null && !currentItem.getUrl().isNullOrEmpty()) {
+                    // where the start pages sat between the restored sites
+                    trail.load(bundle.getIntArray(START_TRAIL_KEY))
+                    trail.restored(webBackForwardListRestoreState.currentIndex)
                     return
                 }
             } catch (e: Exception) {
