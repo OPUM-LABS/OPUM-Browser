@@ -93,6 +93,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         val loop = rememberPref({ ZtwoSettings.tabLoop.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.tabLoop, it) } }
         val anim = rememberPref({ AlbumSettings.tabAnim.value }) { AlbumSettings.edit(context) { set(AlbumSettings.tabAnim, it) } }
         val railRight = rememberPref({ ZoneSettings.tabRailRight.value }) { ZoneSettings.edit(context) { set(ZoneSettings.tabRailRight, it) } }
+        val picture = rememberPref({ ZoneSettings.tabPicture.value }) { ZoneSettings.edit(context) { set(ZoneSettings.tabPicture, it) } }
         // read again when coming back from the bar editor
         var tick by remember { mutableIntStateOf(0) }
         OnScreenResume { tick++ }
@@ -214,6 +215,12 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             item {
                 SettingSwitchRow(title = stringResource(R.string.tab_rail_right), checked = railRight.value, onCheckedChange = railRight::set)
             }
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.tab_picture), summary = stringResource(R.string.tab_picture_info),
+                    checked = picture.value, onCheckedChange = picture::set,
+                )
+            }
         }
 
         when (choosing) {
@@ -256,6 +263,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
                     swipeUp.reload(BrowserSettings.tabSwipeUp.value); swipeDown.reload(BrowserSettings.tabSwipeDown.value)
                     indicator.reload(ZtwoSettings.tabIndi.value); loop.reload(ZtwoSettings.tabLoop.value)
                     anim.reload(AlbumSettings.tabAnim.value); railRight.reload(ZoneSettings.tabRailRight.value)
+                    picture.reload(ZoneSettings.tabPicture.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -342,6 +350,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             if (!ZtwoSettings.tabLoop.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.tabLoop))
             if (!AlbumSettings.tabAnim.value) AlbumSettings.reset(context, listOf(AlbumSettings.tabAnim))
             if (ZoneSettings.tabRailRight.value) ZoneSettings.reset(context, listOf(ZoneSettings.tabRailRight))
+            if (ZoneSettings.tabPicture.value) ZoneSettings.reset(context, listOf(ZoneSettings.tabPicture))
         }
     }
 }

@@ -1460,6 +1460,8 @@
     <string name="ob_overview_title">How should open tabs look?</string>
     <string name="ob_overview_text">Choose how the tab overview shows your open tabs. You can switch at any time in the overview.</string>
     <string name="tab_rail_right">Tab overview controls on the right (landscape)</string>
+    <string name="tab_picture">Background picture behind the tabs</string>
+    <string name="tab_picture_info">The start page\'s picture, dimmed. Not in Incognito.</string>
     <string name="scroll_lock_hint">This page doesn\'t scroll: it is waiting for a dialog the web filter hid.</string>
     <string name="scroll_unlock">Unlock scrolling</string>
     <string name="scroll_show_dialog">Show dialog</string>

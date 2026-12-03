@@ -100,6 +100,8 @@
     <string name="ob_overview_title">Como devem aparecer os separadores abertos?</string>
     <string name="ob_overview_text">Escolha como a vista geral mostra os separadores abertos. Pode mudar a qualquer momento na vista geral.</string>
     <string name="tab_rail_right">Controlos da vista geral dos separadores à direita (horizontal)</string>
+    <string name="tab_picture">Imagem de fundo atrás dos separadores</string>
+    <string name="tab_picture_info">A imagem da página inicial, escurecida. Não no modo de navegação anónima.</string>
     <string name="scroll_lock_hint">Esta página não se desloca: espera uma janela que o filtro da web ocultou.</string>
     <string name="scroll_unlock">Desbloquear deslocamento</string>
     <string name="scroll_show_dialog">Mostrar janela</string>

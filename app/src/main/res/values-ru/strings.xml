@@ -1488,6 +1488,8 @@
     <string name="ob_overview_title">Как показывать открытые вкладки?</string>
     <string name="ob_overview_text">Выберите, как обзор вкладок показывает открытые вкладки. Это можно изменить в любое время в обзоре.</string>
     <string name="tab_rail_right">Кнопки обзора вкладок справа (альбомная ориентация)</string>
+    <string name="tab_picture">Фоновое изображение за вкладками</string>
+    <string name="tab_picture_info">Изображение стартовой страницы, приглушённое. Не в режиме инкогнито.</string>
     <string name="scroll_lock_hint">Страница не прокручивается: она ждёт окно, которое скрыл веб-фильтр.</string>
     <string name="scroll_unlock">Разблокировать прокрутку</string>
     <string name="scroll_show_dialog">Показать окно</string>

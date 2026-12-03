@@ -21,6 +21,7 @@ import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
+import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
@@ -1473,6 +1474,38 @@ class ComposeTabOverview(
         }
     }
 
+    /**
+     * The start page's background picture behind the overview (ZoneSettings.tabPicture, 2026-12-04), dimmed towards
+     * the theme's colour so the cards and the buttons stay readable; [share] fades it out on the way to Incognito.
+     * Only when the start page has a picture (the mode in use: secret mode keeps its own).
+     */
+    @Composable
+    private fun TabBackdrop(share: () -> Float) {
+        val on by ZoneSettings.tabPicture.flow.collectAsState()
+        val quickBack by BrowserSettings.quickBack.flow.collectAsState()
+        val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
+        val secret by SyncSettings.secretMode.flow.collectAsState()
+        if (!on || !(if (secret) quickBackSecret else quickBack)) return
+        val configuration = LocalConfiguration.current
+        val landscape = configuration.screenWidthDp > configuration.screenHeightDp
+        var picture by remember(landscape, secret) {
+            mutableStateOf(ImageUtil.backupBitmap(activity, landscape)?.takeIf { ImageUtil.isBitmapOk(it) })
+        }
+        LaunchedEffect(landscape, secret) {
+            if (picture == null) {
+                val app = activity.applicationContext
+                picture = withContext(Dispatchers.IO) { ImageUtil.backupBitmapCopy(app, landscape) }?.takeIf { ImageUtil.isBitmapOk(it) }
+            }
+        }
+        val bitmap = picture ?: return
+        val image = remember(bitmap) { bitmap.asImageBitmap() }
+        val scrim = if (AppState.darkUi) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.6f)
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = share() }) {
+            Image(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(scrim))
+        }
+    }
+
     @Composable
     private fun Page() {
         val dark = AppState.darkUi
@@ -1499,7 +1532,10 @@ class ComposeTabOverview(
         Shell(background) {
             val usable = pane.loaded
             val railRight by ZoneSettings.tabRailRight.flow.collectAsState()
+            val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
             val pager = rememberPagerState(initialPage = page) { 2 }
+            // the start page's picture behind the Tabs page; it slides away towards the Incognito page
+            TabBackdrop { 1f - (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f) }
             // the tab row and the finger switch pages; both ways keep `page` and the pager together
             LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { if (page != it) { page = it; openGroup = null; draftGroup = null } } }
             LaunchedEffect(page) { if (pager.currentPage != page) pager.animateScrollToPage(page) }
@@ -1553,6 +1589,11 @@ class ComposeTabOverview(
                         text = { Text(stringResource(R.string.tab_rail_right)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
                         onClick = { menu = false; ZoneSettings.edit(activity) { set(ZoneSettings.tabRailRight, !ZoneSettings.tabRailRight.value) } },
                         trailingIcon = { if (railRight) Icon(Sym.Check, contentDescription = null) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.tab_picture)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_wallpaper_black_24) },
+                        onClick = { menu = false; ZoneSettings.edit(activity) { set(ZoneSettings.tabPicture, !ZoneSettings.tabPicture.value) } },
+                        trailingIcon = { if (tabPicture) Icon(Sym.Check, contentDescription = null) },
                     )
                     DropdownMenuItem(text = { Text(stringResource(R.string.tab_current_pos)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) }, onClick = { menu = false; posMenu = true })
                         DropdownMenuItem(
@@ -1687,6 +1728,8 @@ class ComposeTabOverview(
                         OutlinedButton(
                             onClick = { openGroup = null; draftGroup = Triple(System.currentTimeMillis(), null, NEW_GROUP_COLOR) }, enabled = usable && pane.active,
                             modifier = Modifier.weight(1f).padding(start = 12.dp, end = 6.dp),
+                            // on the background picture the outlined button gets a ground of its own, so it doesn't look switched off
+                            colors = if (tabPicture) androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) else androidx.compose.material3.ButtonDefaults.outlinedButtonColors(),
                         ) {
                             Icon(painterResource(R.drawable.outline_create_new_folder_black_20), contentDescription = null, modifier = Modifier.size(18.dp))
                             Text(stringResource(R.string.new_group), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))

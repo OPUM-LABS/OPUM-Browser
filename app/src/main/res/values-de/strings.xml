@@ -1464,6 +1464,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="ob_overview_title">Wie sollen offene Tabs aussehen?</string>
     <string name="ob_overview_text">Wähle, wie die Tab-Übersicht deine offenen Tabs zeigt. Du kannst es in der Übersicht jederzeit ändern.</string>
     <string name="tab_rail_right">Steuerung der Tab-Übersicht rechts (Querformat)</string>
+    <string name="tab_picture">Hintergrundbild hinter den Tabs</string>
+    <string name="tab_picture_info">Das Bild der Startseite, abgedunkelt. Nicht im Inkognito-Modus.</string>
     <string name="scroll_lock_hint">Diese Seite scrollt nicht: Sie wartet auf ein Fenster, das der Webfilter ausgeblendet hat.</string>
     <string name="scroll_unlock">Scrollen freigeben</string>
     <string name="scroll_show_dialog">Fenster zeigen</string>

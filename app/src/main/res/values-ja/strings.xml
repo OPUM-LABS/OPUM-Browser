@@ -1452,6 +1452,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ob_overview_title">開いているタブの表示方法</string>
     <string name="ob_overview_text">タブ一覧での開いているタブの表示方法を選んでください。一覧画面でいつでも切り替えられます。</string>
     <string name="tab_rail_right">タブ一覧の操作ボタンを右側に表示（横向き）</string>
+    <string name="tab_picture">タブの背後に背景画像</string>
+    <string name="tab_picture_info">スタートページの画像を暗くして表示。シークレットでは表示しません。</string>
     <string name="scroll_lock_hint">このページはスクロールできません。Web フィルタが隠したダイアログを待っています。</string>
     <string name="scroll_unlock">スクロールを解除</string>
     <string name="scroll_show_dialog">ダイアログを表示</string>

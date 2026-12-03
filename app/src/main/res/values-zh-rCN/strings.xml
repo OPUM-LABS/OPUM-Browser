@@ -1452,6 +1452,8 @@
     <string name="ob_overview_title">打开的标签页如何显示？</string>
     <string name="ob_overview_text">选择标签页概览显示已打开标签页的方式。你可以随时在概览中切换。</string>
     <string name="tab_rail_right">标签页概览控件位于右侧（横屏）</string>
+    <string name="tab_picture">标签页后面的背景图片</string>
+    <string name="tab_picture_info">起始页的图片，调暗显示。无痕模式中不显示。</string>
     <string name="scroll_lock_hint">此页面无法滚动：它在等待一个被网页过滤器隐藏的对话框。</string>
     <string name="scroll_unlock">解除滚动锁定</string>
     <string name="scroll_show_dialog">显示对话框</string>

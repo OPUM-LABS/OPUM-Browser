@@ -1453,6 +1453,8 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="ob_overview_title">열린 탭을 어떻게 표시할까요?</string>
     <string name="ob_overview_text">탭 개요에서 열린 탭을 표시하는 방식을 고르세요. 개요 화면에서 언제든지 바꿀 수 있습니다.</string>
     <string name="tab_rail_right">탭 개요 버튼을 오른쪽에 표시(가로 모드)</string>
+    <string name="tab_picture">탭 뒤에 배경 이미지</string>
+    <string name="tab_picture_info">시작 페이지 이미지를 어둡게 표시합니다. 시크릿 모드에서는 표시하지 않습니다.</string>
     <string name="scroll_lock_hint">이 페이지는 스크롤되지 않습니다. 웹 필터가 숨긴 대화상자를 기다리고 있습니다.</string>
     <string name="scroll_unlock">스크롤 잠금 해제</string>
     <string name="scroll_show_dialog">대화상자 표시</string>

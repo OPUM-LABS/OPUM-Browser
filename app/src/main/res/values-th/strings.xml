@@ -1451,6 +1451,8 @@
     <string name="ob_overview_title">ต้องการให้แท็บที่เปิดอยู่แสดงแบบไหน</string>
     <string name="ob_overview_text">เลือกวิธีที่ภาพรวมแท็บแสดงแท็บที่เปิดอยู่ คุณเปลี่ยนได้ทุกเมื่อในภาพรวม</string>
     <string name="tab_rail_right">ปุ่มควบคุมภาพรวมแท็บทางขวา (แนวนอน)</string>
+    <string name="tab_picture">ภาพพื้นหลังด้านหลังแท็บ</string>
+    <string name="tab_picture_info">ภาพของหน้าเริ่มต้น แบบหรี่ลง ไม่แสดงในโหมดไม่ระบุตัวตน</string>
     <string name="scroll_lock_hint">หน้านี้เลื่อนไม่ได้ เพราะรอหน้าต่างที่ตัวกรองเว็บซ่อนไว้</string>
     <string name="scroll_unlock">ปลดล็อกการเลื่อน</string>
     <string name="scroll_show_dialog">แสดงหน้าต่าง</string>

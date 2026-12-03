@@ -1489,6 +1489,8 @@ Spróbuj ponownie później."</string>
     <string name="ob_overview_title">Jak mają wyglądać otwarte karty?</string>
     <string name="ob_overview_text">Wybierz, jak przegląd kart pokazuje otwarte karty. W przeglądzie możesz to zmienić w każdej chwili.</string>
     <string name="tab_rail_right">Przyciski przeglądu kart po prawej (poziomo)</string>
+    <string name="tab_picture">Obraz tła za kartami</string>
+    <string name="tab_picture_info">Obraz strony startowej, przyciemniony. Nie w trybie incognito.</string>
     <string name="scroll_lock_hint">Ta strona się nie przewija: czeka na okno ukryte przez filtr stron.</string>
     <string name="scroll_unlock">Odblokuj przewijanie</string>
     <string name="scroll_show_dialog">Pokaż okno</string>

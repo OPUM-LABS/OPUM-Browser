@@ -1464,6 +1464,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="ob_overview_title">Açık sekmeler nasıl görünsün?</string>
     <string name="ob_overview_text">Sekme genel görünümünün açık sekmeleri nasıl göstereceğini seçin. Genel görünümde istediğiniz zaman değiştirebilirsiniz.</string>
     <string name="tab_rail_right">Sekme genel görünümü kontrolleri sağda (yatay)</string>
+    <string name="tab_picture">Sekmelerin arkasında arka plan resmi</string>
+    <string name="tab_picture_info">Başlangıç sayfasının resmi, karartılmış. Gizli modda değil.</string>
     <string name="scroll_lock_hint">Bu sayfa kaymıyor: web filtresinin gizlediği bir pencereyi bekliyor.</string>
     <string name="scroll_unlock">Kaydırmanın kilidini aç</string>
     <string name="scroll_show_dialog">Pencereyi göster</string>

@@ -1477,6 +1477,8 @@ Riprova tra poco."</string>
     <string name="ob_overview_title">Come vuoi vedere le schede aperte?</string>
     <string name="ob_overview_text">Scegli come la panoramica delle schede mostra le schede aperte. Puoi cambiarlo in qualsiasi momento nella panoramica.</string>
     <string name="tab_rail_right">Comandi della panoramica schede a destra (orizzontale)</string>
+    <string name="tab_picture">Immagine di sfondo dietro le schede</string>
+    <string name="tab_picture_info">L’immagine della pagina iniziale, attenuata. Non in incognito.</string>
     <string name="scroll_lock_hint">Questa pagina non scorre: aspetta una finestra che il filtro web ha nascosto.</string>
     <string name="scroll_unlock">Sblocca lo scorrimento</string>
     <string name="scroll_show_dialog">Mostra finestra</string>

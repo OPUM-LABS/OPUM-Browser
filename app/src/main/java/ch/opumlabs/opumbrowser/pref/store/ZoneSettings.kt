@@ -43,6 +43,8 @@ object ZoneSettings : SettingStore() {
     val swipeDelete = bool("mSwipeDelete") { true }
     /** Tab overview in landscape: the side rail (header and buttons) on the right instead of the left (2026-11-23). */
     val tabRailRight = bool("mTabRailRight") { false }
+    /** The start page's background picture behind the tab overview, dimmed (not on the Incognito page; 2026-12-04). */
+    val tabPicture = bool("mTabPicture") { false }
     val tabUndelete = bool("mTabUndelete") { true }
     val backPlay = bool("mBackPlay") { false }
     /**

@@ -100,6 +100,8 @@
     <string name="ob_overview_title">¿Cómo quieres ver las pestañas abiertas?</string>
     <string name="ob_overview_text">Elige cómo muestra la vista de pestañas tus pestañas abiertas. Puedes cambiarlo en cualquier momento en la vista.</string>
     <string name="tab_rail_right">Controles de la vista de pestañas a la derecha (horizontal)</string>
+    <string name="tab_picture">Imagen de fondo detrás de las pestañas</string>
+    <string name="tab_picture_info">La imagen de la página de inicio, atenuada. No en incógnito.</string>
     <string name="scroll_lock_hint">Esta página no se desplaza: espera un diálogo que el filtro web ocultó.</string>
     <string name="scroll_unlock">Desbloquear desplazamiento</string>
     <string name="scroll_show_dialog">Mostrar diálogo</string>

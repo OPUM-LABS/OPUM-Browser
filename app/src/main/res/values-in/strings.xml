@@ -1453,6 +1453,8 @@ Silakan coba lagi nanti."</string>
     <string name="ob_overview_title">Bagaimana tab yang terbuka ditampilkan?</string>
     <string name="ob_overview_text">Pilih cara ikhtisar tab menampilkan tab yang terbuka. Anda bisa menggantinya kapan saja di ikhtisar.</string>
     <string name="tab_rail_right">Kontrol ikhtisar tab di kanan (lanskap)</string>
+    <string name="tab_picture">Gambar latar di belakang tab</string>
+    <string name="tab_picture_info">Gambar halaman awal, diredupkan. Tidak di mode Penyamaran.</string>
     <string name="scroll_lock_hint">Halaman ini tidak bisa digulir: menunggu dialog yang disembunyikan filter web.</string>
     <string name="scroll_unlock">Buka kunci gulir</string>
     <string name="scroll_show_dialog">Tampilkan dialog</string>

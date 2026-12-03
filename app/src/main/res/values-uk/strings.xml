@@ -1488,6 +1488,8 @@
     <string name="ob_overview_title">Як показувати відкриті вкладки?</string>
     <string name="ob_overview_text">Виберіть, як огляд вкладок показує відкриті вкладки. Це можна змінити будь-коли в огляді.</string>
     <string name="tab_rail_right">Кнопки огляду вкладок праворуч (альбомна орієнтація)</string>
+    <string name="tab_picture">Фонове зображення за вкладками</string>
+    <string name="tab_picture_info">Зображення стартової сторінки, приглушене. Не в режимі інкогніто.</string>
     <string name="scroll_lock_hint">Сторінка не прокручується: вона чекає вікно, яке приховав вебфільтр.</string>
     <string name="scroll_unlock">Розблокувати прокручування</string>
     <string name="scroll_show_dialog">Показати вікно</string>

@@ -1452,6 +1452,8 @@ Vui lòng thử lại sau."</string>
     <string name="ob_overview_title">Hiển thị các thẻ đang mở thế nào?</string>
     <string name="ob_overview_text">Chọn cách màn hình tổng quan thẻ hiển thị các thẻ đang mở. Bạn có thể đổi bất cứ lúc nào trong màn hình tổng quan.</string>
     <string name="tab_rail_right">Nút điều khiển tổng quan thẻ ở bên phải (ngang)</string>
+    <string name="tab_picture">Ảnh nền phía sau các thẻ</string>
+    <string name="tab_picture_info">Ảnh của trang bắt đầu, làm mờ đi. Không áp dụng ở chế độ ẩn danh.</string>
     <string name="scroll_lock_hint">Trang này không cuộn được: trang đang chờ một hộp thoại mà bộ lọc web đã ẩn.</string>
     <string name="scroll_unlock">Mở khóa cuộn</string>
     <string name="scroll_show_dialog">Hiện hộp thoại</string>

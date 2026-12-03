@@ -1464,6 +1464,8 @@
     <string name="ob_overview_title">खुले टैब कैसे दिखें?</string>
     <string name="ob_overview_text">चुनें कि टैब ओवरव्यू आपके खुले टैब कैसे दिखाए। आप ओवरव्यू में कभी भी बदल सकते हैं।</string>
     <string name="tab_rail_right">टैब ओवरव्यू के नियंत्रण दाईं ओर (लैंडस्केप)</string>
+    <string name="tab_picture">टैब के पीछे बैकग्राउंड चित्र</string>
+    <string name="tab_picture_info">स्टार्ट पेज का चित्र, हल्का किया हुआ। इनकॉग्निटो में नहीं।</string>
     <string name="scroll_lock_hint">यह पेज स्क्रॉल नहीं हो रहा: यह उस डायलॉग का इंतज़ार कर रहा है जिसे वेब फ़िल्टर ने छिपा दिया।</string>
     <string name="scroll_unlock">स्क्रॉल अनलॉक करें</string>
     <string name="scroll_show_dialog">डायलॉग दिखाएँ</string>
