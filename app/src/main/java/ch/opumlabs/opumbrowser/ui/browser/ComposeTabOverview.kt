@@ -1157,19 +1157,19 @@ class ComposeTabOverview(
 
     /**
      * The house over a start page's picture (2026-12-03): a watermark that tells the start page apart from a site,
-     * light on any picture (a soft shadow under it). [alpha] fades it with the card during a zoom.
+     * light on any picture (a soft dark halo around it). [alpha] fades it with the card during a zoom.
      */
     @Composable
     private fun StartMark(modifier: Modifier, alpha: Float = 1f) {
         if (alpha <= 0f) return
-        Box(modifier.size(56.dp).graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.Center) {
+        // a soft halo, darkest behind the house and gone at the edge, so the white house shows on bright pictures too
+        val halo = androidx.compose.ui.graphics.Brush.radialGradient(
+            0f to Color.Black.copy(alpha = 0.5f), 0.6f to Color.Black.copy(alpha = 0.35f), 1f to Color.Transparent,
+        )
+        Box(modifier.size(120.dp).graphicsLayer { this.alpha = alpha }.background(halo, CircleShape), contentAlignment = Alignment.Center) {
             Icon(
-                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.Black.copy(alpha = 0.25f),
-                modifier = Modifier.size(56.dp).offset(y = 1.dp),
-            )
-            Icon(
-                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.White.copy(alpha = 0.6f),
-                modifier = Modifier.size(56.dp),
+                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.White.copy(alpha = 0.75f),
+                modifier = Modifier.size(80.dp),
             )
         }
     }
