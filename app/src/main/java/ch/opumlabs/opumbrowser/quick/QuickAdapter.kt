@@ -1227,6 +1227,7 @@ class QuickAdapter(
             else -> if (darkPage) Pair(MainConst.TEXT_LIGHT, true) else Pair(0xFF000000.toInt(), false)
         }
         tile.labelColor = labelColor
+        tile.labelShadow = ColorUtil.isDarkBars(darkState)
         if (darkCheck) {
             tile.setCheckColors(0xFF000000.toInt(), R.drawable.baseline_check_circle_dark_24, R.drawable.outline_radio_button_unchecked_dark_24)
         } else {

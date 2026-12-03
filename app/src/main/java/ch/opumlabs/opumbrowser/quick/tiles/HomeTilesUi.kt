@@ -88,11 +88,12 @@ class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
  */
 private class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
-    val soft = text.copy(alpha = if (picture) 0.75f else 0.62f)
+    val soft = text.copy(alpha = if (picture) 0.85f else 0.62f)
     val card = when {
-        // on the blurred picture (glass look) the card needs less tint to stay readable
-        picture && glass -> Color(0x80101317)
-        picture -> Color(0x99101317)
+        // on a picture the card is dark enough for white text on a bright sky or surf (owner, 2026-12-03: at 50 % it
+        // was hard to read); the blurred picture still shows through the glass
+        picture && glass -> Color(0xB3101317)
+        picture -> Color(0xBF101317)
         dark -> Color(0x24FFFFFF)
         else -> Color(0x0F000000)
     }

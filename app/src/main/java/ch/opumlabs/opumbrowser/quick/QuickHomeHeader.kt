@@ -101,7 +101,8 @@ class QuickHomeHeader(context: Context) : QuickRowView(context) {
     @Composable
     private fun Strip(modifier: Modifier, onAddTile: () -> Unit) {
         val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
-        val chip = if (dark) Color(0x24FFFFFF) else Color(0x0F000000)
+        // on a picture the chips get the tiles' dark glass, so their text stays readable on a bright photo
+        val chip = if (picture) Color(0x99101317) else if (dark) Color(0x24FFFFFF) else Color(0x0F000000)
         // centred while it fits (owner's request); scrolls sideways when the bookmarks make it wider than the screen
         androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth().height(STRIP_DP.dp)) {
         val full = maxWidth

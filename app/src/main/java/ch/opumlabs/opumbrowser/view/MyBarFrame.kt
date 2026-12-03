@@ -171,17 +171,18 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         }
     }
 
-    private fun setRoundClip(roundOn: Boolean) {
+    /** Sets the bar's shape; true when it changed (the bar then needs a redraw: its edge line follows the shape). */
+    private fun setRoundClip(roundOn: Boolean): Boolean {
         if (isTop) {
             val bottomTitle = hasBottomTitle()
             if (this.roundOn == roundOn && roundBottom == bottomTitle && lastTabBar == BrowserSettings.tabBar.value) {
-                return
+                return false
             }
             this.roundOn = roundOn
             roundBottom = bottomTitle
             lastTabBar = BrowserSettings.tabBar.value
         } else if (this.roundOn == roundOn) {
-            return
+            return false
         } else {
             this.roundOn = roundOn
         }
@@ -193,6 +194,7 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
             setOutlineProvider(BarOutline())
             setClipToOutline(true)
         }
+        return true
     }
 
     fun setChild(view: View?, index: Int) {
@@ -261,7 +263,7 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     }
 
     fun reapplyRound() {
-        setRoundClip(roundOn)
+        if (setRoundClip(roundOn)) invalidate()
     }
 
     public override fun dispatchDraw(canvas: Canvas) {
@@ -380,7 +382,9 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
             paint.setColor(edge)
             changed = true
         }
-        setRoundClip(roundOn)
+        // with the glass look the edge colour is the same round or square, so a new shape alone must redraw too: else
+        // the round edge from the start page stayed on a web page until the screen was rebuilt (owner, 2026-12-03)
+        if (setRoundClip(roundOn)) changed = true
         if (changed) invalidate()
     }
 

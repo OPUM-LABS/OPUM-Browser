@@ -65,6 +65,8 @@ class QuickTileView(context: Context, private val compact: Boolean) : QuickRowVi
     var label by mutableStateOf("")
     var labelColor by mutableIntStateOf(0xFF000000.toInt())
     var labelShown by mutableStateOf(true)
+    /** The start page has a background picture: the name gets a dark shadow, so it reads on bright parts of it. */
+    var labelShadow by mutableStateOf(false)
     /** Compact tile: the disc behind the icon (0 = none). */
     var discColor by mutableIntStateOf(0)
 
@@ -191,7 +193,11 @@ class QuickTileView(context: Context, private val compact: Boolean) : QuickRowVi
             ) { Icon() }
             Text(
                 label,
-                style = TextStyle(color = Color(labelColor), fontSize = 12.sp),
+                style = TextStyle(
+                    color = Color(labelColor),
+                    fontSize = 12.sp,
+                    shadow = if (labelShadow) androidx.compose.ui.graphics.Shadow(Color(0xE6000000), Offset(0f, 1f), 6f) else null,
+                ),
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Clip,
