@@ -1,5 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.main.UrlHeaders
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.async.running
@@ -52,7 +55,6 @@ import java.util.Locale
 import java.util.regex.Pattern
 import android.widget.ImageView
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,7 +72,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -213,8 +214,11 @@ class DialogDownList(
                 }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { if (downJob.running) cancelDown() else start() }, enabled = mainEnabled) { Text(stringResource(mainRes)) }
+            DialogButtonRow {
+                DialogButton(
+                    stringResource(mainRes), { if (downJob.running) cancelDown() else start() }, enabled = mainEnabled,
+                    filled = !isStopLabel(mainRes), icon = if (mainRes == AppR.string.download) AppR.drawable.outline_download_black_24 else 0,
+                )
             }
         }
         show()

@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.down.DownStatus
@@ -40,7 +42,6 @@ import java.io.OutputStream
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -51,7 +52,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -375,10 +375,9 @@ class DialogDownBlob(
             } else {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { stopBlob() }, enabled = !canceling) {
-                    Text(stringResource(if (canceling) AppR.string.canceling else AppR.string.cancel))
-                }
+            // the only action stops the download: outlined
+            DialogButtonRow {
+                DialogButton(stringResource(if (canceling) AppR.string.canceling else AppR.string.cancel), { stopBlob() }, enabled = !canceling, filled = false)
             }
         }
         show()

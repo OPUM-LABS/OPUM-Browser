@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.app.Activity
 import ch.opumlabs.opumbrowser.view.anyListener
@@ -54,11 +56,9 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -68,7 +68,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -364,16 +363,15 @@ class DialogDownUrl(
                     }
                 }
                 if (on(formNode)) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).dim(formNode)
-                            .onGloballyPositioned { formNode.nodeHeight = it.size.height },
-                        horizontalArrangement = Arrangement.End,
-                    ) {
+                    // the main action as a big filled button under the file's round buttons (owner, 2026-12-03: it was
+                    // a small text button in the corner); "Fast download", when offered, shares the line
+                    DialogButtonRow(Modifier.dim(formNode).onGloballyPositioned { formNode.nodeHeight = it.size.height }) {
                         val fast = msgText
-                        if (fast != null && on(fast)) {
-                            TextButton(onClick = { fast.click?.onClick(null) }) { Text(fast.shown()) }
-                        }
-                        TextButton(onClick = { mainButton.click?.onClick(null) }) { Text(mainButton.shown()) }
+                        if (fast != null && on(fast)) DialogButton(fast.shown(), { fast.click?.onClick(null) }, filled = false)
+                        DialogButton(
+                            mainButton.shown(), { mainButton.click?.onClick(null) },
+                            icon = if (mainButton.textRes == AppR.string.download) AppR.drawable.outline_download_black_24 else 0,
+                        )
                     }
                 }
             }

@@ -1,7 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import android.content.DialogInterface
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
@@ -90,11 +90,8 @@ class DialogDownLink(
                 val urlText = androidx.compose.runtime.remember(mark) { buildUrlText(linkUrl, mark) }
                 Text(urlText, style = MaterialTheme.typography.bodyLarge)
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.ok)) }
+            DialogButtonRow {
+                DialogButton(stringResource(R.string.ok), { dismiss() })
             }
         }
         show()

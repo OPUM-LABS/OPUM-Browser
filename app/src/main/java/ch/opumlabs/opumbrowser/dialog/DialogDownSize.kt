@@ -1,12 +1,13 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.main.Background
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -79,21 +79,13 @@ class DialogDownSize(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             )
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { onButton() }) {
-                    Text(
-                        stringResource(
-                            when {
-                                loading -> R.string.cancel
-                                size > 0 -> R.string.ok
-                                else -> R.string.retry
-                            }
-                        )
-                    )
-                }
+            val label = when {
+                loading -> R.string.cancel
+                size > 0 -> R.string.ok
+                else -> R.string.retry
+            }
+            DialogButtonRow {
+                DialogButton(stringResource(label), { onButton() }, filled = !isStopLabel(label))
             }
         }
         if (fileSize <= 0) loadSize()
