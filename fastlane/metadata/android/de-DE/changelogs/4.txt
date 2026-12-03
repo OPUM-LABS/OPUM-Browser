@@ -1,0 +1,9 @@
+Neu
+• Neue Startseite mit Kacheln: Wetter, Sonnenauf- und -untergang, Rechner, To-do-Liste, Countdown, Timer, Einheitenrechner, Wechselkurse, Newsfeed, Weiterlesen, gespeicherte Seiten und mehr. Per Drag & Drop anordnen
+• Tracker-Kachel mit Wochenübersicht zur Privatsphäre
+• Bild des Tages oder eigenes Bild als Hintergrund
+• Glas-Look für Leisten, Menüs und Dialoge
+• Schnelleres Suchfeld
+• Videoplayer: Bild-im-Bild und Mediensteuerung
+• Besser auf Tablets und Foldables
+• Viele Fehlerbehebungen

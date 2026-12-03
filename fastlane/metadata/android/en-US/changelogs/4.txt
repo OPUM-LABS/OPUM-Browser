@@ -1,0 +1,9 @@
+What's new
+• New start page with tiles: weather, sunrise & sunset, calculator, to-do list, countdown, timer, unit converter, exchange rates, news feed, continue reading, saved pages and more. Drag and drop to rearrange them
+• Trackers tile with a weekly privacy summary
+• Picture of the day or your own picture as background
+• Glass look for bars, menus and dialogs
+• Faster search panel
+• Video player: picture-in-picture and media controls
+• Better on tablets and foldables
+• Many bug fixes
