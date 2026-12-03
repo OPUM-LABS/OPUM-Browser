@@ -207,15 +207,14 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     var settings by remember { mutableStateOf(false) }
     // the weather tile tells its sky once it knows it; the colour then fades over
     var sky by remember(tile.id) { mutableStateOf<TileData.Sky?>(null) }
-    // the article the "on this day" tile shows, for its tap
-    var link by remember(tile.id) { mutableStateOf<String?>(null) }
+    var details by remember { mutableStateOf(false) }
     val accent by animateColorAsState(sky?.let { colors.sky(it) } ?: colors.accent(tile.type), tween(600), label = "tileAccent")
     val at = all.indexOfFirst { it.id == tile.id }
     Box(
         modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass, frost = ch.opumlabs.opumbrowser.quick.FrostedGlass.FROST).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
             .then(colors.edge?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier)
             .combinedClickable(
-                onClick = { if (!host.inert()) tap(context, tile, host, link) { settings = true } },
+                onClick = { if (!host.inert()) tap(context, tile, host, { details = true }) { settings = true } },
                 onLongClick = { if (!host.inert()) menu = true },
             )
             .padding(12.dp),
@@ -230,7 +229,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.DOWNLOADS -> DownloadsTile(tile, colors, host) { if (!host.inert()) menu = true }
                 TileType.CLOCK -> ClockTile(tile, colors)
                 TileType.TRANSLATE -> TranslateTile(tile, colors)
-                TileType.ON_THIS_DAY -> OnThisDayTile(colors) { link = it }
+                TileType.ON_THIS_DAY -> OnThisDayTile(colors)
                 TileType.FEED -> FeedTile(tile, colors, host) { if (!host.inert()) menu = true }
                 TileType.CRYPTO -> CryptoTile(tile, colors)
             }
@@ -245,6 +244,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 BubbleMenuItem(stringResource(R.string.tile_move_later), { menu = false; HomeTiles.move(context, tile.id, 1) }, enabled = at in 0 until all.size - 1)
                 BubbleMenuItem(stringResource(R.string.tile_remove), { menu = false; HomeTiles.remove(context, tile.id) }, icon = R.drawable.outline_delete_black_20, destructive = true)
             }
+            if (details) TileDetails(tile, host) { details = false }
             if (settings) TileSettings(tile.type, tile.config, host, onDismiss = { settings = false }) { HomeTiles.setConfig(context, tile.id, it) }
         }
     }
@@ -265,7 +265,7 @@ private fun TileSettings(type: TileType, config: Map<String, String>, host: Tile
     }
 }
 
-private fun openDownloads(context: Context, id: Long = -1L) {
+internal fun openDownloads(context: Context, id: Long = -1L) {
     try {
         val intent = Intent(context, ch.opumlabs.opumbrowser.ui.lists.DownloadListActivity::class.java)
         if (id >= 0) intent.putExtra("EXTRA_ID", id)
@@ -276,10 +276,10 @@ private fun openDownloads(context: Context, id: Long = -1L) {
 }
 
 /**
- * The tile's tap: weather searches the forecast, trackers open the filter settings, downloads the downloads list,
- * "on this day" its article ([link]), a feed its site; the others open their settings sheet.
+ * The tile's tap: weather searches the forecast, trackers open the filter settings, the list tiles their big view
+ * ([TileDetails], a feed once it has a site); the others open their settings sheet.
  */
-private fun tap(context: Context, tile: HomeTile, host: TileHost, link: String?, openSettings: () -> Unit) {
+private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: () -> Unit, openSettings: () -> Unit) {
     when (tile.type) {
         TileType.WEATHER -> {
             val city = tile.cfg("name")
@@ -291,14 +291,8 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, link: String?,
             ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
         }
         TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO -> openSettings()
-        TileType.RECENT -> Unit
-        TileType.DOWNLOADS -> openDownloads(context)
-        TileType.ON_THIS_DAY -> link?.let(host.open)
-        TileType.FEED -> {
-            val feed = tile.cfg("url")
-            val site = feed?.let { try { java.net.URI(it).let { u -> "${u.scheme}://${u.host}" } } catch (_: Exception) { null } }
-            if (site == null) openSettings() else host.open(site)
-        }
+        TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY -> openDetails()
+        TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
     }
 }
 
@@ -640,7 +634,7 @@ private fun TranslateTile(tile: HomeTile, colors: TileColors) {
 }
 
 @Composable
-private fun OnThisDayTile(colors: TileColors, onLink: (String?) -> Unit) {
+private fun OnThisDayTile(colors: TileColors) {
     val context = LocalContext.current
     var events by remember { mutableStateOf(TileData.cachedOnThisDay()) }
     var failed by remember { mutableStateOf(false) }
@@ -655,7 +649,6 @@ private fun OnThisDayTile(colors: TileColors, onLink: (String?) -> Unit) {
     }
     // another event each time the start page is built
     val event = remember(events) { events?.randomOrNull() }
-    LaunchedEffect(event) { onLink(event?.url) }
     Column {
         Label(stringResource(R.string.tile_on_this_day), colors, TileType.ON_THIS_DAY)
         Spacer(Modifier.height(4.dp))

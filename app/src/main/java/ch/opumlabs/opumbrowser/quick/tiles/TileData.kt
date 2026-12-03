@@ -341,7 +341,11 @@ object TileData {
 
     // ---- a feed's headlines ----
 
-    class Headline(val title: String, val url: String)
+    /** [time]: when it was published (0 = unknown or read before 2026-12-03). */
+    class Headline(val title: String, val url: String, val time: Long = 0L)
+
+    /** Headlines kept per feed: the tile shows 2 or 3, its big view all of them. */
+    const val FEED_KEPT = 15
 
     fun cachedHeadlines(feed: String): List<Headline>? = peek("f:$feed")?.let { parseHeadlines(it.text) }
 
@@ -354,10 +358,10 @@ object TileData {
         val old = cached(context, key)
         if (old != null && System.currentTimeMillis() - old.at < FEED_MAX_AGE) return parseHeadlines(old.text)
         val items = ch.opumlabs.opumbrowser.quick.RssFeeds.readOne(context, feed)
-        val fresh = items?.mapNotNull { item -> item.path?.let { Headline(item.label ?: return@mapNotNull null, it) } }?.take(5)
+        val fresh = items?.mapNotNull { item -> item.path?.let { Headline(item.label ?: return@mapNotNull null, it, item.time) } }?.take(FEED_KEPT)
         if (fresh != null) {
             val array = JSONArray()
-            for (h in fresh) array.put(JSONObject().put("t", h.title).put("u", h.url))
+            for (h in fresh) array.put(JSONObject().put("t", h.title).put("u", h.url).put("d", h.time))
             store(context, key, array.toString())
             // the reader knows the feed's name now
             val name = ch.opumlabs.opumbrowser.quick.RssFeeds.titleOf(feed)
@@ -369,7 +373,7 @@ object TileData {
 
     private fun parseHeadlines(text: String): List<Headline>? = try {
         val array = JSONArray(text)
-        (0 until array.length()).map { i -> array.getJSONObject(i).let { Headline(it.getString("t"), it.getString("u")) } }
+        (0 until array.length()).map { i -> array.getJSONObject(i).let { Headline(it.getString("t"), it.getString("u"), it.optLong("d")) } }
     } catch (e: Exception) {
         AppLog.skipped("TileData.parseHeadlines", e)
         null
@@ -416,7 +420,7 @@ object TileData {
 
     // ---- the app's own data ----
 
-    class Visit(val title: String, val url: String, val icon: Bitmap?)
+    class Visit(val title: String, val url: String, val icon: Bitmap?, val time: Long = 0L)
 
     /**
      * The last pages visited in the space in use (one per address), with the rules of the history setting: nothing
@@ -434,17 +438,18 @@ object TileData {
         val seen = HashSet<String>()
         try {
             DbUtil.query(
-                DbBookHistory.get(context).writableDatabase, "DbBookHistory_table", arrayOf("_path", "_title"),
+                DbBookHistory.get(context).writableDatabase, "DbBookHistory_table", arrayOf("_path", "_title", "_time"),
                 "_secret=? AND _time>?", arrayOf(Workspaces.dataKey(), since.toString()), "_time DESC",
             )?.use {
                 val path = it.getColumnIndex("_path")
                 val title = it.getColumnIndex("_title")
+                val time = it.getColumnIndex("_time")
                 while (it.moveToNext() && out.size < count) {
                     val url = it.getString(path)
                     if (!android.webkit.URLUtil.isNetworkUrl(url) || !seen.add(url)) continue
                     val host = UrlUtil.shortHostOf(url)
                     val icon = if (host.isNullOrEmpty()) null else try { DbBookIcon.iconOf(context, host) } catch (_: Exception) { null }
-                    out.add(Visit(it.getString(title)?.takeIf { t -> t.isNotBlank() } ?: host ?: url, url, icon))
+                    out.add(Visit(it.getString(title)?.takeIf { t -> t.isNotBlank() } ?: host ?: url, url, icon, it.getLong(time)))
                 }
             }
         } catch (e: Exception) {
