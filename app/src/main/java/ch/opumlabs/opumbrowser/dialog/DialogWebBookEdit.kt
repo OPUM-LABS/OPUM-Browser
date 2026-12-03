@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.ContentValues
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
@@ -13,7 +15,6 @@ import android.widget.ImageView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -188,8 +188,8 @@ class DialogWebBookEdit(
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier.clickable(enabled = !saving) { pickFolder() },
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { save() }, enabled = !saving) { Text(stringResource(AppR.string.save)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.save), { save() }, enabled = !saving)
             }
         }
         show()

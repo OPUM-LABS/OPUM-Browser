@@ -1,5 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.async.running
@@ -52,7 +55,6 @@ import ch.opumlabs.opumbrowser.web.WebClean
 import java.io.File
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +67,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -394,8 +395,8 @@ class DialogEditUrl(
                 if (busy) {
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp))
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { if (saveJob.running) cancelSave() else apply() }, enabled = mainEnabled) { Text(stringResource(mainRes)) }
+                DialogButtonRow {
+                    DialogButton(stringResource(mainRes), { if (saveJob.running) cancelSave() else apply() }, enabled = mainEnabled, filled = !isStopLabel(mainRes))
                 }
             }
             show()

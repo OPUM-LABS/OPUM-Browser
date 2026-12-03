@@ -1,11 +1,12 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.main.Background
 import android.content.DialogInterface
 import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,11 +96,8 @@ class DialogEditCmd(
                 minLines = 5,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).focusRequester(focus),
             )
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { apply() }, enabled = !saving) { Text(stringResource(AppR.string.apply)) }
+            DialogButtonRow {
+                DialogButton(stringResource(AppR.string.apply), { apply() }, enabled = !saving)
             }
             LaunchedEffect(Unit) { focus.requestFocus() }
         }

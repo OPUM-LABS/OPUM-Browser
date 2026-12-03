@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.down.DownStatus
 import ch.opumlabs.opumbrowser.list.ListKind
@@ -88,7 +90,6 @@ import ch.opumlabs.opumbrowser.web.WebClean
 
 import java.io.File
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -96,7 +97,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1200,19 +1200,19 @@ class DialogDeleteBook(
                         Text(stringResource(AppR.string.down_keep_file), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                    if (!running) TextButton(onClick = { cancel() }) { Text(stringResource(AppR.string.cancel)) }
-                    TextButton(
-                        onClick = {
+                DialogButtonRow {
+                    if (!running) DialogButton(stringResource(AppR.string.cancel), { cancel() }, filled = false)
+                    // the delete itself in the error colour; while it runs the button stops it (outlined)
+                    DialogButton(
+                        stringResource(if (askKeep && !running) AppR.string.delete else mainRes),
+                        {
                             if (running) cancelDelete() else {
                                 if (askKeep) this@DialogDeleteBook.withData = !keepFile
                                 startDelete()
                             }
                         },
-                        enabled = mainEnabled,
-                        colors = if (running) androidx.compose.material3.ButtonDefaults.textButtonColors()
-                        else androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text(stringResource(if (askKeep && !running) AppR.string.delete else mainRes)) }
+                        enabled = mainEnabled, filled = !running, danger = true,
+                    )
                 }
             }
             show()

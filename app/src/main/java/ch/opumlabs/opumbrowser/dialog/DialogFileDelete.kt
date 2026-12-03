@@ -1,5 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.list.ListKind
 import ch.opumlabs.opumbrowser.async.running
@@ -28,7 +31,6 @@ import ch.opumlabs.opumbrowser.main.TextFormat.durationTextLong
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -268,8 +269,11 @@ class DialogFileDelete(
                     Pair(stringResource(AppR.string.success), resOk)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { onMain() }, enabled = mainEnabled) { Text(stringResource(mainRes)) }
+            DialogButtonRow {
+                DialogButton(
+                    stringResource(mainRes), { onMain() }, enabled = mainEnabled,
+                    filled = !isStopLabel(mainRes), danger = mainRes == AppR.string.delete,
+                )
             }
         }
         show()

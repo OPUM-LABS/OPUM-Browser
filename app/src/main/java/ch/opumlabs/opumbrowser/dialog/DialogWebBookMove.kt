@@ -1,5 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.list.ListKind
 import ch.opumlabs.opumbrowser.async.running
@@ -38,7 +41,6 @@ import ch.opumlabs.opumbrowser.main.TextFormat.formatDate
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -358,8 +359,11 @@ class DialogWebBookMove(
                 )
                 androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { if (running) cancelMove() else go() }, enabled = mainEnabled) { Text(stringResource(mainRes)) }
+            DialogButtonRow {
+                DialogButton(
+                    stringResource(mainRes), { if (running) cancelMove() else go() }, enabled = mainEnabled,
+                    filled = !isStopLabel(mainRes), danger = mainRes == AppR.string.delete,
+                )
             }
         }
         show()

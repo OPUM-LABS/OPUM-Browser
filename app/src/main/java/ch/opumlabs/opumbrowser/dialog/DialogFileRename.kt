@@ -1,5 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.down.DownStatus
 import ch.opumlabs.opumbrowser.list.ListKind
@@ -289,21 +292,13 @@ class DialogFileRename(
                     modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
                         .focusRequester(focus),
                 )
-                androidx.compose.foundation.layout.Row(
-                    androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                ) {
-                    androidx.compose.material3.TextButton(onClick = { if (busy) cancelRename() else rename() }, enabled = !canceling) {
-                        androidx.compose.material3.Text(
-                            androidx.compose.ui.res.stringResource(
-                                when {
-                                    canceling -> AppR.string.canceling
-                                    busy -> AppR.string.cancel
-                                    else -> AppR.string.rename
-                                }
-                            )
-                        )
-                    }
+                val label = when {
+                    canceling -> AppR.string.canceling
+                    busy -> AppR.string.cancel
+                    else -> AppR.string.rename
+                }
+                DialogButtonRow {
+                    DialogButton(androidx.compose.ui.res.stringResource(label), { if (busy) cancelRename() else rename() }, enabled = !canceling, filled = !isStopLabel(label))
                 }
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     focus.requestFocus()

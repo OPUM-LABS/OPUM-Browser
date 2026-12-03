@@ -1,12 +1,13 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import android.app.Activity
 import android.graphics.Bitmap
 import android.view.View
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -83,10 +83,9 @@ class DialogQuickIcon(activity: Activity?, iconUrl: String?, quickLoadListener: 
                     else -> Text(stringResource(R.string.no_icon), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { listener?.onIcon(bitmap.value); dismiss() }) {
-                    Text(stringResource(if (!loaded.value) R.string.cancel else if (ImageUtil.isBitmapOk(bitmap.value)) R.string.apply else R.string.ok))
-                }
+            val label = if (!loaded.value) R.string.cancel else if (ImageUtil.isBitmapOk(bitmap.value)) R.string.apply else R.string.ok
+            DialogButtonRow {
+                DialogButton(stringResource(label), { listener?.onIcon(bitmap.value); dismiss() }, filled = !isStopLabel(label))
             }
         }
         show()

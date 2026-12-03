@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +35,13 @@ fun DialogButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope
 
 /**
  * One button in a [DialogButtonRow]: filled for the action itself; outlined ([filled] false) for a second choice or
- * for stopping work under way (cancel), so a filled button always means "do it". [icon]: a drawable before the text.
+ * for stopping work under way (cancel), so a filled button always means "do it". [danger]: the action removes something
+ * (delete): filled in the error colour. [icon]: a drawable before the text.
  */
 @Composable
-fun RowScope.DialogButton(text: String, onClick: () -> Unit, enabled: Boolean = true, filled: Boolean = true, icon: Int = 0) {
+fun RowScope.DialogButton(
+    text: String, onClick: () -> Unit, enabled: Boolean = true, filled: Boolean = true, danger: Boolean = false, icon: Int = 0,
+) {
     val modifier = Modifier.weight(1f).height(48.dp)
     val label: @Composable RowScope.() -> Unit = {
         if (icon != 0) {
@@ -45,7 +50,13 @@ fun RowScope.DialogButton(text: String, onClick: () -> Unit, enabled: Boolean = 
         }
         Text(text, maxLines = 1)
     }
-    if (filled) Button(onClick = onClick, modifier = modifier, enabled = enabled, content = label)
+    if (filled && danger) {
+        val scheme = MaterialTheme.colorScheme
+        Button(
+            onClick = onClick, modifier = modifier, enabled = enabled, content = label,
+            colors = ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError),
+        )
+    } else if (filled) Button(onClick = onClick, modifier = modifier, enabled = enabled, content = label)
     else OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, content = label)
 }
 

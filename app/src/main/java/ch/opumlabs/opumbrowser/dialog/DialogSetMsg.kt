@@ -1,8 +1,9 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import android.app.Activity
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -112,12 +112,10 @@ class DialogSetMsg : ComposeBottomDialog {
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             if (positiveRes != 0 || negativeRes != 0) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    if (negativeRes != 0) {
-                        TextButton(onClick = { dismiss() }, modifier = Modifier.weight(1f)) { Text(stringResource(negativeRes)) }
-                    }
+                DialogButtonRow {
+                    if (negativeRes != 0) DialogButton(stringResource(negativeRes), { dismiss() }, filled = false)
                     if (positiveRes != 0) {
-                        TextButton(onClick = { positive() }, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(positiveRes)) }
+                        DialogButton(stringResource(positiveRes), { positive() }, enabled = !busy, danger = positiveRes == R.string.delete)
                     }
                 }
             }

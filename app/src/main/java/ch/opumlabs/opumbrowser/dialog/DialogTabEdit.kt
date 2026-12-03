@@ -1,12 +1,13 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.async.launchWork
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.app.Activity
 import android.content.ContentValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -132,10 +132,8 @@ class DialogTabEdit(
                 label = { Text(stringResource(R.string.name)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focus),
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { if (working) { cancelled = true } else save(name) }) {
-                    Text(stringResource(if (working) R.string.cancel else R.string.apply))
-                }
+            DialogButtonRow {
+                DialogButton(stringResource(if (working) R.string.cancel else R.string.apply), { if (working) { cancelled = true } else save(name) }, filled = !working)
             }
         }
         show()

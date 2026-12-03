@@ -1,10 +1,11 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ui.components.AppPasswordField
 import android.app.Activity
 import android.webkit.HttpAuthHandler
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
@@ -12,13 +13,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -84,14 +83,8 @@ class DialogEditAuth(host: Activity?, httpAuthHandler: HttpAuthHandler?) : Compo
                 onDone = { if (!applying) { applying = true; apply(name, password); applying = false } },
                 modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp).focusRequester(passwordFocus),
             )
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-            ) {
-                TextButton(onClick = { if (!applying) { applying = true; apply(name, password); applying = false } }) {
-                    Text(stringResource(R.string.apply))
-                }
+            DialogButtonRow {
+                DialogButton(stringResource(R.string.apply), { if (!applying) { applying = true; apply(name, password); applying = false } })
             }
         }
         show()

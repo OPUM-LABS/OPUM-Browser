@@ -1,11 +1,12 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +21,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -207,12 +207,12 @@ class DialogConfirm : ComposeBottomDialog {
                     Text(stringResource(AppR.string.message_confirm), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                if (settingRes != 0) {
-                    TextButton(onClick = { val l = btnListener; if (l != null) l.onCancel() else dismiss() }) { Text(stringResource(settingRes)) }
-                }
-                if (okRes != 0) {
-                    TextButton(onClick = { ok() }, enabled = !okFirst || !tickRequired || checked) { Text(stringResource(okRes)) }
+            if (settingRes != 0 || okRes != 0) {
+                DialogButtonRow {
+                    if (settingRes != 0) {
+                        DialogButton(stringResource(settingRes), { val l = btnListener; if (l != null) l.onCancel() else dismiss() }, filled = false)
+                    }
+                    if (okRes != 0) DialogButton(stringResource(okRes), { ok() }, enabled = !okFirst || !tickRequired || checked)
                 }
             }
         }
