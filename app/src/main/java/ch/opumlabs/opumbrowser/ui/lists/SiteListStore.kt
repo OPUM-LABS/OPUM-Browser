@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.ContentValues
 import android.content.Context
@@ -112,7 +113,7 @@ class SiteListStore(private val context: Context, val code: Int) {
     fun add(input: String, existing: List<SiteEntry>): AddResult {
         val path = TextFormat.trimTrailingSlash(input.trim())
         if (path.isNullOrEmpty()) return AddResult.EMPTY
-        if (code == 22 && (path == "file:///android_asset/shortcut.html" || path == "about:blank")) {
+        if (code == 22 && (path == START_URL || path == "about:blank")) {
             return AddResult.UNSUPPORTED
         }
         if (existing.any { it.path.equals(path, ignoreCase = true) }) return AddResult.EXISTS
@@ -139,7 +140,7 @@ class SiteListStore(private val context: Context, val code: Int) {
         val path = TextFormat.trimTrailingSlash(newPath.trim())
         if (path.isNullOrEmpty()) return AddResult.EMPTY
         if (path == entry.path) return AddResult.OK
-        if (code == 22 && (path == "file:///android_asset/shortcut.html" || path == "about:blank")) {
+        if (code == 22 && (path == START_URL || path == "about:blank")) {
             return AddResult.UNSUPPORTED
         }
         if (existing.any { it.id != entry.id && it.path.equals(path, ignoreCase = true) }) return AddResult.EXISTS

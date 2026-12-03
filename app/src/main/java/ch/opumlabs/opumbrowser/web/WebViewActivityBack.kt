@@ -371,7 +371,7 @@ fun WebViewActivity.blockPageBack() {
     when {
         frame != null && frame.pageIndex > 0 -> goBackPage(null)
         page.canGoBack() -> page.goBack()
-        else -> page.loadUrl(ch.opumlabs.opumbrowser.pref.store.BrowserSettings.homePage.value ?: "file:///android_asset/shortcut.html")
+        else -> page.loadUrl(ch.opumlabs.opumbrowser.pref.store.BrowserSettings.homePage.value ?: START_URL)
     }
 }
 

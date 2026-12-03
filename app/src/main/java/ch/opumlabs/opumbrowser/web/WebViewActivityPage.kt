@@ -226,8 +226,7 @@ fun WebViewActivity.pageScroll(up: kotlin.Boolean, smooth: kotlin.Boolean): kotl
     if (webPage != null && videoFrame == null) {
         if (webPage.coversPage()) {
             if (ZtwoSettings.newsUse.value && onStartPage) {
-                val quickView = this.currentPage?.quickPanel
-                quickView?.refreshGrid(up, smooth)
+                this.currentPage?.startHost?.model?.pageScroll(up)
                 if (!up) {
                     this.barsState.barScroll?.let { barScroll ->
                         barScroll.setExpanded(false)
@@ -467,7 +466,7 @@ fun WebViewActivity.isShowingStartPage(): kotlin.Boolean {
     if (onStartPage) {
         return true
     }
-    return "file:///android_asset/shortcut.html" == currentPage.url
+    return START_URL == currentPage.url
 }
 
 fun WebViewActivity.restartBrowser() {
@@ -763,7 +762,7 @@ fun WebViewActivity.runStartAction(action: Int, referer: String?): kotlin.Boolea
         if (!isShowingStartPage()) {
             return false
         }
-        loadPageUrl("file:///android_asset/shortcut.html", false, true)
+        loadPageUrl(START_URL, false, true)
         this.currentPage?.let { currentPage ->
             currentPage.applyStartPage(onStartPage)
             return true
@@ -806,8 +805,8 @@ fun WebViewActivity.handleUrlOverride(source: String?): kotlin.Boolean {
                 url = source
             } else {
                 if (source.startsWith("file:") && source.endsWith("#")) {
-                    decodedUrl = "file:///android_asset/shortcut.html"
-                    if (source.startsWith("file:///android_asset/shortcut.html")) {
+                    decodedUrl = START_URL
+                    if (source.startsWith(START_URL)) {
                         url = decodedUrl
                     }
                 }
@@ -1124,7 +1123,7 @@ fun WebViewActivity.loadPageUrl(url: String?, isReload: kotlin.Boolean, pageChan
         pageState.pageUrl = url
         val blobPageUrl = pageState.pageUrl
         pageState.blobPageUrl = blobPageUrl
-        val isShortcutPage = "file:///android_asset/shortcut.html" == blobPageUrl
+        val isShortcutPage = START_URL == blobPageUrl
         onStartPage = isShortcutPage
         dialogsState.nativeAppHostPage = !isShortcutPage && matchesNativeHost(pageState.pageHost, false)
         bridgeState.lastHamTag = null

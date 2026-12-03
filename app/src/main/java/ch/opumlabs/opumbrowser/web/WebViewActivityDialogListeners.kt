@@ -1,6 +1,5 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.quick.loadNewsImage
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Bitmap
@@ -71,10 +70,7 @@ import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickHolder
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
-import ch.opumlabs.opumbrowser.quick.QuickView
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.web.WebBookmarksDialog.BookInfoListener
 import ch.opumlabs.opumbrowser.web.WebBookmarksDialog.BookListListener
 import ch.opumlabs.opumbrowser.web.WebClean
@@ -484,22 +480,7 @@ internal fun readDialogListener(webViewActivity: WebViewActivity): DialogReadLis
         }
 
         override fun openInNewTab(url: String?) {
-            val currentPage = webViewActivity.currentPage
-            val quickView: QuickView? = if (currentPage == null) null else currentPage.quickPanel
-            val quickAdapter: QuickAdapter? = if (currentPage == null || quickView == null) null else quickView.itemAdapter
-            val rows = if (currentPage == null || quickView == null || quickAdapter == null || url.isNullOrEmpty()) null else quickAdapter.host
-            if (rows == null || quickAdapter == null || rows.firstVisible() < 0) {
-                return
-            }
-            // the news card of the article just read gets its picture again
-            for (iT in rows.firstVisible()..rows.lastVisible()) {
-                val quickHolder: QuickHolder? = rows.rowAt(iT)
-                val quickItem: QuickItem? = if (quickHolder != null) quickAdapter.itemAt(quickHolder.pos) else null
-                if (quickHolder != null && quickItem != null && quickItem.itemKind == 7 && url == quickItem.path) {
-                    quickAdapter.loadNewsImage(quickItem, quickHolder.thumb, iT)
-                    return
-                }
-            }
+            // the news page's cards read their pictures themselves (start/NewsPage.kt): nothing to refresh
         }
 
         override fun onClosed() {
@@ -610,7 +591,7 @@ internal fun dialogWebListener(wa: WebViewActivity, url: String? = null): Dialog
                 webViewActivity.addTabInGroup(null, url, true, null)
                 return
             }
-            val isShortcutPage = "file:///android_asset/shortcut.html" == url
+            val isShortcutPage = START_URL == url
             webNestView.startPage = isShortcutPage
             val webNestFrame = WebNestFrame(webViewActivity)
             webNestFrame.setDarkBars(isShortcutPage)

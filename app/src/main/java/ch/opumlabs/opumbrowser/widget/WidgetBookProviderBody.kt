@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.widget
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.Background
 import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
@@ -309,7 +310,7 @@ open class WidgetBookProviderBody : AppWidgetProvider() {
                     } else {
                         remoteViews.setImageViewResource(iconView, R.drawable.outline_public_black_24)
                     }
-                } else if ("file:///android_asset/shortcut.html" == path) {
+                } else if (START_URL == path) {
                     if (darkTheme) {
                         remoteViews.setImageViewResource(iconView, R.drawable.outline_home_dark_web_24)
                     } else {

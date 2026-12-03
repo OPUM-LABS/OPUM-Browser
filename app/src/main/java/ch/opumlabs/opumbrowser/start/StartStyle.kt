@@ -49,6 +49,12 @@ data class StartStyle(
     val darkIcons: Boolean get() = ColorUtil.isDarkPage(true)
 
     companion object {
+        /** The favourites alone on the app's own colours, no picture (the editor opened from the search panel). */
+        fun plain(): StartStyle {
+            val darkUi = AppState.darkUi
+            return StartStyle(picture = false, dark = darkUi, darkUi = darkUi, glass = Glass.on())
+        }
+
         /** The style now. */
         fun now(): StartStyle {
             val picture = ColorUtil.isDarkBars(true)

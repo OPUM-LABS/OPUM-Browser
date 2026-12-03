@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.view
 
+import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import ch.opumlabs.opumbrowser.main.MainConst
 import android.content.Context
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -90,7 +91,7 @@ class MyRoundImage(var ctx: Context?) : ImageView(ctx) {
      * Folder mode: draws the first four [list] items (`QuickSubItem`s) of folder [cell] as small cells over [newBackColor].
      * [fade] = secret mode (favicons come from the secret cache). An empty list or folder 0 leaves folder mode.
      */
-    fun setFolder(cell: Int, list: List<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>?, fade: Boolean, newBackColor: Int) {
+    fun setFolder(cell: Int, list: List<ch.opumlabs.opumbrowser.quick.QuickSubItem?>?, fade: Boolean, newBackColor: Int) {
         if (cell == 0 || list.isNullOrEmpty()) {
             cells.set(cell, list, fade)
             return

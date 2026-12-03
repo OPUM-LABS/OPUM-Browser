@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.main
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.web.VideoSource
 import android.app.ActivityManager
 import android.content.Context
@@ -428,7 +429,7 @@ object WebData {
     fun applyDesktopMode(webView: WebView?, url: String?, resumeHost: String?, darkWeb: Boolean) {
         if (webView != null) {
             if (lacksAlgorithmicDark()) {
-                if ("file:///android_asset/shortcut.html" == url) {
+                if (START_URL == url) {
                     return
                 }
             } else if (resumeHost.isNullOrEmpty() || !needsDesktopMode(url, resumeHost)) {
@@ -530,7 +531,7 @@ object WebData {
     @JvmStatic
     fun needsTextZoom(url: String?): Boolean {
         if (BrowserSettings.themeImg.value && BrowserSettings.imgBright.value != 100) {
-            return "file:///android_asset/shortcut.html" != url
+            return START_URL != url
         }
         return false
     }

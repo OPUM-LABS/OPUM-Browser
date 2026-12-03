@@ -29,7 +29,7 @@ import ch.opumlabs.opumbrowser.main.WebData.destroyWebViewNow
 import ch.opumlabs.opumbrowser.main.TextFormat.indexOfWord
 import ch.opumlabs.opumbrowser.main.FileNames.unescapeJavaText
 import ch.opumlabs.opumbrowser.main.WebData.clearWebCache
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.view.MyWebSafe
 
 import java.util.Collections
@@ -43,8 +43,8 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
     var listImages: String? = null
     var listDates: String? = null
     var dataJson: String? = null
-    var cachedList: MutableList<QuickAdapter.QuickItem?>? = null
-    var resultList: MutableList<QuickAdapter.QuickItem?>? = null
+    var cachedList: MutableList<QuickItem?>? = null
+    var resultList: MutableList<QuickItem?>? = null
     var scanPos: Int = 0
     var hostActivity: MainActivity? = null
     var parentView: ViewGroup? = null
@@ -56,7 +56,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
     var retryCount: Int = 0
     var foundNew: Boolean = false
     var fewAccepted: Boolean = false
-    var newsItems: ArrayList<QuickAdapter.QuickItem?>? = null
+    var newsItems: ArrayList<QuickItem?>? = null
     var hasImages: Boolean = false
     var lastDate: String? = null
     var lastTime: Long = 0
@@ -225,7 +225,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         listDates = null
         foundNew = false
         newsItems = null
-        var items: ArrayList<QuickAdapter.QuickItem?>? = null
+        var items: ArrayList<QuickItem?>? = null
         if (!ids.isNullOrEmpty() && titles != null && links != null && images != null && dates != null) {
             try {
                 val array: Array<String?> =
@@ -281,7 +281,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         if (webSafe != null) {
             runInBackground { queryItemsTask() }
         }
-        var copy: ArrayList<QuickAdapter.QuickItem?>? = ArrayList()
+        var copy: ArrayList<QuickItem?>? = ArrayList()
         for (obj in items) {
             if (appContext == null) {
                 copy = null
@@ -317,7 +317,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         }
 
         /** Marks where each article sits in [data] ([QuickItem.blockStart] … [QuickItem.keyEnd]); true if any was found. */
-        private fun locate(news: QuickNewsGoogle, items: ArrayList<QuickAdapter.QuickItem?>, data: String): Boolean {
+        private fun locate(news: QuickNewsGoogle, items: ArrayList<QuickItem?>, data: String): Boolean {
             var found = false
             var from = 0
             for (entry in items) {
@@ -358,7 +358,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         }
 
         /** Fills link and picture of each located article from its section of [data]. */
-        private fun enrich(news: QuickNewsGoogle, items: ArrayList<QuickAdapter.QuickItem?>, data: String) {
+        private fun enrich(news: QuickNewsGoogle, items: ArrayList<QuickItem?>, data: String) {
             try {
                 Collections.sort<QuickItem?>((items as MutableList<QuickItem?>), SortPos())
             } catch (e: Exception) {
@@ -502,7 +502,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         }
     }
 
-    fun deliverList(list: MutableList<QuickAdapter.QuickItem?>?) {
+    fun deliverList(list: MutableList<QuickItem?>?) {
         var list = list
         if (list.isNullOrEmpty()) {
             val retryCount = this.retryCount
@@ -523,16 +523,16 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         handler.post { deliverResult() }
     }
 
-    fun sortedList(quickItems: ArrayList<QuickAdapter.QuickItem?>?): MutableList<QuickAdapter.QuickItem?>? {
+    fun sortedList(quickItems: ArrayList<QuickItem?>?): MutableList<QuickItem?>? {
         if (quickItems.isNullOrEmpty()) {
             return QuickNews.withHeader(null)
         }
         try {
-            Collections.sort<QuickItem?>((quickItems as MutableList<QuickAdapter.QuickItem?>), SortNews())
+            Collections.sort<QuickItem?>((quickItems as MutableList<QuickItem?>), SortNews())
         } catch (e: Exception) {
             AppLog.skipped("QuickNewsGoogle.sortedList", e)
         }
-        val withHeader: MutableList<QuickAdapter.QuickItem?> = QuickNews.withHeader(quickItems)
+        val withHeader: MutableList<QuickItem?> = QuickNews.withHeader(quickItems)
         val list = DataNews.instance(appContext).items
         val size = if (list != null) withHeader.size else 0
         if (list != null && size != 0 && size == list.size) {
@@ -554,15 +554,15 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         return list
     }
 
-    fun sortedNew(quickItems: ArrayList<QuickAdapter.QuickItem?>?): MutableList<QuickAdapter.QuickItem?> {
+    fun sortedNew(quickItems: ArrayList<QuickItem?>?): MutableList<QuickItem?> {
         if (!quickItems.isNullOrEmpty()) {
             try {
-                Collections.sort<QuickItem?>((quickItems as MutableList<QuickAdapter.QuickItem?>), SortNews())
+                Collections.sort<QuickItem?>((quickItems as MutableList<QuickItem?>), SortNews())
             } catch (e: Exception) {
                 AppLog.skipped("QuickNewsGoogle.sortedNew", e)
             }
         }
-        val withHeader: MutableList<QuickAdapter.QuickItem?> = QuickNews.withHeader(quickItems)
+        val withHeader: MutableList<QuickItem?> = QuickNews.withHeader(quickItems)
         ch.opumlabs.opumbrowser.glide.ThumbLoader.stopAll()
         DataNews.instance(appContext).setItems(withHeader)
         return withHeader
@@ -579,7 +579,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         link: String?,
         image: String?,
         date: String?,
-        cached: MutableList<QuickAdapter.QuickItem?>?
+        cached: MutableList<QuickItem?>?
     ): QuickItem? {
         var image = image
         var date = date

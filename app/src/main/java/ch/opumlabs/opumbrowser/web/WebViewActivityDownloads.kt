@@ -68,7 +68,7 @@ import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.quick.QuickView
+import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.web.WebGridDialog
 import ch.opumlabs.opumbrowser.web.WebLoadTask
@@ -106,7 +106,7 @@ fun WebViewActivity.addFloatingButtons() {
         pageButtons.addUserButton(6)
         pageButtons.addUserButton(7)
         pageButtons.addUserButton(8)
-        if (ZtwoSettings.newsUse.value && ZtriSettings.newsIcon.value && !QuickView.isCustomNewsUrl()) {
+        if (ZtwoSettings.newsUse.value && ZtriSettings.newsIcon.value && !NewsSource.isCustomNewsUrl()) {
             pageButtons.addRssButton()
         }
         if (hasCustomZones()) {
@@ -223,21 +223,6 @@ fun WebViewActivity.onPageDownload(url: String?, disposition: String?, mime: Str
     goBackPage(onPageDownloadListener(this))
 }
 
-fun WebViewActivity.openQuickFolder(originX: Int, originY: Int, cellSize: Int, folderPath: String?, rowCount: Int) {
-    if (isClosing || isAnyDialogOpen()) {
-        return
-    }
-    pageQuick.closeQuickSubView()
-    if (dialogsState.openQuickFolderBusy) {
-        return
-    }
-    val openQuickFolderTask = this.pageQuick.createQuickSubView(folderPath = folderPath, originX = originX, originY = originY, cellSize = cellSize, rowCount = rowCount)
-    dialogsState.openQuickFolderJob = this.startJob {
-        nextTurn()
-        openQuickFolderTask.run()
-    }
-}
-
 fun WebViewActivity.checkPendingDownloads() {
     val app = MainApp.from(appContext)
     var found = false
@@ -314,7 +299,7 @@ fun WebViewActivity.downloadLink(url: String?) {
         showToast(this, AppR.string.empty)
         return
     }
-    if ("file:///android_asset/shortcut.html" == url) {
+    if (START_URL == url) {
         showToast(this, AppR.string.not_supported_page)
         return
     }
@@ -337,7 +322,7 @@ fun WebViewActivity.openEmgGallery(pageUrl: String?, forceLoad: kotlin.Boolean) 
             return
         }
         resumePausedPage()
-        if (pageUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == pageUrl || "about:blank" == pageUrl) {
+        if (pageUrl.isNullOrEmpty() || START_URL == pageUrl || "about:blank" == pageUrl) {
             showToast(this, AppR.string.not_supported_page)
             return
         }
@@ -362,7 +347,7 @@ fun WebViewActivity.openEmgGallery(pageUrl: String?, forceLoad: kotlin.Boolean) 
             return
         }
         resumePausedPage()
-        if (pageUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == pageUrl || "about:blank" == pageUrl) {
+        if (pageUrl.isNullOrEmpty() || START_URL == pageUrl || "about:blank" == pageUrl) {
             showToast(this, AppR.string.not_supported_page)
             return
         }
@@ -391,7 +376,7 @@ fun WebViewActivity.openEmgGallery(pageUrl: String?, forceLoad: kotlin.Boolean) 
         webGridDialog.dismiss()
         dialogsState.gridDialog = null
     }
-    if (pageUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == pageUrl || "about:blank" == pageUrl) {
+    if (pageUrl.isNullOrEmpty() || START_URL == pageUrl || "about:blank" == pageUrl) {
         showToast(this, AppR.string.not_supported_page)
         return
     }
@@ -416,7 +401,7 @@ fun WebViewActivity.openEmgGallery(pageUrl: String?, forceLoad: kotlin.Boolean) 
         url = pageUrl
     } else {
         val fileUrl = this.currentPage?.fileUrl
-        if ("file:///android_asset/shortcut.html" == fileUrl || "about:blank" == fileUrl) {
+        if (START_URL == fileUrl || "about:blank" == fileUrl) {
             dialogsState.loadDialogKind = 0
             showToast(this, AppR.string.not_supported_page)
             return

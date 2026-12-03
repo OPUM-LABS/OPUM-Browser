@@ -627,7 +627,7 @@ class PageBars(val wa: WebViewActivity) {
             pageState.addressEditStarted = (editing) == true
             val pageColor = pageThemeColor()
             val pageLight = pageThemeLight()
-            if (quickState.quickSchEdit == null) {
+            if (quickState.favourites == null) {
                 lockBarScroll(editing)
             }
             this.barsState.topBarFrame?.let { topBarFrame ->
@@ -746,10 +746,9 @@ class PageBars(val wa: WebViewActivity) {
             }
             if (!editing) {
                 this.currentPage?.let { currentPage ->
-                    currentPage.setQuickSearch(false)
                     applyEditColor(false)
                     quickState.quickSearch?.applyState(false, onStartPage, !isSingleBarMode())
-                    pageQuick.closeQuickSubView()
+                    closeFavourites(onlyFolder = true)
                 }
             } else if (quickState.editingAddress) {
                 webCoord?.post { showQuickSearch(this) }
@@ -1254,7 +1253,7 @@ class PageBars(val wa: WebViewActivity) {
                 // fetch what Enter would open once the typing pauses (with the inline completion, as Enter takes it)
                 Preload.onTyping(editAuto, { webViewActivity.quickState.editingAddress && webViewActivity.dialogsState.editAuto === editAuto }) { editAuto.autoText }
                 webViewActivity.pageBars.setAddressEditMode(input.isNullOrEmpty())
-                webViewActivity.pageQuick.closeQuickSubView()
+                webViewActivity.closeFavourites(onlyFolder = true)
                 return completed
             }
         }

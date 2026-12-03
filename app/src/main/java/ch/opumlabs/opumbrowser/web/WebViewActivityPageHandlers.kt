@@ -278,14 +278,6 @@ internal fun pageFrameListener(wa: WebViewActivity): WebFrameListener {
                 return
             }
             webViewActivity.pageTabs.finishTabAnim(direction, forward)
-            val page: WebNestView? = webViewActivity.currentPage
-            if (!webViewActivity.onStartPage || page == null) return
-            val quickView = page.quickPanel ?: return
-            quickView.refreshPending = false
-            if (quickView.refreshed) {
-                quickView.refreshed = false
-                quickView.notifyShown(false)
-            }
         }
 
         override fun onWebRemoved(webNestView: WebNestView?, pageIndex: Int) {
@@ -560,7 +552,7 @@ internal fun runStartActionTask(webViewActivity: WebViewActivity, action: Int, u
     var titlePart: String? = null
     if (webViewActivity.currentPage != null) {
         if (webViewActivity.isShowingStartPage()) {
-            webViewActivity.loadPageUrl("file:///android_asset/shortcut.html", false, true)
+            webViewActivity.loadPageUrl(START_URL, false, true)
             webViewActivity.currentPage?.applyStartPage(webViewActivity.onStartPage)
             return
         }

@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
 import ch.opumlabs.opumbrowser.main.UrlSites
-import ch.opumlabs.opumbrowser.quick.applyNewsChange
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
@@ -62,7 +61,7 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil.applyIncognitoIme
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.web.WebNestView
 import ch.opumlabs.opumbrowser.web.WebViewActivity
-import ch.opumlabs.opumbrowser.quick.QuickView
+import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.view.MyWebBody
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.PrefEditor
@@ -346,21 +345,12 @@ fun WebViewActivity.applyChangedPrefs(themeColor: Int, themeLight: Int) {
 
 fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
     val darkChanged: kotlin.Boolean
-    var topOffset: Int = 0
     if (!themeOnly) {
         val themeColor = pageThemeColor()
         val themeLight = pageThemeLight()
         if (this.webCoord != null) {
             applyChangedPrefs(themeColor, themeLight)
             pageBars.applyBarScrollRange()
-            val currentPage = this.currentPage
-            val quickPanel: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-            if (currentPage != null && quickPanel != null && quickPanel.isQuickDown() && quickPanel.itemAdapter != null && quickPanel.topOffset != (quickPanel.availableHeight(
-                    0
-                ).also { topOffset = it })) {
-                quickPanel.topOffset = topOffset
-                quickPanel.itemAdapter?.updateHeaderHeight(quickPanel.availableHeight(quickPanel.gridView?.height ?: 0), true)
-            }
             if (!sameObject(savedSettings.savedMenuItems, MainSettings.menuItems.value)) {
                 dialogsState.mainMenuItems = TextFormat.parseIntList(MainSettings.menuItems.value)
             }
@@ -741,7 +731,7 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
             if (savedSettings.savedNewsUse != ZtwoSettings.newsUse.value || savedSettings.savedNewsIcon != ZtriSettings.newsIcon.value || !sameObject(savedSettings.savedNewsUrl, ZtwoSettings.newsUrl.value)) {
                 val savedZtri = ZtriSettings.newsIcon.value
                 savedSettings.savedNewsIcon = savedZtri
-                if (ZtwoSettings.newsUse.value && savedZtri && !QuickView.isCustomNewsUrl()) {
+                if (ZtwoSettings.newsUse.value && savedZtri && !NewsSource.isCustomNewsUrl()) {
                     pageButtons.addRssButton()
                 } else if (floatingState.rssButton != null) {
                     mainHandler?.post { this.pageButtons.removeNewsFloat() }
@@ -764,11 +754,7 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
                 savedSettings.savedNewsUse = ZtwoSettings.newsUse.value
                 savedSettings.savedNewsLang = ZtwoSettings.newsLang.value
                 savedSettings.savedNewsTitle = newsTitle
-                val page = this.currentPage
-                val quickView: QuickView? = if (page != null) page.quickPanel else null
-                if (page != null && quickView != null) {
-                    quickView.applyNewsChange(true)
-                }
+                this.currentPage?.startHost?.news?.sourceChanged()
             }
             savedSettings.savedNewsPick = null
             savedSettings.savedNewsUrl = null

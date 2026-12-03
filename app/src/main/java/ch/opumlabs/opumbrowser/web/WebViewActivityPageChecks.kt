@@ -448,7 +448,7 @@ fun WebViewActivity.checkSavePassword() {
         securityState.savePassUser = null
         securityState.savePassWord = null
         securityState.savePassUrl = null
-        if (videoState.isVideoPage || pageState.pageUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == pageState.pageUrl || "about:blank" == pageState.pageUrl) {
+        if (videoState.isVideoPage || pageState.pageUrl.isNullOrEmpty() || START_URL == pageState.pageUrl || "about:blank" == pageState.pageUrl) {
             return
         }
         if (!savePassHostNow.isNullOrEmpty() && !savePassUserNow.isNullOrEmpty() && !savePassWordNow.isNullOrEmpty()) {

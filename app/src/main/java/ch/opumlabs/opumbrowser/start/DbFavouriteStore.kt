@@ -123,7 +123,7 @@ class DbFavouriteStore(context: Context) : FavouriteStore {
     }
 
     /** The old row type the folder helpers take. */
-    private fun quickItemOf(favourite: Favourite) = ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem().also {
+    private fun quickItemOf(favourite: Favourite) = ch.opumlabs.opumbrowser.quick.QuickItem().also {
         it.path = favourite.path
         it.label = favourite.label
         it.title = favourite.letter

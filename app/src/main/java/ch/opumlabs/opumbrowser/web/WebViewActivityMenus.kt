@@ -81,7 +81,7 @@ fun WebViewActivity.showSetUrlDialog(isLink: kotlin.Boolean) {
         found = false
     } else {
         val url = page.url
-        if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+        if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
             cookieLabel = null
         } else {
             cookieLabel = getString(AppR.string.delete_cookie) + " (" + stripWww(pageState.pageHost) + ")"
@@ -196,14 +196,6 @@ fun WebViewActivity.refreshAfterPageChange() {
     val handler: Handler? = if (webNestFrame != null && isDarkMode() && webNestFrame.keepVisible && webNestFrame.height - MainSettings.statusHeight.value <= webNestFrame.width) webNestFrame.uiHandler else null
     if (webNestFrame != null && isDarkMode() && webNestFrame.keepVisible && webNestFrame.height - MainSettings.statusHeight.value <= webNestFrame.width && handler != null) {
         handler.post(webNestFrame.shade.clearBackdropTask())
-    }
-    val page: WebNestView? = this.currentPage
-    if (!onStartPage || page == null) return
-    val quickView = page.quickPanel ?: return
-    quickView.refreshPending = false
-    if (quickView.refreshed) {
-        quickView.refreshed = false
-        quickView.notifyShown(false)
     }
 }
 

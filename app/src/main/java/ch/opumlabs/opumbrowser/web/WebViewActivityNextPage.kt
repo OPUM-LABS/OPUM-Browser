@@ -3,7 +3,6 @@ package ch.opumlabs.opumbrowser.web
 import android.view.View
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.StreamUtil
-import ch.opumlabs.opumbrowser.quick.QuickView
 
 /*
  * Opening a link as the next page of the current tab (the tab keeps its pages), as one job (2026-12-01): the
@@ -49,10 +48,6 @@ private suspend fun WebViewActivity.openInNextPageSteps(url: String?, refererOrH
         deskMode = oldPage.deskMode
         themeColor = pageThemeColor()
         themeLight = pageThemeLight()
-        val quickView: QuickView? = if (onStartPage) currentPage?.quickPanel else null
-        if (onStartPage && quickView != null) {
-            quickView.editing = true
-        }
         currentPage?.setWebViewClient(MainUtil.quietWebClient)
         currentPage?.webChromeClient = null
         currentPage?.setDownloadListener(null)

@@ -30,9 +30,7 @@ import ch.opumlabs.opumbrowser.db.book.DbBookTrans.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookDown.Companion.get
 import ch.opumlabs.opumbrowser.web.WebNestView
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.web.WebNestView.WebBackListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
 import ch.opumlabs.opumbrowser.main.WebData
 
 /**
@@ -54,7 +52,6 @@ class PageResume(private val view: WebNestView) {
             val webBackListener: WebBackListener?
             val checkedUrl: String?
             val taggedUrl: String?
-            val quickAdapter: QuickAdapter?
             val resumeUrl = this.resumeUrl
             val resumeHost = this.resumeHost
             val resumeBlank = this.resumeBlank
@@ -83,23 +80,15 @@ class PageResume(private val view: WebNestView) {
                                 }
                                 found = false
                             }
-                            val quickPanel: QuickView? = if (resumeQuick) view.quickPanel else null
-                            if (resumeQuick && quickPanel != null) {
-                                if (resumeUiChanged) {
-                                    quickPanel.setColor(true)
-                                }
-                                quickAdapter = quickPanel.itemAdapter
-                                if (quickAdapter != null && !quickAdapter.editMode) {
-                                    quickPanel.notifyShown(quickPanel.onStartPage)
-                                }
-                            }
+                            // the start page reads its favourites and news again
+                            if (resumeQuick) view.startHost?.refresh()
                             if (view.resumedFromPause || found) {
                                 canCheck = false
                             } else {
                                 canCheck = true
                             }
                             view.resumedFromPause = false
-                            if (canCheck && BrowserSettings.adsBlock.value && TtsSettings.checkEle.value && !resumeUrl.isNullOrEmpty() && ("file:///android_asset/shortcut.html" != resumeUrl)) {
+                            if (canCheck && BrowserSettings.adsBlock.value && TtsSettings.checkEle.value && !resumeUrl.isNullOrEmpty() && (START_URL != resumeUrl)) {
                                 checkedUrl = view.checkedDocUrl
                                 if (checkedUrl.isNullOrEmpty()) {
                                     sameDoc = false

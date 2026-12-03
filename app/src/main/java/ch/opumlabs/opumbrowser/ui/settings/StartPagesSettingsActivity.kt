@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.main.Extras
 import android.content.Context
 import android.content.Intent
@@ -116,7 +117,6 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
 
     companion object {
         private const val HOME_LINK = "..home_link"
-        private const val OPUM_HOME = "file:///android_asset/shortcut.html"
 
         /** 0 last page, 1 home page, 2 a custom address. */
         private fun startIndex(value: String?): Int = if (value.isNullOrEmpty()) 0 else if (HOME_LINK == value) 1 else 2
@@ -127,7 +127,7 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
             if (value.isNullOrEmpty()) return context.getString(if (type == 2) R.string.last_page else R.string.soul_home)
             return when (value) {
                 HOME_LINK -> context.getString(R.string.home_page)
-                OPUM_HOME -> context.getString(R.string.soul_home)
+                START_URL -> context.getString(R.string.soul_home)
                 "about:blank" -> context.getString(R.string.blank_page)
                 else -> value
             }
@@ -136,8 +136,8 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
         /** Restores the defaults of this page: the OPUM homepage, the last page at start, the home page in a new tab. */
         @JvmStatic
         fun resetToDefaults(context: Context) {
-            if (OPUM_HOME != BrowserSettings.homePage.value) {
-                BrowserSettings.editLocal { set(BrowserSettings.homePage, OPUM_HOME) }; PrefSet.removeNow(context, 14, "mHomePage3")
+            if (START_URL != BrowserSettings.homePage.value) {
+                BrowserSettings.editLocal { set(BrowserSettings.homePage, START_URL) }; PrefSet.removeNow(context, 14, "mHomePage3")
             }
             if (!BrowserSettings.startPage.value.isNullOrEmpty()) BrowserSettings.reset(context, listOf(BrowserSettings.startPage))
             if (HOME_LINK != BrowserSettings.tabPage.value) BrowserSettings.reset(context, listOf(BrowserSettings.tabPage))

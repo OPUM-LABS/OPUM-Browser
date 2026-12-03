@@ -517,11 +517,11 @@ internal fun WebViewActivity.startExitApp() {
             val tab = tabItemAt(currentTabIndex)
             val pageUrl = if (tab != null) tab.tabUrl else null
             if (pageUrl.isNullOrEmpty()) {
-                pageState.pageUrl = "file:///android_asset/shortcut.html"
+                pageState.pageUrl = START_URL
                 onStartPage = true
             } else {
                 pageState.pageUrl = pageUrl
-                onStartPage = "file:///android_asset/shortcut.html" == pageUrl
+                onStartPage = START_URL == pageUrl
             }
         }
         nextTurn()

@@ -32,13 +32,11 @@ import android.net.http.SslError
 import ch.opumlabs.opumbrowser.web.WebSslView
 import android.net.http.SslCertificate
 import ch.opumlabs.opumbrowser.web.WebViewActivity
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.web.WebCrashView
 import android.view.View
 import java.lang.Exception
 import ch.opumlabs.opumbrowser.web.WebNestView.SslViewCallbacks
 import ch.opumlabs.opumbrowser.web.WebNestView.CrashViewCallbacks
-import ch.opumlabs.opumbrowser.web.WebNestView.QuickPanelCallbacks
 
 internal fun WebNestView.addSslView() {
     val sslErrorHandler = errors.sslHandlerAdd
@@ -117,77 +115,6 @@ internal fun WebNestView.showCrashView() {
     errors.crashView?.setVisibility(View.VISIBLE)
 }
 
-internal fun WebNestView.removeQuickPanelTask() {
-    if (!startPage) {
-        removeQuickPanel()
-        return
-    }
-    addStartHost()
-}
-
-internal fun WebNestView.addQuickPanelTask() {
-    val quickView = quickPanelNew
-    quickPanelNew = null
-    if (!startPage) {
-        removeQuickPanel()
-        return
-    }
-    if (quickPanel != null || quickView == null) {
-        return
-    }
-    quickPanel = quickView
-    val quickCallbacks = QuickPanelCallbacks()
-    quickView.onStartPage = true
-    quickView.quickListener = quickCallbacks
-    addView(quickView, -1, -1)
-    val handler = uiHandler
-    if (handler == null) {
-        return
-    }
-    handler.post(quickPanelRefreshTask())
-}
-
-internal fun WebNestView.quickPanelRefreshTask(): Runnable {
-    fun quickPanelRefreshStep(): Runnable {
-        fun refreshQuickPanel() {
-            if (!startPage) {
-                removeQuickPanel()
-                return
-            }
-            val quickView = quickPanel ?: return
-            quickView.refresh()
-        }
-        return Runnable {
-            if (!startPage) {
-                removeQuickPanel()
-                return@Runnable
-            }
-            quickPanel?.let { quickView ->
-                quickView.setupView()
-                val handler = uiHandler
-                if (handler == null) {
-                    return@Runnable
-                }
-                handler.post { refreshQuickPanel() }
-            }
-        }
-    }
-    return Runnable {
-        if (!startPage) {
-            removeQuickPanel()
-            return@Runnable
-        }
-        quickPanel?.let { quickView ->
-            quickView.createButton()
-            val handler = uiHandler
-            if (handler == null) {
-                return@Runnable
-            }
-            handler.post(quickPanelRefreshStep())
-        }
-    }
-}
-
 internal fun WebNestView.removeSslViewTask() {
     val sslErrorHandler = errors.sslHandlerIn
     val sslError = errors.sslErrorIn
@@ -221,16 +148,12 @@ internal fun WebNestView.removeCrashView(crashUrl: String?) {
     viewListener?.onPageCommit(crashUrl)
 }
 
-internal fun WebNestView.removeQuickPanel() {
-    startHost?.let { host ->
-        host.release()
-        removeView(host)
-        startHost = null
-    }
-    val quickView = quickPanel ?: return
-    quickView.releaseView()
-    removeView(quickPanel)
-    quickPanel = null
+/** The start page goes (the tab shows a site). */
+internal fun WebNestView.removeStartHost() {
+    val host = startHost ?: return
+    host.release()
+    removeView(host)
+    startHost = null
 }
 
 /** The main page failed for a network reason: shows the network error page with the likely cause. */
@@ -308,7 +231,5 @@ internal fun WebNestView.refreshBarSecurity() {
     if (activity.currentPage === this) activity.pageBars.setBarAddress(activity.pageState.pageUrl)
 }
 
-internal fun WebNestView.quickPanelOpen(): Boolean {
-    val quickView = quickPanel
-    return !(quickView == null || !startPage || quickView.controlPanel == null)
-}
+/** The start page shows and its favourites are being edited (its gestures are the page's own then). */
+internal fun WebNestView.startEditing(): Boolean = startPage && startHost?.model?.let { it.editing || it.folderEditing } == true

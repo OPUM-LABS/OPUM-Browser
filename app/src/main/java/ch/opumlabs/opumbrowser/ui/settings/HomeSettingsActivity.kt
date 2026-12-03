@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
@@ -54,7 +55,6 @@ import ch.opumlabs.opumbrowser.ui.components.Sym
  * choices and the bookmarks / history to pick from. The result extra `EXTRA_TYPE` tells the settings page what changed.
  */
 class HomeSettingsActivity : OpumComposeActivity() {
-    private val shortcutPage = "file:///android_asset/shortcut.html"
 
     private class Entry(val title: String?, val url: String?, val dir: Boolean)
 
@@ -69,7 +69,7 @@ class HomeSettingsActivity : OpumComposeActivity() {
                     var value = when (type) { 1 -> BrowserSettings.homePage.value; 2 -> BrowserSettings.startPage.value; else -> BrowserSettings.tabPage.value }
                     if ("..home_link" == value) value = BrowserSettings.homePage.value
                     if (!value.isNullOrEmpty()) value = value.trim()
-                    if (type != 2 && value.isNullOrEmpty()) value = shortcutPage
+                    if (type != 2 && value.isNullOrEmpty()) value = START_URL
                     value ?: ""
                 }
             )
@@ -133,7 +133,7 @@ class HomeSettingsActivity : OpumComposeActivity() {
                         },
                     )
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(onClick = { url = shortcutPage }, label = { Text(stringResource(R.string.soul_home)) })
+                        AssistChip(onClick = { url = START_URL }, label = { Text(stringResource(R.string.soul_home)) })
                         AssistChip(onClick = { url = current ?: "" }, label = { Text(stringResource(R.string.current_page)) })
                         AssistChip(onClick = { url = "about:blank" }, label = { Text(stringResource(R.string.blank_page)) })
                     }

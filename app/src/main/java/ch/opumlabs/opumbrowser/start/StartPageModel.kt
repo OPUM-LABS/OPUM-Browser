@@ -63,6 +63,17 @@ class StartPageModel(
 
     private var loadJob: Job? = null
 
+    /** Page scrolls asked for by the browser (the page up / down keys): true up, false down. */
+    val pageScrolls = kotlinx.coroutines.flow.MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
+
+    /** The page shown is scrolled well down (the browser's up button shows). */
+    var farDown = false
+
+    /** Scrolls the page shown (favourites or news) to its top ([up]) or down by a screen. */
+    fun pageScroll(up: Boolean) {
+        pageScrolls.tryEmit(up)
+    }
+
     /** Reads the favourites again (start page shown, settings or another screen changed them). */
     fun reload() {
         loadJob?.cancel()

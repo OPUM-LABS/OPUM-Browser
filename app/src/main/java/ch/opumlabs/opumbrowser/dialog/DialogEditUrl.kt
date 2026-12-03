@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.async.running
 import kotlinx.coroutines.CancellationException
@@ -437,7 +438,7 @@ class DialogEditUrl(
         }
         val url = trimTrailingSlash(main)
         if (urlTypeNow == 22) {
-            if ("file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+            if (START_URL == url || "about:blank" == url) {
                 showToast(appContext, AppR.string.not_supported_page)
                 return
             }

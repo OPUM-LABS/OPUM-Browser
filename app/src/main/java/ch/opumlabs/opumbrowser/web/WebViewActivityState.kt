@@ -24,7 +24,6 @@ import ch.opumlabs.opumbrowser.view.MyPopupMenu
 import ch.opumlabs.opumbrowser.ui.browser.ComposeTabOverview
 import ch.opumlabs.opumbrowser.dialog.DialogSetMsg
 import ch.opumlabs.opumbrowser.dialog.DialogQuickEdit
-import ch.opumlabs.opumbrowser.quick.QuickSubView
 import ch.opumlabs.opumbrowser.dialog.DialogMenuList
 import ch.opumlabs.opumbrowser.wview.WebFltView
 import ch.opumlabs.opumbrowser.dialog.DialogTabEdit
@@ -67,7 +66,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogWebCerti
 import android.webkit.PermissionRequest
 import android.webkit.GeolocationPermissions
 import ch.opumlabs.opumbrowser.view.GlideRequests
-import ch.opumlabs.opumbrowser.quick.QuickSchEdit
 import android.graphics.Bitmap
 import android.print.PrintJob
 import android.view.ActionMode
@@ -99,7 +97,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookDown.Companion.get
 import ch.opumlabs.opumbrowser.web.WebEmgLoad
 import ch.opumlabs.opumbrowser.ui.browser.IconButton
 import ch.opumlabs.opumbrowser.web.WebLoadView
-import ch.opumlabs.opumbrowser.quick.QuickControl
 import ch.opumlabs.opumbrowser.ui.components.LoadCover
 import ch.opumlabs.opumbrowser.view.MyScrollBar
 import ch.opumlabs.opumbrowser.dialog.DialogSeekBright
@@ -350,7 +347,8 @@ class WebTabsState {
 
 /** The browser activity's quick state (moved out of `WebViewActivity`). */
 class WebQuickState {
-    var quickSubView: QuickSubView? = null
+    /** The favourites editor or a folder's pop-up over the browser, opened from the search panel. */
+    var favourites: ch.opumlabs.opumbrowser.start.FavouritesOverlay? = null
     /** Entering the start page's quick edit mode (control added one turn later). */
     /** Entering the quick-access edit mode (one at a time). */
     var quickEnterEditJob: kotlinx.coroutines.Job? = null
@@ -366,9 +364,7 @@ class WebQuickState {
     /** The running load of the address-bar suggestions. */
     var searchJob: kotlinx.coroutines.Job? = null
     var quickSearch: QuickSearch? = null
-    var quickControl: QuickControl? = null
     var searchAdapter: WebSearchAdapter? = null
-    var quickSchEdit: QuickSchEdit? = null
 }
 
 /** The browser activity's downloads state (moved out of `WebViewActivity`). */
@@ -536,8 +532,6 @@ class WebDialogsState {
     var setupStarted: Boolean = false
     var siteDialog: WebSiteDialog? = null
     /** Opening a quick-access folder. */
-    var openQuickFolderJob: kotlinx.coroutines.Job? = null
-    val openQuickFolderBusy: Boolean get() = openQuickFolderJob.running
     var previewDialogUrl: String? = null
     var viewsCreated: Boolean = false
     var transCtrlMenu: MyPopupMenu? = null

@@ -633,7 +633,7 @@ class PageButtons(val wa: WebViewActivity) {
             val snackbar = this.dialogsState.snackbar
             if ((snackbar != null && snackbar.hintShown)) return true
             val page = currentPage ?: return true
-            if (page.quickPanelOpen() || quickState.quickSchEdit != null) return true
+            if (page.startEditing() || quickState.favourites != null) return true
             val webFltView = floatingState.lockButton
             if (webFltView != null && webFltView.touching) {
                 return true
@@ -1105,8 +1105,7 @@ class PageButtons(val wa: WebViewActivity) {
                 webUpView.hide()
                 return
             }
-            val quickView = page.quickPanel
-            if (if (!onStartPage) page.scrollY <= (pageState.webBody ?: return).rectBottom else (quickView == null || !quickView.onStartPage || quickView.scrollState <= (quickView.height shl 1))) {
+            if (if (!onStartPage) page.scrollY <= (pageState.webBody ?: return).rectBottom else page.startHost?.model?.farDown != true) {
                 floatingState.upButton?.hide()
             } else {
                 showUpButton()

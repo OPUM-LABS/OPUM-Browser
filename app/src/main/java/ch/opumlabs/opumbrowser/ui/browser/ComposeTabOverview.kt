@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.web.pagePictureShape
 import ch.opumlabs.opumbrowser.main.AppLog
 import androidx.compose.runtime.collectAsState
@@ -195,7 +196,6 @@ private const val CAROUSEL_TALL_ASPECT = 0.46f
 /** The touch length of the fast-scroll handles (the bar inside is 32 dp, like the page scrollbar). */
 private val THUMB_TOUCH = 48.dp
 
-private const val START_PAGE = "file:///android_asset/shortcut.html"
 
 private const val STACK_ASPECT = 0.78f
 
@@ -1368,7 +1368,7 @@ class ComposeTabOverview(
 
     // saved pages get snapshots too, the start page its house instead (a small copy of it tells nothing apart);
     // favicons only for web pages
-    private fun hasPicture(url: String?) = !url.isNullOrEmpty() && url != START_PAGE
+    private fun hasPicture(url: String?) = !url.isNullOrEmpty() && url != START_URL
     private fun hasFavicon(url: String?) = !(url.isNullOrEmpty() || url.startsWith("file:///") || url.startsWith("/data/"))
 
     private fun snapshotKey(tab: WebTabItem, secret: Boolean) =
@@ -2588,7 +2588,7 @@ class ComposeTabOverview(
             } else {
                 val res = when {
                     url.isNullOrEmpty() -> R.drawable.outline_public_white_24
-                    START_PAGE == url -> R.drawable.outline_home_white_24
+                    START_URL == url -> R.drawable.outline_home_white_24
                     url.startsWith("file:///") || url.startsWith("/data/") -> R.drawable.outline_offline_pin_white_24
                     else -> R.drawable.outline_public_white_24
                 }
@@ -2658,7 +2658,7 @@ class ComposeTabOverview(
                 )
             } else {
                 val res = when {
-                    START_PAGE == url -> R.drawable.outline_home_white_24
+                    START_URL == url -> R.drawable.outline_home_white_24
                     !url.isNullOrEmpty() && (url.startsWith("file:///") || url.startsWith("/data/")) -> R.drawable.outline_offline_pin_white_24
                     else -> R.drawable.outline_public_white_24
                 }

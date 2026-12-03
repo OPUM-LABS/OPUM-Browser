@@ -480,7 +480,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
                     val pageUrl = activity.pageState.pageUrl
                     activity.pageState.adsDialogUrl = pageUrl
                     if (BrowserSettings.adsBlock.value) {
-                        if ("file:///android_asset/shortcut.html" == pageUrl) {
+                        if (START_URL == pageUrl) {
                             activity.pageState.adsAllowed = true
                         } else {
                             activity.pageState.adsAllowed = DataBookAds.instance(activity.appContext).hasSiteOf(activity.pageState.pageUrl, activity.pageState.pageHost)

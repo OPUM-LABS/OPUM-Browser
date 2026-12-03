@@ -419,7 +419,7 @@ fun WebViewActivity.releaseStuckWaits() {
 
 fun WebViewActivity.isInputBusy(): kotlin.Boolean {
     this.currentPage?.let { currentPage ->
-        return quickState.editingAddress || barsState.keyboardOpen || currentPage.coversPage() || quickState.quickSchEdit != null || videoFrame != null
+        return quickState.editingAddress || barsState.keyboardOpen || currentPage.coversPage() || quickState.favourites != null || videoFrame != null
     }
     return false
 }
@@ -780,14 +780,14 @@ internal fun createSetup(webViewActivity: WebViewActivity): Runnable {
                 }
                 if (createBusy || BrowserSettings.startPage.value.isNullOrEmpty()) {
                     if (pageUrl.isNullOrEmpty()) {
-                        webViewActivity.pageState.pageUrl = "file:///android_asset/shortcut.html"
+                        webViewActivity.pageState.pageUrl = START_URL
                         webViewActivity.onStartPage = true
                         if (tab != null) {
-                            tab.tabUrl = "file:///android_asset/shortcut.html"
+                            tab.tabUrl = START_URL
                         }
                     } else {
                         webViewActivity.pageState.pageUrl = pageUrl
-                        webViewActivity.onStartPage = "file:///android_asset/shortcut.html" == pageUrl
+                        webViewActivity.onStartPage = START_URL == pageUrl
                         webViewActivity.pageState.stateItem = DbTabState.stateById(webViewActivity.appContext, uid)
                     }
                     if (webViewActivity.pageState.startupPending) {
@@ -839,7 +839,7 @@ internal fun createSetup(webViewActivity: WebViewActivity): Runnable {
         } catch (e: Exception) {
             AppLog.skipped("WebViewActivityLifecycleHandlers.lockedSetup", e)
         }
-        if (!webViewActivity.pageState.startupPending && webViewActivity.onStartPage != (("file:///android_asset/shortcut.html" == webViewActivity.pageState.pageUrl).also {
+        if (!webViewActivity.pageState.startupPending && webViewActivity.onStartPage != ((START_URL == webViewActivity.pageState.pageUrl).also {
                 onStartPage = it
             })) {
             webViewActivity.onStartPage = onStartPage

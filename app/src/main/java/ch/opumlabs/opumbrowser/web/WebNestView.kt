@@ -115,19 +115,15 @@ import android.animation.ValueAnimator
 import ch.opumlabs.opumbrowser.web.WebNestFrame
 import ch.opumlabs.opumbrowser.web.WebNestView.WebBundleListener
 import ch.opumlabs.opumbrowser.web.WebNestView.WebStyleListener
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.web.WebCrashView
 import androidx.core.view.NestedScrollingChildHelper
 import ch.opumlabs.opumbrowser.main.MainWebDestroy
-import ch.opumlabs.opumbrowser.web.WebNestView.WebQuickListener
 import ch.opumlabs.opumbrowser.web.WebNestView.WebAnimListener
 import ch.opumlabs.opumbrowser.web.WebNestView.WebBackListener
 import ch.opumlabs.opumbrowser.db.book.DbTabState.StateItem
 import ch.opumlabs.opumbrowser.web.WebCrashView.CrashViewListener
 import android.animation.ValueAnimator.AnimatorUpdateListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
-import ch.opumlabs.opumbrowser.quick.QuickView.QuickViewListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.view.MyWebBody
 import android.os.Looper
 import android.view.MotionEvent
@@ -190,7 +186,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     var scrollRange: Int = 0
     var namuUrl: String? = null
     var fileSourceUrl: String? = null
-    var quickPanel: QuickView? = null
     /** The native start page, while it shows (2026-12-03, start page rewrite; see WebNestViewStart.kt). */
     var startHost: ch.opumlabs.opumbrowser.start.StartPageHost? = null
     /** Made on first use: WebView's constructor may ask for the address before this class's fields are set. */
@@ -242,7 +237,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     val backNav = PageBackNav(this)
     var webDestroy: MainWebDestroy? = null
         private set
-    internal var quickListener: WebQuickListener? = null
     /** What this page does when it resumes. */
     val resume = PageResume(this)
     internal var htmlListener: WebHtmlListener? = null
@@ -252,7 +246,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     var barColor2: Int = 0
     internal var hasIcon: Boolean = false
     var deskMode: Boolean = false
-    var quickPanelNew: QuickView? = null
     var swipeOffset: Float = 0f
     var docCheckUrl: String? = null
 
@@ -430,12 +423,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                             applyDarkImageStyle(url, host)
                         }
                     }
-                    if (quickPanel != null) {
-                        resumeQuick = true
-                    } else {
-                        resumeQuick = false
-                    }
-                    isStartPage = "file:///android_asset/shortcut.html" == url
+                    resumeQuick = startHost != null
+                    isStartPage = START_URL == url
                     if (applied.startPageState != isStartPage) {
                         applied.startPageState = isStartPage
                         applyStartPage(isStartPage)
@@ -600,117 +589,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
 
-    internal inner class QuickPanelCallbacks : QuickViewListener {
-        override fun isBarUpdatePending(): Boolean {
-            val webQuickListener = quickListener ?: return false
-            return webQuickListener.isBarUpdatePending()
-        }
-
-        override fun isLandscape(): Boolean {
-            val webQuickListener = quickListener
-            return if (webQuickListener == null) isLandscape(context) else webQuickListener.isLandscape()
-        }
-
-        override fun showLinkDialog(quickItem: QuickItem?, isFolder: Boolean) {
-            quickListener?.showLinkDialog(quickItem, isFolder)
-        }
-
-        override fun hasTransNews(): Boolean {
-            val webQuickListener = quickListener ?: return false
-            return webQuickListener.hasTransNews()
-        }
-
-        override fun openNewsItem(quickItem: QuickItem?) {
-            quickListener?.openNewsItem(quickItem)
-        }
-
-        override fun webBody(): MyWebBody? {
-            val webQuickListener = quickListener ?: return null
-            return webQuickListener.webBody()
-        }
-
-        override fun onPull(x: Float, y: Float, action: Int): Boolean {
-            val webViewListener = viewListener
-            if (webViewListener == null || !webViewListener.canPull()) {
-                return false
-            }
-            return webViewListener.onPull(x, y, action)
-        }
-
-        override fun newsListType(): Int {
-            val webQuickListener = quickListener ?: return 0
-            return webQuickListener.newsListType()
-        }
-
-        override fun setQuickMode(enabled: Boolean) {
-            quickListener?.setQuickMode(enabled)
-        }
-
-        override fun closeDeleteDialog() {
-            quickListener?.closeDeleteDialog()
-        }
-
-        override fun runQuickAction2() {
-            quickListener?.runQuickAction2()
-        }
-
-        override fun showEditDialog(quickItem: QuickItem?) {
-            quickListener?.showEditDialog(quickItem)
-        }
-
-        override fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?) {
-            quickListener?.translateNews(list)
-        }
-
-        override fun showDeleteDialog(quickItem: QuickItem?, position: Int) {
-            quickListener?.showDeleteDialog(quickItem, position)
-        }
-
-        override fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int) {
-            quickListener?.openFolder(type, left, top, path, color)
-        }
-
-        override fun isAddingTab(): Boolean {
-            val webQuickListener = quickListener ?: return false
-            return webQuickListener.isAddingTab()
-        }
-
-        override fun addRssButton() {
-            quickListener?.addRssButton()
-        }
-
-        override fun showSettingsMenu(view: View?) {
-            quickListener?.showSettingsMenu(view)
-        }
-
-        override fun openSearchSource(type: Int, url: String?) {
-            quickListener?.openSearchSource(type, url)
-        }
-
-        override fun refreshUpButton() {
-            quickListener?.refreshUpButton()
-        }
-
-        override fun loadSearchItems() {
-            quickListener?.loadSearchItems()
-        }
-
-        override fun scrollPage() {
-            quickListener?.scrollPage()
-        }
-
-        override fun hasNews(): Boolean {
-            val webQuickListener = quickListener ?: return false
-            return webQuickListener.hasNews()
-        }
-
-        override fun loadNews() {
-            quickListener?.loadNews()
-        }
-    }
-
-
-
     private class LocalWebViewClient : WebViewClient() {
         override fun onPageFinished(webView: WebView?, url: String?) {
             if (webView is WebNestView) {
@@ -754,54 +632,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     interface WebHtmlListener {
         fun onHtml(pageUrl: String?, html: String?)
-    }
-
-    interface WebQuickListener {
-        fun isBarUpdatePending(): Boolean
-
-        fun isLandscape(): Boolean
-
-        fun showLinkDialog(quickItem: QuickItem?, isFolder: Boolean)
-
-        fun hasTransNews(): Boolean
-
-        fun openNewsItem(quickItem: QuickItem?)
-
-        fun webBody(): MyWebBody?
-
-        fun newsListType(): Int
-
-        fun setQuickMode(enabled: Boolean)
-
-        fun closeDeleteDialog()
-
-        fun runQuickAction2()
-
-        fun showEditDialog(quickItem: QuickItem?)
-
-        fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?)
-
-        fun showDeleteDialog(quickItem: QuickItem?, position: Int)
-
-        fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int)
-
-        fun isAddingTab(): Boolean
-
-        fun addRssButton()
-
-        fun showSettingsMenu(view: View?)
-
-        fun openSearchSource(type: Int, url: String?)
-
-        fun refreshUpButton()
-
-        fun loadSearchItems()
-
-        fun scrollPage()
-
-        fun hasNews(): Boolean
-
-        fun loadNews()
     }
 
     interface WebStyleListener {
@@ -925,7 +755,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     fun applyStartPage(startPage: Boolean) {
         this.startPage = startPage
         if (!startPage) {
-            removeQuickPanel()
+            removeStartHost()
             return
         }
         removeSslView()
@@ -992,12 +822,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
     /**
-     * While the start page's native panel ([quickPanel]) is shown it is the page: accessibility services (TalkBack,
-     * UI tests) get the panel's own views. Otherwise the WebView's provider describes the web content and hides
-     * child views, so the favourites and the News button could not be reached.
+     * While the start page ([startHost]) shows it is the page: accessibility services (TalkBack, UI tests) get its
+     * own nodes. Otherwise the WebView's provider describes the web content and hides child views.
      */
     override fun getAccessibilityNodeProvider(): android.view.accessibility.AccessibilityNodeProvider? =
-        if (quickPanel != null || startHost != null) null else super.getAccessibilityNodeProvider()
+        if (startHost != null) null else super.getAccessibilityNodeProvider()
 
     override fun destroy() {
         if (alive) {
@@ -1017,15 +846,10 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             removeCrashView(null)
             removeNetError()
             startPage = false
-            quickPanel?.let { quickView ->
-                quickView.releaseView()
-                quickPanel = null
-            }
             startHost?.release()
             startHost = null
             scrollHelper = null
             viewListener = null
-            quickListener = null
             styling.styleListener = null
             applied.fontPathState = null
             fileUrl = null
@@ -1452,9 +1276,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     val transPos: Int
         get() {
-            startHost?.let { return it.news.firstShown }
-            val quickView = this.quickPanel ?: return 0
-            return quickView.transPos
+            return startHost?.news?.firstShown ?: 0
         }
 
     override fun getUrl(): String? {
@@ -1675,7 +1497,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         }
         resumedFromPause = false
         lifeState = 2
-        quickPanel?.paused = true
         shade.drawBackdropOnce = ColorUtil.isDarkBars(startPage)
         fillBackground = !coversPage()
         backPlay = false
@@ -1695,7 +1516,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         resumedFromPause = lifeState == 2
         this.lifeState = 1
         applyRendererPriority() // the memory mode may have changed in the settings meanwhile
-        quickPanel?.paused = false
         styling.styleRetries = 0
         styling.styleRunning = false
         swipeOffset = 0.0f

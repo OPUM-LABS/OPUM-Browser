@@ -225,8 +225,6 @@ fun WebViewActivity.onThemeChanged(force: kotlin.Boolean) {
         return
     }
     applyThemeColors(pageThemeColor(), pageThemeLight(), navBarColorNow())
-    val quickView = currentPage?.quickPanel
-    quickView?.setColor(true)
 }
 
 fun WebViewActivity.applyPageStyle() {
@@ -522,7 +520,6 @@ fun WebViewActivity.refreshThemeColors() {
         currentPage?.setDarkUi(AppState.darkUi)
         applyThemeColors(themeColor, themeLight, navBarColorNow())
         areaState.areaToolbar?.applyDark()
-        quickState.quickControl?.setColor(onStartPage)
         quickState.searchAdapter?.notifyDataSetChanged()
     }
 }

@@ -183,7 +183,7 @@ fun WebViewActivity.insertTabItem(insertAt: Int, tabUrl: String?, webNestFrame: 
         val webTabItem = if (backItem != null) backItem else WebTabItem()
         var tabTitle = webTabItem.tabTitle
         if (tabTitle.isNullOrEmpty()) {
-            if ("file:///android_asset/shortcut.html" == tabUrl) {
+            if (START_URL == tabUrl) {
                 tabTitle = "OPUM"
             } else {
                 tabTitle = hostNameOf(tabUrl, true)

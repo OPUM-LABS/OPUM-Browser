@@ -54,7 +54,6 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.web.WebNestFrame
 import ch.opumlabs.opumbrowser.web.WebNestFrame.PageItem
 import ch.opumlabs.opumbrowser.web.WebNestView
@@ -141,10 +140,6 @@ class PageTabs(val wa: WebViewActivity) {
                 themeColor = pageThemeColor()
                 themeLight = pageThemeLight()
                 slideIn = true
-                val quickView: QuickView? = if (onStartPage) currentPage?.quickPanel else null
-                if (onStartPage && quickView != null) {
-                    quickView.editing = true
-                }
                 currentPage?.setWebViewClient(MainUtil.quietWebClient)
                 currentPage?.webChromeClient = null
                 currentPage?.setDownloadListener(null)
@@ -173,7 +168,7 @@ class PageTabs(val wa: WebViewActivity) {
             val freshPage: Boolean
             val reusedPending: Boolean
             if (frame == null || page == null) {
-                val isShortcutPage = "file:///android_asset/shortcut.html" == url
+                val isShortcutPage = START_URL == url
                 val pendingPage = pageState.pendingPage
                 if (pendingPage != null) {
                     pageState.webBody?.removeViewInLayout(pendingPage)
@@ -203,7 +198,7 @@ class PageTabs(val wa: WebViewActivity) {
             }
             nextTurn()
             if (freshPage && currentPage != null) {
-                val isShortcutPage = "file:///android_asset/shortcut.html" == url
+                val isShortcutPage = START_URL == url
                 currentPage?.applyDeskMode(desktop)
                 currentPage?.setBarColors(themeColor, themeLight)
                 val newFrame = WebNestFrame(this)
@@ -353,7 +348,7 @@ class PageTabs(val wa: WebViewActivity) {
             }
             if (tabTitle.isNullOrEmpty()) {
                 tabTitle =
-                    if ("file:///android_asset/shortcut.html" == fileTitle) "OPUM" else UrlUtil.hostNameOf(
+                    if (START_URL == fileTitle) "OPUM" else UrlUtil.hostNameOf(
                         fileTitle,
                         false
                     )
@@ -420,7 +415,7 @@ class PageTabs(val wa: WebViewActivity) {
                 return
             }
             settleSwipes()
-            val isStartPage = "file:///android_asset/shortcut.html" == backUrl
+            val isStartPage = START_URL == backUrl
             pauseWebDestroy()
             val newPage = WebNestView(this)
             attachWebDestroy(newPage)
@@ -589,7 +584,7 @@ class PageTabs(val wa: WebViewActivity) {
 
     fun createTabFrame(blankId: Long, pageUrl: String?, deskMode: kotlin.Boolean, loadNow: kotlin.Boolean): WebNestFrame {
         with(wa) {
-            val isShortcutPage = "file:///android_asset/shortcut.html" == pageUrl
+            val isShortcutPage = START_URL == pageUrl
             val webNestFrame = WebNestFrame(this)
             webNestFrame.setTabUid(blankId)
             webNestFrame.setDarkBars(isShortcutPage)

@@ -1,7 +1,5 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.quick.setNewsPrepared
-import ch.opumlabs.opumbrowser.quick.setQuickEditMode
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
@@ -45,11 +43,9 @@ import ch.opumlabs.opumbrowser.web.WebNestView
 import ch.opumlabs.opumbrowser.web.WebNestView.WebHtmlListener
 import android.webkit.WebSettings
 import ch.opumlabs.opumbrowser.web.WebNestView.WebViewListener
-import ch.opumlabs.opumbrowser.web.WebNestView.WebQuickListener
 import ch.opumlabs.opumbrowser.web.WebNestView.WebBackListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import android.os.Build
-import ch.opumlabs.opumbrowser.quick.QuickControl
 import android.content.Context
 import android.view.View
 import java.lang.Exception
@@ -164,7 +160,6 @@ internal fun WebNestView.setBlankPage(blankPageUrl: String?) {
 
 internal fun WebNestView.setDarkUi(darkUiState: Boolean) {
     this.applied.darkUiState = darkUiState
-    quickPanel?.setColor(true)
     errors.sslView?.applyDark()
     errors.crashView?.applyDark()
     netErrorView?.applyDark()
@@ -241,12 +236,10 @@ internal fun WebNestView.setListener(webViewListener: WebViewListener?) {
 }
 
 internal fun WebNestView.setNewsPrepared(list: MutableList<QuickItem?>?) {
-    quickPanel?.setNewsPrepared(list)
     startHost?.news?.onTranslated(list)
 }
 
 internal fun WebNestView.setNewsProgress(newsProgress: Int) {
-    quickPanel?.newsProgress = newsProgress
     startHost?.news?.onProgress(newsProgress)
 }
 
@@ -261,23 +254,6 @@ internal fun WebNestView.setNoAutofill(noAutofill: Boolean) {
 internal fun WebNestView.setPreRaster(preRasterState: Boolean) {
     this.applied.preRasterState = preRasterState
     getSettings().setOffscreenPreRaster(preRasterState)
-}
-
-internal fun WebNestView.setQuickControl(quickControl: QuickControl?) {
-    quickControl?.setQuickView(quickPanel)
-    quickPanel?.setQuickControl(quickControl)
-}
-
-internal fun WebNestView.setQuickEditMode(dragIndex: Int) {
-    quickPanel?.setQuickEditMode(dragIndex)
-}
-
-internal fun WebNestView.setQuickListener(webQuickListener: WebQuickListener?) {
-    quickListener = webQuickListener
-}
-
-internal fun WebNestView.setQuickSearch(quickSearch: Boolean) {
-    quickPanel?.setQuickSearch(quickSearch)
 }
 
 internal fun WebNestView.setScrollPos(scrollPosState: Int) {
@@ -295,7 +271,6 @@ internal fun WebNestView.setTextSize(textSizeState: Int) {
 }
 
 internal fun WebNestView.setTransLoaded(isOk: Boolean) {
-    quickPanel?.setTransLoaded(isOk)
     startHost?.news?.onTranslatedDone(isOk)
 }
 

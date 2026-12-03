@@ -19,8 +19,8 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainListLoader
 import ch.opumlabs.opumbrowser.quick.QuickIcons
 import ch.opumlabs.opumbrowser.main.MainUtil
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import ch.opumlabs.opumbrowser.R
 import java.io.BufferedWriter
 import java.io.ByteArrayOutputStream

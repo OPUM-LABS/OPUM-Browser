@@ -450,7 +450,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             }
         }
         if (BrowserSettings.historyTime.value != 0 && (!SyncSettings.secretMode.value || SecretSettings.secretHist.value != 0L)) {
-            if ("file:///android_asset/shortcut.html" == url) {
+            if (START_URL == url) {
                 return
             } else {
                 webViewActivity.saveBookIcon(url, pageTitle, null, true, false)

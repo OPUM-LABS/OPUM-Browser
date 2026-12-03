@@ -827,7 +827,7 @@ class WebViewActivity : MainActivity() {
         @JvmStatic
         fun homePageUrl(): String? {
             val homeUrl = normalizeUrl(null, BrowserSettings.homePage.value)
-            return if (!homeUrl.isNullOrEmpty()) homeUrl else "file:///android_asset/shortcut.html"
+            return if (!homeUrl.isNullOrEmpty()) homeUrl else START_URL
         }
 
         @JvmStatic
@@ -851,7 +851,7 @@ class WebViewActivity : MainActivity() {
                     }
                     return host
                 }
-            } else if ("file:///android_asset/shortcut.html" != url) {
+            } else if (START_URL != url) {
                 return null
             }
             return url
@@ -871,7 +871,7 @@ class WebViewActivity : MainActivity() {
                 return homePageUrl()
             }
             val newTabPage = normalizeUrl(null, BrowserSettings.tabPage.value)
-            return if (!newTabPage.isNullOrEmpty()) newTabPage else "file:///android_asset/shortcut.html"
+            return if (!newTabPage.isNullOrEmpty()) newTabPage else START_URL
         }
 
         @JvmStatic
@@ -890,7 +890,7 @@ class WebViewActivity : MainActivity() {
             if (webTabItem.tabUrl.isNullOrEmpty()) {
                 return context.getString(AppR.string.no_title)
             }
-            if ("file:///android_asset/shortcut.html" == webTabItem.tabUrl) {
+            if (START_URL == webTabItem.tabUrl) {
                 return "OPUM"
             }
             if (!webTabItem.tabTitle.isNullOrEmpty()) {

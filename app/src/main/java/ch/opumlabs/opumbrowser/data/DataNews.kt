@@ -4,11 +4,11 @@ import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainApp
 
 class DataNews {
-    var items: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>? = null
+    var items: MutableList<ch.opumlabs.opumbrowser.quick.QuickItem?>? = null
     var newsPick: String? = null
     var loadedAt: Long = 0
 
-    fun setItems(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?): Long {
+    fun setItems(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickItem?>?): Long {
         items = list
         newsPick = null
         if (list.isNullOrEmpty()) {

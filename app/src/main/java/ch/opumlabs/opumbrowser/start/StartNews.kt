@@ -9,7 +9,7 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.data.DataNews
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.RssFeeds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +115,18 @@ class StartNews(context: Context, private val actions: StartActions, private val
 
     /** After the feeds dialog: My feeds (or the feed's own tab) again, read again. */
     fun feedsChanged() = show(if (tab == TAB_TOP) TAB_ALL else tab)
+
+    /** The top stories' source changed (language, address, topic): they are read again. */
+    fun sourceChanged() {
+        if (open && tab == TAB_TOP) loadTop()
+    }
+
+    /** The loading was stopped (the browser's stop button): what was read before shows. */
+    fun stopped() {
+        if (!loading) return
+        loading = false
+        applyTop(DataNews.instance(app).items)
+    }
 
     private fun loadTop() {
         loading = true

@@ -479,7 +479,7 @@ class WebBookmarksDialog(
         val context = act ?: return
         val url = item.path
         if (url.isNullOrEmpty()) { MainUtil.showToast(context, R.string.empty); return }
-        if ("file:///android_asset/shortcut.html" == url) { MainUtil.showToast(context, R.string.not_supported_page); return }
+        if (START_URL == url) { MainUtil.showToast(context, R.string.not_supported_page); return }
         if (AppIntents.openInExternalApp(context, url) || sub != null) return
         show(DialogSetDown(context, url, null, object : SetDownListener {
             override fun onPick(label: String?, packageName: String?, className: String?) {

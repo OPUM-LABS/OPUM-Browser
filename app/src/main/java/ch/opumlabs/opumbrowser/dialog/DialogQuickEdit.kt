@@ -91,7 +91,7 @@ class DialogQuickEdit(
     bitmap: Bitmap?,
     color: Int,
     largeIconParam: Boolean,
-    quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>?,
+    quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>?,
     quickEditListener: QuickEditListener?,
     /** The shortcut shows the letter the user chose (1-byte `_icon`), not the site's icon. */
     letterOnlyParam: Boolean = false,
@@ -122,7 +122,7 @@ class DialogQuickEdit(
     var startColor: Int = color
     /** Icon color (0 = image). */
     var iconColor: Int = color
-    var quickItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>? = quickSubItems
+    var quickItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>? = quickSubItems
     /** Folder showed its collage at the start / shows it now. */
     var startCustomIcon: Boolean = false
     var customIcon: Boolean = false
@@ -148,7 +148,7 @@ class DialogQuickEdit(
 
     interface QuickEditListener {
         fun onSaved(path: String?, color: Int, order: Int, title: String?)
-        fun onSavedCustom(oldPath: String?, path: String?, title: String?, color: Int, quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>?)
+        fun onSavedCustom(oldPath: String?, path: String?, title: String?, color: Int, quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>?)
     }
 
     init {

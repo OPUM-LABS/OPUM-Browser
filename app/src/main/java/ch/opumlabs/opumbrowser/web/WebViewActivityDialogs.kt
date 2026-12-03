@@ -89,7 +89,7 @@ fun WebViewActivity.showLoadHmgDialog(url: String?, forceLoad: kotlin.Boolean) {
         return
     }
     closeLoadHmgDialog()
-    if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+    if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
         showToast(this, AppR.string.not_supported_page)
         return
     }
@@ -139,7 +139,7 @@ fun WebViewActivity.closeAllDialogs() {
     }
     closeQuickDeleteDialog()
     closeQuickEditDialog()
-    pageQuick.closeQuickSubView()
+    closeFavourites()
     closeDeleteItemDialog()
     closeTabGroupDeleteDialog()
     dialogsState.tabEditDialog?.let { dialogTabEdit ->
@@ -357,7 +357,7 @@ fun WebViewActivity.showLoadImgDialog(pageUrl: String?, forceLoad: kotlin.Boolea
         return
     }
     closeLoadImgDialog()
-    if (pageUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == pageUrl || "about:blank" == pageUrl) {
+    if (pageUrl.isNullOrEmpty() || START_URL == pageUrl || "about:blank" == pageUrl) {
         showToast(this, AppR.string.not_supported_page)
         return
     }
@@ -385,7 +385,7 @@ fun WebViewActivity.showLoadImgDialog(pageUrl: String?, forceLoad: kotlin.Boolea
         fromCache = false
     } else {
         val fileUrl = this.currentPage?.fileUrl
-        if ("file:///android_asset/shortcut.html" == fileUrl || "about:blank" == fileUrl) {
+        if (START_URL == fileUrl || "about:blank" == fileUrl) {
             dialogsState.loadDialogKind = 0
             showToast(this, AppR.string.not_supported_page)
             return
@@ -674,13 +674,16 @@ fun WebViewActivity.closeWebViewDialog() {
     dialogsState.webViewDialog = null
 }
 
-/** A dialog, sheet or panel of the browser is open (touches and new dialogs wait for it). */
-fun WebViewActivity.isAnyDialogOpen(): kotlin.Boolean {
+/**
+ * A dialog, sheet or panel of the browser is open (touches and new dialogs wait for it). [overFavourites]: the
+ * favourites' overlay (editor or folder pop-up) does not count, it asks for its own dialogs.
+ */
+fun WebViewActivity.isAnyDialogOpen(overFavourites: kotlin.Boolean = false): kotlin.Boolean {
     val open = listOf<Any?>(
         dialogsState.clearRecentDialog,
         dialogsState.quickDeleteDialog,
         dialogsState.quickEditDialog,
-        quickState.quickSubView,
+        if (overFavourites) null else quickState.favourites,
         dialogsState.deleteItemDialog,
         dialogsState.tabGroupDeleteDialog,
         dialogsState.tabEditDialog,
@@ -817,7 +820,7 @@ fun WebViewActivity.showBlockLinkDialog(url: String?) {
         dialogBlockLink.dismiss()
         this.dialogsState.blockLinkDialog = null
     }
-    if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+    if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
         showToast(this, AppR.string.not_supported_page)
         return
     }
@@ -862,7 +865,7 @@ fun WebViewActivity.showLoadEmgDialog(url: String?, forceLoad: kotlin.Boolean) {
         return
     }
     closeLoadEmgDialog()
-    if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+    if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
         showToast(this, AppR.string.not_supported_page)
         return
     }

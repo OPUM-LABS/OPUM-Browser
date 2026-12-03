@@ -46,7 +46,6 @@ import ch.opumlabs.opumbrowser.web.WebNestView
 import android.widget.FrameLayout
 import android.animation.ValueAnimator
 import ch.opumlabs.opumbrowser.web.WebNestFrame
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.main.MainWebDestroy
 import android.animation.ValueAnimator.AnimatorUpdateListener
 import android.os.Looper
@@ -1962,11 +1961,6 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
         }
         val page = ensureCurrentPage() ?: return
         visibleOnce = false
-        val quickView: QuickView? = if (blank) page.quickPanel else null
-        if (blank && quickView != null) {
-            quickView.refreshPending = quickView.newsChanged
-            quickView.refreshed = false
-        }
         page.onResume()
     }
 

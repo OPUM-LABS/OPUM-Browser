@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.pref.store
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefCore
@@ -20,7 +21,7 @@ object BrowserSettings : SettingStore() {
      * from before keep it off).
      */
     val deskLock = bool("mDeskLock", legacy = false) { isTablet() }
-    val homePage = string("mHomePage3") { "file:///android_asset/shortcut.html" }
+    val homePage = string("mHomePage3") { START_URL }
     val startPage = string("mStartPage") { "" }
     val tabPage = string("mTabPage") { "..home_link" }
     /** Days of history kept. */

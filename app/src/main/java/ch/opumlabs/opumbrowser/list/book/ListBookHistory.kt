@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.list.book
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.async.ownerScope
 import kotlinx.coroutines.CancellationException
@@ -266,7 +267,7 @@ class ListBookHistory : ListTask() {
                         item.subText = Companion.hostLabel(path)
                         if (path.startsWith("file:///")) {
                             item.iconRes =
-                                if ("file:///android_asset/shortcut.html" == path) R.drawable.outline_home_black_24 else R.drawable.outline_offline_pin_black_24
+                                if (START_URL == path) R.drawable.outline_home_black_24 else R.drawable.outline_offline_pin_black_24
                         } else {
                             item.iconRes = R.drawable.outline_public_black_24
                         }

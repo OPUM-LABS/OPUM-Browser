@@ -390,8 +390,8 @@ fun WebViewActivity.updateFileUrl(fileSourceUrl: String?) {
             if (fileSourceUrl.startsWith("file:///")) {
                 currentPage.barColor = 0
                 currentPage.barColor2 = 0
-                if ("file:///android_asset/shortcut.html" == fileSourceUrl) {
-                    currentPage.fileShownUrl = "file:///android_asset/shortcut.html"
+                if (START_URL == fileSourceUrl) {
+                    currentPage.fileShownUrl = START_URL
                 } else if (currentPage.fileShownUrl.isNullOrEmpty() || fileSourceUrl != currentPage.fileSourceUrl) {
                     currentPage.fileShownUrl = pageTitleForFile(context, fileSourceUrl)
                 }

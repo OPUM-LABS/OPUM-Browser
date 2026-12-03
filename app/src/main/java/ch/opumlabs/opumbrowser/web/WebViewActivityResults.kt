@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
 import ch.opumlabs.opumbrowser.main.UrlExtract
-import ch.opumlabs.opumbrowser.quick.insertItem
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -52,7 +51,6 @@ import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.saveQuickBack
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.ui.settings.SettingsResult
 import ch.opumlabs.opumbrowser.view.MyWebCoord
 import ch.opumlabs.opumbrowser.web.WebNestView
@@ -330,33 +328,11 @@ fun WebViewActivity.handleActivityResult(requestCode: Int, resultCode: Int, inte
                                                 showToast(this, AppR.string.invalid_url)
                                                 return
                                             }
-                                            var name =
-                                                intent.getStringExtra("EXTRA_NAME")
-                                            if (name.isNullOrEmpty()) {
-                                                name = UrlUtil.pathOfUrl(stringExtra, false)
-                                            }
-                                            val intExtra = intent.getIntExtra("EXTRA_ICON", 0)
-                                            val itemIndex = intent.getIntExtra("EXTRA_INDEX", 0)
                                             showToast(this, AppR.string.added)
-                                            val currentPage = this.currentPage
-                                            val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                                            if (currentPage != null && quickView != null) {
-                                                quickView.addItem(
-                                                    stringExtra,
-                                                    intExtra,
-                                                    itemIndex,
-                                                    name
-                                                )
-                                            }
-                                            val quickSearch = this.quickState.quickSearch
-                                            if (quickSearch == null) return
-                                            val quickAdapter = quickSearch.gridAdapter ?: return
-                                            quickAdapter.insertItem(
-                                                stringExtra,
-                                                intExtra,
-                                                itemIndex,
-                                                name
-                                            )
+                                            // the favourite is stored: the start page, the editor and the search panel read them again
+                                            this.currentPage?.startHost?.refresh()
+                                            this.quickState.favourites?.model?.reload()
+                                            this.quickState.quickSearch?.loadItems()
                                             return
                                         }
                                         if (requestCode == RequestCode.MAIN_SETTINGS) {
@@ -441,26 +417,9 @@ fun WebViewActivity.handleActivityResult(requestCode: Int, resultCode: Int, inte
                                             if (resultCode != Activity.RESULT_OK || intent == null) {
                                                 return
                                             }
-                                            val page: WebNestView? = if (intent.getBooleanExtra(
-                                                    "change",
-                                                    false
-                                                )) this.currentPage else null
-                                            val quickPanel: QuickView? = if (intent.getBooleanExtra(
-                                                    "change",
-                                                    false
-                                                ) && page != null) page.quickPanel else null
-                                            if (intent.getBooleanExtra(
-                                                    "change",
-                                                    false
-                                                ) && page != null && quickPanel != null) {
-                                                quickPanel.applyLayout()
-                                            }
+                                            if (intent.getBooleanExtra("change", false)) this.currentPage?.startHost?.refresh()
                                             if (intent.getBooleanExtra("reload", false)) {
-                                                val currentPage = this.currentPage
-                                                val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                                                if (currentPage != null && quickView != null) {
-                                                    quickView.notifyShown(true)
-                                                }
+                                                this.currentPage?.startHost?.refresh()
                                                 this.quickState.quickSearch?.let { quickSearch ->
                                                     quickSearch.loadItems()
                                                     return

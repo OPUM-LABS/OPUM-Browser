@@ -94,7 +94,7 @@ internal fun WebNestView.applyStyleTask(): Runnable {
             page.styling.styleUrl = null
             val host = UrlUtil.hostOfUrl(styleUrl, true)
             var hasStyle = false
-            if ("file:///android_asset/shortcut.html" != styleUrl) {
+            if (START_URL != styleUrl) {
                 val isYouTube = UrlSites.isYouTubeHost(host)
                 val js = StringBuilder().append("(function(){")
                 var sb: StringBuilder? = js
@@ -304,7 +304,7 @@ internal fun WebNestView.evalJsRawTask(script: String, callback: ValueCallback<S
 internal fun WebNestView.applyDarkImageStyle(pageUrl: String?, pageHost: String?) {
     applied.themeImgState = BrowserSettings.themeImg.value
     applied.imgBrightState = BrowserSettings.imgBright.value
-    if (!AppState.darkWeb || "file:///android_asset/shortcut.html" == pageUrl) {
+    if (!AppState.darkWeb || START_URL == pageUrl) {
         return
     }
     val sb =

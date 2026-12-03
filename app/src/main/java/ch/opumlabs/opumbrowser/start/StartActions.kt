@@ -1,7 +1,7 @@
 package ch.opumlabs.opumbrowser.start
 
 import android.view.View
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 
 /**
  * What the start page asks of the browser around it (2026-12-03, start page rewrite): the few things it cannot do
@@ -55,6 +55,9 @@ interface StartActions {
 
     /** The link menu of a news article ([longPress]: as a long press on a link). */
     fun articleMenu(item: QuickItem, longPress: Boolean)
+
+    /** The page scrolled (the browser's up button may show or hide). */
+    fun scrolled()
 
     /** The browser's bars that hide while the page scrolls (null: none to move). */
     fun barScroll(): ch.opumlabs.opumbrowser.ui.browser.BarScroll?

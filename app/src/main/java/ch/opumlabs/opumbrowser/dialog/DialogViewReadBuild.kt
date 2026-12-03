@@ -61,7 +61,7 @@ import ch.opumlabs.opumbrowser.main.MainUtil.sameObject
 import ch.opumlabs.opumbrowser.main.ColorUtil.blendColors
 import ch.opumlabs.opumbrowser.main.ScreenUtil.applyBarAppearance
 import ch.opumlabs.opumbrowser.pref.PrefSet.putInt
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.view.GlideApp.with
 import ch.opumlabs.opumbrowser.view.MyFadeFrame
 import ch.opumlabs.opumbrowser.view.MyProgressBar

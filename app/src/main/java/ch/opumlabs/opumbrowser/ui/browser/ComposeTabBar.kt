@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -437,7 +438,7 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
             return
         }
         if (url.startsWith("file:///") || url.startsWith("/data/")) {
-            val res = if ("file:///android_asset/shortcut.html" == url) {
+            val res = if (START_URL == url) {
                 if (onFill) R.drawable.outline_home_white_24 else if (ink == 0) R.drawable.outline_home_black_24 else R.drawable.outline_home_dark_24
             } else {
                 if (onFill) R.drawable.outline_offline_pin_white_24 else if (ink == 0) R.drawable.outline_offline_pin_black_24 else R.drawable.outline_offline_pin_dark_24

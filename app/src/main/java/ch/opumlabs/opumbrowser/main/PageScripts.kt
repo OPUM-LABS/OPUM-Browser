@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.main
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.web.VideoSource
 import android.app.Activity
 import android.content.Intent
@@ -252,7 +253,7 @@ object PageScripts {
                 if (if (!lacksAlgorithmicDark()) !(host.isNullOrEmpty() || !needsDesktopMode(
                         videoUrl,
                         host
-                    )) else ("file:///android_asset/shortcut.html" != videoUrl)
+                    )) else (START_URL != videoUrl)
                 ) {
                     darkStyle = SiteDarkStyles.forPage(videoUrl, host, darkWeb, true)
                 }
@@ -446,7 +447,7 @@ object PageScripts {
         if (sb == null) {
             sb = StringBuilder()
         }
-        if ("file:///android_asset/shortcut.html" != pageUrl) {
+        if (START_URL != pageUrl) {
             if (isImagePath(pageUrl)) {
                 sb.append("var evp=document.querySelector(\"meta[name=viewport]\");if(evp){evp.setAttribute('content','width=device-width,minimum-scale=0.1');}")
                 return sb

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.start
 
+import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -59,7 +60,6 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
 import ch.opumlabs.opumbrowser.quick.QuickIcons
 import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import ch.opumlabs.opumbrowser.view.FolderCells
@@ -167,7 +167,7 @@ private fun TileIcon(favourite: Favourite, back: Int, style: StartStyle) {
         DisposableEffect(cells) { onDispose { cells.release() } }
         LaunchedEffect(favourite.folderIcons, secret) {
             val list = favourite.folderIcons.map { icon ->
-                QuickAdapter.QuickSubItem().also {
+                QuickSubItem().also {
                     it.iconUrl = icon.path
                     it.letterText = icon.letter
                     it.color = icon.color

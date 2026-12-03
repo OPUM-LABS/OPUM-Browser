@@ -17,7 +17,7 @@ import ch.opumlabs.opumbrowser.main.WebData
 /**
  * The RSS reader (2026-11-19): the user's feeds (`ZtwoSettings.rssFeeds`, one address per line), fetched while the RSS
  * page is open and merged newest first. RSS 2.0 (`item`) and Atom (`entry`) are read with Jsoup's XML parser. Articles
- * are [QuickAdapter.QuickItem]s of kind 7 like the news, so the news page's cards show them:
+ * are [QuickItem]s of kind 7 like the news, so the news page's cards show them:
  * `label` headline, `summary` feed name, `path` article link, `imageUrl` its picture (media / enclosure / first image),
  * `thumbUrl` the site's favicon, `sourceHtml` the date as "yyyy.MM.dd HH:mm:ss" (local time).
  */
@@ -26,7 +26,7 @@ object RssFeeds {
     const val MAX_ITEMS = 120
 
     /** Last result (memory only), its time and the feeds it was read from. */
-    @Volatile var items: List<QuickAdapter.QuickItem> = emptyList()
+    @Volatile var items: List<QuickItem> = emptyList()
         private set
     @Volatile var loadedAt = 0L
         private set
@@ -112,7 +112,7 @@ object RssFeeds {
     fun load(context: Context?) {
         val list = feeds()
         val agent = try { WebData.defaultUserAgent(context) } catch (_: Exception) { "Mozilla/5.0" }
-        val results = java.util.Collections.synchronizedList(ArrayList<QuickAdapter.QuickItem>())
+        val results = java.util.Collections.synchronizedList(ArrayList<QuickItem>())
         val bad = java.util.Collections.synchronizedList(ArrayList<String>())
         val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
         try {
@@ -136,13 +136,13 @@ object RssFeeds {
     }
 
     /** Blocking: one feed's articles newest first (a start-page tile's feed), null when it cannot be read. */
-    fun readOne(context: Context?, feed: String): List<QuickAdapter.QuickItem>? {
+    fun readOne(context: Context?, feed: String): List<QuickItem>? {
         val agent = try { WebData.defaultUserAgent(context) } catch (_: Exception) { "Mozilla/5.0" }
         return try { read(feed, agent)?.sortedByDescending { it.time } } catch (_: Throwable) { null }
     }
 
     /** One feed's articles, or null when it could not be read as RSS / Atom. */
-    private fun read(feed: String, agent: String): List<QuickAdapter.QuickItem>? {
+    private fun read(feed: String, agent: String): List<QuickItem>? {
         val body = Jsoup.connect(feed).userAgent(agent).ignoreContentType(true).timeout(15_000)
             .maxBodySize(4 * 1024 * 1024).followRedirects(true).execute().body()
         val doc: Document = Jsoup.parse(body, feed, Parser.xmlParser())
@@ -154,12 +154,12 @@ object RssFeeds {
             ?.let { "$it/favicon.ico" }
         val entries = doc.select("item").ifEmpty { doc.select("entry") }
         if (entries.isEmpty() && doc.selectFirst("rss, feed, rdf|RDF, RDF") == null) return null
-        val out = ArrayList<QuickAdapter.QuickItem>()
+        val out = ArrayList<QuickItem>()
         for (e in entries) {
             val title = clean(text(e.selectFirst("title"))) ?: continue
             val link = linkOf(e) ?: continue
             val time = dateOf(e)
-            val item = QuickAdapter.QuickItem()
+            val item = QuickItem()
             item.itemKind = 7
             item.label = title
             item.summary = name

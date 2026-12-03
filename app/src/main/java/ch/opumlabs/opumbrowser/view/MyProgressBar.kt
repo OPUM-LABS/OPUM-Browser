@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.ScreenUtil.isRtl
-import ch.opumlabs.opumbrowser.quick.QuickView
 
 /**
  * The page / tile loading bar. State and API as before (progress `progressValue` of `maxValue`, colours via [applyColors], indeterminate mode via
@@ -39,8 +38,6 @@ import ch.opumlabs.opumbrowser.quick.QuickView
  * `LinearProgressIndicator` (its own animation for the indeterminate mode, which replaces the old hand-run animators).
  */
 class MyProgressBar : ComposeOverlay {
-    var quickTarget: Int = 0
-    var stepRunnable: Runnable?
     var increaseRunnable: Runnable?
     var loopOn: Boolean = false
     var rtl: Boolean = false
@@ -62,17 +59,6 @@ class MyProgressBar : ComposeOverlay {
     var loopFlag: Boolean = false
     var drawSkipped: Boolean = false
     var progressListener: MyProgressListener? = null
-    var pendingQuick: QuickView? = null
-
-    private fun stepQuickNow() {
-        val quickView = pendingQuick
-        pendingQuick = null
-        if (quickView == null || !quickView.isDragging()) {
-            return
-        }
-        stepQuick(quickView, quickTarget)
-    }
-
     private fun increaseToNow() {
         increaseTo(false, increaseTarget, null)
     }
@@ -88,7 +74,6 @@ class MyProgressBar : ComposeOverlay {
     private var tick by mutableIntStateOf(0)
 
     constructor(context: Context) : super(context) {
-        stepRunnable = Runnable { stepQuickNow() }
         increaseRunnable = Runnable { increaseToNow() }
         setupBar(context, false)
         setPage({ false }) { Bar() }
@@ -312,22 +297,6 @@ class MyProgressBar : ComposeOverlay {
         invalidate()
     }
 
-    fun stepQuick(quickView: QuickView?, quickTarget: Int) {
-        if (!active || quickTarget == 0) {
-            return
-        }
-        this.quickTarget = quickTarget
-        val progress = Math.round(progressValue)
-        if (progress < quickTarget) {
-            this.progress = (progress + 1).toFloat()
-            stepRunnable?.let { runnable ->
-                pendingQuick = quickView
-                removeCallbacks(runnable)
-                post(runnable)
-            }
-        }
-    }
-
     override fun invalidate() {
         if (active) {
             super.invalidate()
@@ -419,7 +388,6 @@ class MyProgressBar : ComposeOverlay {
     }
 
     constructor(context: Context, i: Int) : super(context) {
-        this.stepRunnable = Runnable { stepQuickNow() }
         this.increaseRunnable = Runnable { increaseToNow() }
         setupBar(context, true)
         setPage({ false }) { Bar() }

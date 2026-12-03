@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.main
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -216,7 +217,7 @@ object FileNames {
     @JvmStatic
     fun feedbackText(context: Context?, path: String?): String {
         val sb = StringBuilder()
-        if (path != null && "file:///android_asset/shortcut.html" != path) {
+        if (path != null && START_URL != path) {
             sb.append(path)
             sb.append("\n\n")
         }

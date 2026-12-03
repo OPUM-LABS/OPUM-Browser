@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.start
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import android.graphics.Bitmap
 import android.webkit.URLUtil
 import androidx.compose.foundation.Canvas
@@ -77,8 +78,8 @@ import ch.opumlabs.opumbrowser.main.WebData
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.quick.GlassPictureDrawable
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
-import ch.opumlabs.opumbrowser.quick.QuickView
+import ch.opumlabs.opumbrowser.quick.QuickItem
+import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.quick.RssFeedsDialog
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.view.MyProgressBar
@@ -100,6 +101,22 @@ fun NewsPage(model: StartPageModel, news: StartNews, actions: StartActions, styl
     val bottomBars = with(density) { (if (BrowserSettings.fixBot.value) 0 else ScreenUtil.bottomInsetTotal()).toDp() }
     val state = rememberLazyListState()
     LaunchedEffect(news.tab) { state.scrollToItem(0) }
+    LaunchedEffect(state) {
+        model.pageScrolls.collect { up ->
+            if (up) {
+                state.animateScrollToItem(0)
+            } else {
+                state.animateScrollBy(state.layoutInfo.viewportSize.height * 0.9f)
+            }
+        }
+    }
+    // the browser's up button shows once the page is well down
+    LaunchedEffect(state) {
+        snapshotFlow { state.firstVisibleItemIndex >= 3 }.collect { far ->
+            model.farDown = far
+            actions.scrolled()
+        }
+    }
     LaunchedEffect(state) { snapshotFlow { state.canScrollBackward }.collect { model.atTop = !it } }
     // the translation starts at the first article in view
     LaunchedEffect(state) {
@@ -230,7 +247,7 @@ private fun Notice(news: StartNews, style: StartStyle) {
     val text = if (style.dark) Color(MainConst.TEXT_LIGHT) else Color.Black
     // the top stories' notice lies on a card on a picture, the feeds' notice on the page
     val card = if (!top || !style.picture) Color.Transparent else if (style.dark) Color.Black else Color.White
-    val bar = top && news.loading && !QuickView.isCustomNewsUrl()
+    val bar = top && news.loading && !NewsSource.isCustomNewsUrl()
     Box(
         Modifier.fillMaxWidth().heightIn(min = 160.dp).clip(RoundedCornerShape(12.dp)).background(card),
         contentAlignment = Alignment.Center,
@@ -329,7 +346,7 @@ private fun LeadPicture(item: QuickItem, dark: Boolean, version: Int, news: Star
             val wide = picture.width > picture.height * 2
             Image(picture.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = if (wide) ContentScale.Fit else ContentScale.Crop)
         } else {
-            val logo = if (QuickView.isCustomNewsUrl()) (if (dark) R.drawable.outline_newspaper_dark_24 else R.drawable.outline_newspaper_black_24) else R.drawable.google_news
+            val logo = if (NewsSource.isCustomNewsUrl()) (if (dark) R.drawable.outline_newspaper_dark_24 else R.drawable.outline_newspaper_black_24) else R.drawable.google_news
             Image(painterResource(logo), null)
         }
     }

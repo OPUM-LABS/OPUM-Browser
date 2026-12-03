@@ -1,6 +1,5 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.quick.applyNewsChange
 import android.content.DialogInterface
 import android.content.Intent
 import android.view.KeyEvent
@@ -70,22 +69,17 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.QuickNews
 import ch.opumlabs.opumbrowser.quick.QuickNewsCustom
 import ch.opumlabs.opumbrowser.quick.QuickNewsGoogle
-import ch.opumlabs.opumbrowser.quick.QuickSchEdit
 import ch.opumlabs.opumbrowser.quick.QuickSearch.QuickSearchListener
-import ch.opumlabs.opumbrowser.quick.QuickSubView.QuickSubListener
-import ch.opumlabs.opumbrowser.quick.QuickView
-import ch.opumlabs.opumbrowser.quick.QuickView.QuickViewListener
+import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.view.MyPopupMenu
 import ch.opumlabs.opumbrowser.view.MyPopupMenu.MyPopupListener
 import ch.opumlabs.opumbrowser.view.MyWebBody
 import ch.opumlabs.opumbrowser.view.PopMenuItem
 import ch.opumlabs.opumbrowser.web.WebNestFrame
-import ch.opumlabs.opumbrowser.web.WebNestView.WebQuickListener
 import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
 import ch.opumlabs.opumbrowser.web.WebSearchAdapter.WebSearchListener
 import ch.opumlabs.opumbrowser.web.WebViewActivity
@@ -116,8 +110,7 @@ class NewsLocalePicked(val wa: WebViewActivity) : MainSelectListener {
             return
         }
         ZtwoSettings.edit(webViewActivity.appContext) { set(ZtwoSettings.newsLang, id) }
-        val quickView = webViewActivity.currentPage?.quickPanel
-        quickView?.applyNewsChange(true)
+        webViewActivity.currentPage?.startHost?.news?.sourceChanged()
     }
 }
 
@@ -171,17 +164,10 @@ class QuickSearchImeAnimation(val wa: WebViewActivity) : WindowInsetsAnimationCo
     }
 }
 
-class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
+/** What the start page asks of the browser (its menu, news, links); used by [BrowserStartActions]. */
+class BrowserStartCommands(val wa: WebViewActivity) {
 
-    override fun isBarUpdatePending(): Boolean {
-        return wa.pageBars.isBarUpdatePending()
-    }
-
-    override fun isLandscape(): Boolean {
-        return wa.isLandscapeScreen()
-    }
-
-    override fun showLinkDialog(quickItem: QuickItem?, isFolder: Boolean) {
+    fun showLinkDialog(quickItem: QuickItem?, isFolder: Boolean) {
         val webViewActivity = wa
         if (webViewActivity.isBusy()) {
             return
@@ -199,11 +185,11 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
         webViewActivity.dialogsState.quickItemIsLink = false
     }
 
-    override fun hasTransNews(): Boolean {
+    fun hasTransNews(): Boolean {
         return wa.newsState.transNews != null
     }
 
-    override fun openNewsItem(quickItem: QuickItem?) {
+    fun openNewsItem(quickItem: QuickItem?) {
         val webViewActivity = wa
         if (webViewActivity.isBusy()) {
             return
@@ -242,65 +228,11 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
         webViewActivity.onUrlLinkAction(linkAction, path, quickItem.label)
     }
 
-    override fun webBody(): MyWebBody? {
-        return wa.pageState.webBody
-    }
-
-    override fun newsListType(): Int {
+    fun newsListType(): Int {
         return wa.newsState.newsListType
     }
 
-    override fun setQuickMode(enabled: Boolean) {
-        val webViewActivity = wa
-        if (webViewActivity.webCoord != null) {
-            if (!enabled) {
-                webViewActivity.pageBars.setBarsDisabled(BarsLock.QUICK_EDIT, false)
-                webViewActivity.currentPage?.setQuickControl(null)
-                webViewActivity.quickState.quickControl?.let { quickControl ->
-                    quickControl.release()
-                    webViewActivity.floatingState.overlays?.removeView(webViewActivity.quickState.quickControl)
-                    webViewActivity.quickState.quickControl = null
-                }
-            } else if (webViewActivity.quickState.quickControl != null) {
-                webViewActivity.pageBars.setBarsDisabled(BarsLock.QUICK_EDIT, true)
-                webViewActivity.quickState.quickControl?.setQuickMode(webViewActivity.onStartPage)
-                webViewActivity.currentPage?.setQuickControl(webViewActivity.quickState.quickControl)
-            } else if (!webViewActivity.quickState.quickEnterEditBusy) {
-                webViewActivity.quickState.quickEnterEditJob = webViewActivity.startJob {
-                    webViewActivity.nextTurn()
-                    webViewActivity.pageQuick.enterQuickMode()
-                }
-            }
-        }
-        if (enabled) {
-            webViewActivity.pageButtons.updateRssButton(false)
-        }
-    }
-
-    override fun closeDeleteDialog() {
-        wa.closeQuickDeleteDialog()
-    }
-
-    override fun runQuickAction2() {
-        val webViewActivity = wa
-        if (webViewActivity.isBusy() || webViewActivity.quickState.quickActionBusy) {
-            return
-        }
-        webViewActivity.quickState.quickActionJob = webViewActivity.startJob {
-            webViewActivity.nextTurn()
-            webViewActivity.startActivity(Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.settings.NewsSettingsActivity::class.java))
-        }
-    }
-
-    override fun showEditDialog(quickItem: QuickItem?) {
-        val webViewActivity = wa
-        if (webViewActivity.isBusy()) {
-            return
-        }
-        webViewActivity.pageQuick.showQuickEditDialog(quickItem)
-    }
-
-    override fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?) {
+    fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickItem?>?) {
         val webViewActivity = wa
         if (webViewActivity.newsState.transNews != null) {
             return
@@ -314,37 +246,25 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
         )
     }
 
-    override fun showDeleteDialog(quickItem: QuickItem?, position: Int) {
+    /** Opens the news settings. */
+    fun openNewsSettings() {
         val webViewActivity = wa
-        if (webViewActivity.isBusy()) {
+        if (webViewActivity.isBusy() || webViewActivity.quickState.quickActionBusy) {
             return
         }
-        webViewActivity.pageQuick.showQuickDeleteDialog(quickItem, position)
-    }
-
-    override fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int) {
-        val webViewActivity = wa
-        if (webViewActivity.isBusy() || webViewActivity.currentPage == null) {
-            return
+        webViewActivity.quickState.quickActionJob = webViewActivity.startJob {
+            webViewActivity.nextTurn()
+            webViewActivity.startActivity(Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.settings.NewsSettingsActivity::class.java))
         }
-        webViewActivity.openQuickFolder(type, left, top, path, color)
     }
 
-    override fun isAddingTab(): Boolean {
-        val webViewActivity = wa
-        if (webViewActivity.tabsState.addTabImplBusy && AlbumSettings.tabAnim.value) {
-            return true
-        }
-        return webViewActivity.pageTabs.isFrameIdle()
-    }
-
-    override fun addRssButton() {
-        if (ZtwoSettings.newsUse.value && ZtriSettings.newsIcon.value && !QuickView.isCustomNewsUrl()) {
+    fun addRssButton() {
+        if (ZtwoSettings.newsUse.value && ZtriSettings.newsIcon.value && !NewsSource.isCustomNewsUrl()) {
             wa.pageButtons.addRssButton()
         }
     }
 
-    override fun showSettingsMenu(view: View?) {
+    fun showSettingsMenu(view: View?) {
         val webViewActivity = wa
         if (webViewActivity.isBusy() || webViewActivity.dialogsState.quickSettingsMenu != null) {
             return
@@ -378,7 +298,7 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
         }
     }
 
-    override fun openSearchSource(type: Int, url: String?) {
+    fun openSearchSource(type: Int, url: String?) {
         val webViewActivity = wa
         if (webViewActivity.isBusy() || webViewActivity.currentPage == null) {
             return
@@ -404,30 +324,7 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
         }
     }
 
-    override fun refreshUpButton() {
-        val webViewActivity = wa
-        if (webViewActivity.onStartPage) {
-            webViewActivity.pageButtons.updateUpButton(true)
-        }
-    }
-
-    override fun loadSearchItems() {
-        wa.quickState.quickSearch?.loadItems()
-    }
-
-    override fun scrollPage() {
-        val webViewActivity = wa
-        if (webViewActivity.isBusy()) {
-            return
-        }
-        webViewActivity.pageScroll(true, true)
-    }
-
-    override fun hasNews(): Boolean {
-        return wa.newsState.quickNews != null
-    }
-
-    override fun loadNews() {
+    fun loadNews() {
         val newsUrl: String?
         val quickNewsCustom: QuickNews?
         val webViewActivity = wa
@@ -443,7 +340,7 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
                 webViewActivity.newsState.transNews = null
             }
             webViewActivity.newsState.newsListType = 0
-            if (QuickView.isCustomNewsUrl()) {
+            if (NewsSource.isCustomNewsUrl()) {
                 newsUrl = ZtwoSettings.newsUrl.value
                 quickNewsCustom = QuickNewsCustom(true)
                 webViewActivity.newsState.quickNews = quickNewsCustom
@@ -455,7 +352,7 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
                         sb.append(ZtwoSettings.newsSearch.value)
                     } else {
                         sb.append("/headlines/section/topic/")
-                        sb.append(QuickView.topics[ZtwoSettings.newsTopic.value])
+                        sb.append(NewsSource.topics[ZtwoSettings.newsTopic.value])
                     }
                     if (ZtwoSettings.newsTopic.value == 9) {
                         sb.append("&hl=")
@@ -463,7 +360,7 @@ class BrowserWebQuickListener(val wa: WebViewActivity) : WebQuickListener {
                         sb.append("?hl=")
                     }
                     sb.append(
-                        QuickView.newsLocale(
+                        NewsSource.newsLocale(
                             context,
                             context.resources.getStringArray(AppR.array.news_code)
                         )
@@ -508,7 +405,7 @@ class BrowserQuickSearchListener(val wa: WebViewActivity) : WebSearchListener {
     }
 
     override fun showClip(): Boolean {
-        return "file:///android_asset/shortcut.html" != wa.pageState.pageUrl
+        return START_URL != wa.pageState.pageUrl
     }
 
     override fun setClipText(clipText: String?) {
@@ -556,38 +453,6 @@ class EditorAction(val wa: WebViewActivity) : OnEditorActionListener {
         val editAuto = wa.dialogsState.editAuto ?: return true
         editAuto.post { editorAction() }
         return true
-    }
-}
-
-fun WebViewActivity.showQuickSchEdit(engine: Int, openFlag: kotlin.Boolean) {
-    if (webCoord != null) {
-        lockBarScroll(openFlag)
-        val quickSchEdit = quickState.quickSchEdit
-        if ((openFlag == true)) {
-            if (quickSchEdit != null) {
-                return
-            }
-            val newQuickSchEdit = QuickSchEdit(this, appContext, engine, quickViewListener(this))
-            quickState.quickSchEdit = newQuickSchEdit
-            floatingState.overlays?.addCoordView(newQuickSchEdit, ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MATCH_PARENT))
-            return
-        }
-        if (quickSchEdit != null) {
-            clearHandler(quickSchEdit.mainHandler)
-            quickSchEdit.mainHandler = null
-            quickSchEdit.shownView?.let { quickView ->
-                quickView.releaseView()
-                quickSchEdit.shownView = null
-            }
-            quickSchEdit.shownControl?.let { quickControl ->
-                quickControl.release()
-                quickSchEdit.shownControl = null
-            }
-            quickSchEdit.hostActivity = null
-            quickSchEdit.appContext = null
-            floatingState.overlays?.removeView(quickState.quickSchEdit)
-            quickState.quickSchEdit = null
-        }
     }
 }
 
@@ -805,174 +670,26 @@ internal fun quickSearchEditListener(webViewActivity: WebViewActivity): QuickSea
             }
         }
 
-        override fun openEngine(engine: Int) {
+        override fun openEditor(path: String) {
             if (webViewActivity.currentPage == null) {
                 return
             }
-            webViewActivity.showQuickSchEdit(engine, true)
-            webViewActivity.pageState.addressEditStarted = false
-            webViewActivity.pageBars.setAddressEditing(false)
+            webViewActivity.openFavouritesEditor(path)
         }
 
-        override fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int) {
+        override fun openFolder(path: String, anchor: androidx.compose.ui.geometry.Rect) {
             if (webViewActivity.currentPage == null) {
                 return
             }
-            webViewActivity.openQuickFolder(type, left, top, path, color)
+            webViewActivity.openFavouritesFolder(path, anchor)
         }
     }
 }
 
 internal fun showQuickSearch(webViewActivity: WebViewActivity) {
     if (!webViewActivity.quickState.editingAddress) return
-    val page = webViewActivity.currentPage ?: return
-    page.setQuickSearch(true)
+    if (webViewActivity.currentPage == null) return
     webViewActivity.runInBackground(Runnable { webViewActivity.pageQuick.quickRecentRefresh() })
-}
-
-internal fun quickSubListener(webViewActivity: WebViewActivity): QuickSubListener {
-    return object : QuickSubListener {
-        override fun isLandscape(): Boolean {
-            return webViewActivity.isLandscapeScreen()
-        }
-
-        override fun setBarsDisabled(disabled: Boolean) {
-            webViewActivity.pageBars.setBarsDisabled(BarsLock.QUICK_FOLDER, disabled)
-            if (disabled) {
-                webViewActivity.pageButtons.updateRssButton(false)
-            }
-        }
-
-        override fun closeDeleteDialog() {
-            webViewActivity.closeQuickDeleteDialog()
-        }
-
-        override fun showEditDialog(quickItem: QuickItem?) {
-            webViewActivity.pageQuick.showQuickEditDialog(quickItem)
-        }
-
-        override fun showDeleteDialog(quickItem: QuickItem?, position: Int) {
-            webViewActivity.pageQuick.showQuickDeleteDialog(quickItem, position)
-        }
-
-        override fun openUrl(url: String?) {
-            webViewActivity.pageQuick.closeQuickSubView()
-            if (webViewActivity.currentPage != null) {
-                webViewActivity.pageState.addressEditStarted = false
-                webViewActivity.pageBars.setAddressEditing(false)
-                if (url.isNullOrEmpty()) {
-                    return
-                }
-                if (hasZtwoFlag(8)) {
-                    webViewActivity.addTabPlain(null, url, true, null)
-                } else {
-                    webViewActivity.openInCurrentPage(url, null)
-                }
-            }
-        }
-
-        override fun close() {
-            webViewActivity.pageQuick.closeQuickSubView()
-        }
-    }
-}
-
-internal fun quickViewListener(webViewActivity: WebViewActivity): QuickViewListener {
-    return object : QuickViewListener {
-        override fun isBarUpdatePending(): kotlin.Boolean {
-            return false
-        }
-
-        override fun isLandscape(): kotlin.Boolean {
-            return webViewActivity.isLandscapeScreen()
-        }
-
-        override fun showLinkDialog(quickItem: QuickAdapter.QuickItem?, isFolder: Boolean) {
-        }
-
-        override fun hasTransNews(): kotlin.Boolean {
-            return false
-        }
-
-        override fun openNewsItem(quickItem: QuickItem?) {
-        }
-
-        override fun webBody(): MyWebBody? {
-            return webViewActivity.pageState.webBody
-        }
-
-        override fun onPull(x: Float, y: Float, action: Int): kotlin.Boolean {
-            return false
-        }
-
-        override fun newsListType(): Int {
-            return 0
-        }
-
-        override fun setQuickMode(enabled: Boolean) {
-            webViewActivity.pageBars.setBarsDisabled(BarsLock.SEARCH_EDIT, enabled)
-            if (enabled) {
-                return
-            }
-            webViewActivity.showQuickSchEdit(-1, false)
-        }
-
-        override fun closeDeleteDialog() {
-            webViewActivity.closeQuickDeleteDialog()
-        }
-
-        override fun runQuickAction2() {
-        }
-
-        override fun showEditDialog(quickItem: QuickItem?) {
-            webViewActivity.pageQuick.showQuickEditDialog(quickItem)
-        }
-
-        override fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?) {
-        }
-
-        override fun showDeleteDialog(quickItem: QuickItem?, position: Int) {
-            webViewActivity.pageQuick.showQuickDeleteDialog(quickItem, position)
-        }
-
-        override fun isAddingTab(): kotlin.Boolean {
-            return false
-        }
-
-        override fun addRssButton() {
-        }
-
-        override fun showSettingsMenu(view: View?) {
-        }
-
-        override fun openSearchSource(type: Int, url: String?) {
-        }
-
-        override fun refreshUpButton() {
-        }
-
-        override fun loadSearchItems() {
-            val currentPage = webViewActivity.currentPage
-            val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-            if (currentPage != null && quickView != null) {
-                quickView.notifyShown(true)
-            }
-            webViewActivity.quickState.quickSearch?.loadItems()
-        }
-
-        override fun scrollPage() {
-        }
-
-        override fun hasNews(): kotlin.Boolean {
-            return false
-        }
-
-        override fun loadNews() {
-        }
-
-        override fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int) {
-        }
-    }
 }
 
 internal fun showNewsSearchDialog(wa: WebViewActivity): DownMenuListener {

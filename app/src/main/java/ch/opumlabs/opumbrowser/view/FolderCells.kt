@@ -5,7 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem
+import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import ch.opumlabs.opumbrowser.quick.QuickIcons
 
 /**

@@ -1,11 +1,5 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.quick.exitEditMode
-import ch.opumlabs.opumbrowser.quick.loadNews
-import ch.opumlabs.opumbrowser.quick.applyNewsList
-import ch.opumlabs.opumbrowser.quick.insertItem
-import ch.opumlabs.opumbrowser.quick.refreshNewsRange
-import ch.opumlabs.opumbrowser.quick.updateItem
 import android.content.DialogInterface
 import android.graphics.Bitmap
 import android.view.View
@@ -75,13 +69,9 @@ import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
-import ch.opumlabs.opumbrowser.quick.QuickControl
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.QuickNews.NewsListListener
 import ch.opumlabs.opumbrowser.quick.QuickSearch
-import ch.opumlabs.opumbrowser.quick.QuickSubView
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyEditAuto.KeyBackListener
 import ch.opumlabs.opumbrowser.view.MyRoundImage
@@ -92,30 +82,11 @@ import ch.opumlabs.opumbrowser.web.WebViewActivity
 import java.lang.StringBuilder
 import java.util.ArrayList
 
-/** The quick-access panel of the start page and the address bar: its search, edit / delete / add dialogs, sub-views and the news list. */
+/** The address bar's search panel, the favourites' edit / delete / add dialogs and the news loader's listener. */
 class PageQuick(val wa: WebViewActivity) {
-    fun showQuickDeleteDialog(quickItem: QuickItem?, position: Int) {
-        with(wa) {
-            if (isClosing) {
-                return
-            }
-            if (quickState.quickSubView == null && isAnyDialogOpen()) {
-                return
-            }
-            closeQuickDeleteDialog()
-            if (position == 0) {
-                return
-            }
-            val dialogDeleteItem = DialogDeleteItem(this, this.pageQuick.quickDeleteListener(showQuickDeleteDialogQuickItem = quickItem, position = position))
-            dialogsState.quickDeleteDialog = dialogDeleteItem
-            dialogDeleteItem.setOnDismissListener(this.pageQuick.quickDeleteDialogDismiss())
-
-        }
-    }
-
     fun showQuickEditDialog(quickItem: QuickItem?) {
         with(wa) {
-            var quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>? = null
+            var quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>? = null
             val isFolder: kotlin.Boolean
             val editable: kotlin.Boolean
             val path: String?
@@ -125,7 +96,7 @@ class PageQuick(val wa: WebViewActivity) {
             if (isClosing) {
                 return
             }
-            if (quickState.quickSubView == null && isAnyDialogOpen()) {
+            if (quickState.favourites == null && isAnyDialogOpen()) {
                 return
             }
             closeQuickEditDialog()
@@ -179,7 +150,6 @@ class PageQuick(val wa: WebViewActivity) {
             }
             val quickSearch = QuickSearch(this)
             quickSearch.dataActivity = this
-            quickSearch.recentAll = true
             this.quickState.quickSearch = quickSearch
             quickSearch.setVisibility(View.GONE)
             val quickSearchNow = quickSearch
@@ -246,58 +216,6 @@ class PageQuick(val wa: WebViewActivity) {
         }
     }
 
-    fun closeQuickSubView() {
-        with(wa) {
-            val quickSubView = quickState.quickSubView
-            quickState.quickSubView = null
-            if (quickSubView != null) {
-                if (tabsState.barsLock == BarsLock.QUICK_FOLDER) {
-                    pageBars.setBarsDisabled(BarsLock.QUICK_FOLDER, false)
-                }
-                if (quickSubView.closing) {
-                    val currentPage = this.currentPage
-                    val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                    if (currentPage != null && quickView != null) {
-                        quickView.notifyShown(true)
-                    }
-                    quickState.quickSearch?.loadItems()
-                }
-                quickSubView.ghostShown = false
-                quickSubView.endDrag()
-                quickSubView.checkAll = null
-                quickSubView.deleteButton = null
-                quickSubView.subGrid?.let { subGrid ->
-                    subGrid.release()
-                    quickSubView.subGrid = null
-                }
-                quickSubView.subAdapter?.let { quickAdapter ->
-                    quickAdapter.release()
-                    quickSubView.subAdapter = null
-                }
-                quickSubView.cover?.let { cover ->
-                    cover.release()
-                    quickSubView.cover = null
-                }
-                quickSubView.appContext = null
-                quickSubView.subListener = null
-                quickSubView.folderPath = null
-                quickSubView.headerBar = null
-                quickSubView.countText = null
-                quickSubView.edgeView = null
-                quickSubView.cornerTop1 = null
-                quickSubView.cornerTop2 = null
-                quickSubView.cornerBottomLeft = null
-                quickSubView.cornerBottomRight = null
-                quickSubView.actionBar = null
-                quickSubView.editButton = null
-                pageState.webBody?.let { webBody ->
-                    floatingState.overlays?.removeView(quickSubView)
-                }
-            }
-
-        }
-    }
-
     fun stopNews() {
         with(wa) {
             if (currentPage != null) {
@@ -306,8 +224,7 @@ class PageQuick(val wa: WebViewActivity) {
                     newsState.quickNews = null
                 }
                 newsState.newsListType = 0
-                val quickView = currentPage?.quickPanel
-                quickView?.loadNews(true)
+                currentPage?.startHost?.news?.stopped()
             }
 
         }
@@ -340,20 +257,15 @@ class PageQuick(val wa: WebViewActivity) {
         fun newsRefresh() {
             val page: WebNestView? = webViewActivity.currentPage
             if (!webViewActivity.isPaused && ZtwoSettings.newsUse.value) page?.startHost?.news?.resume()
-            val quickView: QuickView? = page?.quickPanel
-            if (webViewActivity.isPaused || page == null || quickView == null || !ZtwoSettings.newsUse.value || !quickView.onStartPage || quickView.newsTime == 0L || quickView.loading) return
-            val quickAdapter = quickView.itemAdapter ?: return
-            if (quickView.quickListener == null || quickAdapter.editMode || quickView.visibility != View.VISIBLE || System.currentTimeMillis() <= quickView.newsTime + 1800000) return
-            quickView.loadNews(true)
         }
         return object : NewsListListener {
-            override fun onTranslated(list: MutableList<QuickAdapter.QuickItem?>?) {
+            override fun onTranslated(list: MutableList<QuickItem?>?) {
                 if (webViewActivity.newsState.quickNews == null) return
                 val page = webViewActivity.currentPage ?: return
                 page.setNewsPrepared(list)
             }
 
-            override fun onList(list: MutableList<QuickAdapter.QuickItem?>?, isOk: Boolean) {
+            override fun onList(list: MutableList<QuickItem?>?, isOk: Boolean) {
                 val quickNews = webViewActivity.newsState.quickNews ?: return
                 quickNews.release()
                 webViewActivity.newsState.quickNews = null
@@ -361,20 +273,6 @@ class PageQuick(val wa: WebViewActivity) {
                 webViewActivity.pageButtons.setRssLoading(false)
                 val currentPage = webViewActivity.currentPage
                 currentPage?.startHost?.news?.onList(list, isOk)
-                val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                if (currentPage != null && quickView != null) {
-                    quickView.newsTime = DataNews.instance(quickView.ctx).loadedAt
-                    quickView.itemAdapter?.let { quickAdapter ->
-                        if (isOk) {
-                            quickAdapter.refreshNewsRange()
-                        } else {
-                            quickAdapter.applyNewsList(list, true)
-                        }
-                        quickAdapter.newsLoading = false
-                    }
-                    quickView.newsChanged = true
-                    quickView.scheduleScroll()
-                }
                 val webBody = webViewActivity.pageState.webBody ?: return
                 val runnable = webViewActivity.newsState.newsRefreshTask
                 if (runnable == null) {
@@ -447,68 +345,10 @@ class PageQuick(val wa: WebViewActivity) {
         }
     }
 
-    suspend fun enterQuickMode() {
-        val webViewActivity = wa
-        if (webViewActivity.currentPage == null) {
-            return
-        }
-        webViewActivity.pageBars.setBarsDisabled(BarsLock.QUICK_EDIT, true)
-        val quickControl = webViewActivity.quickState.quickControl
-        if (quickControl != null) {
-            quickControl.setQuickMode(webViewActivity.onStartPage)
-            webViewActivity.currentPage?.setQuickControl(webViewActivity.quickState.quickControl)
-            return
-        }
-        val newQuickControl = QuickControl(webViewActivity)
-        webViewActivity.quickState.quickControl = newQuickControl
-        newQuickControl.applyMode(webViewActivity.onStartPage)
-        webViewActivity.nextTurn()
-        webViewActivity.pageQuick.showQuickControl()
-    }
-
-    fun showQuickControl() {
-        val webViewActivity = wa
-        val webCoord = webViewActivity.webCoord
-        val quickControl: QuickControl? = if (webCoord != null) webViewActivity.quickState.quickControl else null
-        if (webCoord != null && quickControl != null && webViewActivity.currentPage != null) {
-            webViewActivity.floatingState.overlays?.addCoordView(quickControl, ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MATCH_PARENT))
-            webViewActivity.currentPage?.setQuickControl(webViewActivity.quickState.quickControl)
-        }
-    }
-
-    fun quickDeleteListener(showQuickDeleteDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem? = null, position: Int = 0): DelItemListener {
+    fun quickDeleteListener(showQuickDeleteDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickItem? = null, position: Int = 0): DelItemListener {
         return object : DelItemListener {
             override fun onDelete() {
-                val reloaded: Boolean
-                val webViewActivity = wa
-                if (webViewActivity.dialogsState.quickDeleteDialog != null) {
-                    val quickSubView = webViewActivity.quickState.quickSubView
-                    if (quickSubView != null) {
-                        reloaded = quickSubView.reloadItems()
-                    } else {
-                        val quickSchEdit = webViewActivity.quickState.quickSchEdit
-                        if (quickSchEdit != null) {
-                            val quickView = quickSchEdit.shownView
-                            if (quickView != null) {
-                                reloaded = quickView.loadItems()
-                            } else {
-                                reloaded = false
-                            }
-                        } else {
-                            val currentPage = webViewActivity.currentPage
-                            val quickView: QuickView? = currentPage?.quickPanel
-                            if (currentPage == null || quickView == null) {
-                                reloaded = false
-                            } else {
-                                reloaded = quickView.loadItems()
-                            }
-                        }
-                    }
-                    if (reloaded) {
-                        return
-                    }
-                    webViewActivity.closeQuickDeleteDialog()
-                }
+                wa.closeQuickDeleteDialog()
             }
 
             override fun bindHead(myRoundImage: MyRoundImage?, appCompatTextView: AppCompatTextView?) {
@@ -572,17 +412,7 @@ class PageQuick(val wa: WebViewActivity) {
             override fun onSaved(path: String?, color: Int, order: Int, title: String?) {
                 webViewActivity.closeQuickEditDialog()
                 showToast(webViewActivity, AppR.string.added)
-                if (webViewActivity.quickState.quickSubView == null) {
-                    val currentPage = webViewActivity.currentPage
-                    val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                    if (currentPage != null && quickView != null) {
-                        quickView.addItem(path, color, order, title)
-                    }
-                    val quickSearch = webViewActivity.quickState.quickSearch
-                    if (quickSearch == null) return
-                    val quickAdapter = quickSearch.gridAdapter ?: return
-                    quickAdapter.insertItem(path, color, order, title)
-                }
+                refreshFavourites()
             }
 
             override fun onSavedCustom(
@@ -590,80 +420,20 @@ class PageQuick(val wa: WebViewActivity) {
                 path: String?,
                 title: String?,
                 color: Int,
-                quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>?
+                quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>?
             ) {
-                var subItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickSubItem?>? = null
                 webViewActivity.closeQuickEditDialog()
                 showToast(webViewActivity, AppR.string.changed)
-                webViewActivity.quickState.quickSubView?.let { quickSubView ->
-                    val quickAdapter = quickSubView.subAdapter
-                    if (quickAdapter != null) {
-                        quickAdapter.updateItem(oldPath, path, title, color, null)
-                        quickSubView.closing = true
-                        quickSubView.leaveEditMode()
-                        return
-                    }
-                    return
-                }
-                val quickSchEdit = webViewActivity.quickState.quickSchEdit
-                val shownView: QuickView? = quickSchEdit?.shownView
-                val editAdapter: QuickAdapter? = shownView?.itemAdapter
-                if (quickSchEdit == null || shownView == null || editAdapter == null) {
-                    subItems = quickSubItems
-                } else {
-                    subItems = quickSubItems
-                    editAdapter.updateItem(oldPath, path, title, color, subItems)
-                    shownView.exitEditMode()
-                }
-                val currentPage = webViewActivity.currentPage
-                val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                val itemAdapter: QuickAdapter? = if (currentPage != null && quickView != null) quickView.itemAdapter else null
-                if (currentPage != null && quickView != null && itemAdapter != null) {
-                    itemAdapter.updateItem(oldPath, path, title, color, subItems)
-                    quickView.exitEditMode()
-                }
-                val quickSearch = webViewActivity.quickState.quickSearch
-                if (quickSearch == null) return
-                val quickAdapter = quickSearch.gridAdapter ?: return
-                quickAdapter.updateItem(oldPath, path, title, color, subItems)
+                refreshFavourites()
             }
         }
     }
 
-    fun createQuickSubView(folderPath: String? = null, originX: Int = 0, originY: Int = 0, cellSize: Int = 0, rowCount: Int = 0): Runnable {
-        return Runnable {
-            val webViewActivity = wa
-            if (webViewActivity.quickState.quickSubView == null) {
-                val quickSubView = QuickSubView(webViewActivity)
-                quickSubView.ghostShown = true
-                quickSubView.appContext = webViewActivity
-                webViewActivity.quickState.quickSubView = quickSubView
-                val onStartPage = webViewActivity.onStartPage
-                quickSubView.subListener = quickSubListener(webViewActivity)
-                quickSubView.originX = originX
-                quickSubView.originY = originY
-                quickSubView.cellSize = cellSize
-                quickSubView.rowCount = rowCount
-                quickSubView.folderPath = folderPath
-                quickSubView.darkPage = onStartPage
-                quickSubView.buildViews()
-                val handler = webViewActivity.mainHandler
-                if (handler == null) {
-                    return@Runnable
-                }
-                handler.post { webViewActivity.pageQuick.showQuickSubView() }
-            }
-        }
-    }
-
-    fun showQuickSubView() {
-        val webViewActivity = wa
-        val quickSubView = webViewActivity.quickState.quickSubView ?: return
-        if (webViewActivity.quickState.editingAddress) {
-            webViewActivity.quickState.quickSearch?.let { quickSearch -> quickSubView.setPadding(0, 0, 0, quickSearch.outPadBottom) }
-        }
-        webViewActivity.floatingState.overlays?.addView(webViewActivity.quickState.quickSubView, -1, -1)
-        webViewActivity.quickState.quickSubView?.postRefresh()
+    /** The favourites changed in a dialog: the start page, the overlay and the search panel read them again. */
+    fun refreshFavourites() {
+        wa.currentPage?.startHost?.refresh()
+        wa.quickState.favourites?.model?.reload()
+        wa.quickState.quickSearch?.loadItems()
     }
 
     fun quickBackListener(): KeyBackListener {
@@ -671,12 +441,8 @@ class PageQuick(val wa: WebViewActivity) {
         return object : KeyBackListener {
             override fun onBackKey(isShown: Boolean, isEditing: Boolean): Boolean {
                 if (!webViewActivity.dismissPopups()) {
-                    val quickSubView = webViewActivity.quickState.quickSubView
-                    if (quickSubView != null) {
-                        if ((isEditing || isShown) && !quickSubView.leaveEditMode()) {
-                            quickSubView.closeView()
-                            return true
-                        }
+                    if (webViewActivity.quickState.favourites != null) {
+                        if (isEditing || isShown) webViewActivity.favouritesBack()
                     } else {
                         if (!webViewActivity.quickState.editingAddress) {
                             if (!isEditing || !webViewActivity.barsState.keyboardOpen) {

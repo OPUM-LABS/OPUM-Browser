@@ -120,8 +120,7 @@ import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pull.MyPullView.OnRefreshListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.script.ScriptCache
 import ch.opumlabs.opumbrowser.view.MySnackbar
 import ch.opumlabs.opumbrowser.view.MySnackbar.SnackItem
@@ -293,7 +292,7 @@ class BackPageChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             }
         }
         if (BrowserSettings.historyTime.value != 0) {
-            if ((SyncSettings.secretMode.value && SecretSettings.secretHist.value == 0L) || "file:///android_asset/shortcut.html" == url) {
+            if ((SyncSettings.secretMode.value && SecretSettings.secretHist.value == 0L) || START_URL == url) {
                 return
             }
             webViewActivity.saveBookIcon(url, pageTitle, null, true, false)
@@ -355,7 +354,7 @@ internal fun fakeTsCheck(wa: WebViewActivity, url: String? = null, page: String?
     activity.pageVideo.findPageVideos("tsfake:" + url, page, null, null)
 }
 
-internal fun showViewReadDialog(wa: WebViewActivity, url: String? = null, title: String? = null, showQuickAddDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem? = null, fromHtml: Boolean = false, transOn: Boolean = false) {
+internal fun showViewReadDialog(wa: WebViewActivity, url: String? = null, title: String? = null, showQuickAddDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickItem? = null, fromHtml: Boolean = false, transOn: Boolean = false) {
     val webViewActivity = wa
     val quickItem = showQuickAddDialogQuickItem
     webViewActivity.quickState.quickAddDialogOpen = false
@@ -493,7 +492,6 @@ fun WebViewActivity.attachPageListeners(webNestFrame: WebNestFrame?, webNestView
     }
     webNestView.setDownloadListener(PageDownloadListener(this))
     webNestView.setListener(pageViewListener(this))
-    webNestView.setQuickListener(BrowserWebQuickListener(this))
     attachAnimListener(webNestView)
     webNestFrame?.setListener(pageFrameListener(this))
     registerForContextMenu(webNestView)
@@ -560,9 +558,9 @@ fun WebViewActivity.refreshPageState() {
 
 fun WebViewActivity.rssButtonAllowed(): kotlin.Boolean {
     val page = currentPage
-    return !SyncSettings.splash.value && page != null && onStartPage && !page.quickPanelOpen() && dialogsState.newsSearchDialog == null && dialogsState.downUrlDialog == null && !quickState.editingAddress && !barsState.keyboardOpen && quickState.quickSchEdit == null && quickState.quickSubView == null && videoFrame == null &&
+    return !SyncSettings.splash.value && page != null && onStartPage && !page.startEditing() && dialogsState.newsSearchDialog == null && dialogsState.downUrlDialog == null && !quickState.editingAddress && !barsState.keyboardOpen && quickState.favourites == null && videoFrame == null &&
         // news lives on its own page (2026-11-19): the button shows there only, not over the shortcuts
-        (page.quickPanel?.itemAdapter?.let { it.newsPage && !it.rssPage } == true || page.startHost?.news?.onTop == true)
+        page.startHost?.news?.onTop == true
 }
 
 fun WebViewActivity.playVideoUrl(source: String?, videoListListenerFlag: kotlin.Boolean, mode: Int) {

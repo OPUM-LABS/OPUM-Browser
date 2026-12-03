@@ -2,6 +2,9 @@ package ch.opumlabs.opumbrowser.quick
 
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.main.Background
+import ch.opumlabs.opumbrowser.main.MainUtil.showToast
+import ch.opumlabs.opumbrowser.main.FileNames.copyText
+import androidx.compose.ui.geometry.Rect
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.Gravity
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -33,10 +36,9 @@ import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage
 import ch.opumlabs.opumbrowser.main.UrlExtract.normalizeUrl
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkBars
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickHolder
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickListener
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickRcntListener
+import ch.opumlabs.opumbrowser.start.DbFavouriteStore
+import ch.opumlabs.opumbrowser.start.Favourite
+import ch.opumlabs.opumbrowser.start.SearchShortcuts
 import ch.opumlabs.opumbrowser.ui.browser.IconButton
 import ch.opumlabs.opumbrowser.ui.browser.ClipRow
 import ch.opumlabs.opumbrowser.ui.browser.ClipRow.MyClipListener
@@ -63,8 +65,6 @@ class QuickSearch(context: Context) : FrameLayout(context) {
     var padRight: Int = 0
     var padBottom: Int = 0
     var padTop: Int = 0
-    var outPadBottom: Int = 0
-    var recentAll: Boolean = false
     var loading: Boolean = false
     var recentLoaded: Boolean = false
     var busy: Boolean = false
@@ -76,7 +76,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
     var touchMoved: Boolean = false
     var touchX: Float = 0f
     var touchY: Float = 0f
-    var shortcutList: ArrayList<QuickAdapter.QuickItem?>? = null
+    var shortcutList: List<Favourite>? = null
     var ownerActivity: WebViewActivity? = null
     var recentList: MutableList<SearchItem?>? = null
     var dataActivity: WebViewActivity? = null
@@ -98,9 +98,8 @@ class QuickSearch(context: Context) : FrameLayout(context) {
     var editButton: IconButton? = null
     var clipHolder: LinearLayout? = null
     var clipView: ClipRow? = null
-    var shortcutGrid: QuickGridView? = null
-    var gridAdapter: QuickAdapter? = null
-    var recentGrid: QuickGridView? = null
+    /** The favourites or the recent searches (2026-12-03: replaces the old grid and its adapter). */
+    var shortcutGrid: SearchShortcuts? = null
     var scrollTop: Boolean = false
     var scrollBottom: Boolean = false
 
@@ -138,11 +137,10 @@ class QuickSearch(context: Context) : FrameLayout(context) {
                     fun paddingStep(): Runnable {
                         fun columnsStep(): Runnable {
                             fun plusItem() {
-                                gridAdapter?.let { quickAdapter ->
-                                    quickAdapter.darkState = darkState
-                                    quickAdapter.reversed = reversed
-                                    quickAdapter.updatePlusItem()
-                                    gridAdapter?.notifyDataSetChanged()
+                                shortcutGrid?.let { grid ->
+                                    grid.dark = ColorUtil.isDarkPage(darkState)
+                                    grid.reversed = reversed
+                                    grid.plus = ZtriSettings.quickPlus.value
                                 }
                                 val autoList = this.autoList
                                 val webSearchAdapter: WebSearchAdapter? = if (autoList != null && autoList.visibility == View.VISIBLE) autoAdapter else null
@@ -155,8 +153,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
                             return Runnable {
                                 val columns: Int = columnsFor(isLandscapeNow())
                                 this.columns = columns
-                                val grid: QuickGridView? = if (ZtriSettings.qckSchType.value == 1) recentGrid else null
-                                if (grid != null && grid.spanCount != columns) grid.spanCount = columns
+                                shortcutGrid?.columns = columns
                                 post { plusItem() }
                             }
                         }
@@ -213,7 +210,8 @@ class QuickSearch(context: Context) : FrameLayout(context) {
         }
         return Runnable {
             val reload: Boolean
-            if (gridAdapter != null) {
+            val grid = shortcutGrid
+            if (grid != null) {
                 if (ZtriSettings.qckSchType.value != 2) {
                     reload = false
                 } else {
@@ -221,7 +219,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
                 }
                 if (reload) {
                     DataBookRecent.instance(dataActivity).reloadNeeded = false
-                    if ((gridAdapter?.itemCount ?: 0) >= 2) {
+                    if (grid.recent.size >= 2) {
                         this.shortcutGrid?.setFocusable(false)
                         scrollView?.fullScroll(if (reversed) 130 else 33)
                     }
@@ -246,18 +244,16 @@ class QuickSearch(context: Context) : FrameLayout(context) {
             if (shortcutGrid == null) {
                 return@Runnable
             }
-            gridAdapter?.let { quickAdapter ->
-                quickAdapter.darkState = darkState
-                quickAdapter.reversed = reversed
+            shortcutGrid?.let { grid ->
+                grid.dark = ColorUtil.isDarkPage(darkState)
+                grid.reversed = reversed
+                grid.plus = ZtriSettings.quickPlus.value
                 if (ZtriSettings.qckSchType.value == 2) {
-                    quickAdapter.recentMode = true
-                    quickAdapter.listLoader?.clearQueue()
-                    quickAdapter.updateHeaderFooter()
-                    quickAdapter.recentItems = list
-                    quickAdapter.items = null
-                    quickAdapter.notifyDataSetChanged()
+                    grid.favourites = null
+                    grid.recent = list?.filterNotNull().orEmpty()
                 } else {
-                    quickAdapter.applyList(shortcutList, false)
+                    grid.recent = emptyList()
+                    grid.favourites = shortcutList.orEmpty()
                 }
             }
             post(updateBodyPaddingLaterTask())
@@ -312,13 +308,9 @@ class QuickSearch(context: Context) : FrameLayout(context) {
                 loadItems()
             }
             return Runnable {
-                gridAdapter?.let { quickAdapter ->
-                    quickAdapter.listLoader?.clearQueue()
-                    quickAdapter.items = null
-                    quickAdapter.newsItems = null
-                    quickAdapter.recentItems = null
-                    quickAdapter.notifyDataSetChanged()
-                    gridAdapter = null
+                shortcutGrid?.let { grid ->
+                    grid.favourites = null
+                    grid.recent = emptyList()
                 }
                 post { applyGridTypeNow() }
             }
@@ -360,8 +352,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
                 }
                 val columns: Int = columnsFor(isLandscapeNow())
                 this.columns = columns
-                val grid: QuickGridView? = if (ZtriSettings.qckSchType.value == 1) recentGrid else null
-                if (grid != null && grid.spanCount != columns) grid.spanCount = columns
+                shortcutGrid?.columns = columns
                 post { relayoutShortcuts() }
             }
         }
@@ -459,109 +450,61 @@ class QuickSearch(context: Context) : FrameLayout(context) {
         }
     }
 
-    private fun normalizeUrlStep(): QuickListener {
-        return object : QuickListener {
-            override fun isLandscape(): Boolean {
-                return isLandscapeNow()
+    /** Taps in the favourites and the recent searches. */
+    private fun shortcutsListener(): SearchShortcuts.Listener {
+        return object : SearchShortcuts.Listener {
+            override fun openSite(path: String) {
+                searchListener?.openUrl(0, UrlExtract.normalizeUrl(null, path))
             }
 
-            override fun showLinkDialog(quickItem: QuickItem?, isFolder: Boolean) {
+            override fun addFavourite() {
+                searchListener?.openUrl(1, null)
             }
 
-            override fun hasTransNews(): Boolean {
-                return false
+            override fun openFolder(path: String, anchor: Rect) {
+                searchListener?.openFolder(path, anchor)
             }
 
-            override fun openNewsItem(quickItem: QuickItem?) {
+            override fun edit(path: String) {
+                searchListener?.openEditor(path)
             }
 
-            override fun newsListType(): Int {
-                return 0
+            override fun openRecent(item: SearchItem) {
+                searchListener?.onItemClick(item)
             }
 
-            override fun openNewsSettings() {
-            }
-
-            override fun translateNews(list: MutableList<ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem?>?) {
-            }
-
-            override fun onItemClick(quickHolder: QuickHolder?, position: Int) {
-                var width: Int
-                val height: Int
-                val widthValue: Int
-                val heightValue: Int
-                val quickAdapter = gridAdapter
-                if (quickAdapter == null || searchListener == null) return
-                val quickItem = quickAdapter.itemAt(position) ?: return
-                if (!quickItem.isFolder) {
-                    val itemKind = quickItem.itemKind
-                    if (itemKind == 0) {
-                        searchListener?.openUrl(itemKind, UrlExtract.normalizeUrl(null, quickItem.path))
-                        return
-                    } else {
-                        if (itemKind == 1) {
-                            searchListener?.openUrl(itemKind, null)
-                            return
-                        }
-                        return
-                    }
+            override fun copyRecent(item: SearchItem) {
+                val title = item.title
+                if (title.isNullOrEmpty()) {
+                    showToast(dataActivity, AppR.string.empty)
+                    return
                 }
-                val webBody = searchListener?.webBody() ?: return
-                val location = IntArray(2)
-                webBody.getLocationOnScreen(location)
-                val paddingStart = webBody.paddingStart + location[0]
-                val paddingTop = webBody.paddingTop + location[1]
-                getLocationOnScreen(location)
-                val screenX = location[0]
-                val screenY = location[1]
-                val view: View? = quickHolder?.itemView
-                if (quickHolder == null || view == null) {
-                    val minSize = MainApp.dp16 * 5
-                    width = this@QuickSearch.width / 2
-                    height = this@QuickSearch.height / 2
-                    widthValue = minSize
-                    heightValue = widthValue
-                } else {
-                    val viewWidth = view.width
-                    val viewHeight = view.height
-                    view.getLocationOnScreen(location)
-                    width = (viewWidth / 2) + (location[0] - screenX)
-                    height = ((viewHeight / 2) + (location[1] - screenY)) - MainApp.dp8
-                    if (isRtl(dataActivity)) {
-                        width = this@QuickSearch.width - width
-                    }
-                    widthValue = viewWidth
-                    heightValue = viewHeight
+                copyText(dataActivity, AppR.string.copied_clipboard, "Copied text", title)
+                setLoadClip(title)
+            }
+
+            override fun deleteRecent(item: SearchItem) {
+                val grid = shortcutGrid ?: return
+                grid.recent = grid.recent - item
+                val app = dataActivity?.applicationContext
+                Background.run(app, Runnable {
+                    DataBookRecent.instance(app).items?.remove(item)
+                    DbBookRecent.deleteById(app, item.id)
+                    DataBookRecent.instance(app).changed = false
+                })
+            }
+
+            override fun fillRecent(item: SearchItem) {
+                val path = item.path
+                if (!path.isNullOrEmpty()) {
+                    searchListener?.setQuery(path.length, path)
+                    return
                 }
-                searchListener?.openFolder(
-                    (screenX - paddingStart) + width,
-                    (screenY - paddingTop) + height,
-                    widthValue,
-                    quickItem.path,
-                    heightValue
-                )
+                val title = item.title
+                if (title.isNullOrEmpty()) return
+                val text = "$title "
+                searchListener?.setQuery(text.length, text)
             }
-
-            override fun onEditMode(enabled: Boolean) {
-            }
-
-            override fun onItemLongClick(quickHolder: QuickHolder?, position: Int) {
-                val quickAdapter = gridAdapter
-                if (quickAdapter == null || searchListener == null) return
-                val quickItem = quickAdapter.itemAt(position) ?: return
-                if (quickItem.itemKind != 0) return
-                searchListener?.openEngine(position + 1)
-            }
-        }
-    }
-
-    internal inner class SetQueryStep : QuickRcntListener {
-        override fun owner(): QuickSearch {
-            return this@QuickSearch
-        }
-
-        override fun onRecentPick(cursor: Int, query: String?) {
-            searchListener?.setQuery(cursor, query)
         }
     }
 
@@ -619,9 +562,11 @@ class QuickSearch(context: Context) : FrameLayout(context) {
 
         fun openUrl(type: Int, url: String?)
 
-        fun openEngine(engine: Int)
+        /** The favourites editor with [path] selected. */
+        fun openEditor(path: String)
 
-        fun openFolder(type: Int, left: Int, top: Int, path: String?, color: Int)
+        /** The pop-up of the folder [path]; [anchor] is its tile in the window. */
+        fun openFolder(path: String, anchor: Rect)
     }
 
     private val bodyPadding: Int
@@ -664,9 +609,8 @@ class QuickSearch(context: Context) : FrameLayout(context) {
             val i = ZtriSettings.qckSchType.value
             if (i != 0) {
                 if (i == 1) {
-                    val shortcutList: ArrayList<QuickAdapter.QuickItem?>? =
-                        loadItems(this.dataActivity, false, false, this.recentAll)
-                    this.recentAll = false
+                    val context = this.dataActivity
+                    val shortcutList: List<Favourite>? = if (context == null) null else DbFavouriteStore(context).load()
                     if (!shortcutList.isNullOrEmpty()) {
                         shown = true
                     }
@@ -741,13 +685,10 @@ class QuickSearch(context: Context) : FrameLayout(context) {
         columns = gridColumns
         val grid = shortcutGrid ?: return
         // shortcuts as tiles in columns (type 1), or recent searches as full-width rows (type 2)
-        recentGrid = if (ZtriSettings.qckSchType.value == 1) grid else null
-        grid.spanCount = if (ZtriSettings.qckSchType.value == 1) gridColumns else 1
-        val quickAdapter = QuickAdapter(dataActivity, 2, darkState, normalizeUrlStep())
-        gridAdapter = quickAdapter
-        quickAdapter.recentListener = SetQueryStep()
-        quickAdapter.reversed = reversed
-        grid.setAdapter(gridAdapter)
+        grid.columns = gridColumns
+        grid.listener = shortcutsListener()
+        grid.reversed = reversed
+        grid.dark = ColorUtil.isDarkPage(darkState)
     }
 
     fun setupViews() {
@@ -764,9 +705,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
         clipHolder.orientation = LinearLayout.VERTICAL
         linearLayout.addView(clipHolder, -1, -2)
         // all rows at once: the list sits in the scroll view above
-        val recyclerView = QuickGridView(webViewActivity)
-        recyclerView.wrapContent = true
-        recyclerView.setRoundSize(MainApp.dp16)
+        val recyclerView = SearchShortcuts(webViewActivity)
         recyclerView.setVisibility(View.GONE)
         clipHolder.addView(recyclerView, -1, -2)
         // the copied text sits next to the address bar: below the list when the bar is at the bottom
@@ -806,7 +745,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
     }
 
     val outPadHeight: Int
-        get() = (getHeight() - this.padTop) - this.outPadBottom
+        get() = getHeight() - this.padTop
 
     fun updateBodyPadding() {
         var bodyPadding: Int = 0
@@ -832,7 +771,7 @@ class QuickSearch(context: Context) : FrameLayout(context) {
     }
 
     fun updateGridHeight() {
-        val recyclerView: QuickGridView? = shortcutGrid
+        val recyclerView: SearchShortcuts? = shortcutGrid
         if (!gridShown || recyclerView == null) return
         val layoutParams = (recyclerView.layoutParams as LinearLayout.LayoutParams?) ?: return
         // the gap between the favourites and the copied text, on the side the copied text is on
@@ -964,7 +903,8 @@ class QuickSearch(context: Context) : FrameLayout(context) {
             this.padLeft = padLeft
             padRight = padLeft
             this.padBottom = padBottom
-            setPadding(padLeft, padTop, padLeft, padBottom + outPadBottom)
+            // the keyboard's room stays (it was lost when the type changed with the keyboard up: the favourites hid behind it)
+            setPadding(padLeft, padTop, padLeft, padBottom + padKeyboard)
             updateBodyPadding()
         }
         if (clipShown || gridShown) {
@@ -1022,10 +962,10 @@ class QuickSearch(context: Context) : FrameLayout(context) {
         val landColumns = ZtriSettings.qckSchType.value
         val shortcutGrid = this.shortcutGrid
         if (landColumns == 1) {
-            shortcutGrid?.applyRound(true, true)
+            shortcutGrid?.applyRound(true)
             this.shortcutGrid?.setBackgroundColor(if (darkPage) 0xFF212121.toInt() else -1)
         } else {
-            shortcutGrid?.applyRound(false, false)
+            shortcutGrid?.applyRound(false)
             this.shortcutGrid?.setBackground(null)
         }
         this.shortcutGrid?.setVisibility(View.VISIBLE)

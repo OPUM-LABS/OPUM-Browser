@@ -11,7 +11,7 @@ import ch.opumlabs.opumbrowser.data.DataNews.Companion.instance
 import ch.opumlabs.opumbrowser.data.book.DataBookRecent.Companion.instance
 import ch.opumlabs.opumbrowser.main.TextFormat.datePattern
 import ch.opumlabs.opumbrowser.main.TextFormat.formatDate
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -27,7 +27,7 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
 
 class QuickNewsCustom(rfcDates: Boolean) : QuickNews(rfcDates) {
-    var feedItems: MutableList<QuickAdapter.QuickItem?>? = null
+    var feedItems: MutableList<QuickItem?>? = null
 
     private fun loadFeedTask(): Runnable {
         fun deliverFeed() {
@@ -38,7 +38,7 @@ class QuickNewsCustom(rfcDates: Boolean) : QuickNews(rfcDates) {
             newsListener = null
         }
         return Runnable {
-            var items: ArrayList<QuickAdapter.QuickItem?>? = null
+            var items: ArrayList<QuickItem?>? = null
             var feed: Document?
             try {
                 feed = feedUrl?.let { Jsoup.connect(it).parser(Parser.xmlParser()).get() }
@@ -76,7 +76,7 @@ class QuickNewsCustom(rfcDates: Boolean) : QuickNews(rfcDates) {
                     AppLog.skipped("QuickNewsCustom.deliverFeed", e)
                 }
             }
-            val list: MutableList<QuickAdapter.QuickItem?> = QuickNews.withHeader(items)
+            val list: MutableList<QuickItem?> = QuickNews.withHeader(items)
             ch.opumlabs.opumbrowser.glide.ThumbLoader.stopAll()
             DataNews.instance(appContext).setItems(list)
             feedItems = list
@@ -96,7 +96,7 @@ class QuickNewsCustom(rfcDates: Boolean) : QuickNews(rfcDates) {
         runInBackground(loadFeedTask())
     }
 
-    fun parseEntry(element: Element?, list: MutableList<QuickAdapter.QuickItem?>?): QuickItem? {
+    fun parseEntry(element: Element?, list: MutableList<QuickItem?>?): QuickItem? {
         var epochMilli: Long
         val dateText: String?
         var dashIndex: Int = 0

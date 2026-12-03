@@ -1,6 +1,5 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.quick.closeNewsPage
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.main.RequestCode
@@ -60,7 +59,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookRecent.Companion.deleteById
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import android.content.Intent
-import ch.opumlabs.opumbrowser.quick.QuickView
 import android.app.Activity
 import ch.opumlabs.opumbrowser.dialog.DialogConfirm
 import android.content.DialogInterface
@@ -256,12 +254,6 @@ internal fun quickMenuListener(wa: WebViewActivity): MyPopupListener {
                     if (id == 4) {
                         val quickDown = !ZtwoSettings.quickDown.value
                         ZtwoSettings.edit(webViewActivity.appContext) { set(ZtwoSettings.quickDown, quickDown) }
-                        val currentPage = webViewActivity.currentPage
-                        val quickView: QuickView? = if (currentPage != null) currentPage.quickPanel else null
-                        if (currentPage != null && quickView != null) {
-                            quickView.applyLayout()
-                            return true
-                        }
                     }
                 } else if (webViewActivity.currentPage != null) {
                     webViewActivity.pageState.addressEditStarted = false
@@ -607,7 +599,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                 7 -> {
                     webViewActivity.currentPage?.let { currentPage ->
                         val url = currentPage.url
-                        if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+                        if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
                             showToast(webViewActivity, AppR.string.not_supported_page)
                         } else {
                             webViewActivity.closeMenuDialogs()
@@ -621,7 +613,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                 8 -> {
                     webViewActivity.currentPage?.let { currentPage ->
                         val url = currentPage.url
-                        if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+                        if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
                             showToast(webViewActivity, AppR.string.not_supported_page)
                         } else {
                             webViewActivity.closeMenuDialogs()
@@ -671,7 +663,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 14 -> {
                     webViewActivity.currentPage?.let { currentPage ->
-                        if ("file:///android_asset/shortcut.html" != currentPage.url) {
+                        if (START_URL != currentPage.url) {
                             webViewActivity.closeMenuDialogs()
                             webViewActivity.pageFind.open(null)
                         } else {
@@ -682,7 +674,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 15 -> {
                     val currentUrl = webViewActivity.currentPageUrl(false)
-                    if (currentUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == currentUrl) {
+                    if (currentUrl.isNullOrEmpty() || START_URL == currentUrl) {
                         showToast(webViewActivity, AppR.string.not_supported_page)
                         return
                     } else {
@@ -708,7 +700,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 16 -> {
                     webViewActivity.currentPage?.let { currentPage ->
-                        if ("file:///android_asset/shortcut.html" == currentPage.url) {
+                        if (START_URL == currentPage.url) {
                             showToast(webViewActivity, AppR.string.not_supported_page)
                             return
                         } else {
@@ -891,9 +883,9 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                 28 -> {
                     webViewActivity.closeMenuDialogs()
                     // on the news page, Home goes back to the start page's shortcuts
-                    val newsPanel = if (webViewActivity.onStartPage) webViewActivity.currentPage?.quickPanel else null
-                    if (newsPanel != null && newsPanel.newsPageOpen) {
-                        newsPanel.closeNewsPage()
+                    val start = if (webViewActivity.onStartPage) webViewActivity.currentPage?.startHost?.model else null
+                    if (start != null && start.newsOpen) {
+                        start.closeNews()
                     } else if (!ZoneSettings.homeClose.value) {
                         webViewActivity.openInCurrentPage(WebViewActivity.homePageUrl(), null)
                     } else {
@@ -940,7 +932,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                         webViewActivity.closeMenuDialogs()
                         return
                     }
-                    if (!currentUrl.isNullOrEmpty() && "file:///android_asset/shortcut.html" != currentUrl) {
+                    if (!currentUrl.isNullOrEmpty() && START_URL != currentUrl) {
                         webViewActivity.closeMenuDialogs()
                         webViewActivity.pageQuick.showQuickAddDialog(currentUrl, null, false)
                         return
@@ -952,7 +944,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 32 -> {
                     val currentUrl = webViewActivity.currentPageUrl(false)
-                    if (currentUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == currentUrl) {
+                    if (currentUrl.isNullOrEmpty() || START_URL == currentUrl) {
                         showToast(webViewActivity, AppR.string.not_supported_page)
                         return
                     } else {
@@ -1096,7 +1088,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 47 -> {
                     val currentUrl = webViewActivity.currentPageUrl(false)
-                    if (currentUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == currentUrl) {
+                    if (currentUrl.isNullOrEmpty() || START_URL == currentUrl) {
                         showToast(webViewActivity, AppR.string.not_supported_page)
                     } else {
                         webViewActivity.closeMenuDialogs()
@@ -1168,7 +1160,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                             items.add(icon(PopMenuItem(5, AppR.string.open_with), AppR.drawable.outline_apps_black_24, AppR.drawable.outline_apps_dark_24))
                             webViewActivity.currentPage?.let { currentPage ->
                                 val url = currentPage.url
-                                if (!url.isNullOrEmpty() && ("file:///android_asset/shortcut.html" != url) && ("about:blank" != url)) {
+                                if (!url.isNullOrEmpty() && (START_URL != url) && ("about:blank" != url)) {
                                     items.add(
                                         icon(PopMenuItem(
                                             6,
@@ -1335,7 +1327,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 69 -> {
                     val currentUrl = webViewActivity.currentPageUrl(false)
-                    if (currentUrl.isNullOrEmpty() || "file:///android_asset/shortcut.html" == currentUrl) {
+                    if (currentUrl.isNullOrEmpty() || START_URL == currentUrl) {
                         showToast(webViewActivity, AppR.string.not_supported_page)
                     } else {
                         webViewActivity.closeMenuDialogs()
@@ -1398,7 +1390,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                 73 -> {
                     webViewActivity.currentPage?.let { currentPage ->
                         val url = currentPage.url
-                        if (url.isNullOrEmpty() || "file:///android_asset/shortcut.html" == url || "about:blank" == url) {
+                        if (url.isNullOrEmpty() || START_URL == url || "about:blank" == url) {
                             showToast(webViewActivity, AppR.string.not_supported_page)
                         } else {
                             webViewActivity.closeMenuDialogs()

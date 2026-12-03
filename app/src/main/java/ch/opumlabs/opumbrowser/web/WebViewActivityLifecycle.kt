@@ -135,7 +135,6 @@ import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
-import ch.opumlabs.opumbrowser.quick.QuickView
 import ch.opumlabs.opumbrowser.ui.browser.BarScroll
 import ch.opumlabs.opumbrowser.ui.browser.ClipRow
 import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
@@ -197,7 +196,6 @@ fun WebViewActivity.lifecycleOnActionModeStarted(actionMode: ActionMode?, superO
 }
 
 fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration, superOnConfigurationChanged: (Configuration) -> Unit) {
-    var quickView: QuickView? = null
     superOnConfigurationChanged(configuration)
     closeVideoMenuDialog()
     closeTabMenuDialog()
@@ -247,10 +245,10 @@ fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration
     val dialogViewSrc = dialogsState.viewSrcDialog
     val dialogSeekWebText = dialogsState.seekWebTextDialog
     when {
-        quickState.quickSubView != null -> {
+        quickState.favourites?.isFolder == true -> {
             closeQuickDeleteDialog()
             closeQuickEditDialog()
-            pageQuick.closeQuickSubView()
+            closeFavourites()
         }
         dialogsState.captureDialog != null -> dialogsState.captureDialog?.applyEditSize(isLandscape)
         dialogsState.setTransDialog != null -> {}
@@ -310,13 +308,6 @@ fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration
         dialogPreview.updateLayout(isLandscape)
     } else {
         dialogsState.preImageDialog?.applyLandscape(isLandscape)
-    }
-    val quickSchEdit = quickState.quickSchEdit
-    quickSchEdit?.shownView?.applyColumns(isLandscape)
-    val currentPage = this.currentPage
-    quickView = if (currentPage != null) currentPage.quickPanel else null
-    if (currentPage != null && quickView != null) {
-        quickView.applyColumns(isLandscape)
     }
     quickState.searchAdapter?.let { webSearchAdapter ->
         webSearchAdapter.query = null
@@ -617,7 +608,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
             activity.launchedExternally =
                 activity.intent.getBooleanExtra("EXTRA_LAUNCH_LOCK", useAppKeypad)
         }
-        activity.onStartPage = "file:///android_asset/shortcut.html" == activity.pageState.pageUrl
+        activity.onStartPage = START_URL == activity.pageState.pageUrl
         if (TtsSettings.skipKeypad.value) {
             TtsSettings.edit(activity.appContext) { set(TtsSettings.skipKeypad, useAppKeypad) }
             activity.pageState.useAppKeypad = useAppKeypad
@@ -758,7 +749,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     activity.dialogsState.useCurrentTab = createFlag
     activity.pageState.pageUrl = pageUrl
     useAppKeypad = false
-    activity.onStartPage = "file:///android_asset/shortcut.html" == activity.pageState.pageUrl
+    activity.onStartPage = START_URL == activity.pageState.pageUrl
     if (TtsSettings.skipKeypad.value) {
         TtsSettings.edit(activity.appContext) { set(TtsSettings.skipKeypad, useAppKeypad) }
         activity.pageState.useAppKeypad = useAppKeypad

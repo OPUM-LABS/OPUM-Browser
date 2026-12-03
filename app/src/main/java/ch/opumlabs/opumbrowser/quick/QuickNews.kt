@@ -5,7 +5,7 @@ import java.util.ArrayList
 import java.util.Comparator
 import android.content.Context
 import android.os.Handler
-import ch.opumlabs.opumbrowser.quick.QuickAdapter.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickItem
 import java.text.SimpleDateFormat
 import java.time.format.DateTimeFormatter
 
@@ -20,9 +20,9 @@ open class QuickNews(rfcDates: Boolean) {
     var prevDate: String? = null
 
     interface NewsListListener {
-        fun onTranslated(list: MutableList<QuickAdapter.QuickItem?>?)
+        fun onTranslated(list: MutableList<QuickItem?>?)
 
-        fun onList(list: MutableList<QuickAdapter.QuickItem?>?, isOk: Boolean)
+        fun onList(list: MutableList<QuickItem?>?, isOk: Boolean)
 
         fun onProgress(progress: Int)
     }
@@ -99,10 +99,10 @@ open class QuickNews(rfcDates: Boolean) {
 
     companion object {
         @JvmStatic
-        fun withHeader(quickItems: ArrayList<QuickItem?>?): MutableList<QuickAdapter.QuickItem?> {
+        fun withHeader(quickItems: ArrayList<QuickItem?>?): MutableList<QuickItem?> {
             var newsIndex = 0
             if (quickItems.isNullOrEmpty()) {
-                val items: ArrayList<QuickAdapter.QuickItem?> = ArrayList()
+                val items: ArrayList<QuickItem?> = ArrayList()
                 val quickItem = QuickItem()
                 quickItem.itemKind = 5
                 quickItem.newsIndex = 0

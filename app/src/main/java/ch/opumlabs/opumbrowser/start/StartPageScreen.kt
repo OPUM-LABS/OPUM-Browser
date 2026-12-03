@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.start
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,8 +95,8 @@ private const val KEY_TILES = "\u0000tiles"
  * the news page; everything it shows comes from [model].
  */
 @Composable
-fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartActions, modifier: Modifier = Modifier) {
-    val style = StartStyle.now()
+fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartActions, modifier: Modifier = Modifier, plain: Boolean = false) {
+    val style = if (plain) StartStyle.plain() else StartStyle.now()
     // the tiles changed (added, removed, resized, moved)
     var tilesVersion by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) {
@@ -103,18 +104,18 @@ fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartAction
         HomeTiles.listeners.add(listener)
         onDispose { HomeTiles.listeners.remove(listener) }
     }
-    LaunchedEffect(model.newsOpen) { if (model.newsOpen) news.open() else news.close() }
+    LaunchedEffect(model.newsOpen) { if (model.newsOpen && !plain) news.open() else news.close() }
     LaunchedEffect(model.editing || model.folderEditing) { actions.editing(model.editing || model.folderEditing) }
     // where each favourite sits on the page (a folder's pop-up opens next to it)
     val bounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
     val barsConnection = remember(actions) { BarsConnection(actions) }
     Box(modifier.fillMaxSize().background(Color(style.background)).nestedScroll(barsConnection)) {
-        if (model.newsOpen) {
+        if (model.newsOpen && !plain) {
             NewsPage(model, news, actions, style)
         } else {
-            Home(model, actions, style, tilesVersion, bounds)
+            Home(model, actions, style, tilesVersion, bounds, plain)
         }
-        if (!model.editing) MenuButton(style, actions, Modifier.align(Alignment.TopEnd))
+        if (!model.editing && !plain) MenuButton(style, actions, Modifier.align(Alignment.TopEnd))
         if (model.editing) EditBars(model, actions)
         val folder = model.openFolder
         if (folder != null) FolderPopup(model, actions, style, bounds[folder], PdfSettings.quickSmall.value)
@@ -169,7 +170,7 @@ private fun MenuButton(style: StartStyle, actions: StartActions, modifier: Modif
     }
 }
 
-/** The favourites, the home strip and the tiles. */
+/** The favourites, the home strip and the tiles; [plain]: the favourites alone (the editor over the search panel). */
 @Composable
 private fun Home(
     model: StartPageModel,
@@ -177,19 +178,20 @@ private fun Home(
     style: StartStyle,
     tilesVersion: Int,
     bounds: MutableMap<String, androidx.compose.ui.geometry.Rect>,
+    plain: Boolean,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val landscape = ScreenUtil.isLandscape(context)
     val columns = (if (landscape) ZtriSettings.quickLand.value else ZtriSettings.quickPort.value).takeIf { it > 0 } ?: 5
-    val atBottom = ZtwoSettings.quickDown.value
-    val showFavourites = ZtriSettings.quickUse.value
+    val atBottom = !plain && ZtwoSettings.quickDown.value
+    val showFavourites = plain || ZtriSettings.quickUse.value
     val compact = PdfSettings.quickSmall.value
     val plus = ZtriSettings.quickPlus.value
     val favourites = if (showFavourites) model.favourites else emptyList()
     @Suppress("UNUSED_VARIABLE") val tilesNow = tilesVersion
     HomeTiles.sync()
-    val tiles = HomeTiles.visible()
+    val tiles = if (plain) emptyList() else HomeTiles.visible()
     var adding by remember { mutableStateOf(false) }
     // the most recent bookmarks for the strip, read again each time the start page is shown
     var books by remember { mutableStateOf<List<HomeBook>>(emptyList()) }
@@ -197,7 +199,7 @@ private fun Home(
         books = withContext(Dispatchers.IO) { readHomeBooks(context.applicationContext) }
     }
     val showNews = ZtwoSettings.newsButton.value
-    val stripShown = showNews || books.isNotEmpty() || HomeTiles.enabled()
+    val stripShown = !plain && (showNews || books.isNotEmpty() || HomeTiles.enabled())
     val tileHost = remember(model) { TileHost(open = { if (!model.editing) actions.openUrl(it) }, inert = { model.editing }) }
     val strip: @Composable (Modifier) -> Unit = { mod ->
         HomeStrip(
@@ -215,6 +217,22 @@ private fun Home(
     }
     val state = rememberLazyGridState()
     LaunchedEffect(state) { snapshotFlow { state.canScrollBackward }.collect { model.atTop = !it } }
+    LaunchedEffect(state) {
+        model.pageScrolls.collect { up ->
+            if (up) {
+                state.animateScrollToItem(0)
+            } else {
+                state.animateScrollBy(state.layoutInfo.viewportSize.height * 0.9f)
+            }
+        }
+    }
+    // the browser's up button shows once the page is well down
+    LaunchedEffect(state) {
+        snapshotFlow { state.firstVisibleItemIndex >= 3 * columns }.collect { far ->
+            model.farDown = far
+            actions.scrolled()
+        }
+    }
     val drag = remember(model) {
         GridDrag(
             state = state,

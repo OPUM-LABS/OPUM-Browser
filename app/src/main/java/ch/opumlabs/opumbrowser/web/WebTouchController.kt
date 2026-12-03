@@ -87,7 +87,7 @@ class WebTouchController(val wa: WebViewActivity) {
         }
         fun routeToOverlays(): Boolean {
             // a full-screen video, an open panel or sub-view, or dismissed hints: the touch goes to it as usual
-            if (wa.videoFrame != null || wa.dialogsState.menuListDialog != null || wa.quickState.quickSubView != null ||
+            if (wa.videoFrame != null || wa.dialogsState.menuListDialog != null || wa.quickState.favourites != null ||
                 wa.tabsState.tabBarSubView != null || wa.translateBar.isOpen || wa.miscState.hintsDismissed
             ) {
                 return superDispatch(ev)
@@ -217,8 +217,8 @@ class WebTouchController(val wa: WebViewActivity) {
         if (wa.gestureState.gestureDirection != 0) return handled
         if (wa.quickState.editingAddress) return handled
         val page: WebNestView = wa.currentPage ?: return handled
-        if (page.quickPanelOpen()) return handled
-        if (wa.quickState.quickSchEdit != null) return handled
+        if (page.startEditing()) return handled
+        if (wa.quickState.favourites != null) return handled
         val tabs: ArrayList<WebTabItem?> = wa.tabsState.tabItems ?: return handled
         if (tabs.isEmpty()) return handled
         val event: MotionEvent = ev
@@ -801,7 +801,7 @@ class WebTouchController(val wa: WebViewActivity) {
         if (wa.webCoord == null) { return handled }
         val page: WebNestView? = wa.currentPage
         if (page == null) { return handled }
-        if (page.quickPanelOpen() == false) { startPageZoneSwipe()?.let { return it }; return applyPageZoneSwipe() }
+        if (page.startEditing() == false) { startPageZoneSwipe()?.let { return it }; return applyPageZoneSwipe() }
         wa.gestureState.gestureMode = 2
         wa.gestureState.gestureZone = 0
         return handled

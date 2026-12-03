@@ -1,18 +1,19 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.quick.QuickItem
+import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import android.view.View
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogDeleteItem
 import ch.opumlabs.opumbrowser.dialog.DialogQuickEdit
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
-import ch.opumlabs.opumbrowser.quick.QuickAdapter
 import ch.opumlabs.opumbrowser.start.Favourite
 import ch.opumlabs.opumbrowser.start.StartActions
 import ch.opumlabs.opumbrowser.view.MyRoundImage
 
 /** What the native start page asks of the browser (2026-12-03, start page rewrite). */
 class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
-    private val quick get() = BrowserWebQuickListener(wa)
+    private val quick get() = BrowserStartCommands(wa)
 
     override fun openUrl(url: String) = quick.openSearchSource(0, url)
 
@@ -24,7 +25,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
         if (!wa.isBusy()) wa.runMenuItem(null, 29)
     }
 
-    override fun openNewsSettings() = quick.runQuickAction2()
+    override fun openNewsSettings() = quick.openNewsSettings()
 
     override fun pull(x: Float, y: Float, action: Int): Boolean {
         val listener = wa.currentPage?.viewListener ?: return false
@@ -37,7 +38,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
 
     override fun translating(): Boolean = quick.hasTransNews()
 
-    override fun translateNews(list: MutableList<QuickAdapter.QuickItem?>) = quick.translateNews(list)
+    override fun translateNews(list: MutableList<QuickItem?>) = quick.translateNews(list)
 
     override fun rssButton(on: Boolean) {
         if (wa.webCoord == null) return
@@ -45,11 +46,15 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
         wa.pageButtons.updateRssButton(on)
     }
 
-    override fun openArticle(item: QuickAdapter.QuickItem) = quick.openNewsItem(item)
+    override fun openArticle(item: QuickItem) = quick.openNewsItem(item)
 
-    override fun articleMenu(item: QuickAdapter.QuickItem, longPress: Boolean) = quick.showLinkDialog(item, longPress)
+    override fun articleMenu(item: QuickItem, longPress: Boolean) = quick.showLinkDialog(item, longPress)
 
     override fun barScroll() = wa.barsState.barScroll
+
+    override fun scrolled() {
+        if (wa.onStartPage) wa.pageButtons.updateUpButton(true)
+    }
 
     override fun editing(on: Boolean) {
         if (wa.webCoord == null) return
@@ -58,7 +63,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
     }
 
     override fun confirmDelete(count: Int, single: Favourite?, yes: () -> Unit) {
-        if (wa.isClosing || wa.isBusy() || wa.isAnyDialogOpen()) return
+        if (wa.isClosing || wa.isBusy() || wa.isAnyDialogOpen(overFavourites = true)) return
         wa.closeQuickDeleteDialog()
         // the header (icon and name, or "n items") as the old editor showed it
         val head = wa.pageQuick.quickDeleteListener(single?.let { quickItemOf(it) }, count)
@@ -76,7 +81,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
     }
 
     override fun editFavourite(favourite: Favourite, saved: () -> Unit) {
-        if (wa.isClosing || wa.isBusy() || wa.isAnyDialogOpen()) return
+        if (wa.isClosing || wa.isBusy() || wa.isAnyDialogOpen(overFavourites = true)) return
         wa.closeQuickEditDialog()
         val item = quickItemOf(favourite)
         val dialog = DialogQuickEdit(
@@ -89,7 +94,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
                     saved()
                 }
 
-                override fun onSavedCustom(oldPath: String?, path: String?, title: String?, color: Int, quickSubItems: ArrayList<QuickAdapter.QuickSubItem?>?) {
+                override fun onSavedCustom(oldPath: String?, path: String?, title: String?, color: Int, quickSubItems: ArrayList<QuickSubItem?>?) {
                     wa.closeQuickEditDialog()
                     showToast(wa, R.string.changed)
                     saved()
@@ -102,7 +107,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
     }
 
     /** The old row type the dialogs take. */
-    private fun quickItemOf(favourite: Favourite) = QuickAdapter.QuickItem().also {
+    private fun quickItemOf(favourite: Favourite) = QuickItem().also {
         it.path = favourite.path
         it.label = favourite.label
         it.title = favourite.letter
@@ -110,7 +115,7 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
         it.isFolder = favourite.folder
         it.letterOnly = favourite.letterOnly
         it.subItems = ArrayList(favourite.folderIcons.map { icon ->
-            QuickAdapter.QuickSubItem().also { sub ->
+            QuickSubItem().also { sub ->
                 sub.iconUrl = icon.path
                 sub.letterText = icon.letter
                 sub.color = icon.color

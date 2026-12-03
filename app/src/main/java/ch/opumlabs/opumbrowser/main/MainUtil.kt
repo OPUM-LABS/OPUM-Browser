@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.main
 
+import ch.opumlabs.opumbrowser.web.START_URL
 import ch.opumlabs.opumbrowser.list.ListKind
 import ch.opumlabs.opumbrowser.list.FileType
 
@@ -685,7 +686,7 @@ object MainUtil {
         if (!ZtwoSettings.addPage.value || sameObject(pageUrl, linkUrl)) {
             return false
         }
-        if ("file:///android_asset/shortcut.html" == pageUrl) {
+        if (START_URL == pageUrl) {
             return true
         }
         if (strict && webNestView != null && webNestView.pageState != 4) {

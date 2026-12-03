@@ -725,11 +725,7 @@ fun WebViewActivity.startEdgeGesture() {
         pageQuick.closeNewsMenuDialog()
         return
     }
-    quickState.quickSubView?.let { quickSubView ->
-        if (quickSubView.leaveEditMode()) {
-            return
-        }
-        quickSubView.closeView()
+    if (favouritesBack()) {
         return
     }
     if (tabsState.tabBarSubView != null) {
@@ -764,20 +760,6 @@ fun WebViewActivity.startEdgeGesture() {
     }
     if (this.currentPage?.startHost?.handleBack() == true) {
         return
-    }
-    val quickView = this.currentPage?.quickPanel
-    if (quickView != null && quickView.handleBack()) {
-        return
-    }
-    quickState.quickSchEdit?.let { quickSchEdit ->
-        if (quickSchEdit.opening || quickSchEdit.edgeStarted) {
-            return
-        }
-        val shownView = quickSchEdit.shownView
-        if (shownView != null && shownView.handleBack()) {
-            quickSchEdit.edgeStarted = true
-            return
-        }
     }
     if (videoFrame != null) {
         pageVideo.exitVideoFrame()
