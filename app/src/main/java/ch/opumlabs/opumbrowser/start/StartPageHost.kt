@@ -2,6 +2,11 @@ package ch.opumlabs.opumbrowser.start
 
 import android.content.Context
 import android.view.MotionEvent
+import ch.opumlabs.opumbrowser.main.AppLog
+import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.main.Glass
+import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
@@ -9,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * The view that shows the native start page ([StartPageScreen]) in a tab (2026-12-03, start page rewrite). It reads
@@ -23,7 +29,7 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
     val news = StartNews(context, actions, scope)
 
     init {
-        setPage({ ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(true) }) {
+        setPage({ ColorUtil.isDarkPage(true) }) {
             val now = this.actions
             if (now != null) StartPageScreen(model, news, now)
         }
@@ -31,7 +37,13 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        viewTreeObserver.addOnPreDrawListener(pictureMoved)
         model.reload()
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(pictureMoved)
+        super.onDetachedFromWindow()
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
@@ -70,6 +82,60 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
             }
         }
         return super.dispatchTouchEvent(event)
+    }
+
+    private val picturePaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+    private val pictureAt = IntArray(2)
+    private val pictureDrawnAt = IntArray(2)
+    @Volatile private var pictureLoading = false
+
+    /** The page moved on screen (the bars slid, the landscape margins changed): the picture is placed again. */
+    private val pictureMoved = android.view.ViewTreeObserver.OnPreDrawListener {
+        if (ColorUtil.isDarkBars(true)) {
+            getLocationInWindow(pictureAt)
+            if (pictureAt[0] != pictureDrawnAt[0] || pictureAt[1] != pictureDrawnAt[1]) invalidate()
+        }
+        true
+    }
+
+    /**
+     * The background picture behind the start page (2026-12-03, stage 5: the page draws it itself; the WebView's
+     * backdrop is gone). It is the screen's picture, placed where this page sits on the screen, so it lines up with
+     * the picture in the status bar strip and the landscape margins (the window's background).
+     */
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (ColorUtil.isDarkBars(true)) drawPicture(canvas)
+        super.dispatchDraw(canvas)
+    }
+
+    private fun drawPicture(canvas: android.graphics.Canvas) {
+        val screenWidth = MainActivity.screenWidth
+        val screenHeight = MainActivity.screenHeight
+        if (screenWidth == 0 || screenHeight == 0) return
+        val landscape = screenWidth > screenHeight
+        val picture = ImageUtil.backupBitmap(context, landscape)
+        if (!ImageUtil.isBitmapOk(picture)) {
+            // not read yet: read it once, the page draws again when it is there
+            Glass.redrawOnPicture(this)
+            if (!pictureLoading) {
+                pictureLoading = true
+                val app = context.applicationContext
+                scope.launch(Dispatchers.IO) {
+                    try { ImageUtil.backupBitmapCopy(app, landscape) } finally { pictureLoading = false }
+                }
+            }
+            return
+        }
+        getLocationInWindow(pictureDrawnAt)
+        canvas.save()
+        canvas.translate(-pictureDrawnAt[0].toFloat(), -pictureDrawnAt[1].toFloat())
+        canvas.scale(screenWidth.toFloat() / picture.width, screenHeight.toFloat() / picture.height)
+        try {
+            canvas.drawBitmap(picture, 0f, 0f, picturePaint)
+        } catch (e: Exception) {
+            AppLog.skipped("StartPageHost.drawPicture", e)
+        }
+        canvas.restore()
     }
 
     /** A pull down or the reload button: the favourites and the news are read again. */

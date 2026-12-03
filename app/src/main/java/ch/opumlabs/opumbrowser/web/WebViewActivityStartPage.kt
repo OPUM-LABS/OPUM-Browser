@@ -49,6 +49,8 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
 
     override fun articleMenu(item: QuickAdapter.QuickItem, longPress: Boolean) = quick.showLinkDialog(item, longPress)
 
+    override fun barScroll() = wa.barsState.barScroll
+
     override fun editing(on: Boolean) {
         if (wa.webCoord == null) return
         wa.pageBars.setBarsDisabled(BarsLock.QUICK_EDIT, on)

@@ -1927,9 +1927,7 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
         if (pageValid == null) {
             return
         }
-        if (visibility != View.VISIBLE || pageValid.visibility == View.VISIBLE) {
-            pageValid.setWebVisible(visibility)
-        } else {
+        if (visibility == View.VISIBLE && pageValid.visibility != View.VISIBLE) {
             pageValid.setVisibility(View.VISIBLE)
         }
     }

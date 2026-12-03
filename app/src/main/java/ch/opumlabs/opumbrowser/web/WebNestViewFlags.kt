@@ -321,12 +321,6 @@ internal fun WebNestView.setWebLoading(loading: Boolean) {
     this.loading = loading
 }
 
-internal fun WebNestView.setWebVisible(visibility: Int) {
-    if (visibility != View.VISIBLE) {
-        shade.clearBackdrop()
-    }
-}
-
 internal fun WebNestView.isDesktopAgent(): Boolean {
     if (deskMode) {
         return true

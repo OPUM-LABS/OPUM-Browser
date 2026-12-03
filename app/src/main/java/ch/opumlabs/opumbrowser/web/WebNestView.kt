@@ -872,7 +872,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 blocking.popsBlocked = 0
                 shade.drawBackdrop = false
                 shade.drawBackdropOnce = false
-                shade.clearBackdrop()
                 if (url == realPageUrl) {
                     reload()
                     return true
@@ -1014,7 +1013,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 pageAnimator.cancel()
                 anim.pageAnimator = null
             }
-            shade.clearBackdrop()
             removeSslView()
             removeCrashView(null)
             removeNetError()
@@ -1061,27 +1059,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         }
         inDispatchDraw = true
         if (wallPaint == null || edgePaint == null) {
-            if (shade.drawBackdropOnce) {
-                shade.drawDarkBackdrop(canvas)
-                shade.clearBackdrop()
-            } else if (shade.drawBackdrop) {
-                shade.drawDarkBackdrop(canvas)
-            } else {
-                shade.clearBackdrop()
-            }
             super.dispatchDraw(canvas)
             inDispatchDraw = false
             return
         }
         if (this.swipeOffset <= 0.0f) {
-            if (shade.drawBackdropOnce) {
-                shade.drawDarkBackdrop(canvas)
-                shade.clearBackdrop()
-            } else if (shade.drawBackdrop) {
-                shade.drawDarkBackdrop(canvas)
-            } else {
-                shade.clearBackdrop()
-            }
             super.dispatchDraw(canvas)
             inDispatchDraw = false
             return
@@ -1110,7 +1092,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                     if (lastWallColor != 0) {
                         canvas.drawRect(0.0f, 0.0f, this.swipeOffset, height.toFloat(), wallPaint)
                     }
-                    shade.drawDarkBackdrop(canvas)
                     val dx = this.swipeOffset - right
                     canvas.translate(dx - scrollXF, -scrollY.toFloat())
                     super.dispatchDraw(canvas)
@@ -1120,7 +1101,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                     if (lastWallColor != 0) {
                         canvas.drawRect(this.swipeOffset, 0.0f, right, height.toFloat(), wallPaint)
                     }
-                    shade.drawDarkBackdrop(canvas)
                     val swipeOffset = this.swipeOffset
                     canvas.translate(swipeOffset - scrollXF, -scrollY.toFloat())
                     super.dispatchDraw(canvas)
@@ -1223,7 +1203,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             if (shade.drawBackdrop || shade.drawBackdropOnce) {
                 shade.drawBackdrop = false
                 shade.drawBackdropOnce = false
-                shade.clearBackdrop()
                 if (ColorUtil.isDarkBars(startPage)) {
                     invalidate()
                 }
@@ -1871,7 +1850,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     }
 
     fun resetSwipeShade() {
-        shade.clearBackdrop()
         if (java.lang.Float.compare(swipeOffset, 0.0f) == 0) {
             return
         }
@@ -1976,7 +1954,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
     override fun setVisibility(visibility: Int) {
-        setWebVisible(visibility)
         val parent: ViewParent? = if (!visibilityChanged && visibility == View.VISIBLE && getVisibility() != View.VISIBLE) getParent() else null
         if (!visibilityChanged && visibility == View.VISIBLE && getVisibility() != View.VISIBLE && parent != null && (parent is WebNestFrame)) {
             val webNestFrame = parent

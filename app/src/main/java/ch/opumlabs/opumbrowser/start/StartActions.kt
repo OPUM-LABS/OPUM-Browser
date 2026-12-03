@@ -55,4 +55,7 @@ interface StartActions {
 
     /** The link menu of a news article ([longPress]: as a long press on a link). */
     fun articleMenu(item: QuickItem, longPress: Boolean)
+
+    /** The browser's bars that hide while the page scrolls (null: none to move). */
+    fun barScroll(): ch.opumlabs.opumbrowser.ui.browser.BarScroll?
 }

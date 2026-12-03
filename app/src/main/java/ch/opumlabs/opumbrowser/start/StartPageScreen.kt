@@ -45,6 +45,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -61,6 +64,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import ch.opumlabs.opumbrowser.R
@@ -78,6 +82,7 @@ import ch.opumlabs.opumbrowser.quick.tiles.TileHost
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private const val KEY_HEAD = "\u0000head"
 private const val KEY_ADD = "\u0000add"
@@ -102,7 +107,8 @@ fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartAction
     LaunchedEffect(model.editing || model.folderEditing) { actions.editing(model.editing || model.folderEditing) }
     // where each favourite sits on the page (a folder's pop-up opens next to it)
     val bounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
-    Box(modifier.fillMaxSize().background(Color(style.background))) {
+    val barsConnection = remember(actions) { BarsConnection(actions) }
+    Box(modifier.fillMaxSize().background(Color(style.background)).nestedScroll(barsConnection)) {
         if (model.newsOpen) {
             NewsPage(model, news, actions, style)
         } else {
@@ -112,6 +118,27 @@ fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartAction
         if (model.editing) EditBars(model, actions)
         val folder = model.openFolder
         if (folder != null) FolderPopup(model, actions, style, bounds[folder], PdfSettings.quickSmall.value)
+    }
+}
+
+/**
+ * Hands the page's scrolling to the browser's bars (as a web page does through `WebNestView`): they slide away while
+ * the favourites or the news scroll down and come back on the way up. Android's sign is the other way round.
+ */
+private class BarsConnection(private val actions: StartActions) : NestedScrollConnection {
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        val bars = actions.barScroll() ?: return Offset.Zero
+        return Offset(0f, -bars.preScroll(-available.y.roundToInt()).toFloat())
+    }
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        actions.barScroll()?.postScroll(-consumed.y.roundToInt(), -available.y.roundToInt())
+        return Offset.Zero
+    }
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        actions.barScroll()?.stop()
+        return Velocity.Zero
     }
 }
 
