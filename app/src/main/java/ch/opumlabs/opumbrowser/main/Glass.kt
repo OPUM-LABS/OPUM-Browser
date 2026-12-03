@@ -9,8 +9,8 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 /**
  * The glass look (2026-12-02, owner's choice, Settings › Appearance › Theme): see-through bars with a light edge, a
  * blurred copy of the start page's picture behind the bars and tiles, the page softly blurred behind menus and
- * dialogs, and see-through menus. Off, everything looks as before. Web pages behind the bars are not blurred: that
- * would mean copying the page on every scrolled frame; there the bars are tinted glass only.
+ * dialogs, and see-through menus. Off, everything looks as before. Since 2026-12-03 (owner) a web page is blurred
+ * behind the bars too: the bar draws the page's part under it again through a GPU blur (`MyBarFrame`), no copy.
  */
 object Glass {
     /** The look is on (new installs: yes; installs from before keep the solid look). */
@@ -23,13 +23,18 @@ object Glass {
     private const val LEAST = 15
     private const val MOST = 40
 
+    /** The same over a blurred web page: the page's text is not readable through the blur, so more of it shows. */
+    private const val BLURRED_LEAST = 35
+    private const val BLURRED_MOST = 65
+
     /**
      * The see-through percentage a bar uses for its slider value [alpha] (0–90): as set while glass is off; with glass
      * the slider spans [LEAST]..[MOST], so the bar is always a little see-through and stays readable on bright pages.
      */
-    fun barAlpha(alpha: Int): Int {
+    fun barAlpha(alpha: Int, blurredPage: Boolean = false): Int {
         val set = alpha.coerceIn(0, 90)
-        return if (on()) LEAST + set * (MOST - LEAST) / 90 else set
+        if (!on()) return set
+        return if (blurredPage) BLURRED_LEAST + set * (BLURRED_MOST - BLURRED_LEAST) / 90 else LEAST + set * (MOST - LEAST) / 90
     }
 
     /** The light edge of a glass bar or card: light on dark glass, a soft dark line on light glass. */
@@ -40,6 +45,9 @@ object Glass {
         val light = (0.299 * r + 0.587 * g + 0.114 * b) > 140
         return if (light) 0x1A000000 else 0x33FFFFFF
     }
+
+    /** Blur radius (dp) of the page behind a bar on web pages: page text becomes a soft colour. */
+    const val PAGE_BLUR_DP = 16f
 
     /** Width of the blurred copy (px): small, so blurring it costs nearly nothing and drawing it enlarged softens it more. */
     private const val SMALL = 120

@@ -691,8 +691,24 @@ object ScreenUtil {
         return PdfSettings.botHeight.value
     }
 
+    /**
+     * Glass look (owner, 2026-12-03): the page runs under Android's navigation bar and the bottom bar grows down over
+     * it by this much (px), so bar and navigation strip are one piece of glass; 0 when not (glass off, no bar at the
+     * bottom, keyboard open, landscape, video). Set by `WebViewActivity.updateNavUnderBar`.
+     */
+    @JvmStatic
+    var navUnderBar: Int = 0
+
+    /** The bars at the bottom of the screen and the part of the navigation bar they cover ([navUnderBar]). */
     @JvmStatic
     fun bottomInsetTotal(): Int {
+        val bars = bottomBarsHeight()
+        return if (bars > 0) bars + navUnderBar else 0
+    }
+
+    /** The height of the bars at the bottom of the screen (bottom bar, tab bar, and the top bar when it sits there). */
+    @JvmStatic
+    fun bottomBarsHeight(): Int {
         val barHeight: Int
         var bottom = 0
         if (!PdfSettings.topToBottom.value) {

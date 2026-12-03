@@ -485,6 +485,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     overlayStack.addCoordView(barFrame, topParams, 0)
     val bottomBarFrame = MyBarFrame(activity)
     bottomBarFrame.id = webBotView
+    bottomBarFrame.setNavPad(ScreenUtil.navUnderBar)
     val bottomParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, WRAP_CONTENT)
     bottomParams.gravity = Gravity.BOTTOM
     overlayStack.addCoordView(bottomBarFrame, bottomParams, 1)

@@ -161,6 +161,18 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
         }
     }
 
+    /** The navigation bar's height at the bottom (px), from the last insets. */
+    var navBottomInset = 0
+
+    /** The part of the navigation bar's height the page runs under (the browser's glass bottom bar covers it). */
+    open fun glassNavCut(nav: Int, keyboard: Boolean): Int = 0
+
+    /** The page body's bottom padding: the navigation bar's height without the part the glass bottom bar covers. */
+    private fun bodyBottomPad(): Int = insetBottom - glassNavCut(navBottomInset, insetBottom != navBottomInset).coerceIn(0, insetBottom)
+
+    /** Applies the paddings again (the glass look was switched). */
+    fun reapplyInsetPadding() = insetPaddingChangedNow()
+
     private fun insetPaddingChangedNow() {
         val widthNow: Int = screenWidth
         if (insetPaddingChanged()) {
@@ -168,7 +180,7 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
                 insetLeft,
                 insetTop,
                 insetRight,
-                insetBottom
+                bodyBottomPad()
             )
             insetListener?.onImeHidden()
         }
@@ -354,7 +366,7 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
 
     fun insetPaddingChanged(): Boolean {
         val view = insetView ?: return false
-        return !(view.paddingTop == insetTop && view.paddingBottom == insetBottom && view.paddingLeft == insetLeft && view.paddingRight == insetRight)
+        return !(view.paddingTop == insetTop && view.paddingBottom == bodyBottomPad() && view.paddingLeft == insetLeft && view.paddingRight == insetRight)
     }
 
     fun isLandscapeScreen(): Boolean {
@@ -517,6 +529,7 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
                     }
                 }
             }
+            navBottomInset = insets.bottom
             val imeSize = abs(barInsets.bottom - barInsets.top)
             if (imeHeight != imeSize) {
                 imeHeight = imeSize

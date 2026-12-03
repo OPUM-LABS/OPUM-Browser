@@ -468,6 +468,8 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
             if (savedEditor != newSavedEditor) {
                 savedSettings.savedBarAlphas = newSavedEditor
                 pageBars.tintBarFrames(themeColor)
+                // the glass look decides whether the page runs under the navigation bar
+                reapplyInsetPadding()
             }
             val oldUpAlpha = savedSettings.savedUpAlpha
             val upAlpha = EditorSettings.upAlpha.value

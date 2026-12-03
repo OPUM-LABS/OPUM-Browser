@@ -91,7 +91,8 @@ class MyWebBody(context: Context?) : RelativeLayout(context) {
         }
         val bottomRect: Rect? = if (bottomHeight != 0) this.bottomRect else null
         val bottomPaint: Paint? = if (bottomHeight != 0 && bottomRect != null) this.bottomPaint else null
-        if (bottomHeight != 0 && bottomRect != null && bottomPaint != null) {
+        // with the glass look the bottom bar covers the navigation bar and the page (or start-page picture) runs under it
+        if (bottomHeight != 0 && bottomRect != null && bottomPaint != null && ch.opumlabs.opumbrowser.main.ScreenUtil.navUnderBar == 0) {
             canvas.drawRect(bottomRect, bottomPaint)
         }
         val themeColor = this.themeColor

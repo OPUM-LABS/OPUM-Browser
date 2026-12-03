@@ -428,6 +428,28 @@ fun WebViewActivity.lockBarScroll(lock: kotlin.Boolean) {
     bars.enabled = !lock
 }
 
+/**
+ * Glass look (owner, 2026-12-03): how much of the navigation bar's height [nav] the bottom bar covers, so the page runs
+ * under it and bar and navigation strip are one piece of glass; 0 when not (glass off, no bar at the bottom, keyboard
+ * open, landscape, video). A change re-places the bar and everything measured from it.
+ */
+fun WebViewActivity.updateNavUnderBar(nav: Int, keyboard: Boolean): Int {
+    val underBar = if (nav > 0 && !keyboard && videoFrame == null && !isLandscapeScreen() && ch.opumlabs.opumbrowser.main.Glass.on() &&
+        ScreenUtil.bottomBarsHeight() > 0
+    ) nav else 0
+    if (ScreenUtil.navUnderBar != underBar) {
+        ScreenUtil.navUnderBar = underBar
+        barsState.bottomBarFrame?.setNavPad(underBar)
+        pageState.webBody?.invalidate()
+        if (webCoord != null) {
+            applyPageLayout()
+            pageBars.applyBarScrollRange()
+            pageButtons.updateScrollBar()
+        }
+    }
+    return underBar
+}
+
 fun WebViewActivity.navBarColorNow(): Int {
     if (videoFrame != null) {
         return 0

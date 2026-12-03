@@ -1226,11 +1226,45 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         return super.dispatchTouchEvent(event)
     }
 
+    /**
+     * The page's drawing as a node of its own (glass look): the bars draw this same node again, blurred, behind
+     * themselves. The page still draws only once per frame; drawing the WebView a second time made it blink (most
+     * frames came out blank, owner saw it, 2026-12-03).
+     */
+    var glassNode: android.graphics.RenderNode? = null
+        private set
+
     override fun draw(canvas: Canvas) {
         if (!alive || detached) {
             return
         }
-        super.draw(canvas)
+        if (!ch.opumlabs.opumbrowser.main.Glass.on() || !canvas.isHardwareAccelerated || width <= 0 || height <= 0) {
+            glassNode = null
+            super.draw(canvas)
+            return
+        }
+        // a new node when the page's size changes: its GPU layer kept its first size (the page part under the
+        // navigation bar, added later, then stayed unblurred behind the bar)
+        val node = glassNode?.takeIf { it.width == width && it.height == height } ?: android.graphics.RenderNode("page").also {
+            // drawn once into a GPU layer: the bars then draw that finished picture; the WebView itself must not be
+            // drawn twice in one frame (it then came out blank on most frames)
+            it.setUseCompositingLayer(true, null)
+            it.setPosition(0, 0, width, height)
+            glassNode?.discardDisplayList()
+            glassNode = it
+        }
+        val record = node.beginRecording(width, height)
+        try {
+            // the canvas comes moved by the scroll; the layer holds the visible part only, so the scroll goes in here
+            record.translate(-scrollX.toFloat(), -scrollY.toFloat())
+            super.draw(record)
+        } finally {
+            node.endRecording()
+        }
+        val save = canvas.save()
+        canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+        canvas.drawRenderNode(node)
+        canvas.restoreToCount(save)
     }
 
     fun ensureWebViewClient() {

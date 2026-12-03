@@ -685,6 +685,8 @@ class WebViewActivity : MainActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) = lifecycleOnCreate(savedInstanceState, { p0 -> super.onCreate(p0) })
 
+    override fun glassNavCut(nav: Int, keyboard: Boolean): Int = updateNavUnderBar(nav, keyboard)
+
     override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?, contextMenuInfo: ContextMenuInfo?) = lifecycleOnCreateContextMenu(contextMenu, view, contextMenuInfo)
 
     public override fun onDestroy() = lifecycleOnDestroy({ super.onDestroy() })

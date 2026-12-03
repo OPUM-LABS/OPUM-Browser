@@ -47,7 +47,9 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         val width = width
         val height = height
         val dp4Px = MainApp.dp4
-        if (!isTop || !hasBottomTitle()) return android.graphics.Rect(dp4Px, 0, width - dp4Px, height)
+        // the bottom bar's part over the navigation bar is not part of the floating round bar
+        if (!isTop) return android.graphics.Rect(dp4Px, 0, width - dp4Px, height - paddingBottom)
+        if (!hasBottomTitle()) return android.graphics.Rect(dp4Px, 0, width - dp4Px, height)
         return when (BrowserSettings.tabBar.value) {
             1 -> android.graphics.Rect(dp4Px, 0, width - dp4Px, height - dp4Px)
             2 -> android.graphics.Rect(dp4Px, dp4Px, width - dp4Px, height)
@@ -84,6 +86,102 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         glassTo.set(-glassSpot[0].toFloat(), -glassSpot[1].toFloat(), (screenW - glassSpot[0]).toFloat(), (screenH - glassSpot[1]).toFloat())
         canvas.drawBitmap(blurred, glassFrom, glassTo, glassPaint)
         return true
+    }
+
+    /** The page drawn again behind the bar, blurred (glass look on web pages); made on first use. */
+    private var pageBlurNode: android.graphics.RenderNode? = null
+    private var pageBlurRadius = 0f
+    private val pageSpot = IntArray(2)
+
+    /** The page this bar floats over (the current tab), or null when the bar shows no page behind it. */
+    private fun pageBehind(): ch.opumlabs.opumbrowser.web.WebNestView? {
+        val page = (context as? WebViewActivity)?.currentPage ?: return null
+        return if (page.isAttachedToWindow && page.visibility == VISIBLE && page.width > 0 && page.height > 0) page else null
+    }
+
+    /**
+     * The glass look on a web page (owner, 2026-12-03): the page's finished picture (its GPU layer,
+     * `WebNestView.glassNode`) drawn again under the bar through a GPU blur, so the page's text behind the bar is only
+     * a soft colour. The bar records it again only when it moves ([pageWatch]); page changes show by themselves.
+     */
+    private fun drawPageBackdrop(canvas: Canvas): Boolean {
+        if (!Glass.on() || !canvas.isHardwareAccelerated) return false
+        val page = pageBehind() ?: return false
+        val pageNode = page.glassNode ?: return false
+        val w = width
+        val h = height
+        if (w <= 0 || h <= 0) return false
+        val node = pageBlurNode ?: android.graphics.RenderNode("barGlass").also { pageBlurNode = it }
+        val radius = Glass.PAGE_BLUR_DP * resources.displayMetrics.density
+        // the page above and below the bar is blurred too (only the bar's part shows): at the blur's edge the edge row
+        // is repeated, so the page's text right at the screen's lower edge stayed readable
+        val more = (radius * 2).toInt()
+        // set again when the bar's size changes (the part over the navigation bar comes later); blurred at full size:
+        // a shrunken copy left that part unblurred and shimmered while scrolling
+        if (radius != pageBlurRadius || w != node.width || h + 2 * more != node.height) {
+            pageBlurRadius = radius
+            node.setPosition(0, -more, w, h + more)
+            node.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(radius, radius, android.graphics.Shader.TileMode.CLAMP))
+        }
+        val record = node.beginRecording(w, h + 2 * more)
+        try {
+            pageOffsetX = pageOffset(page, true)
+            pageOffsetY = pageOffset(page, false)
+            pageNodeDrawn = pageNode
+            // an opaque base in the bar's colour: below the screen's edge there is no page, and the blur thinned out
+            // there, so the sharp page under the bar showed through
+            record.drawColor(lineColor or 0xFF000000.toInt())
+            record.translate(pageOffsetX.toFloat(), (pageOffsetY + more).toFloat())
+            // the page's own drawing, by reference: when the page draws something new, this shows it too
+            record.drawRenderNode(pageNode)
+        } finally {
+            node.endRecording()
+        }
+        val save = canvas.save()
+        canvas.clipRect(0, 0, w, h)
+        canvas.drawRenderNode(node)
+        canvas.restoreToCount(save)
+        return true
+    }
+
+    /** The page picture the bar last drew (another tab, or the page's new size, gives another one). */
+    private var pageNodeDrawn: android.graphics.RenderNode? = null
+
+    /** Where the page's drawing sits in the bar (px) when the bar last drew it. */
+    private var pageOffsetX = Int.MIN_VALUE
+    private var pageOffsetY = Int.MIN_VALUE
+
+    private fun pageOffset(page: View, x: Boolean): Int {
+        getLocationInWindow(glassSpot)
+        page.getLocationInWindow(pageSpot)
+        // the page's node holds its visible part (its scroll is inside)
+        return if (x) pageSpot[0] - glassSpot[0] else pageSpot[1] - glassSpot[1]
+    }
+
+    /**
+     * Before each frame: when the bar moved (sliding in or out) or the page's picture is another one (other tab, new
+     * size), the blurred page is drawn anew. Scrolling and new page content need nothing: the bar draws the page's own
+     * node, which holds them.
+     */
+    private val pageWatch = android.view.ViewTreeObserver.OnPreDrawListener {
+        if (Glass.on() && !ColorUtil.isDarkBars(onStartPage)) {
+            val page = pageBehind()
+            if (page != null && (page.glassNode !== pageNodeDrawn || pageOffset(page, true) != pageOffsetX ||
+                    pageOffset(page, false) != pageOffsetY)
+            ) invalidate()
+        }
+        true
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnPreDrawListener(pageWatch)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(pageWatch)
+        pageBlurNode?.discardDisplayList()
+        super.onDetachedFromWindow()
     }
 
     /** With the glass look the bar casts no shadow: it would show through the see-through bar as a dark band. */
@@ -262,6 +360,19 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         return false
     }
 
+    /**
+     * The bottom bar's part over Android's navigation bar ([ScreenUtil.navUnderBar]): empty space under the buttons that
+     * the bar's glass covers on web pages; on the start page the floating round bar stays above it.
+     */
+    fun setNavPad(px: Int) {
+        if (isTop || paddingBottom == px) return
+        // the glass is drawn over the whole bar, the part over the navigation bar too
+        clipToPadding = false
+        setPadding(0, 0, 0, px)
+        invalidateOutline()
+        invalidate()
+    }
+
     fun reapplyRound() {
         if (setRoundClip(roundOn)) invalidate()
     }
@@ -273,7 +384,7 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
             return
         }
         val lineColor = this.lineColor
-        drawGlassBackdrop(canvas)
+        if (!drawGlassBackdrop(canvas)) drawPageBackdrop(canvas)
         if (lineColor != 0) {
             canvas.drawColor(lineColor)
         }
@@ -370,7 +481,8 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     private fun setTone(base: Int, alpha: Int, roundOn: Boolean, startPage: Boolean) {
         // the glass look redraws on the start page (its picture may be new)
         var changed = glassRedraw(startPage)
-        val color = PrefEditor.withAlpha(base, Glass.barAlpha(alpha))
+        // over a web page the page behind is blurred, so the bar can be more see-through
+        val color = PrefEditor.withAlpha(base, Glass.barAlpha(alpha, blurredPage = !ColorUtil.isDarkBars(startPage)))
         if (lineColor != color) {
             lineColor = color
             changed = true
