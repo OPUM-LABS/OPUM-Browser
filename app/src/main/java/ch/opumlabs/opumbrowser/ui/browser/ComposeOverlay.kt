@@ -24,8 +24,8 @@ open class ComposeOverlay(context: Context) : FrameLayout(context) {
     private var ownsRoot = false
 
     init {
-        // overlays can sit inside legacy RecyclerView items (MyProgressBar in the quick view's grid): see
-        // prepareForLegacyRecycler. Outside a pooling container the strategy behaves the same as the default.
+        // an overlay may sit inside a legacy RecyclerView item: see prepareForLegacyRecycler. Outside a pooling
+        // container the strategy behaves the same as the default.
         composeView.prepareForLegacyRecycler()
         addView(composeView,LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }

@@ -73,15 +73,13 @@ import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.QuickNews
 import ch.opumlabs.opumbrowser.quick.QuickNewsCustom
 import ch.opumlabs.opumbrowser.quick.QuickNewsGoogle
-import ch.opumlabs.opumbrowser.quick.QuickSearch.QuickSearchListener
 import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.view.MyPopupMenu
 import ch.opumlabs.opumbrowser.view.MyPopupMenu.MyPopupListener
 import ch.opumlabs.opumbrowser.view.MyWebBody
 import ch.opumlabs.opumbrowser.view.PopMenuItem
 import ch.opumlabs.opumbrowser.web.WebNestFrame
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.WebSearchListener
+import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import ch.opumlabs.opumbrowser.web.WebViewActivity.Companion.checkedPageUrl
 import java.lang.Exception
@@ -136,7 +134,7 @@ class NewsSearchEntered(val wa: WebViewActivity) : EditTextListener {
     }
 }
 
-class QuickSearchImeAnimation(val wa: WebViewActivity) : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+class AddressImeAnimation(val wa: WebViewActivity) : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
 
     private fun imeAnimationDone() {
         val webViewActivity = wa
@@ -385,41 +383,6 @@ class BrowserStartCommands(val wa: WebViewActivity) {
     }
 }
 
-class BrowserQuickSearchListener(val wa: WebViewActivity) : WebSearchListener {
-    override fun onItemsShown(count: Int, isEmpty: Boolean) {
-        val webViewActivity = wa
-        if (!webViewActivity.quickState.editingAddress) return
-        val quickSearch = webViewActivity.quickState.quickSearch ?: return
-        quickSearch.showAuto(count, isEmpty)
-    }
-
-    override fun headerCount(): Int {
-        val quickSearch = wa.quickState.quickSearch ?: return 0
-        return quickSearch.outPadHeight
-    }
-
-    override fun loadRecent() {
-        wa.quickState.quickSearch?.loadRecent()
-    }
-
-    override fun showClip(): Boolean {
-        return START_URL != wa.pageState.pageUrl
-    }
-
-    override fun setClipText(clipText: String?) {
-        wa.quickState.quickSearch?.setLoadClip(clipText)
-    }
-
-    override fun setQuery(cursor: Int, query: String?) {
-        val editAuto = wa.dialogsState.editAuto ?: return
-        editAuto.setTextAt(cursor, query)
-    }
-
-    override fun onItemClick(searchItem: SearchItem?) {
-        wa.onSearchItemClick(searchItem)
-    }
-}
-
 internal fun editorCopyUrlClick(webViewActivity: WebViewActivity): View.OnClickListener {
     fun copyUrlTask(path: String?) {
         val copiedClipboard = AppR.string.copied_clipboard
@@ -457,24 +420,6 @@ class EditorAction(val wa: WebViewActivity) : OnEditorActionListener {
 fun WebViewActivity.cancelSuggestions() {
     quickState.searchJob?.cancel()
     quickState.searchJob = null
-    quickState.searchAdapter?.let { webSearchAdapter ->
-        webSearchAdapter.lastCount = webSearchAdapter.itemCount
-        webSearchAdapter.closeConnection(false)
-        val mainListLoader = webSearchAdapter.listLoader
-        if (mainListLoader != null) {
-            mainListLoader.release()
-            webSearchAdapter.listLoader = null
-        }
-        webSearchAdapter.webSearchListener = null
-        webSearchAdapter.historyItems = null
-        webSearchAdapter.bookItems = null
-        webSearchAdapter.suggestItems = null
-        webSearchAdapter.query = null
-        clearHandler(webSearchAdapter.mainHandler)
-        webSearchAdapter.mainHandler = null
-        webSearchAdapter.listView = null
-        quickState.searchAdapter = null
-    }
     if (!ZtwoSettings.autoComp.value) return
     val editAuto = this.dialogsState.editAuto ?: return
     editAuto.clearSuggestions()
@@ -610,81 +555,7 @@ class QuickSubMenuListener(val wa: WebViewActivity) : MyPopupListener {
     }
 }
 
-internal fun quickSearchEditListener(webViewActivity: WebViewActivity): QuickSearchListener {
-    return object : QuickSearchListener {
-        override fun webBody(): MyWebBody? {
-            return webViewActivity.pageState.webBody
-        }
-
-        override fun setQuery(cursor: Int, query: String?) {
-            val editAuto = webViewActivity.dialogsState.editAuto ?: return
-            editAuto.setTextAt(cursor, query)
-        }
-
-        override fun onItemClick(searchItem: SearchItem?) {
-            webViewActivity.onSearchItemClick(searchItem)
-        }
-
-        override fun openText(input: String?) {
-            webViewActivity.finishAddressEdit(input)
-        }
-
-        override fun fillText(input: String?) {
-            if (input.isNullOrEmpty()) return
-            val field = webViewActivity.dialogsState.editAuto ?: return
-            field.setTextAt(input.length, input)
-        }
-
-        override fun onClose() {
-            webViewActivity.pageState.addressEditStarted = false
-            webViewActivity.pageBars.setAddressEditing(false)
-        }
-
-        override fun openUrl(type: Int, url: String?) {
-            if (webViewActivity.currentPage != null) {
-                webViewActivity.pageState.addressEditStarted = false
-                webViewActivity.pageBars.setAddressEditing(false)
-                if (type == 0) {
-                    if (url.isNullOrEmpty()) {
-                        return
-                    }
-                    if (hasZtwoFlag(8)) {
-                        webViewActivity.addTabPlain(null, url, true, null)
-                        return
-                    } else {
-                        webViewActivity.openInCurrentPage(url, null)
-                        return
-                    }
-                }
-                if (type == 1) {
-                    val intent = Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.lists.QuickAddActivity::class.java)
-                    if (!webViewActivity.onStartPage) {
-                        val checkedUrl: String? = WebViewActivity.checkedPageUrl(webViewActivity.currentPageUrl(false))
-                        intent.putExtra("EXTRA_PATH", checkedUrl)
-                        intent.putExtra("EXTRA_NAME", webViewActivity.pageTitleOf(webViewActivity.currentPage, checkedUrl))
-                    }
-                    webViewActivity.launchExternalForResult(intent, RequestCode.QUICK_ADD)
-                }
-            }
-        }
-
-        override fun openEditor(path: String) {
-            if (webViewActivity.currentPage == null) {
-                return
-            }
-            webViewActivity.openFavouritesEditor(path)
-        }
-
-        override fun openFolder(path: String, anchor: androidx.compose.ui.geometry.Rect) {
-            if (webViewActivity.currentPage == null) {
-                return
-            }
-            webViewActivity.openFavouritesFolder(path, anchor)
-        }
-    }
-}
-
-internal fun showQuickSearch(webViewActivity: WebViewActivity) {
+internal fun startSearchPanel(webViewActivity: WebViewActivity) {
     if (!webViewActivity.quickState.editingAddress) return
     if (webViewActivity.currentPage == null) return
     webViewActivity.runInBackground(Runnable { webViewActivity.pageQuick.quickRecentRefresh() })

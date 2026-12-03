@@ -440,8 +440,8 @@ fun WebViewActivity.finishStartup() {
         if (!barsState.imeAnimationSet) {
             barsState.imeAnimationSet = true
             decorViewCached()?.let { view ->
-                val wvaQuickSearchImeAnimation: QuickSearchImeAnimation = QuickSearchImeAnimation(this)
-                ViewCompat.setWindowInsetsAnimationCallback(view, wvaQuickSearchImeAnimation)
+                val imeAnimation: AddressImeAnimation = AddressImeAnimation(this)
+                ViewCompat.setWindowInsetsAnimationCallback(view, imeAnimation)
             }
         }
         startWebClean()
@@ -603,7 +603,7 @@ internal fun createViews(wa: WebViewActivity): Runnable {
     }
     return Runnable {
         val webViewActivity = wa
-        webViewActivity.pageQuick.addQuickSearch()
+        webViewActivity.addSearchPanel()
         val handler = webViewActivity.mainHandler
         if (handler == null) {
             return@Runnable

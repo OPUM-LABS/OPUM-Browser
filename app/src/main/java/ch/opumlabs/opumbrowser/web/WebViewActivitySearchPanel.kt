@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -11,7 +12,9 @@ import ch.opumlabs.opumbrowser.main.FileNames.copyText
 import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUtil
+import ch.opumlabs.opumbrowser.main.MainUtil.hasZtwoFlag
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
+import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
@@ -23,6 +26,8 @@ import ch.opumlabs.opumbrowser.search.SearchPanel
 import ch.opumlabs.opumbrowser.search.SearchPanelModel
 import ch.opumlabs.opumbrowser.search.SearchSuggestions
 import ch.opumlabs.opumbrowser.search.SuggestSettings
+import ch.opumlabs.opumbrowser.ui.browser.OverlayParams
+import ch.opumlabs.opumbrowser.ui.lists.QuickAddActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,7 +43,7 @@ internal fun WebViewActivity.addSearchPanel() {
     val panel = SearchPanel(this, model, BrowserSearchActions(this))
     panel.visibility = View.GONE
     quickState.searchPanel = panel
-    floatingState.overlays?.addCoordView(panel, ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MATCH_PARENT))
+    floatingState.overlays?.addCoordView(panel, OverlayParams(MATCH_PARENT, MATCH_PARENT))
 }
 
 /** Shows the panel as the address edit starts ([on]), or hides it as the edit ends. */
@@ -132,15 +137,41 @@ internal fun searchColumns(landscape: Boolean): Int {
 
 /** What the panel's taps do. */
 private class BrowserSearchActions(private val wa: WebViewActivity) : SearchPanel.Actions {
-    private val edit get() = quickSearchEditListener(wa)
+    /** The address edit ends (the bar leaves edit mode). */
+    private fun leaveEdit() {
+        wa.pageState.addressEditStarted = false
+        wa.pageBars.setAddressEditing(false)
+    }
 
-    override fun openSite(path: String) = edit.openUrl(0, UrlExtract.normalizeUrl(null, path))
+    override fun openSite(path: String) {
+        val url = UrlExtract.normalizeUrl(null, path)
+        if (wa.currentPage == null) return
+        leaveEdit()
+        if (url.isNullOrEmpty()) return
+        if (hasZtwoFlag(8)) wa.addTabPlain(null, url, true, null) else wa.openInCurrentPage(url, null)
+    }
 
-    override fun addFavourite() = edit.openUrl(1, null)
+    override fun addFavourite() {
+        if (wa.currentPage == null) return
+        leaveEdit()
+        val intent = Intent(wa.appContext, QuickAddActivity::class.java)
+        if (!wa.onStartPage) {
+            val checkedUrl: String? = WebViewActivity.checkedPageUrl(wa.currentPageUrl(false))
+            intent.putExtra("EXTRA_PATH", checkedUrl)
+            intent.putExtra("EXTRA_NAME", wa.pageTitleOf(wa.currentPage, checkedUrl))
+        }
+        wa.launchExternalForResult(intent, RequestCode.QUICK_ADD)
+    }
 
-    override fun openFolder(path: String, anchor: Rect) = edit.openFolder(path, anchor)
+    override fun openFolder(path: String, anchor: Rect) {
+        if (wa.currentPage == null) return
+        wa.openFavouritesFolder(path, anchor)
+    }
 
-    override fun edit(path: String) = edit.openEditor(path)
+    override fun edit(path: String) {
+        if (wa.currentPage == null) return
+        wa.openFavouritesEditor(path)
+    }
 
     override fun openRecent(item: SearchItem) = wa.onSearchItemClick(item)
 
@@ -181,7 +212,7 @@ private class BrowserSearchActions(private val wa: WebViewActivity) : SearchPane
         wa.searchClipCopied(copied)
     }
 
-    override fun endEdit() = edit.onClose()
+    override fun endEdit() = leaveEdit()
 
     override fun icon(item: SearchItem): Bitmap? {
         val path = item.path

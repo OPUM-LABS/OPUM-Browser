@@ -1,6 +1,5 @@
 package ch.opumlabs.opumbrowser.main
 
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchHolder
 import ch.opumlabs.opumbrowser.list.ListKind
 import java.util.ArrayList
 import android.content.Context
@@ -100,9 +99,6 @@ class MainListLoader(var context: Context?, var withThumb: Boolean, var listener
         private fun isStillBound(tag: Any?, item: ChildItem?): Boolean {
             if (tag == null || item == null) {
                 return false
-            }
-            if (tag is SearchHolder) {
-                return (tag).itemPos == item.position
             }
             if (tag is Int) {
                 return tag == item.position

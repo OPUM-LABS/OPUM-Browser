@@ -4,9 +4,6 @@ import ch.opumlabs.opumbrowser.main.InitialSearch.initialMatch
 import ch.opumlabs.opumbrowser.web.SuggestEngines
 import java.util.Locale
 
-/** One row of the search panel's suggestions (the old list's item; it moves here when the old list goes). */
-typealias SearchItem = ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
-
 /**
  * The suggestions for what is typed in the address bar (2026-12-03, search panel rewrite): the old list filter's
  * rules, without the list. The sources are matched one by one, then joined in [SuggestSettings.order], nearest the

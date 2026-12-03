@@ -58,7 +58,7 @@ import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyEngineMenu
 import ch.opumlabs.opumbrowser.view.MyEngineMenu.MyEngineListener
 import ch.opumlabs.opumbrowser.view.MyPopupMenu.MyPopupListener
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import java.lang.Exception
 

@@ -100,7 +100,10 @@ class SearchPanel(
 
     init {
         addView(menuAnchor, LayoutParams(ch.opumlabs.opumbrowser.main.MainApp.dp48, ch.opumlabs.opumbrowser.main.MainApp.dp48))
-        setPage({ ColorUtil.isDarkPage(model.dark) }) { Panel() }
+        setPage({ model.look; ColorUtil.isDarkPage(model.dark) }) {
+            // the colours come from settings that are not Compose state: a new look draws the panel anew
+            androidx.compose.runtime.key(model.look) { Panel() }
+        }
     }
 
     @Composable

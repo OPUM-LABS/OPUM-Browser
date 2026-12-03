@@ -13,7 +13,6 @@ import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.widget.Filter
 import android.widget.ListPopupWindow
 import androidx.appcompat.widget.AppCompatEditText
 import ch.opumlabs.opumbrowser.main.MainActivity
@@ -53,8 +52,7 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     var halfHeight: Int = 0
     var hostActivity: MainActivity? = null
     var dropDown: ListPopupWindow? = null
-    var dropFilter: Filter? = null
-    /** Gets the typed text (the search panel's suggestions), after the same checks as [dropFilter]. */
+    /** Gets the typed text (the search panel's suggestions); the same text twice in a row is sent once. */
     var onTyped: ((String?) -> Unit)? = null
 
     private fun noOpClick(): OnClickListener {
@@ -84,9 +82,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
                     } else {
                         lastFilterText = filterText
                     }
-                }
-                (this@MyEditAuto.dropFilter)?.let { filter ->
-                    filter.filter(editable)
                 }
                 onTyped?.invoke(filterText)
             }
@@ -322,7 +317,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
         appendRect = null
         hostActivity = null
         dropDown = null
-        dropFilter = null
         onTyped = null
         lastFilterText = null
     }
@@ -582,11 +576,6 @@ class MyEditAuto(mainActivity: MainActivity) : AppCompatEditText(mainActivity, n
     /** Sends the typed text to [listener] from now on (null: to nobody). */
     fun setTypedListener(listener: ((String?) -> Unit)?) {
         onTyped = listener
-        lastFilterText = null
-    }
-
-    fun setDropDownFilter(filter: Filter?) {
-        dropFilter = filter
         lastFilterText = null
     }
 

@@ -80,6 +80,9 @@ class SearchPanelModel(
     /** The start page is behind (the old panel's dark flag; the colours follow `ColorUtil.isDarkPage` / `isDarkBars`). */
     var dark by mutableStateOf(false)
 
+    /** Bumped when the theme changed (the colours are read from settings that are not Compose state). */
+    var look by mutableIntStateOf(0)
+
     /** The bar is at the bottom: the panel grows up from it and its lists are upside down. */
     var reversed by mutableStateOf(true)
 

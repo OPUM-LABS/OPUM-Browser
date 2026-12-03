@@ -38,13 +38,13 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.Glass
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchItem
 
 /**
- * The favourites or the recent searches in the address bar's search panel (2026-12-03, start page rewrite, stage 6:
- * replaces the old grid and its adapter). The panel sets what to show; taps go to [listener].
+ * The favourites or the recent searches in the address bar's search panel ([ShortcutFavourites], [ShortcutRecent];
+ * 2026-12-03, start page rewrite, stage 6, replacing the old grid and its adapter). Taps go to a [Listener].
  */
-class SearchShortcuts(context: Context) : ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay(context) {
+object SearchShortcuts {
     /** What the panel does with a tap. */
     interface Listener {
         /** A favourite site ([path], as stored). */
@@ -70,45 +70,6 @@ class SearchShortcuts(context: Context) : ch.opumlabs.opumbrowser.ui.browser.Com
 
         /** The arrow of a recent search: its text goes into the search field. */
         fun fillRecent(item: SearchItem)
-    }
-
-    var listener: Listener? = null
-
-    /** The favourites shown (null: the recent searches). */
-    var favourites by mutableStateOf<List<Favourite>?>(null)
-
-    /** The recent searches shown, newest first. */
-    var recent by mutableStateOf<List<SearchItem>>(emptyList())
-
-    /** The "add" tile after the favourites. */
-    var plus by mutableStateOf(false)
-    var columns by mutableIntStateOf(5)
-
-    /** The panel draws dark. */
-    var dark by mutableStateOf(false)
-
-    /** The panel sits at the bottom: the newest search is at the bottom, next to the address bar. */
-    var reversed by mutableStateOf(false)
-
-    /** Rounds the corners (the favourites' panel), or not (the recent searches' rows). */
-    fun applyRound(round: Boolean) {
-        if (!round) {
-            clipToOutline = false
-            return
-        }
-        outlineProvider = object : android.view.ViewOutlineProvider() {
-            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, ch.opumlabs.opumbrowser.main.MainApp.dp16.toFloat())
-            }
-        }
-        clipToOutline = true
-    }
-
-    init {
-        setPage({ dark }) {
-            val list = favourites
-            if (list != null) ShortcutFavourites(list, plus, columns, dark, listener) else ShortcutRecent(recent, reversed, dark, listener)
-        }
     }
 }
 

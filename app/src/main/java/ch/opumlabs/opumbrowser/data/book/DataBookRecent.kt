@@ -4,7 +4,7 @@ import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainApp
 
 class DataBookRecent {
-    var items: ArrayList<ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem?>? = null
+    var items: ArrayList<ch.opumlabs.opumbrowser.search.SearchItem?>? = null
     var changed: Boolean = false
     var reloadNeeded: Boolean = false
 

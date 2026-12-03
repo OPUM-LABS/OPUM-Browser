@@ -879,7 +879,7 @@ fun WebViewActivity.setUpPageUi() {
     if (webCoord == null) {
         return
     }
-    pageQuick.addQuickSearch()
+    addSearchPanel()
     pageBars.createEditorBar()
     pageBars.setUpEditorBar()
     if (pageState.pullView == null && webCoord != null && BrowserSettings.tabBar.value != 0) {

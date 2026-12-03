@@ -520,7 +520,7 @@ fun WebViewActivity.refreshThemeColors() {
         currentPage?.setDarkUi(AppState.darkUi)
         applyThemeColors(themeColor, themeLight, navBarColorNow())
         areaState.areaToolbar?.applyDark()
-        quickState.searchAdapter?.notifyDataSetChanged()
+        quickState.searchPanel?.model?.let { it.look++ }
     }
 }
 

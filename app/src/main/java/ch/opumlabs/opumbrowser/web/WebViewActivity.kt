@@ -79,10 +79,9 @@ import ch.opumlabs.opumbrowser.view.MyTouchFrame
 import ch.opumlabs.opumbrowser.web.WebViewActivity.PrevBackListener
 import ch.opumlabs.opumbrowser.view.MyWebCoord
 import ch.opumlabs.opumbrowser.web.WebNestLayout
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter
 import ch.opumlabs.opumbrowser.view.MyEditAuto.KeyBackListener
 import ch.opumlabs.opumbrowser.script.ScriptCriteria
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.db.book.DbBookHistory
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb
 import android.content.Context

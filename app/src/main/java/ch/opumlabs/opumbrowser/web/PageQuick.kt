@@ -71,13 +71,11 @@ import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.QuickNews.NewsListListener
-import ch.opumlabs.opumbrowser.quick.QuickSearch
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyEditAuto.KeyBackListener
 import ch.opumlabs.opumbrowser.view.MyRoundImage
 import ch.opumlabs.opumbrowser.web.WebNestView
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import java.lang.StringBuilder
 import java.util.ArrayList
@@ -141,10 +139,6 @@ class PageQuick(val wa: WebViewActivity) {
             dialogQuickEdit.setOnDismissListener(quickEditDialogDismissed(this))
 
         }
-    }
-
-    fun addQuickSearch() {
-        wa.addSearchPanel()
     }
 
     fun showQuickAddDialog(url: String?, quickItem: QuickItem?, fromHtml: kotlin.Boolean) {
@@ -219,11 +213,6 @@ class PageQuick(val wa: WebViewActivity) {
         }
     }
 
-    fun quickSearchRefresh() {
-        val webViewActivity = wa
-        webViewActivity.quickState.quickSearch?.setupViews()
-    }
-
     fun newsListListener(): NewsListListener {
         val webViewActivity = wa
         fun newsRefresh() {
@@ -270,20 +259,20 @@ class PageQuick(val wa: WebViewActivity) {
                     webViewActivity.appContext
                 ).changed)
             ) {
-                val items: ArrayList<ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem?>? = DbBookRecent.loadItems(webViewActivity.appContext)
+                val items: ArrayList<ch.opumlabs.opumbrowser.search.SearchItem?>? = DbBookRecent.loadItems(webViewActivity.appContext)
                 val dataBookRecent = DataBookRecent.instance(webViewActivity.appContext)
                 dataBookRecent.items = items
                 dataBookRecent.changed = false
             }
             if (!webViewActivity.quickState.editingAddress) return
             val webBody = webViewActivity.pageState.webBody ?: return
-            webBody.post(webViewActivity.pageQuick.quickSearchStart())
+            webBody.post(webViewActivity.pageQuick.searchPanelStart())
         }
     }
 
-    fun quickSearchStart(): Runnable {
+    fun searchPanelStart(): Runnable {
         val webViewActivity = wa
-        fun startQuickSearch() {
+        fun loadSuggestionLists() {
             if (webViewActivity.quickState.editingAddress) {
                 if (BrowserSettings.sugEngine.value == 0 && BrowserSettings.sugType.value == 0) {
                     return
@@ -307,7 +296,7 @@ class PageQuick(val wa: WebViewActivity) {
                 if (handler == null) {
                     return@Runnable
                 }
-                handler.post { startQuickSearch() }
+                handler.post { loadSuggestionLists() }
             }
         }
     }

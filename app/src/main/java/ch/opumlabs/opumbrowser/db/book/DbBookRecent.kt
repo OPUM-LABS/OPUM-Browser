@@ -12,7 +12,7 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import ch.opumlabs.opumbrowser.data.book.DataBookRecent.Companion.instance
 import ch.opumlabs.opumbrowser.db.DbUtil
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter.SearchItem
+import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.main.FileNames
 
 class DbBookRecent(context: Context?, nameParam: String?, factory: CursorFactory?, version: Int) :

@@ -751,7 +751,7 @@ class PageBars(val wa: WebViewActivity) {
                     closeFavourites(onlyFolder = true)
                 }
             } else if (quickState.editingAddress) {
-                webCoord?.post { showQuickSearch(this) }
+                webCoord?.post { startSearchPanel(this) }
             }
             val editAuto = this.dialogsState.editAuto ?: return
             if ((editing == true)) {

@@ -148,11 +148,9 @@ import ch.opumlabs.opumbrowser.dialog.DialogPrompt
 import ch.opumlabs.opumbrowser.dialog.DialogEditAuth
 import ch.opumlabs.opumbrowser.view.MyEditAuto
 import ch.opumlabs.opumbrowser.dialog.DialogPermission
-import ch.opumlabs.opumbrowser.quick.QuickSearch
 import ch.opumlabs.opumbrowser.dialog.DialogCapture
 import ch.opumlabs.opumbrowser.dialog.DialogDownPage
 import ch.opumlabs.opumbrowser.dialog.DialogPrintPage
-import ch.opumlabs.opumbrowser.web.WebSearchAdapter
 import ch.opumlabs.opumbrowser.dialog.DialogSetTrans
 import ch.opumlabs.opumbrowser.dialog.DialogPassInfo
 import ch.opumlabs.opumbrowser.main.UrlUtil
@@ -363,8 +361,6 @@ class WebQuickState {
     var sdkVersionChecked: Boolean = false
     /** The running load of the address-bar suggestions. */
     var searchJob: kotlinx.coroutines.Job? = null
-    var quickSearch: QuickSearch? = null
-    var searchAdapter: WebSearchAdapter? = null
     /** The search panel over the page while the address is edited (search panel rewrite). */
     var searchPanel: ch.opumlabs.opumbrowser.search.SearchPanel? = null
 }

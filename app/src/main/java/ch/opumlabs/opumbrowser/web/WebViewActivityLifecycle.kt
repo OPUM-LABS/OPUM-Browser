@@ -136,7 +136,6 @@ import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.ui.browser.BarScroll
-import ch.opumlabs.opumbrowser.ui.browser.ClipRow
 import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyBarFrame
