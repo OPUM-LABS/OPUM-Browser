@@ -1771,6 +1771,9 @@
     <string name="tile_on_this_day_desc">ما حدث في مثل هذا اليوم، من ويكيبيديا</string>
     <string name="tile_feed_desc">أحدث عناوين موقع</string>
     <string name="tile_crypto_desc">أسعار من CoinGecko</string>
+    <string name="tile_calc">الآلة الحاسبة</string>
+    <string name="tile_calc_desc">حسابات سريعة على هاتفك</string>
+    <string name="tile_calc_tap">انقر للحساب</string>
     <string name="tile_note_empty">انقر لكتابة ملاحظة</string>
     <string name="tile_no_downloads">لا توجد تنزيلات بعد</string>
     <string name="tile_clock_choose">انقر لإضافة مدن</string>

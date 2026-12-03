@@ -1711,6 +1711,9 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_on_this_day_desc">今日起きた出来事（Wikipediaより）</string>
     <string name="tile_feed_desc">サイトの最新の見出し</string>
     <string name="tile_crypto_desc">CoinGeckoの価格</string>
+    <string name="tile_calc">電卓</string>
+    <string name="tile_calc_desc">端末上ですばやく計算</string>
+    <string name="tile_calc_tap">タップして計算</string>
     <string name="tile_note_empty">タップしてメモを書く</string>
     <string name="tile_no_downloads">ダウンロードはまだありません</string>
     <string name="tile_clock_choose">タップして都市を追加</string>

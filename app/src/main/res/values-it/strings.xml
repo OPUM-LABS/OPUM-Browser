@@ -1736,6 +1736,9 @@ Riprova tra poco."</string>
     <string name="tile_on_this_day_desc">Cosa accadde in questo giorno, da Wikipedia</string>
     <string name="tile_feed_desc">Gli ultimi titoli di un sito</string>
     <string name="tile_crypto_desc">Prezzi da CoinGecko</string>
+    <string name="tile_calc">Calcolatrice</string>
+    <string name="tile_calc_desc">Calcoli veloci, fatti sul telefono</string>
+    <string name="tile_calc_tap">Tocca per calcolare</string>
     <string name="tile_note_empty">Tocca per scrivere una nota</string>
     <string name="tile_no_downloads">Ancora nessun download</string>
     <string name="tile_clock_choose">Tocca per aggiungere città</string>

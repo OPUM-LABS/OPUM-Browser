@@ -9,12 +9,25 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,7 +101,7 @@ class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
  * Colours of the tiles, matching the home strip's chips. On a background picture ([picture]) the cards are a dark glass
  * ([dark]) or a light one (the light theme, 2026-12-03), so their text stays readable on any photo.
  */
-private class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
+internal class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     val soft = text.copy(alpha = if (picture) 0.85f else 0.62f)
     val card = when {
@@ -113,6 +126,7 @@ private class TileColors(private val dark: Boolean, picture: Boolean = false, va
         TileType.ON_THIS_DAY -> if (dark) Color(0xFFBCAAA4) else Color(0xFF795548)
         TileType.FEED -> if (dark) Color(0xFFFF8A65) else Color(0xFFE64A19)
         TileType.CRYPTO -> if (dark) Color(0xFFFFB74D) else Color(0xFFEF6C00)
+        TileType.CALC -> if (dark) Color(0xFF4DD0E1) else Color(0xFF00838F)
     }
 
     /** A price going up or down. */
@@ -165,11 +179,13 @@ private fun TileType.icon(): Int = when (this) {
     TileType.ON_THIS_DAY -> R.drawable.ic_tile_calendar
     TileType.FEED -> R.drawable.outline_rss_feed_white_24
     TileType.CRYPTO -> R.drawable.ic_tile_crypto
+    TileType.CALC -> R.drawable.ic_tile_calc
 }
 
 /** Kinds with a settings sheet (in the tile's menu). */
 private val TileType.hasSettings: Boolean
-    get() = this != TileType.TRACKERS && this != TileType.RECENT && this != TileType.DOWNLOADS && this != TileType.ON_THIS_DAY
+    get() = this != TileType.TRACKERS && this != TileType.RECENT && this != TileType.DOWNLOADS && this != TileType.ON_THIS_DAY &&
+        this != TileType.CALC
 
 /**
  * The block of start-page tiles (2026-12-02): rows of [HomeTiles.ROW_DP] with [HomeTiles.GAP_DP] between and around
@@ -183,25 +199,44 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
     val glassOn by ch.opumlabs.opumbrowser.pref.store.BrowserSettings.glass.flow.collectAsState()
     val glass = picture && glassOn
     val colors = remember(dark, picture, glass) { TileColors(dark, picture, glass) }
-    Column(
-        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = HomeTiles.GAP_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(HomeTiles.GAP_DP.dp),
-    ) {
-        val columns = HomeTiles.columns(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
-        val rows = HomeTiles.rowsOf(tiles, columns)
-        for (row in rows) {
-            Row(Modifier.fillMaxWidth().height(HomeTiles.ROW_DP.dp), horizontalArrangement = Arrangement.spacedBy(HomeTiles.GAP_DP.dp)) {
-                for (tile in row) TileCard(tile, tiles, dark, colors, host, Modifier.weight(1f))
-                // the free places of a row of half tiles stay empty, so a half tile keeps its width
-                if (!row[0].full) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    val context = LocalContext.current
+    val drag = remember { TileDrag { list -> HomeTiles.setOrder(context, list.map { it.id }) } }
+    val shown = drag.order ?: tiles
+    val columns = HomeTiles.columns(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+    // one layout for all tiles (not rows of them): a tile moved into another row keeps its place in the tree, so the
+    // finger that moves it is not lost on the way
+    Layout(
+        content = {
+            for (tile in shown) key(tile.id) { TileCard(tile, shown, dark, colors, host, drag) }
+        },
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = HomeTiles.GAP_DP.dp),
+    ) { measurables, constraints ->
+        val gap = HomeTiles.GAP_DP.dp.roundToPx()
+        val rowHeight = HomeTiles.ROW_DP.dp.roundToPx()
+        val width = constraints.maxWidth
+        val half = (width - gap * (columns - 1)) / columns
+        val rows = HomeTiles.rowsOf(shown, columns)
+        val places = HashMap<Int, IntOffset>()
+        val widths = HashMap<Int, Int>()
+        rows.forEachIndexed { r, row ->
+            row.forEachIndexed { c, tile ->
+                places[tile.id] = IntOffset(if (tile.full) 0 else c * (half + gap), r * (rowHeight + gap))
+                widths[tile.id] = if (tile.full) width else half
             }
+        }
+        val placeables = measurables.mapIndexed { i, m ->
+            val w = widths[shown[i].id] ?: half
+            m.measure(Constraints.fixed(w, rowHeight))
+        }
+        val height = (rows.size * rowHeight + (rows.size - 1).coerceAtLeast(0) * gap).coerceAtLeast(0)
+        layout(width, height) {
+            placeables.forEachIndexed { i, p -> p.place(places[shown[i].id] ?: IntOffset.Zero) }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors: TileColors, host: TileHost, modifier: Modifier) {
+private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors: TileColors, host: TileHost, drag: TileDrag) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
@@ -210,13 +245,32 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     var details by remember { mutableStateOf(false) }
     val accent by animateColorAsState(sky?.let { colors.sky(it) } ?: colors.accent(tile.type), tween(600), label = "tileAccent")
     val at = all.indexOfFirst { it.id == tile.id }
+    val press = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
+    val latest by rememberUpdatedState(all)
+    val held = drag.id == tile.id
+    val lift by animateFloatAsState(if (held) 1.04f else 1f, label = "tileLift")
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass, frost = ch.opumlabs.opumbrowser.quick.FrostedGlass.FROST).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
+        Modifier.onGloballyPositioned { drag.bounds[tile.id] = it.boundsInRoot() }
+            .zIndex(if (held) 1f else 0f)
+            .graphicsLayer {
+                val shift = drag.shift(tile.id)
+                translationX = shift.x
+                translationY = shift.y
+                scaleX = lift
+                scaleY = lift
+            }
+            .fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass, frost = ch.opumlabs.opumbrowser.quick.FrostedGlass.FROST).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
             .then(colors.edge?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier)
-            .combinedClickable(
-                onClick = { if (!host.inert()) tap(context, tile, host, { details = true }) { settings = true } },
-                onLongClick = { if (!host.inert()) menu = true },
-            )
+            .indication(press, LocalIndication.current)
+            .pointerInput(tile.id) {
+                tileTouch(
+                    tile.id, drag, { latest }, press, enabled = { !host.inert() },
+                    onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+                    onTap = { tap(context, tile, host, { details = true }) { settings = true } },
+                    onMenu = { menu = true },
+                )
+            }
             .padding(12.dp),
     ) {
         CompositionLocalProvider(LocalTileAccent provides accent, LocalTileIcon provides sky?.icon()) {
@@ -224,14 +278,15 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.WEATHER -> WeatherTile(tile, colors) { sky = it }
                 TileType.TRACKERS -> TrackersTile(tile, colors)
                 TileType.RATES -> RatesTile(tile, colors)
-                TileType.RECENT -> RecentTile(tile, colors, host) { if (!host.inert()) menu = true }
+                TileType.RECENT -> RecentTile(tile, colors, host)
                 TileType.NOTE -> NoteTile(tile, colors)
-                TileType.DOWNLOADS -> DownloadsTile(tile, colors, host) { if (!host.inert()) menu = true }
+                TileType.DOWNLOADS -> DownloadsTile(tile, colors, host)
                 TileType.CLOCK -> ClockTile(tile, colors)
                 TileType.TRANSLATE -> TranslateTile(tile, colors)
                 TileType.ON_THIS_DAY -> OnThisDayTile(colors)
-                TileType.FEED -> FeedTile(tile, colors, host) { if (!host.inert()) menu = true }
+                TileType.FEED -> FeedTile(tile, colors, host)
                 TileType.CRYPTO -> CryptoTile(tile, colors)
+                TileType.CALC -> CalcTile(tile, colors)
             }
         }
         OpumTheme(darkTheme = dark) {
@@ -261,6 +316,7 @@ private fun TileSettings(type: TileType, config: Map<String, String>, host: Tile
         TileType.TRANSLATE -> TranslateSheet(config, host, onDismiss, onSave)
         TileType.FEED -> FeedSheet(config, onDismiss, onSave)
         TileType.CRYPTO -> CryptoSheet(config, onDismiss, onSave)
+        TileType.CALC -> CalcSheet(config, onDismiss, onSave)
         else -> Unit
     }
 }
@@ -290,7 +346,7 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
         } catch (e: Exception) {
             ch.opumlabs.opumbrowser.main.AppLog.skipped("HomeTilesUi.tap", e)
         }
-        TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO -> openSettings()
+        TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC -> openSettings()
         TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY -> openDetails()
         TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
     }
@@ -300,14 +356,14 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
 
 /** The kind's icon in its colour on a round tint: in the tile's corner and in the list of tiles to add. */
 @Composable
-private fun TileBadge(type: TileType, colors: TileColors, size: Dp, alpha: Float = 1f, accent: Color = colors.accent(type), icon: Int = type.icon()) {
+internal fun TileBadge(type: TileType, colors: TileColors, size: Dp, alpha: Float = 1f, accent: Color = colors.accent(type), icon: Int = type.icon()) {
     Box(Modifier.size(size).alpha(alpha).clip(CircleShape).background(accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
         Image(painterResource(icon), null, Modifier.size(size * 0.65f), colorFilter = ColorFilter.tint(accent))
     }
 }
 
 @Composable
-private fun Label(text: String, colors: TileColors, type: TileType) {
+internal fun Label(text: String, colors: TileColors, type: TileType) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TileBadge(type, colors, 20.dp, accent = LocalTileAccent.current ?: colors.accent(type), icon = LocalTileIcon.current ?: type.icon())
         Spacer(Modifier.width(6.dp))
@@ -316,12 +372,12 @@ private fun Label(text: String, colors: TileColors, type: TileType) {
 }
 
 @Composable
-private fun Big(text: String, colors: TileColors, size: TextUnit = 28.sp) {
+internal fun Big(text: String, colors: TileColors, size: TextUnit = 28.sp) {
     Text(text, style = TextStyle(color = colors.text, fontSize = size, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
-private fun Small(text: String, colors: TileColors, modifier: Modifier = Modifier) {
+internal fun Small(text: String, colors: TileColors, modifier: Modifier = Modifier) {
     Text(text, modifier, style = TextStyle(color = colors.soft, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -467,7 +523,7 @@ private fun RatesTile(tile: HomeTile, colors: TileColors) {
 }
 
 @Composable
-private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost, onLongClick: () -> Unit) {
+private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost) {
     val context = LocalContext.current
     val count = if (tile.full) 3 else 2
     var visits by remember(count) { mutableStateOf<List<TileData.Visit>?>(null) }
@@ -485,8 +541,8 @@ private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost, onLon
         for (visit in list) {
             Row(
                 Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp))
-                    // a long press on a line is still the tile's menu
-                    .combinedClickable(onClick = { if (!host.inert()) host.open(visit.url) }, onLongClick = onLongClick),
+                    // a long press on a line is the tile's (it takes the finger, see tileTouch)
+                    .clickable { if (!host.inert()) host.open(visit.url) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val icon = visit.icon
@@ -502,12 +558,11 @@ private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost, onLon
     }
 }
 
-/** A line of a list tile (continue reading, downloads, a feed): a tap opens it, a long press is still the tile's menu. */
-@OptIn(ExperimentalFoundationApi::class)
+/** A line of a list tile (continue reading, downloads, a feed): a tap opens it, a long press is still the tile's. */
 @Composable
-private fun ListLine(text: String, colors: TileColors, onClick: () -> Unit, onLongClick: () -> Unit, end: String? = null) {
+private fun ListLine(text: String, colors: TileColors, onClick: () -> Unit, end: String? = null) {
     Row(
-        Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, Modifier.weight(1f, fill = false), style = TextStyle(color = colors.text, fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -533,7 +588,7 @@ private fun NoteTile(tile: HomeTile, colors: TileColors) {
 }
 
 @Composable
-private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost, onLongClick: () -> Unit) {
+private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost) {
     val context = LocalContext.current
     val count = if (tile.full) 3 else 2
     var list by remember(count) { mutableStateOf<List<TileData.Download>?>(null) }
@@ -555,7 +610,6 @@ private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost, on
             ListLine(
                 d.name, colors,
                 onClick = { if (!host.inert()) openDownloads(context, d.id) },
-                onLongClick = onLongClick,
                 end = if (d.size > 0) android.text.format.Formatter.formatShortFileSize(context, d.size) else null,
             )
         }
@@ -670,7 +724,7 @@ private fun OnThisDayTile(colors: TileColors) {
 }
 
 @Composable
-private fun FeedTile(tile: HomeTile, colors: TileColors, host: TileHost, onLongClick: () -> Unit) {
+private fun FeedTile(tile: HomeTile, colors: TileColors, host: TileHost) {
     val context = LocalContext.current
     val feed = tile.cfg("url")
     if (feed == null) {
@@ -701,7 +755,7 @@ private fun FeedTile(tile: HomeTile, colors: TileColors, host: TileHost, onLongC
             return@Column
         }
         for (h in headlines.take(if (tile.full) 3 else 2)) {
-            ListLine(h.title, colors, onClick = { if (!host.inert()) host.open(h.url) }, onLongClick = onLongClick)
+            ListLine(h.title, colors, onClick = { if (!host.inert()) host.open(h.url) })
         }
     }
 }
@@ -822,6 +876,7 @@ private fun description(type: TileType): Int = when (type) {
     TileType.ON_THIS_DAY -> R.string.tile_on_this_day_desc
     TileType.FEED -> R.string.tile_feed_desc
     TileType.CRYPTO -> R.string.tile_crypto_desc
+    TileType.CALC -> R.string.tile_calc_desc
 }
 
 /** City search for the weather tile (Open-Meteo's place search, no location permission) and °C / °F. */

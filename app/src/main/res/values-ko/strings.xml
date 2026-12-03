@@ -1712,6 +1712,9 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tile_on_this_day_desc">오늘 일어난 일, 위키백과에서</string>
     <string name="tile_feed_desc">사이트의 최신 헤드라인</string>
     <string name="tile_crypto_desc">CoinGecko 시세</string>
+    <string name="tile_calc">계산기</string>
+    <string name="tile_calc_desc">휴대폰에서 바로 하는 빠른 계산</string>
+    <string name="tile_calc_tap">탭하여 계산</string>
     <string name="tile_note_empty">탭하여 메모 작성</string>
     <string name="tile_no_downloads">아직 다운로드 없음</string>
     <string name="tile_clock_choose">탭하여 도시 추가</string>

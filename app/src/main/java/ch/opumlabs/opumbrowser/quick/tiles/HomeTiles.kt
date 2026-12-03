@@ -23,7 +23,8 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     TRANSLATE("translate", R.string.tile_translate, true),
     ON_THIS_DAY("onthisday", R.string.tile_on_this_day, true),
     FEED("feed", R.string.tile_feed, false),
-    CRYPTO("crypto", R.string.tile_crypto, false);
+    CRYPTO("crypto", R.string.tile_crypto, false),
+    CALC("calc", R.string.tile_calc, true);
 
     companion object {
         fun of(key: String?): TileType? = entries.firstOrNull { it.key == key }
@@ -145,6 +146,13 @@ object HomeTiles {
         if (at < 0 || to < 0 || to >= list.size) return
         list.add(to, list.removeAt(at))
         update(context, list)
+    }
+
+    /** Puts the tiles in the order of [ids] (a tile moved by hand); tiles not named keep their place at the end. */
+    fun setOrder(context: Context?, ids: List<Int>) {
+        val byId = tiles.associateBy { it.id }
+        val list = ids.mapNotNull { byId[it] }
+        update(context, list + tiles.filter { it.id !in ids })
     }
 
     private fun update(context: Context?, list: List<HomeTile>) {

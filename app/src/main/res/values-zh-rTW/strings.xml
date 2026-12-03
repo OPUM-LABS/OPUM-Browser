@@ -1711,6 +1711,9 @@
     <string name="tile_on_this_day_desc">歷史上的今天，來自維基百科</string>
     <string name="tile_feed_desc">網站的最新標題</string>
     <string name="tile_crypto_desc">來自 CoinGecko 的價格</string>
+    <string name="tile_calc">計算機</string>
+    <string name="tile_calc_desc">在手機上快速計算</string>
+    <string name="tile_calc_tap">輕觸即可計算</string>
     <string name="tile_note_empty">輕觸以寫便條</string>
     <string name="tile_no_downloads">還沒有下載</string>
     <string name="tile_clock_choose">輕觸以新增城市</string>

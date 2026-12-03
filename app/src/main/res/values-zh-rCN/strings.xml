@@ -1711,6 +1711,9 @@
     <string name="tile_on_this_day_desc">历史上的今天，来自维基百科</string>
     <string name="tile_feed_desc">网站的最新标题</string>
     <string name="tile_crypto_desc">来自 CoinGecko 的价格</string>
+    <string name="tile_calc">计算器</string>
+    <string name="tile_calc_desc">在手机上快速计算</string>
+    <string name="tile_calc_tap">点按即可计算</string>
     <string name="tile_note_empty">点按以写便笺</string>
     <string name="tile_no_downloads">还没有下载</string>
     <string name="tile_clock_choose">点按以添加城市</string>

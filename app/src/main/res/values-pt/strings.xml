@@ -1735,6 +1735,9 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_on_this_day_desc">O que aconteceu neste dia, da Wikipédia</string>
     <string name="tile_feed_desc">Os últimos títulos de um site</string>
     <string name="tile_crypto_desc">Preços do CoinGecko</string>
+    <string name="tile_calc">Calculadora</string>
+    <string name="tile_calc_desc">Contas rápidas, feitas no seu telemóvel</string>
+    <string name="tile_calc_tap">Toque para calcular</string>
     <string name="tile_note_empty">Toque para escrever uma nota</string>
     <string name="tile_no_downloads">Ainda sem transferências</string>
     <string name="tile_clock_choose">Toque para adicionar cidades</string>

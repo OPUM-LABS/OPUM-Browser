@@ -1747,6 +1747,9 @@
     <string name="tile_on_this_day_desc">Що сталося цього дня, з Вікіпедії</string>
     <string name="tile_feed_desc">Свіжі заголовки сайту</string>
     <string name="tile_crypto_desc">Курси від CoinGecko</string>
+    <string name="tile_calc">Калькулятор</string>
+    <string name="tile_calc_desc">Швидкі розрахунки просто на телефоні</string>
+    <string name="tile_calc_tap">Торкніться, щоб порахувати</string>
     <string name="tile_note_empty">Торкніться, щоб написати нотатку</string>
     <string name="tile_no_downloads">Завантажень ще немає</string>
     <string name="tile_clock_choose">Торкніться, щоб додати міста</string>

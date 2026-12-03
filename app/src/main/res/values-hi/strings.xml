@@ -1723,6 +1723,9 @@
     <string name="tile_on_this_day_desc">आज के दिन क्या हुआ, विकिपीडिया से</string>
     <string name="tile_feed_desc">किसी साइट की ताज़ा सुर्खियाँ</string>
     <string name="tile_crypto_desc">CoinGecko से कीमतें</string>
+    <string name="tile_calc">कैलकुलेटर</string>
+    <string name="tile_calc_desc">फ़ोन पर ही झटपट हिसाब</string>
+    <string name="tile_calc_tap">हिसाब के लिए टैप करें</string>
     <string name="tile_note_empty">नोट लिखने के लिए टैप करें</string>
     <string name="tile_no_downloads">अभी कोई डाउनलोड नहीं</string>
     <string name="tile_clock_choose">शहर जोड़ने के लिए टैप करें</string>

@@ -1723,6 +1723,9 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_on_this_day_desc">Bugün tarihte neler oldu, Vikipedi\'den</string>
     <string name="tile_feed_desc">Bir sitenin son başlıkları</string>
     <string name="tile_crypto_desc">CoinGecko fiyatları</string>
+    <string name="tile_calc">Hesap makinesi</string>
+    <string name="tile_calc_desc">Telefonunuzda hızlı hesaplar</string>
+    <string name="tile_calc_tap">Hesaplamak için dokunun</string>
     <string name="tile_note_empty">Not yazmak için dokunun</string>
     <string name="tile_no_downloads">Henüz indirme yok</string>
     <string name="tile_clock_choose">Şehir eklemek için dokunun</string>

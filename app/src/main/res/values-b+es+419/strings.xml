@@ -137,6 +137,7 @@
     <string name="tile_clock_choose">Presiona para agregar ciudades</string>
     <string name="tile_clock_add">Agregar una ciudad</string>
     <string name="tile_note_empty">Presiona para escribir una nota</string>
+    <string name="tile_calc_tap">Presiona para calcular</string>
     <string name="tile_translate_tap">Presiona para traducir un texto</string>
     <string name="tile_feed_choose">Presiona para elegir un sitio</string>
     <string name="tile_on_this_day_desc">Lo que pasó un día como hoy, de Wikipedia</string>

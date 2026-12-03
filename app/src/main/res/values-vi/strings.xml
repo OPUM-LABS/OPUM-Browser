@@ -1711,6 +1711,9 @@ Vui lòng thử lại sau."</string>
     <string name="tile_on_this_day_desc">Những gì xảy ra vào ngày này, từ Wikipedia</string>
     <string name="tile_feed_desc">Tiêu đề mới nhất của một trang</string>
     <string name="tile_crypto_desc">Giá từ CoinGecko</string>
+    <string name="tile_calc">Máy tính</string>
+    <string name="tile_calc_desc">Tính nhanh ngay trên điện thoại</string>
+    <string name="tile_calc_tap">Nhấn để tính</string>
     <string name="tile_note_empty">Nhấn để viết ghi chú</string>
     <string name="tile_no_downloads">Chưa có tệp tải xuống</string>
     <string name="tile_clock_choose">Nhấn để thêm thành phố</string>

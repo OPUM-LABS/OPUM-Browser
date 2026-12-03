@@ -1712,6 +1712,9 @@ Silakan coba lagi nanti."</string>
     <string name="tile_on_this_day_desc">Peristiwa pada hari ini, dari Wikipedia</string>
     <string name="tile_feed_desc">Judul terbaru sebuah situs</string>
     <string name="tile_crypto_desc">Harga dari CoinGecko</string>
+    <string name="tile_calc">Kalkulator</string>
+    <string name="tile_calc_desc">Hitungan cepat, langsung di ponsel</string>
+    <string name="tile_calc_tap">Ketuk untuk menghitung</string>
     <string name="tile_note_empty">Ketuk untuk menulis catatan</string>
     <string name="tile_no_downloads">Belum ada unduhan</string>
     <string name="tile_clock_choose">Ketuk untuk menambah kota</string>

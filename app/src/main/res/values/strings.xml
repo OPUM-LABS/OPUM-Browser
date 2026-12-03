@@ -1718,6 +1718,9 @@
     <string name="tile_on_this_day_desc">What happened on this day, from Wikipedia</string>
     <string name="tile_feed_desc">The latest headlines of a site</string>
     <string name="tile_crypto_desc">Coin prices from CoinGecko</string>
+    <string name="tile_calc">Calculator</string>
+    <string name="tile_calc_desc">Quick sums, worked out on your phone</string>
+    <string name="tile_calc_tap">Tap to calculate</string>
     <string name="tile_note_empty">Tap to write a note</string>
     <string name="tile_no_downloads">No downloads yet</string>
     <string name="tile_clock_choose">Tap to add cities</string>

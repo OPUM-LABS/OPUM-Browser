@@ -1710,6 +1710,9 @@
     <string name="tile_on_this_day_desc">เหตุการณ์ในวันนี้ จาก Wikipedia</string>
     <string name="tile_feed_desc">พาดหัวล่าสุดของเว็บไซต์</string>
     <string name="tile_crypto_desc">ราคาจาก CoinGecko</string>
+    <string name="tile_calc">เครื่องคิดเลข</string>
+    <string name="tile_calc_desc">คำนวณเร็วๆ บนโทรศัพท์</string>
+    <string name="tile_calc_tap">แตะเพื่อคำนวณ</string>
     <string name="tile_note_empty">แตะเพื่อเขียนโน้ต</string>
     <string name="tile_no_downloads">ยังไม่มีการดาวน์โหลด</string>
     <string name="tile_clock_choose">แตะเพื่อเพิ่มเมือง</string>

@@ -1724,6 +1724,9 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_on_this_day_desc">Mi történt ezen a napon, a Wikipédiából</string>
     <string name="tile_feed_desc">Egy oldal legfrissebb címei</string>
     <string name="tile_crypto_desc">Árfolyamok a CoinGeckótól</string>
+    <string name="tile_calc">Számológép</string>
+    <string name="tile_calc_desc">Gyors számolás a telefonon</string>
+    <string name="tile_calc_tap">Koppintson a számoláshoz</string>
     <string name="tile_note_empty">Koppintson jegyzet írásához</string>
     <string name="tile_no_downloads">Még nincsenek letöltések</string>
     <string name="tile_clock_choose">Koppintson városok hozzáadásához</string>
