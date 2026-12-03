@@ -39,8 +39,7 @@ data class HomeTile(val id: Int, val type: TileType, val full: Boolean, val conf
  * The start page's tiles (2026-12-02, owner's plan): which, in what order, how wide, and their settings, stored as JSON
  * in `ZtwoSettings.tiles` (part of backups with the other settings). They sit in the page's empty space: above the
  * home strip when the shortcuts are at the bottom, in a row of their own under the shortcuts when they are at the top
- * (`QuickAdapter`). Two half tiles share a row; a half tile next to a full one keeps its row to itself, so the order
- * stays as the user set it. [tiles] is Compose state; changes go through the functions here, which tell [listeners]
+ * ([ch.opumlabs.opumbrowser.start.StartPageScreen]). Half tiles share a row ([columns]: 2, or 4 on wide screens). [tiles] is Compose state; changes go through the functions here, which tell [listeners]
  * (the start page sizes itself again).
  */
 object HomeTiles {
@@ -78,29 +77,45 @@ object HomeTiles {
     /** [shown] without reading the stored list again: for Compose, which must not change state while drawing. */
     fun visible(): List<HomeTile> = if (enabled()) tiles else emptyList()
 
-    /** The rows the tiles fill, in order. */
-    fun rowsOf(list: List<HomeTile>): List<List<HomeTile>> {
+    /** Screens at least this wide (dp) get [WIDE_COLUMNS] columns of tiles: landscape and tablets (2026-12-03, owner). */
+    const val WIDE_DP = 600
+    const val WIDE_COLUMNS = 4
+
+    /**
+     * Columns of tiles on a screen [widthDp] wide: 2 on a phone held upright, [WIDE_COLUMNS] from [WIDE_DP] on, so in
+     * landscape a half tile is about as wide as on the upright phone and the tiles take fewer rows.
+     */
+    fun columns(widthDp: Int): Int = if (widthDp >= WIDE_DP) WIDE_COLUMNS else 2
+
+    fun columns(context: Context): Int = columns(context.resources.configuration.screenWidthDp)
+
+    /**
+     * The rows the tiles fill, in order: a half tile takes one of [columns] places, a full one the whole row. A half
+     * tile next to a full one keeps its row to itself, so the order stays as the user set it.
+     */
+    fun rowsOf(list: List<HomeTile>, columns: Int = 2): List<List<HomeTile>> {
         val rows = ArrayList<List<HomeTile>>()
-        var half: HomeTile? = null
+        var open = ArrayList<HomeTile>()
         for (tile in list) {
             if (tile.full) {
-                half?.let { rows.add(listOf(it)) }
-                half = null
+                if (open.isNotEmpty()) rows.add(open)
+                open = ArrayList()
                 rows.add(listOf(tile))
-            } else if (half == null) {
-                half = tile
             } else {
-                rows.add(listOf(half, tile))
-                half = null
+                open.add(tile)
+                if (open.size == columns) {
+                    rows.add(open)
+                    open = ArrayList()
+                }
             }
         }
-        half?.let { rows.add(listOf(it)) }
+        if (open.isNotEmpty()) rows.add(open)
         return rows
     }
 
     /** Height (px) of the tile block, gaps around it included; 0 without tiles. */
     fun heightPx(context: Context): Int {
-        val rows = rowsOf(shown()).size
+        val rows = rowsOf(shown(), columns(context)).size
         if (rows == 0) return 0
         val density = context.resources.displayMetrics.density
         return Math.round((rows * ROW_DP + (rows + 1) * GAP_DP) * density)

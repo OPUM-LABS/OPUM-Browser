@@ -20,12 +20,31 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainActivity
 
 /**
+ * The frosted card on the start page's picture, shared by the home tiles and the favourites (owner, 2026-12-03): a
+ * thin tint over the blurred picture, with [FROST] of the blur, so the picture shows softly through, and a light rim.
+ */
+object FrostedGlass {
+    /** How much of the blur covers the picture behind the card; the rest shows the picture sharp. */
+    const val FROST = 0.6f
+
+    /** The card's tint: dark glass for light text, light glass for dark text. */
+    fun card(dark: Boolean): androidx.compose.ui.graphics.Color =
+        androidx.compose.ui.graphics.Color(if (dark) 0x66101317 else 0x80F4F5F7)
+
+    /** The light rim around the card. */
+    fun edge(dark: Boolean): androidx.compose.ui.graphics.Color =
+        androidx.compose.ui.graphics.Color(if (dark) 0x40FFFFFF else 0x80FFFFFF)
+}
+
+/**
  * The glass look on the start page's picture (home tiles, favourites): the blurred picture behind the element, placed
  * where the picture is on the screen (it fills the screen), so the element looks like frosted glass over it
  * ([Glass]). Nothing while [on] is false; drawn again when the picture has finished loading ([Glass.pictureVersion]).
+ * [frost] below 1 lets the sharp picture show through the blur that much (the home tiles, 2026-12-03: owner wanted them
+ * more see-through).
  */
 @Composable
-fun Modifier.glassBackdrop(on: Boolean): Modifier {
+fun Modifier.glassBackdrop(on: Boolean, frost: Float = 1f): Modifier {
     if (!on) return this
     val context = LocalContext.current
     @Suppress("UNUSED_VARIABLE") val loaded = Glass.pictureVersion.intValue
@@ -43,6 +62,7 @@ fun Modifier.glassBackdrop(on: Boolean): Modifier {
                 dstOffset = IntOffset(-spot.x.toInt(), -spot.y.toInt()),
                 dstSize = IntSize(screenW, screenH),
                 filterQuality = FilterQuality.Low,
+                alpha = frost,
             )
         }
 }

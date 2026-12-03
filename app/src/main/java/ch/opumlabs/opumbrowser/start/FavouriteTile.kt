@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.quick.QuickIcons
+import ch.opumlabs.opumbrowser.quick.FrostedGlass
 import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import ch.opumlabs.opumbrowser.view.FolderCells
 import kotlinx.coroutines.withContext
@@ -90,8 +92,11 @@ fun FavouriteTile(
     val labelShown = favourite != null
     Box(modifier.fillMaxWidth().height(TILE_DP.dp)) {
         if (style.glass && labelShown) FrostedCard(style)
+        // the add button on a picture: a frosted disc like the cards (owner, 2026-12-03)
+        val frostedAdd = favourite == null && style.glass && style.picture
         if (compact) {
-            Canvas(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(40.dp)) { drawCircle(Color(style.tileBack)) }
+            val disc = Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(40.dp)
+            if (frostedAdd) FrostedDisc(style, disc) else Canvas(disc) { drawCircle(Color(style.tileBack)) }
         }
         // on a compact tile the icon sits on the disc, so it has no ground of its own
         val back = if (compact) 0 else style.tileBack
@@ -100,7 +105,7 @@ fun FavouriteTile(
                 .clip(RoundedCornerShape(4.dp)),
         ) {
             if (favourite == null) {
-                AddIcon(back, style)
+                AddIcon(if (frostedAdd) 0 else back, style, frosted = frostedAdd && !compact)
             } else {
                 TileIcon(favourite, back, style)
             }
@@ -126,26 +131,48 @@ fun FavouriteTile(
     }
 }
 
-/** The glass look's card behind a favourite: the blurred picture under a dark (or, in the light theme, light) tint, else a faint card. */
+/**
+ * The glass look's card behind a favourite: on a picture the frosted card of the home tiles ([FrostedGlass], owner
+ * 2026-12-03), else a faint card.
+ */
 @Composable
 private fun BoxScope.FrostedCard(style: StartStyle) {
-    val dark = Color(style.labelColor).luminance() > 0.5f
+    val dark = lightLabels(style)
     val card = when {
-        style.picture -> if (dark) Color(0x66101317) else Color(0x99F4F5F7)
+        style.picture -> FrostedGlass.card(dark)
         dark -> Color(0x1AFFFFFF)
         else -> Color(0x0F000000)
+    }
+    val edge = when {
+        style.picture -> FrostedGlass.edge(dark)
+        dark -> Color(0x26FFFFFF)
+        else -> Color(0x14000000)
     }
     val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier.align(Alignment.TopCenter).padding(top = 3.dp).fillMaxWidth().height(76.dp).padding(horizontal = 4.dp)
-            .clip(shape).glassBackdrop(style.picture).background(card)
-            .border(1.dp, if (dark) Color(0x26FFFFFF) else Color(0x14000000), shape),
+            .clip(shape).glassBackdrop(style.picture, frost = FrostedGlass.FROST).background(card)
+            .border(1.dp, edge, shape),
+    )
+}
+
+/** Light names: the cards behind them are dark. */
+private fun lightLabels(style: StartStyle) = Color(style.labelColor).luminance() > 0.5f
+
+/** A round [FrostedGlass] card, behind the add button on a picture. */
+@Composable
+private fun FrostedDisc(style: StartStyle, modifier: Modifier) {
+    val dark = lightLabels(style)
+    Box(
+        modifier.clip(CircleShape).glassBackdrop(true, frost = FrostedGlass.FROST).background(FrostedGlass.card(dark))
+            .border(1.dp, FrostedGlass.edge(dark), CircleShape),
     )
 }
 
 @Composable
-private fun BoxScope.AddIcon(back: Int, style: StartStyle) {
-    if (back != 0) Canvas(Modifier.fillMaxSize()) { drawCircle(Color(back)) }
+private fun BoxScope.AddIcon(back: Int, style: StartStyle, frosted: Boolean) {
+    if (frosted) FrostedDisc(style, Modifier.fillMaxSize())
+    else if (back != 0) Canvas(Modifier.fillMaxSize()) { drawCircle(Color(back)) }
     Image(
         painterResource(if (style.darkIcons) R.drawable.outline_add_dark_24 else R.drawable.outline_add_black_24),
         null, Modifier.align(Alignment.Center),

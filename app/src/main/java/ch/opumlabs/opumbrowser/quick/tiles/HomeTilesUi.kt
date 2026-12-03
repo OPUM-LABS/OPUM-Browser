@@ -13,6 +13,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,9 +92,9 @@ private class TileColors(private val dark: Boolean, picture: Boolean = false, va
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     val soft = text.copy(alpha = if (picture) 0.85f else 0.62f)
     val card = when {
-        // on a picture the card is dark enough for white text on a bright sky or surf (owner, 2026-12-03: at 50 % it
-        // was hard to read); the blurred picture still shows through the glass
-        picture && glass -> if (dark) Color(0xB3101317) else Color(0xB3F4F5F7)
+        // frosted glass (owner, 2026-12-03, later the same day), the same as the favourites' cards. Without the blur
+        // (no glass) the card stays denser below, so text reads on the sharp photo
+        picture && glass -> ch.opumlabs.opumbrowser.quick.FrostedGlass.card(dark)
         picture -> if (dark) Color(0xBF101317) else Color(0xBFF4F5F7)
         dark -> Color(0x24FFFFFF)
         else -> Color(0x0F000000)
@@ -128,6 +129,9 @@ private class TileColors(private val dark: Boolean, picture: Boolean = false, va
         TileData.Sky.STORM -> if (dark) Color(0xFFA696E0) else Color(0xFF5A4AA6)
         TileData.Sky.NIGHT -> if (dark) Color(0xFF8C9BF5) else Color(0xFF3446A8)
     }
+
+    /** The light rim of a frosted card; null without the glass look. */
+    val edge: Color? = if (picture && glass) ch.opumlabs.opumbrowser.quick.FrostedGlass.edge(dark) else null
 
     /** How strongly a tile's colour tints its card. */
     val tintAlpha = if (dark) 0.13f else 0.10f
@@ -183,11 +187,13 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
         modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = HomeTiles.GAP_DP.dp),
         verticalArrangement = Arrangement.spacedBy(HomeTiles.GAP_DP.dp),
     ) {
-        val rows = HomeTiles.rowsOf(tiles)
+        val columns = HomeTiles.columns(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+        val rows = HomeTiles.rowsOf(tiles, columns)
         for (row in rows) {
             Row(Modifier.fillMaxWidth().height(HomeTiles.ROW_DP.dp), horizontalArrangement = Arrangement.spacedBy(HomeTiles.GAP_DP.dp)) {
                 for (tile in row) TileCard(tile, tiles, dark, colors, host, Modifier.weight(1f))
-                if (row.size == 1 && !row[0].full) Spacer(Modifier.weight(1f))
+                // the free places of a row of half tiles stay empty, so a half tile keeps its width
+                if (!row[0].full) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -206,7 +212,8 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     val accent by animateColorAsState(sky?.let { colors.sky(it) } ?: colors.accent(tile.type), tween(600), label = "tileAccent")
     val at = all.indexOfFirst { it.id == tile.id }
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
+        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass, frost = ch.opumlabs.opumbrowser.quick.FrostedGlass.FROST).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
+            .then(colors.edge?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier)
             .combinedClickable(
                 onClick = { if (!host.inert()) tap(context, tile, host, link) { settings = true } },
                 onLongClick = { if (!host.inert()) menu = true },

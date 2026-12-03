@@ -100,8 +100,14 @@ object TileData {
         } catch (e: Exception) {
             AppLog.skipped("TileData.searchPlaces", e)
         }
-        return out
+        return distinctPlaces(out)
     }
+
+    /**
+     * One place per label, the first (the search ranks the town first): "Zermatt" also brought its heliport, listed as
+     * "Zermatt, Valais, Switzerland" a second time (2026-12-03).
+     */
+    internal fun distinctPlaces(list: List<Place>): List<Place> = list.distinctBy { it.label }
 
     /** Whether temperatures should be in °F where the user did not choose (the few countries that use them). */
     fun fahrenheitByDefault(): Boolean = Locale.getDefault().country in setOf("US", "LR", "MM", "BS", "BZ", "KY", "PW")

@@ -31,6 +31,16 @@ class HomeTilesTest {
     }
 
     @Test
+    fun fourColumnsOnWideScreens() {
+        assertEquals(2, HomeTiles.columns(411))
+        assertEquals(4, HomeTiles.columns(891))
+        assertEquals(
+            listOf(listOf(1, 2, 3, 4), listOf(5), listOf(6), listOf(7, 8)),
+            ids(HomeTiles.rowsOf(listOf(half(1), half(2), half(3), half(4), half(5), full(6), half(7), half(8)), 4)),
+        )
+    }
+
+    @Test
     fun formatAndParseKeepEverything() {
         val list = listOf(
             HomeTile(3, TileType.WEATHER, true, mapOf("name" to "Zürich", "lat" to "47.37", "lon" to "8.54", "unit" to "c")),
@@ -92,6 +102,14 @@ class HomeTilesTest {
         assertEquals("Köln", TileData.umlautSpelling("Koeln"))
         assertEquals("Ägypten", TileData.umlautSpelling("Aegypten"))
         assertEquals("Bern", TileData.umlautSpelling("Bern"))
+    }
+
+    @Test
+    fun placesWithTheSameLabelAreListedOnce() {
+        val town = TileData.Place("Zermatt", "Zermatt, Valais, Switzerland", 46.02, 7.75)
+        val heliport = TileData.Place("Zermatt", "Zermatt, Valais, Switzerland", 46.03, 7.75)
+        val other = TileData.Place("Zermatt", "Zermatt, Bern, Switzerland", 46.9, 7.4)
+        assertEquals(listOf(town, other), TileData.distinctPlaces(listOf(town, heliport, other)))
     }
 
     @Test

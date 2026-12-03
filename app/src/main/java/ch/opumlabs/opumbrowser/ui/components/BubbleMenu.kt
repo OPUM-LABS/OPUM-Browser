@@ -60,8 +60,12 @@ fun BubbleMenu(expanded: Boolean, onDismiss: () -> Unit, color: androidx.compose
     if (!expanded) return
     val density = LocalDensity.current
     val tail = with(density) { 8.dp.toPx() }
-    var tailX by remember { mutableFloatStateOf(-1f) }
+    var tailX by remember { mutableFloatStateOf(0f) }
     var below by remember { mutableStateOf(true) }
+    // the position is known (set once the popup was placed); the tail's x alone could not say it: under a wide
+    // anchor (a start-page tile in landscape) it came out negative and the menu stayed invisible yet caught the next
+    // touch (2026-12-03)
+    var placed by remember { mutableStateOf(false) }
     // the window the button lives in: Compose passes the popup a placeholder window size (200000 × 200000 seen on the
     // emulator), so the left / right and up / down decisions use the real root view; Android would otherwise shift the
     // popup to fit afterwards and the tail would point at the wrong place
@@ -87,12 +91,18 @@ fun BubbleMenu(expanded: Boolean, onDismiss: () -> Unit, color: androidx.compose
                 val spaceAbove = anchorBounds.top - top
                 val goBelow = spaceBelow >= popupContentSize.height + gap || spaceBelow >= spaceAbove
                 val centre = anchorBounds.center.x
-                var x = if (centre > width / 2) anchorBounds.right - popupContentSize.width else anchorBounds.left
+                var x = when {
+                    // an anchor wider than the menu: the menu sits under its middle, so the tail points into it
+                    anchorBounds.width >= popupContentSize.width -> centre - popupContentSize.width / 2
+                    centre > width / 2 -> anchorBounds.right - popupContentSize.width
+                    else -> anchorBounds.left
+                }
                 x = x.coerceIn(margin, (width - popupContentSize.width - margin).coerceAtLeast(margin))
                 var y = if (goBelow) anchorBounds.bottom + gap else anchorBounds.top - popupContentSize.height - gap
                 y = y.coerceIn(top, (bottom - popupContentSize.height).coerceAtLeast(top))
                 below = goBelow
                 tailX = (centre - x).toFloat()
+                placed = true
                 return IntOffset(x, y)
             }
         }
@@ -105,7 +115,7 @@ fun BubbleMenu(expanded: Boolean, onDismiss: () -> Unit, color: androidx.compose
             color = if (color != androidx.compose.ui.graphics.Color.Unspecified) color else MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = 8.dp,
             // invisible for the first frame, until the position (and so the tail) is known
-            modifier = Modifier.alpha(if (tailX < 0f) 0f else 1f),
+            modifier = Modifier.alpha(if (placed) 1f else 0f),
         ) {
             val pad = with(density) { tail.toDp() }
             Column(
