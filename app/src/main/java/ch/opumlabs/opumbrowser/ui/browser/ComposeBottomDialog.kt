@@ -97,7 +97,7 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
     override fun onStart() {
         super.onStart()
         backPreview.register()
-        applyBlur(animate = true)
+        applyBlur()
     }
 
     /** The glass look's blur of the page behind is on (Compose state: the scrim and the sheet follow it). */
@@ -107,30 +107,24 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
      * The glass look ([ch.opumlabs.opumbrowser.main.Glass], 2026-12-02): the page behind a sheet or card is softly
      * blurred (Android's window blur; a phone can switch it off, e.g. in battery saver, and then only the scrim shows).
      * Not for sheets without a shade ([noDim], [scrimAlpha] 0) or full-window layouts ([setScreen]).
+     *
+     * The full radius is set at once: [onStart] runs before the window is added, so the first frame is already
+     * blurred. Growing the radius frame by frame (until 2026-12-03) rewrote the window's attributes each frame, and
+     * each write laid out and redrew the whole sheet again (~110 ms a frame on a Pixel 7): the blur came late.
      */
-    private fun applyBlur(animate: Boolean) {
+    private fun applyBlur() {
         val w = window ?: return
         val want = previewOn && !noDim && scrimAlpha > 0f && ch.opumlabs.opumbrowser.main.Glass.on() &&
             try { w.windowManager.isCrossWindowBlurEnabled } catch (_: Throwable) { false }
         if (want == blurState.value) return
         blurState.value = want
-        val full = (BLUR_DP * context.resources.displayMetrics.density).toInt()
         if (!want) {
             w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             return
         }
-        w.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-        if (!animate) {
-            w.attributes = w.attributes.apply { blurBehindRadius = full }
-            return
-        }
-        // the blur grows in as the sheet comes up
-        android.animation.ValueAnimator.ofInt(0, full).apply {
-            duration = 220
-            addUpdateListener { anim ->
-                if (isShowing && blurState.value) w.attributes = w.attributes.apply { blurBehindRadius = anim.animatedValue as Int }
-            }
-            start()
+        w.attributes = w.attributes.apply {
+            flags = flags or android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            blurBehindRadius = (BLUR_DP * context.resources.displayMetrics.density).toInt()
         }
     }
 
@@ -150,7 +144,7 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
         get() = noDimState.value
         set(value) {
             noDimState.value = value
-            if (isShowing) applyBlur(animate = false)
+            if (isShowing) applyBlur()
         }
 
     /** True while the dialog is open. */

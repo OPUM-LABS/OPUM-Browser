@@ -164,7 +164,9 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
      * node, which holds them.
      */
     private val pageWatch = android.view.ViewTreeObserver.OnPreDrawListener {
-        if (Glass.on() && !ColorUtil.isDarkBars(onStartPage)) {
+        // only a bar that is shown (with both bars at the bottom the top one is empty and never draws, so it asked again
+        // on every frame)
+        if (Glass.on() && !ColorUtil.isDarkBars(onStartPage) && isShown && height > 0) {
             val page = pageBehind()
             if (page != null && (page.glassNode !== pageNodeDrawn || pageOffset(page, true) != pageOffsetX ||
                     pageOffset(page, false) != pageOffsetY)
