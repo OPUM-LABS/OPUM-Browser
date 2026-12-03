@@ -1103,12 +1103,15 @@ class ComposeTabOverview(
     /**
      * Opens [tab] from a tap on its card (2026-11-21): the card's picture zooms to the page area in about a quarter
      * second, then the overview closes onto the page, instead of the page flashing in. Straight [select] when the card's
-     * place is not known (rows, a card not laid out), in the mini sheet, or when the system turns animations off.
+     * place is not known (rows, a card not laid out), for the start page, in the mini sheet, or when the system turns
+     * animations off.
      */
     private fun open(pane: Pane, tab: WebTabItem) {
         if (opening != null || finished) return
         val from = cardBounds[tab.uid]
-        if (mini || from == null || from.isEmpty || !android.animation.ValueAnimator.areAnimatorsEnabled()) { select(pane, tab); return }
+        // the start page has no picture to zoom (the card would be black) and no web page for the wait after it: it
+        // simply shows when the overview closes
+        if (mini || from == null || from.isEmpty || !hasPicture(tab.tabUrl) || !android.animation.ValueAnimator.areAnimatorsEnabled()) { select(pane, tab); return }
         opening = Opening(pane, tab, from, (if (hasPicture(tab.tabUrl)) fresh[tab.uid] else null) ?: cachedSnapshot(tab, pane.secret))
     }
 

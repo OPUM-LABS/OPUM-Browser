@@ -27,11 +27,14 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
     private var actions: StartActions? = actions
     /** The news page's articles and tabs. */
     val news = StartNews(context, actions, scope)
+    /** Kept over the ⋮ button: the menu opens next to it (the page view itself would place it top left). */
+    private val menuAnchor = android.view.View(context)
 
     init {
+        addView(menuAnchor, LayoutParams(0, 0))
         setPage({ ColorUtil.isDarkPage(true) }) {
             val now = this.actions
-            if (now != null) StartPageScreen(model, news, now)
+            if (now != null) StartPageScreen(model, news, now, menuAnchor = menuAnchor)
         }
     }
 

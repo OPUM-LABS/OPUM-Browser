@@ -287,6 +287,8 @@ class BrowserStartCommands(val wa: WebViewActivity) {
                 ColorUtil.isDarkPage(webViewActivity.onStartPage),
                 quickMenuListener(webViewActivity)
             )
+            // opens at the button's end (it sits in the top right corner)
+            quickSettingsMenu.menuKind = 3
             webViewActivity.dialogsState.quickSettingsMenu = quickSettingsMenu
             webViewActivity.popupMenu = quickSettingsMenu
             val webCoord = webViewActivity.webCoord ?: return

@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -95,7 +96,14 @@ private const val KEY_TILES = "\u0000tiles"
  * the news page; everything it shows comes from [model].
  */
 @Composable
-fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartActions, modifier: Modifier = Modifier, plain: Boolean = false) {
+fun StartPageScreen(
+    model: StartPageModel,
+    news: StartNews,
+    actions: StartActions,
+    modifier: Modifier = Modifier,
+    plain: Boolean = false,
+    menuAnchor: android.view.View? = null,
+) {
     val style = if (plain) StartStyle.plain() else StartStyle.now()
     // the tiles changed (added, removed, resized, moved)
     var tilesVersion by remember { mutableIntStateOf(0) }
@@ -115,7 +123,8 @@ fun StartPageScreen(model: StartPageModel, news: StartNews, actions: StartAction
         } else {
             Home(model, actions, style, tilesVersion, bounds, plain)
         }
-        if (!model.editing && !plain) MenuButton(style, actions, Modifier.align(Alignment.TopEnd))
+        // the news page has its own settings button
+        if (!model.editing && !model.newsOpen && !plain) MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
         if (model.editing) EditBars(model, actions)
         val folder = model.openFolder
         if (folder != null) FolderPopup(model, actions, style, bounds[folder], PdfSettings.quickSmall.value)
@@ -145,7 +154,7 @@ private class BarsConnection(private val actions: StartActions) : NestedScrollCo
 
 /** The ⋮ button in the top right corner: on a picture it sits on a round glass so it stays visible on any photo. */
 @Composable
-private fun MenuButton(style: StartStyle, actions: StartActions, modifier: Modifier) {
+private fun MenuButton(style: StartStyle, actions: StartActions, anchor: android.view.View?, modifier: Modifier) {
     val view = LocalView.current
     val dark = if (style.picture) style.dark else style.darkUi
     val icon = if (dark) R.drawable.outline_more_vert_dark_24 else R.drawable.outline_more_vert_black_24
@@ -155,10 +164,23 @@ private fun MenuButton(style: StartStyle, actions: StartActions, modifier: Modif
         else -> Color(0xB3FFFFFF)
     }
     Box(
-        modifier.size(48.dp, 40.dp).clickable(
+        modifier.size(48.dp, 40.dp).onGloballyPositioned {
+            // the anchor view covers the button, so the menu opens under it
+            val now = anchor ?: return@onGloballyPositioned
+            val at = it.positionInWindow()
+            val own = IntArray(2).also { xy -> view.getLocationInWindow(xy) }
+            val params = now.layoutParams
+            if (params.width != it.size.width || params.height != it.size.height) {
+                params.width = it.size.width
+                params.height = it.size.height
+                now.layoutParams = params
+            }
+            now.translationX = at.x - own[0]
+            now.translationY = at.y - own[1]
+        }.clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = ripple(bounded = false, radius = 20.dp),
-        ) { actions.showMenu(view) },
+        ) { actions.showMenu(anchor ?: view) },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(16.dp).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
