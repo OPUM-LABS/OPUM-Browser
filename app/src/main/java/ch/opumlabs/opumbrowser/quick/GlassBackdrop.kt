@@ -53,6 +53,8 @@ fun Modifier.glassBackdrop(on: Boolean): Modifier {
  * frosted backdrop; drawn again when the picture has finished loading.
  */
 class GlassPictureDrawable(private val view: android.view.View) : android.graphics.drawable.Drawable() {
+    /** The page draws dark: the picture is darkened, else lightened (the light theme, 2026-12-03). */
+    var dark = true
     private val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
     private val spot = IntArray(2)
     private val from = android.graphics.Rect()
@@ -70,7 +72,7 @@ class GlassPictureDrawable(private val view: android.view.View) : android.graphi
         from.set(0, 0, blurred.width, blurred.height)
         to.set(-spot[0].toFloat(), -spot[1].toFloat(), (screenW - spot[0]).toFloat(), (screenH - spot[1]).toFloat())
         canvas.drawBitmap(blurred, from, to, paint)
-        canvas.drawColor(SHADE)
+        canvas.drawColor(if (dark) SHADE else LIGHT)
     }
 
     override fun setAlpha(alpha: Int) {}
@@ -83,5 +85,7 @@ class GlassPictureDrawable(private val view: android.view.View) : android.graphi
     private companion object {
         /** Darkens the blurred picture a little: white text on a bright sky stayed hard to read. */
         const val SHADE = 0x4D000000
+        /** Lightens it for dark text in the light theme. */
+        const val LIGHT = 0x80FFFFFF.toInt()
     }
 }

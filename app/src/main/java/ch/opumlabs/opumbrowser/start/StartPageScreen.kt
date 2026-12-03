@@ -33,6 +33,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -104,7 +105,15 @@ fun StartPageScreen(
     plain: Boolean = false,
     menuAnchor: android.view.View? = null,
 ) {
-    val style = if (plain) StartStyle.plain() else StartStyle.now()
+    // the theme and the "dark start page" setting are watched: switching either redraws the page at once
+    val darkUi by ch.opumlabs.opumbrowser.ui.state.AppState.darkUiFlow.collectAsState()
+    val darkHome by BrowserSettings.darkHome.flow.collectAsState()
+    // the background picture of the mode in use: switching it off (picture of the day, "Not used") redraws the page
+    // plain at once; the page kept the picture look until it was opened again (owner, 2026-12-03)
+    val quickBack by BrowserSettings.quickBack.flow.collectAsState()
+    val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
+    val secret by ch.opumlabs.opumbrowser.pref.store.SyncSettings.secretMode.flow.collectAsState()
+    val style = if (plain) StartStyle.plain(darkUi) else StartStyle.now(darkUi, darkHome, if (secret) quickBackSecret else quickBack)
     // the tiles changed (added, removed, resized, moved)
     var tilesVersion by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) {

@@ -84,8 +84,8 @@ import java.util.Locale
 class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
 
 /**
- * Colours of the tiles, matching the home strip's chips. On a background picture ([picture], always dark) the cards are
- * a dark glass, so their text stays readable on a bright photo.
+ * Colours of the tiles, matching the home strip's chips. On a background picture ([picture]) the cards are a dark glass
+ * ([dark]) or a light one (the light theme, 2026-12-03), so their text stays readable on any photo.
  */
 private class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
@@ -93,8 +93,8 @@ private class TileColors(private val dark: Boolean, picture: Boolean = false, va
     val card = when {
         // on a picture the card is dark enough for white text on a bright sky or surf (owner, 2026-12-03: at 50 % it
         // was hard to read); the blurred picture still shows through the glass
-        picture && glass -> Color(0xB3101317)
-        picture -> Color(0xBF101317)
+        picture && glass -> if (dark) Color(0xB3101317) else Color(0xB3F4F5F7)
+        picture -> if (dark) Color(0xBF101317) else Color(0xBFF4F5F7)
         dark -> Color(0x24FFFFFF)
         else -> Color(0x0F000000)
     }

@@ -29,12 +29,22 @@ object Glass {
     private const val BLURRED_MOST = 65
 
     /**
+     * A bar in a colour (the colour theme on the bars): only a little see-through, over a web page and over the start
+     * page's picture alike. With the light / dark range a red bar was pale pink over a white page and deep red over the
+     * picture, and its white icons were hard to read on the pink (owner, 2026-12-03).
+     */
+    private const val COLOURED_LEAST = 8
+    private const val COLOURED_MOST = 20
+
+    /**
      * The see-through percentage a bar uses for its slider value [alpha] (0–90): as set while glass is off; with glass
      * the slider spans [LEAST]..[MOST], so the bar is always a little see-through and stays readable on bright pages.
+     * A [coloured] bar keeps its colour ([COLOURED_LEAST]..[COLOURED_MOST]) whatever is behind it.
      */
-    fun barAlpha(alpha: Int, blurredPage: Boolean = false): Int {
+    fun barAlpha(alpha: Int, blurredPage: Boolean = false, coloured: Boolean = false): Int {
         val set = alpha.coerceIn(0, 90)
         if (!on()) return set
+        if (coloured) return COLOURED_LEAST + set * (COLOURED_MOST - COLOURED_LEAST) / 90
         return if (blurredPage) BLURRED_LEAST + set * (BLURRED_MOST - BLURRED_LEAST) / 90 else LEAST + set * (MOST - LEAST) / 90
     }
 

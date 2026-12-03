@@ -102,7 +102,7 @@ class DarkModeSettingsActivity : OpumComposeActivity() {
             if (BrowserSettings.themeWeb.value != 0) { BrowserSettings.editLocal { set(BrowserSettings.themeWeb, 0) }; AppState.darkWeb = false; PrefSet.removeNow(context, 14, "mThemeWeb") }
             if (!BrowserSettings.themeImg.value) BrowserSettings.reset(context, listOf(BrowserSettings.themeImg))
             if (BrowserSettings.imgBright.value != 70) BrowserSettings.reset(context, listOf(BrowserSettings.imgBright))
-            if (!BrowserSettings.darkHome.value) BrowserSettings.reset(context, listOf(BrowserSettings.darkHome))
+            if (BrowserSettings.darkHome.value) BrowserSettings.reset(context, listOf(BrowserSettings.darkHome))
         }
     }
 }

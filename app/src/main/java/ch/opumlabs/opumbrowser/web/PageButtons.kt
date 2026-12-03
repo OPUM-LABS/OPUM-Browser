@@ -330,9 +330,9 @@ class PageButtons(val wa: WebViewActivity) {
 
     fun refreshButtonIcons(code: Int) {
         with(wa) {
-            val themeColor = if (!PdfSettings.topToBottom.value) pageThemeColor() else 0
+            val themeColor = topBarColor()
             barsState.topBarView?.updateMoreIcon(code, ColorUtil.barTint(themeColor, onStartPage))
-            barsState.bottomBarView?.updateMoreIcon(code, ColorUtil.barTint(0, onStartPage))
+            barsState.bottomBarView?.updateMoreIcon(code, ColorUtil.barTint(ColorUtil.bottomBarColor(), onStartPage))
             floatingState.userButton1?.refreshIconFor(code, true)
             floatingState.userButton2?.refreshIconFor(code, true)
             floatingState.userButton3?.refreshIconFor(code, true)

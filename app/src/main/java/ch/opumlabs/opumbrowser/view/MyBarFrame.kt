@@ -489,8 +489,10 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
     private fun setTone(base: Int, alpha: Int, roundOn: Boolean, startPage: Boolean) {
         // the glass look redraws on the start page (its picture may be new)
         var changed = glassRedraw(startPage)
-        // over a web page the page behind is blurred, so the bar can be more see-through
-        val color = PrefEditor.withAlpha(base, Glass.barAlpha(alpha, blurredPage = !ColorUtil.isDarkBars(startPage)))
+        // over a web page the page behind is blurred, so the bar can be more see-through; a coloured bar looks the same
+        // over a page and over the start page's picture
+        val coloured = base != BAR_LIGHT && base != BAR_DARK
+        val color = PrefEditor.withAlpha(base, Glass.barAlpha(alpha, blurredPage = !ColorUtil.isDarkBars(startPage), coloured = coloured))
         if (lineColor != color) {
             lineColor = color
             changed = true

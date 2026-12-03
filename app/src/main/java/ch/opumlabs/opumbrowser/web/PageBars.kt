@@ -252,13 +252,9 @@ class PageBars(val wa: WebViewActivity) {
             val pageLight: Int
             val items = TextFormat.parseIntList(MainSettings.topItems.value)
             val showTrans = showTransIcon()
-            if (PdfSettings.topToBottom.value) {
-                pageColor = 0
-                pageLight = 0
-            } else {
-                pageColor = pageThemeColor()
-                pageLight = pageThemeLight()
-            }
+            // the top bar at the bottom takes the bottom bar's colour (it sits in that bar's frame)
+            pageColor = topBarColor()
+            pageLight = topBarLight()
             val topTint = ColorUtil.barTint(pageColor, onStartPage)
             val topBarView = barsState.topBarView
             if (topBarView != null) {
@@ -313,13 +309,9 @@ class PageBars(val wa: WebViewActivity) {
             val addressPath = addressPathText()
             val scheme = pageScheme(url)
             val showTrans = showTransIcon()
-            if (PdfSettings.topToBottom.value) {
-                pageColor = 0
-                pageLight = 0
-            } else {
-                pageColor = pageThemeColor()
-                pageLight = pageThemeLight()
-            }
+            // the top bar at the bottom takes the bottom bar's colour (it sits in that bar's frame)
+            pageColor = topBarColor()
+            pageLight = topBarLight()
             val topBarView = barsState.topBarView
             if (topBarView != null) {
                 val topTint = ColorUtil.barTint(pageColor, onStartPage)
@@ -349,7 +341,7 @@ class PageBars(val wa: WebViewActivity) {
     fun tintBars(barsTinted: kotlin.Boolean) {
         with(wa) {
             pageState.barsTinted = (barsTinted) == true
-            val pageColor = if (!PdfSettings.topToBottom.value) pageThemeColor() else 0
+            val pageColor = topBarColor()
             barsState.topBarView?.applyStarred(ColorUtil.barTint(pageColor, onStartPage), barsTinted)
             barsState.bottomBarView?.applyStarred(ColorUtil.barTint(ColorUtil.bottomBarColor(), onStartPage), barsTinted)
 
@@ -358,7 +350,7 @@ class PageBars(val wa: WebViewActivity) {
 
     fun setDownIconAlert(alert: kotlin.Boolean) {
         with(wa) {
-            val pageColor = if (!PdfSettings.topToBottom.value) pageThemeColor() else 0
+            val pageColor = topBarColor()
             barsState.topBarView?.let { topBarView ->
                 val topTint = ColorUtil.barTint(pageColor, onStartPage)
                 topBarView.downAlert = (alert) == true
@@ -464,7 +456,7 @@ class PageBars(val wa: WebViewActivity) {
         with(wa) {
             val tabItems = tabsState.tabItems
             val size = if (tabItems != null) tabItems.size else 0
-            val pageColor = if (!PdfSettings.topToBottom.value) pageThemeColor() else 0
+            val pageColor = topBarColor()
             barsState.topBarView?.let { topBarView ->
                 val currentTabIndex = this.currentTabIndex
                 val topTint = ColorUtil.barTint(pageColor, onStartPage)
@@ -538,7 +530,7 @@ class PageBars(val wa: WebViewActivity) {
             }
             barsState.topBarView?.let { topBarView ->
                 if (PdfSettings.topToBottom.value) {
-                    color = 0
+                    color = ColorUtil.bottomBarColor()
                 }
                 if (topBarView.colorType != ColorUtil.barTint(color, onStartPage)) {
                     return true
@@ -563,8 +555,8 @@ class PageBars(val wa: WebViewActivity) {
                 return
             }
             if (PdfSettings.topToBottom.value) {
-                color = 0
-                tintColor = 0
+                color = ColorUtil.bottomBarColor()
+                tintColor = ColorUtil.bottomBarLight()
             }
             val onStartPage = this.onStartPage
             if (iconView == null) {
@@ -591,7 +583,7 @@ class PageBars(val wa: WebViewActivity) {
 
     fun tintDownIcon() {
         with(wa) {
-            var pageColor = if (!PdfSettings.topToBottom.value) pageThemeColor() else 0
+            var pageColor = topBarColor()
             val onStartPage = this.onStartPage
             if (this.barsState.topDownIcon == null) {
                 pageColor = 0
@@ -681,7 +673,9 @@ class PageBars(val wa: WebViewActivity) {
                         val singleBar = isSingleBarMode()
                         // the colour of the bar the address sits in (2026-11-25): the typing bar matches it
                         val topTint = ColorUtil.barTint(if (singleBar) pageColor else editorBarSource(), onStartPage)
-                        val darkBars = isDarkBars(onStartPage)
+                        // see-through over the start page picture only when the page is dark: in the light theme the
+                        // typing bar takes the bar colour like on a web page (2026-12-03)
+                        val darkBars = isDarkBars(onStartPage) && ColorUtil.isDarkPage(onStartPage)
                         if (barsState.editorBarColor != topTint) {
                             barsState.editorBarColor = topTint
                             barsState.editorBarDark = darkBars
@@ -995,9 +989,11 @@ class PageBars(val wa: WebViewActivity) {
             val showTrans = showTransIcon()
             val tabItems = tabsState.tabItems
             val size = if (tabItems != null) tabItems.size else 0
+            // the top bar at the bottom takes the bottom bar's colour (it sits in that bar's frame; it was given the
+            // light bar's dark icons while the frame showed the colour, owner 2026-12-03)
             if (PdfSettings.topToBottom.value) {
-                themeColor = 0
-                iconTint = 0
+                themeColor = ColorUtil.bottomBarColor()
+                iconTint = ColorUtil.bottomBarLight()
             } else {
                 iconTint = themeLight
             }
@@ -1048,13 +1044,8 @@ class PageBars(val wa: WebViewActivity) {
                 setBarAddress(barAddressText())
             } else {
                 val showTrans = showTransIcon()
-                if (PdfSettings.topToBottom.value) {
-                    pageColor = 0
-                    pageLight = 0
-                } else {
-                    pageColor = pageThemeColor()
-                    pageLight = pageThemeLight()
-                }
+                pageColor = topBarColor()
+                pageLight = topBarLight()
                 barsState.topBarView?.let { topBarView ->
                     val topTint = ColorUtil.barTint(pageColor, onStartPage)
                     val addrFace = topBarView.addrFace

@@ -99,7 +99,8 @@ object BrowserSettings : SettingStore() {
     val dailyPictureDaySecret = string("mDailyPicDaySec") { "" }
     /** Where the picture of the day comes from: 0 Wikipedia, 1 Bing (2026-12-02; Bing also has upright pictures). */
     val dailyPictureSource = int("mDailyPicSrc") { 0 }
-    val darkHome = bool("mDarkHome") { true }
+    /** The start page stays dark over a wallpaper whatever the theme; off by default since 2026-12-03 (the page follows the theme). */
+    val darkHome = bool("mDarkHome") { false }
     /** The glass look ([ch.opumlabs.opumbrowser.main.Glass], 2026-12-02): on for new installs, earlier installs keep the solid one. */
     val glass = bool("mGlass", legacy = false) { true }
     /** Suggestion engine (-1 = none chosen). */

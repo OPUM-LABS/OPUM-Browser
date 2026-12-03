@@ -46,6 +46,7 @@ import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.setIcon
 import ch.opumlabs.opumbrowser.db.book.DbTabThumb.Companion.get
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.Background
+import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode
 import ch.opumlabs.opumbrowser.main.ImageUtil.isBitmapOk
 import ch.opumlabs.opumbrowser.main.MainApp
@@ -525,6 +526,12 @@ fun WebViewActivity.pageThemeColor(): Int {
     currentPage.setBarColors(barsState.themeColor, miscState.themeLight)
     return barsState.themeColor
 }
+
+/** The top bar's colour: the page's, or the bottom bar's while the top bar sits at the bottom (in that bar's frame). */
+fun WebViewActivity.topBarColor(): Int = if (PdfSettings.topToBottom.value) ColorUtil.bottomBarColor() else pageThemeColor()
+
+/** The lighter tint that goes with [topBarColor]. */
+fun WebViewActivity.topBarLight(): Int = if (PdfSettings.topToBottom.value) ColorUtil.bottomBarLight() else pageThemeLight()
 
 fun WebViewActivity.pageAreaWidth(): Int {
     pageLayout?.let { webNestLayout ->

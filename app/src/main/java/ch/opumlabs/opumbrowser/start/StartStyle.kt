@@ -50,18 +50,22 @@ data class StartStyle(
 
     companion object {
         /** The favourites alone on the app's own colours, no picture (the editor opened from the search panel). */
-        fun plain(): StartStyle {
-            val darkUi = AppState.darkUi
+        fun plain(darkUi: Boolean = AppState.darkUi): StartStyle {
             return StartStyle(picture = false, dark = darkUi, darkUi = darkUi, glass = Glass.on())
         }
 
-        /** The style now. */
-        fun now(): StartStyle {
-            val picture = ColorUtil.isDarkBars(true)
-            val darkUi = AppState.darkUi
+        /**
+         * The style now; a screen passes the theme ([darkUi]), [darkHome] and whether a [picture] is set as watched
+         * state so a switch redraws it.
+         */
+        fun now(
+            darkUi: Boolean = AppState.darkUi,
+            darkHome: Boolean = BrowserSettings.darkHome.value,
+            picture: Boolean = ColorUtil.isDarkBars(true),
+        ): StartStyle {
             return StartStyle(
                 picture = picture,
-                dark = if (!picture) darkUi else (darkUi || BrowserSettings.darkHome.value),
+                dark = if (!picture) darkUi else (darkUi || darkHome),
                 darkUi = darkUi,
                 glass = Glass.on(),
             )

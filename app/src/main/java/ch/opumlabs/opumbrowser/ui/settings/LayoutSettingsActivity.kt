@@ -856,7 +856,7 @@ internal fun LayoutBarPicture(
     val base = if (barColor != 0) Color(barColor) else if (dark) MyBarFrameColors.dark else MyBarFrameColors.light
     val hasAddress = ADDRESS_BAR in ids
     // with the glass look the bar is always a little see-through and gets the light edge ([Glass])
-    Box(modifier.fillMaxWidth().height(h).background(base.copy(alpha = 1f - Glass.barAlpha(alpha) / 100f))) {
+    Box(modifier.fillMaxWidth().height(h).background(base.copy(alpha = 1f - Glass.barAlpha(alpha, coloured = barColor != 0) / 100f))) {
         Box(Modifier.fillMaxWidth().height(1.dp).align(if (pageEdgeTop) Alignment.TopCenter else Alignment.BottomCenter).background(barEdge(base)))
         Row(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             for (id in ids) {

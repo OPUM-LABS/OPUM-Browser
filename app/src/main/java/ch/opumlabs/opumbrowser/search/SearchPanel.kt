@@ -54,7 +54,6 @@ import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.ui.browser.CopiedTextRow
 import ch.opumlabs.opumbrowser.ui.browser.SuggestionRow
 import ch.opumlabs.opumbrowser.ui.browser.SuggestionRowData
-import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyPopupMenu
 import ch.opumlabs.opumbrowser.view.PopMenuItem
 import ch.opumlabs.opumbrowser.web.SuggestEngines
@@ -109,7 +108,8 @@ class SearchPanel(
     @Composable
     private fun Panel() {
         val density = LocalDensity.current
-        val dim = if (AppState.darkUi || model.dark) Color(0x81000000) else Color(0x21000000)
+        // the strong dim only behind a dark page: a light start page gets the light one (2026-12-03)
+        val dim = if (ColorUtil.isDarkPage(model.dark)) Color(0x81000000) else Color(0x21000000)
         val reversed = model.reversed
         Box(
             Modifier.fillMaxSize().background(dim)

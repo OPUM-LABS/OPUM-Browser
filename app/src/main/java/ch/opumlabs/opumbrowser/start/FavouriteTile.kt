@@ -110,7 +110,8 @@ fun FavouriteTile(
             style = TextStyle(
                 color = Color(style.labelColor),
                 fontSize = 12.sp,
-                shadow = if (style.picture) Shadow(Color(0xE6000000), Offset(0f, 1f), 6f) else null,
+                // on a picture a soft glow of the opposite colour keeps the name readable
+                shadow = if (!style.picture) null else if (style.dark) Shadow(Color(0xE6000000), Offset(0f, 1f), 6f) else Shadow(Color(0xCCFFFFFF), Offset(0f, 0f), 6f),
             ),
             maxLines = 1,
             softWrap = false,
@@ -125,12 +126,12 @@ fun FavouriteTile(
     }
 }
 
-/** The glass look's card behind a favourite: the blurred picture under a dark tint, else a faint card. */
+/** The glass look's card behind a favourite: the blurred picture under a dark (or, in the light theme, light) tint, else a faint card. */
 @Composable
 private fun BoxScope.FrostedCard(style: StartStyle) {
-    val dark = style.picture || Color(style.labelColor).luminance() > 0.5f
+    val dark = Color(style.labelColor).luminance() > 0.5f
     val card = when {
-        style.picture -> Color(0x66101317)
+        style.picture -> if (dark) Color(0x66101317) else Color(0x99F4F5F7)
         dark -> Color(0x1AFFFFFF)
         else -> Color(0x0F000000)
     }

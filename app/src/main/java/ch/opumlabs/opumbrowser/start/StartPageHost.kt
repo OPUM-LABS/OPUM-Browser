@@ -9,11 +9,14 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -32,6 +35,12 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
 
     init {
         addView(menuAnchor, LayoutParams(0, 0))
+        // the picture is drawn here (dispatchDraw), not by the page: a picture set or taken away redraws it
+        scope.launch {
+            combine(BrowserSettings.quickBack.flow, BrowserSettings.quickBackSecret.flow, SyncSettings.secretMode.flow) { normal, secret, inSecret ->
+                if (inSecret) secret else normal
+            }.distinctUntilChanged().collect { invalidate() }
+        }
         setPage({ ColorUtil.isDarkPage(true) }) {
             val now = this.actions
             if (now != null) StartPageScreen(model, news, now, menuAnchor = menuAnchor)

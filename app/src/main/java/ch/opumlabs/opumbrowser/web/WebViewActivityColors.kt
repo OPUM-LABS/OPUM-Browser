@@ -361,8 +361,10 @@ fun WebViewActivity.applyEditColor(keep: kotlin.Boolean) {
         body.setEditColor(0)
         return
     }
+    // the strong dim only behind a dark page: a light start page gets the light one like a web page (2026-12-03)
+    val darkPage = ColorUtil.isDarkPage(onStartPage)
     if (!isSingleBarMode()) {
-        if (AppState.darkUi || onStartPage) {
+        if (darkPage) {
             pageState.webBody?.setEditColor(0x81000000.toInt())
             return
         } else {
@@ -370,7 +372,7 @@ fun WebViewActivity.applyEditColor(keep: kotlin.Boolean) {
             return
         }
     }
-    val darkBars = isDarkBars(onStartPage)
+    val darkBars = isDarkBars(onStartPage) && darkPage
     val webBody = pageState.webBody
     if (darkBars) {
         webBody?.setEditColor(0x81000000.toInt())

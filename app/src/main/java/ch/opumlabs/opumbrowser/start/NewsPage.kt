@@ -129,7 +129,7 @@ fun NewsPage(model: StartPageModel, news: StartNews, actions: StartActions, styl
     LazyColumn(
         state = state,
         modifier = Modifier.fillMaxSize()
-            .then(if (backdrop) Modifier.drawBehind { drawIntoCanvas { glass.setBounds(0, 0, size.width.toInt(), size.height.toInt()); glass.draw(it.nativeCanvas) } } else Modifier),
+            .then(if (backdrop) Modifier.drawBehind { drawIntoCanvas { glass.dark = style.dark; glass.setBounds(0, 0, size.width.toInt(), size.height.toInt()); glass.draw(it.nativeCanvas) } } else Modifier),
         contentPadding = PaddingValues(start = 8.dp, top = 40.dp, end = 8.dp),
     ) {
         item(key = "\u0000mast") {

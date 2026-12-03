@@ -1162,13 +1162,18 @@ class ComposeTabOverview(
     @Composable
     private fun StartMark(modifier: Modifier, alpha: Float = 1f) {
         if (alpha <= 0f) return
-        // a soft halo, darkest behind the house and gone at the edge, so the white house shows on bright pictures too
+        // a soft halo, strongest behind the house and gone at the edge, so the house shows on any picture: a white house
+        // on a dark halo for a dark start page, a dark house on a light halo for a light one (the white house was hard
+        // to see in the light theme, owner 2026-12-03)
+        val dark = ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(true)
+        val glow = if (dark) Color.Black else Color.White
         val halo = androidx.compose.ui.graphics.Brush.radialGradient(
-            0f to Color.Black.copy(alpha = 0.5f), 0.6f to Color.Black.copy(alpha = 0.35f), 1f to Color.Transparent,
+            0f to glow.copy(alpha = if (dark) 0.5f else 0.75f), 0.6f to glow.copy(alpha = if (dark) 0.35f else 0.55f), 1f to Color.Transparent,
         )
         Box(modifier.size(120.dp).graphicsLayer { this.alpha = alpha }.background(halo, CircleShape), contentAlignment = Alignment.Center) {
             Icon(
-                painterResource(R.drawable.outline_home_white_24), contentDescription = null, tint = Color.White.copy(alpha = 0.75f),
+                painterResource(R.drawable.outline_home_white_24), contentDescription = null,
+                tint = if (dark) Color.White.copy(alpha = 0.75f) else Color(0xFF202124).copy(alpha = 0.8f),
                 modifier = Modifier.size(80.dp),
             )
         }
