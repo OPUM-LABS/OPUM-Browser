@@ -25,7 +25,7 @@ import ch.opumlabs.opumbrowser.ui.components.settingsDivider
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 
-/** Settings > Shortcuts (quick access on the home page). */
+/** The start page's settings (opened from its ⋮ menu): favourites, tiles, picture of the day and more. */
 class QuickSettingsActivity : OpumComposeActivity() {
     private var startSmall = false
     private var startPlus = false
@@ -75,8 +75,9 @@ class QuickSettingsActivity : OpumComposeActivity() {
         var showColumns by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
 
+        // named after the page it sets up (owner, 2026-12-04): favourites, tiles, picture of the day and more
         SettingsScaffold(
-            title = stringResource(R.string.quick_access),
+            title = stringResource(R.string.start_page),
             onBack = { finish() },
             onReset = { resetting = true },
         ) {

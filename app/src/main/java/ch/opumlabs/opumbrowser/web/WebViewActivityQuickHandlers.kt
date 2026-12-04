@@ -268,10 +268,11 @@ class BrowserStartCommands(val wa: WebViewActivity) {
         webViewActivity.closeQuickSettingsMenu()
         if (view != null) {
             val menuRows = ArrayList<PopMenuItem>()
-            // with icons (owner's request, 2026-11-19); "Shortcuts" is now called "Favourites"
+            // with icons (owner's request, 2026-11-19); the first row opens the start page's settings, so it is named
+            // after the page with a gear (owner, 2026-12-04: the page holds more than the favourites now)
             val darkMenu = ColorUtil.isDarkPage(webViewActivity.onStartPage)
             fun icon(item: PopMenuItem, black: Int, dark: Int) = item.also { it.iconRes = if (darkMenu) dark else black }
-            menuRows.add(icon(PopMenuItem(0, AppR.string.quick_access), AppR.drawable.outline_favorite_black_24, AppR.drawable.outline_favorite_dark_24))
+            menuRows.add(icon(PopMenuItem(0, AppR.string.start_page), AppR.drawable.outline_settings_black_24, AppR.drawable.outline_settings_dark_24))
             val isApi = MainConst.isApi28
             // "News" (its settings) left out: the news page has its own settings button (2026-11-19)
             menuRows.add(icon(PopMenuItem(2, AppR.string.background), AppR.drawable.outline_wallpaper_black_24, AppR.drawable.outline_wallpaper_dark_24))
