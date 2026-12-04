@@ -1786,4 +1786,5 @@
     <string name="daily_picture_source_info">विकिपीडिया के चित्र ज़्यादातर चौड़े होते हैं, इसलिए सीधा पकड़ा फ़ोन उनका बीच का हिस्सा दिखाता है। Bing के चित्र खड़े आकार में भी आते हैं। Bing, Microsoft का है, जो चित्र लोड होने पर आपका IP पता देखता है।</string>
     <string name="glass_look">काँच</string>
     <string name="glass_look_summary">पारदर्शी बार और मेनू, बार के पीछे पेज हल्का धुंधला हो जाता है</string>
+    <string name="download_with_opum">OPUM से डाउनलोड करें</string>
 </resources>

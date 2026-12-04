@@ -936,6 +936,12 @@ fun WebViewActivity.lifecycleOnNewIntent(intent: Intent, superOnNewIntent: (Inte
         mainHandler = Handler(Looper.getMainLooper())
     }
     tabsState.layoutRtl = isRtl(appContext)
+    // "Download with OPUM": only the download dialog, taken in onResume (takeSharedDownload); the page stays as it is
+    if (intent.getBooleanExtra(SharedDownload.EXTRA, false)) {
+        pageState.startupPending = false
+        pageState.useAppKeypad = false
+        return
+    }
     val data = intent.data
     val stringExtra = if (data != null) data.toString() else intent.getStringExtra("EXTRA_PATH")
     if (stringExtra.isNullOrEmpty()) {
@@ -1109,6 +1115,8 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     // inactive tabs to the archive (Settings > Tabs), a moment after the screen is back
     TabArchive.schedule(this)
     refreshDailyPicture()
+    // a link shared with "Download with OPUM" (WebDownloadShare)
+    takeSharedDownload()
     val createBusy = miscState.resumeAfterCreate
     miscState.resumeAfterCreate = false
     isPaused = false

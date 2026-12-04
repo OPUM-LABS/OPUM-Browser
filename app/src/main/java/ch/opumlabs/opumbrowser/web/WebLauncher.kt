@@ -27,7 +27,7 @@ class WebLauncher : ComponentActivity() {
                 }
                 Intent.ACTION_SEND -> {
                     val shared = if ("text/plain" == intent.type) intent.getStringExtra(Intent.EXTRA_TEXT) else null
-                    open(UrlExtract.normalizeUrl(null, firstLink(shared)), false, soul)
+                    open(UrlExtract.normalizeUrl(null, sharedLink(shared)), false, soul)
                 }
                 else -> {
                     val data = intent.data
@@ -39,32 +39,38 @@ class WebLauncher : ComponentActivity() {
         }
     }
 
-    /** The web address inside shared text (up to the next space), or the whole text when there is none. */
-    private fun firstLink(input: String?): String? {
-        if (input == null || input.length < 8) return input
-        val https = input.indexOf("https://")
-        val http = input.indexOf("http://")
-        val start = when {
-            https != -1 && http != -1 -> minOf(https, http)
-            https != -1 -> https
-            else -> http
-        }
-        if (start == -1) return input
-        val end = input.indexOf(' ', start)
-        return if (end == -1) input.substring(start) else input.substring(start, end)
-    }
-
     private fun open(address: String?, external: Boolean, soul: Boolean) {
-        val context = applicationContext
-        val browser = AppIntents.browserIntent(context)
+        val browser = AppIntents.browserIntent(applicationContext)
         browser.putExtra("EXTRA_PATH", address)
         if (external) browser.putExtra("EXTRA_EXT", true)
-        if (!soul && MainUtil.isLockEnabled()) {
-            MainApp.from(context)?.skipLockOnce = true
-            browser.putExtra("EXTRA_LAUNCH_LOCK", true)
-        }
-        browser.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        startActivity(browser)
+        launchBrowser(this, browser, soul)
         finish()
+    }
+
+    companion object {
+        /** The web address inside shared text (up to the next space or line break), or the whole text when there is none. */
+        internal fun sharedLink(input: String?): String? {
+            if (input == null || input.length < 8) return input
+            val https = input.indexOf("https://")
+            val http = input.indexOf("http://")
+            val start = when {
+                https != -1 && http != -1 -> minOf(https, http)
+                https != -1 -> https
+                else -> http
+            }
+            if (start == -1) return input
+            return input.substring(start).takeWhile { !it.isWhitespace() }
+        }
+
+        /** Starts the browser with [browser] from another app (the app lock is asked for once, as for any outside start). */
+        internal fun launchBrowser(from: ComponentActivity, browser: Intent, soul: Boolean) {
+            val context = from.applicationContext
+            if (!soul && MainUtil.isLockEnabled()) {
+                MainApp.from(context)?.skipLockOnce = true
+                browser.putExtra("EXTRA_LAUNCH_LOCK", true)
+            }
+            browser.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            from.startActivity(browser)
+        }
     }
 }

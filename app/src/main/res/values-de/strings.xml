@@ -1786,4 +1786,5 @@ Bitte versuche es später noch einmal."</string>
     <string name="daily_picture_source_info">Die Bilder von Wikipedia sind meist breit, ein hochkant gehaltenes Handy zeigt deshalb ihre Mitte. Die Bilder von Bing gibt es auch im Hochformat. Bing gehört zu Microsoft, das beim Laden des Bildes Ihre IP-Adresse sieht.</string>
     <string name="glass_look">Glas</string>
     <string name="glass_look_summary">Durchscheinende Leisten und Menüs, die Seite hinter den Leisten wird sanft verschwommen</string>
+    <string name="download_with_opum">Mit OPUM herunterladen</string>
 </resources>

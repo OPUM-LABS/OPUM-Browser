@@ -1810,4 +1810,5 @@
     <string name="daily_picture_source_info">Зображення Вікіпедії здебільшого широкі, тому телефон у вертикальному положенні показує їхню середину. Зображення Bing є й у вертикальному форматі. Bing належить Microsoft, яка бачить вашу IP-адресу під час завантаження зображення.</string>
     <string name="glass_look">Скло</string>
     <string name="glass_look_summary">Напівпрозорі панелі та меню, сторінка за панелями злегка розмивається</string>
+    <string name="download_with_opum">Завантажити в OPUM</string>
 </resources>

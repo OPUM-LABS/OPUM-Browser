@@ -129,4 +129,5 @@
     <string name="lock_with">鎖定方式</string>
     <string name="lock_with_app">應用程式鎖</string>
     <string name="lock_with_own">獨立鎖</string>
+    <string name="download_with_opum">使用 OPUM 下載</string>
 </resources>

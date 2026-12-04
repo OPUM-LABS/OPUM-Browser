@@ -1798,4 +1798,5 @@ Veuillez réessayer plus tard."</string>
     <string name="daily_picture_source_info">Les images de Wikipédia sont surtout larges : un téléphone tenu à la verticale en montre le centre. Les images de Bing existent aussi au format portrait. Bing appartient à Microsoft, qui voit votre adresse IP quand l\'image est chargée.</string>
     <string name="glass_look">Verre</string>
     <string name="glass_look_summary">Barres et menus translucides, avec la page légèrement floutée derrière les barres</string>
+    <string name="download_with_opum">Télécharger avec OPUM</string>
 </resources>

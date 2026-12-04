@@ -1774,4 +1774,5 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="daily_picture_source_info">Wikipediaの画像はほとんどが横長なので、縦向きのスマホでは中央部分が表示されます。Bingの画像は縦長サイズもあります。BingはMicrosoftのサービスで、画像を読み込むときにIPアドレスがMicrosoftに見えます。</string>
     <string name="glass_look">ガラス</string>
     <string name="glass_look_summary">半透明のバーとメニュー。バーの背後のページがやわらかくぼかされます</string>
+    <string name="download_with_opum">OPUM でダウンロード</string>
 </resources>

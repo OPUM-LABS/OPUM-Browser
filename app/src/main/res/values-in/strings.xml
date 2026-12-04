@@ -1775,4 +1775,5 @@ Silakan coba lagi nanti."</string>
     <string name="daily_picture_source_info">Gambar Wikipedia kebanyakan lebar, jadi ponsel yang dipegang tegak menampilkan bagian tengahnya. Gambar Bing juga tersedia dalam ukuran tegak. Bing milik Microsoft, yang melihat alamat IP Anda saat gambar dimuat.</string>
     <string name="glass_look">Kaca</string>
     <string name="glass_look_summary">Bilah dan menu tembus pandang, halaman di balik bilah sedikit diburamkan</string>
+    <string name="download_with_opum">Unduh dengan OPUM</string>
 </resources>
