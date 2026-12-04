@@ -219,10 +219,11 @@ internal fun CountdownSheet(config: Map<String, String>, onDismiss: () -> Unit, 
             singleLine = true,
             label = { Text(stringResource(R.string.tile_countdown_what)) },
         )
-        // on the sheet's own colour
+        // in the sheet's own colour, not see-through: the year list is drawn over the days and needs a background
+        // (owner, 2026-12-04)
         DatePicker(
             state = picker, title = null, headline = null, showModeToggle = false,
-            colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = Color.Transparent),
+            colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         )
     }
 }
