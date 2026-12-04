@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -70,6 +71,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -133,6 +137,7 @@ internal class TileColors(private val dark: Boolean, picture: Boolean = false, v
         TileType.TIMER -> if (dark) Color(0xFFFFAB91) else Color(0xFFD84315)
         TileType.SUN -> if (dark) Color(0xFFFFD54F) else Color(0xFFF57F17)
         TileType.SAVED -> if (dark) Color(0xFFB0BEC5) else Color(0xFF546E7A)
+        TileType.DLTIME -> if (dark) Color(0xFF81D4FA) else Color(0xFF0277BD)
     }
 
     /** A price going up or down. */
@@ -192,6 +197,7 @@ private fun TileType.icon(): Int = when (this) {
     TileType.TIMER -> R.drawable.ic_tile_timer
     TileType.SUN -> R.drawable.ic_tile_sun
     TileType.SAVED -> R.drawable.outline_offline_pin_black_24
+    TileType.DLTIME -> R.drawable.ic_tile_speed
 }
 
 /** Kinds with a settings sheet (in the tile's menu). */
@@ -262,8 +268,16 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     val latest by rememberUpdatedState(all)
     val held = drag.id == tile.id
     val lift by animateFloatAsState(if (held) 1.04f else 1f, label = "tileLift")
+    // tiles are moved by dragging (owner, 2026-12-04: no move items in the menu); a screen reader gets the moves as actions
+    val earlier = stringResource(R.string.tile_move_earlier)
+    val later = stringResource(R.string.tile_move_later)
+    val moves = buildList {
+        if (at > 0) add(CustomAccessibilityAction(earlier) { HomeTiles.move(context, tile.id, -1); true })
+        if (at in 0 until all.size - 1) add(CustomAccessibilityAction(later) { HomeTiles.move(context, tile.id, 1); true })
+    }
     Box(
         Modifier.onGloballyPositioned { drag.bounds[tile.id] = it.boundsInRoot() }
+            .semantics { customActions = moves }
             .zIndex(if (held) 1f else 0f)
             .graphicsLayer {
                 val shift = drag.shift(tile.id)
@@ -305,6 +319,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.TIMER -> TimerTile(tile, colors)
                 TileType.SUN -> SunTile(tile, colors)
                 TileType.SAVED -> SavedTile(tile, colors)
+                TileType.DLTIME -> DownloadTimeTile(tile, colors)
             }
         }
         OpumTheme(darkTheme = dark) {
@@ -313,8 +328,6 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                     BubbleMenuItem(stringResource(R.string.tile_settings), { menu = false; settings = true }, icon = R.drawable.outline_settings_black_24)
                 }
                 BubbleMenuItem(stringResource(R.string.tile_full_width), { menu = false; HomeTiles.setFull(context, tile.id, !tile.full) }, checked = tile.full)
-                BubbleMenuItem(stringResource(R.string.tile_move_earlier), { menu = false; HomeTiles.move(context, tile.id, -1) }, enabled = at > 0)
-                BubbleMenuItem(stringResource(R.string.tile_move_later), { menu = false; HomeTiles.move(context, tile.id, 1) }, enabled = at in 0 until all.size - 1)
                 BubbleMenuItem(stringResource(R.string.tile_remove), { menu = false; HomeTiles.remove(context, tile.id) }, icon = R.drawable.outline_delete_black_20, destructive = true)
             }
             if (details) TileDetails(tile, host) { details = false }
@@ -340,6 +353,7 @@ private fun TileSettings(type: TileType, config: Map<String, String>, host: Tile
         TileType.CONVERT -> ConvertSheet(config, onDismiss, onSave)
         TileType.TIMER -> TimerSheet(config, onDismiss, onSave)
         TileType.SUN -> CitySheet(config, onDismiss, onSave, units = false)
+        TileType.DLTIME -> DownloadTimeSheet(config, onDismiss, onSave)
         else -> Unit
     }
 }
@@ -365,7 +379,7 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
             if (city == null) openSettings() else UrlExtract.searchUrlFor(context.getString(R.string.tile_weather) + " " + city)?.let(host.open)
         }
         TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC,
-        TileType.TODO, TileType.COUNTDOWN, TileType.CONVERT, TileType.TIMER, TileType.SUN -> openSettings()
+        TileType.TODO, TileType.COUNTDOWN, TileType.CONVERT, TileType.TIMER, TileType.SUN, TileType.DLTIME -> openSettings()
 
         TileType.TRACKERS, TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED -> openDetails()
         TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
@@ -431,38 +445,47 @@ private fun WeatherTile(tile: HomeTile, colors: TileColors, onSky: (TileData.Sky
     }
     val w = weather
     LaunchedEffect(w?.code, w?.day) { onSky(w?.let { TileData.sky(it.code, it.day) }) }
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f)) {
-            Label(city, colors, TileType.WEATHER)
-            Spacer(Modifier.height(4.dp))
-            if (w == null) {
-                Big("–", colors)
-                Small(stringResource(if (failed) R.string.tile_offline else R.string.tile_weather), colors)
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(TileData.weatherSymbol(w.code, w.day), fontSize = 22.sp)
-                    Spacer(Modifier.width(6.dp))
-                    Big(deg(w.now), colors)
+    // a full tile shows as many next days as fit beside today (owner, 2026-12-04)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val nextDays = if (tile.full && w != null) {
+            ((maxWidth - WEATHER_TODAY_DP.dp) / WEATHER_DAY_DP.dp).toInt().coerceAtMost(w.days.size - 1).coerceAtLeast(0)
+        } else 0
+        Row(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f)) {
+                Label(city, colors, TileType.WEATHER)
+                Spacer(Modifier.height(4.dp))
+                if (w == null) {
+                    Big("–", colors)
+                    Small(stringResource(if (failed) R.string.tile_offline else R.string.tile_weather), colors)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(TileData.weatherSymbol(w.code, w.day), fontSize = 22.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Big(deg(w.now), colors)
+                    }
+                    val today = w.days.firstOrNull()
+                    Small(
+                        stringResource(TileData.weatherText(w.code)) + (if (today != null) "  ↑${deg(today.max)} ↓${deg(today.min)}" else ""),
+                        colors,
+                    )
                 }
-                val today = w.days.firstOrNull()
-                Small(
-                    stringResource(TileData.weatherText(w.code)) + (if (today != null) "  ↑${deg(today.max)} ↓${deg(today.min)}" else ""),
-                    colors,
-                )
             }
-        }
-        if (tile.full && w != null) {
-            // the next days next to today
-            for (day in w.days.drop(1).take(3)) {
-                Column(Modifier.width(56.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Small(weekday(day.date), colors)
-                    Text(TileData.weatherSymbol(day.code), fontSize = 18.sp)
-                    Small("${deg(day.max)} ${deg(day.min)}", colors)
+            if (w != null) {
+                for (day in w.days.drop(1).take(nextDays)) {
+                    Column(Modifier.width(WEATHER_DAY_DP.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Small(weekday(day.date), colors)
+                        Text(TileData.weatherSymbol(day.code), fontSize = 18.sp)
+                        Small("${deg(day.max)} ${deg(day.min)}", colors)
+                    }
                 }
             }
         }
     }
 }
+
+/** Room for today's part of a full weather tile, and for each next day beside it (dp). */
+private const val WEATHER_TODAY_DP = 120
+private const val WEATHER_DAY_DP = 48
 
 private fun weekday(date: String): String = try {
     LocalDate.parse(date).dayOfWeek.getDisplayName(DateStyle.SHORT, Locale.getDefault())
@@ -496,7 +519,7 @@ private fun TrackersTile(tile: HomeTile, colors: TileColors) {
                     colors,
                 )
             }
-            if (week.isNotEmpty()) WeekBars(week, colors.accent(TileType.TRACKERS), colors.soft.copy(alpha = 0.25f), Modifier.width(56.dp).height(36.dp))
+            if (week.isNotEmpty()) WeekBars(week, colors.accent(TileType.TRACKERS), colors.soft.copy(alpha = 0.25f), Modifier.width(if (tile.full) 112.dp else 56.dp).height(36.dp))
         }
     }
 }
@@ -527,25 +550,15 @@ private fun RatesTile(tile: HomeTile, colors: TileColors) {
             Small(stringResource(if (failed) R.string.tile_offline else R.string.tile_rates), colors)
             return@Column
         }
+        val shown = targets.filter { r.rates[it] != null }
         if (tile.full) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (code in targets) {
-                    val value = r.rates[code] ?: continue
-                    Column {
-                        Big(number.format(value), colors, 20.sp)
-                        Small(code, colors)
-                    }
-                }
-            }
+            FullItems(
+                shown, bigWidth = 80.dp, lineWidth = 120.dp, perColumn = HALF_ITEMS,
+                big = { code -> Big(number.format(r.rates.getValue(code)), colors, 20.sp); Small(code, colors) },
+                line = { code -> ValueLine(number.format(r.rates.getValue(code)), code, colors) },
+            )
         } else {
-            for (code in targets) {
-                val value = r.rates[code] ?: continue
-                Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(number.format(value), style = TextStyle(color = colors.text, fontSize = 15.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold))
-                    Spacer(Modifier.width(6.dp))
-                    Small(code, colors)
-                }
-            }
+            for (code in shown.take(HALF_ITEMS)) ValueLine(number.format(r.rates.getValue(code)), code, colors)
         }
     }
 }
@@ -553,7 +566,7 @@ private fun RatesTile(tile: HomeTile, colors: TileColors) {
 @Composable
 private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost) {
     val context = LocalContext.current
-    val count = if (tile.full) 3 else 2
+    val count = listCount(tile)
     var visits by remember(count) { mutableStateOf<List<TileData.Visit>?>(null) }
     LaunchedEffect(count) {
         visits = withContext(Dispatchers.IO) { TileData.recentVisits(context, count) }
@@ -566,7 +579,7 @@ private fun RecentTile(tile: HomeTile, colors: TileColors, host: TileHost) {
             Small(stringResource(R.string.tile_no_recent), colors)
             return@Column
         }
-        for (visit in list) {
+        ListLines(tile, list) { visit ->
             Row(
                 Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp))
                     // a long press on a line is the tile's (it takes the finger, see tileTouch)
@@ -618,7 +631,7 @@ private fun NoteTile(tile: HomeTile, colors: TileColors) {
 @Composable
 private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost) {
     val context = LocalContext.current
-    val count = if (tile.full) 3 else 2
+    val count = listCount(tile)
     var list by remember(count) { mutableStateOf<List<TileData.Download>?>(null) }
     LaunchedEffect(count) {
         while (true) {
@@ -634,7 +647,7 @@ private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost) {
             Small(stringResource(R.string.tile_no_downloads), colors)
             return@Column
         }
-        for (d in downloads) {
+        ListLines(tile, downloads) { d ->
             ListLine(
                 d.name, colors,
                 onClick = { if (!host.inert()) openDownloads(context, d.id) },
@@ -782,11 +795,65 @@ private fun FeedTile(tile: HomeTile, colors: TileColors, host: TileHost) {
             Small(stringResource(if (failed) R.string.tile_offline else R.string.tile_feed), colors)
             return@Column
         }
-        for (h in headlines.take(if (tile.full) 3 else 2)) {
+        ListLines(tile, headlines.take(listCount(tile))) { h ->
             ListLine(h.title, colors, onClick = { if (!host.inert()) host.open(h.url) })
         }
     }
 }
+
+/**
+ * A full-width tile's values (owner, 2026-12-04: use the room): in one row of big values while they all fit
+ * ([bigWidth] each), else in columns of [perColumn] lines, as many columns as fit ([lineWidth] each).
+ */
+@Composable
+internal fun <T> FullItems(items: List<T>, bigWidth: Dp, lineWidth: Dp, perColumn: Int, big: @Composable (T) -> Unit, line: @Composable (T) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 16.dp
+        if (bigWidth * items.size + gap * (items.size - 1) <= maxWidth) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (item in items) Column { big(item) }
+            }
+        } else {
+            ItemColumns(items, lineWidth, perColumn, line)
+        }
+    }
+}
+
+/** [items] in columns of [perColumn] lines, as many columns as fit ([lineWidth] each); the rest are left out. */
+@Composable
+internal fun <T> ItemColumns(items: List<T>, lineWidth: Dp, perColumn: Int, line: @Composable (T) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 16.dp
+        val columns = ((maxWidth + gap) / (lineWidth + gap)).toInt().coerceAtLeast(1)
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            for (chunk in items.chunked(perColumn).take(columns)) Column(Modifier.weight(1f)) { for (item in chunk) line(item) }
+        }
+    }
+}
+
+/** Lines a list tile reads: two in a half tile, enough for the columns of the widest full one. */
+internal fun listCount(tile: HomeTile): Int = if (tile.full) 8 else 2
+
+/** A list tile's lines: one column in a half tile, side by side columns of two in a full one. */
+@Composable
+internal fun <T> ListLines(tile: HomeTile, items: List<T>, line: @Composable (T) -> Unit) {
+    if (tile.full) ItemColumns(items, 150.dp, 2, line) else for (item in items.take(2)) line(item)
+}
+
+/** A value and its name on one line of a half tile (rates, coins). */
+@Composable
+private fun ValueLine(value: String, name: String, colors: TileColors, change: Double? = null) {
+    Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(value, style = TextStyle(color = colors.text, fontSize = 15.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Small(name, colors)
+        change?.let { Text(" " + changeText(it), style = TextStyle(color = if (it >= 0) colors.up else colors.down, fontSize = 12.sp), maxLines = 1) }
+    }
+}
+
+/** How many coins or currencies a tile can show (owner, 2026-12-04: a full tile has room for more); a half tile shows the first [HALF_ITEMS]. */
+internal const val MAX_ITEMS = 6
+private const val HALF_ITEMS = 3
 
 /** A coin price in a few digits: no cents on big prices, more digits on small ones. */
 private fun priceText(value: Double): String = NumberFormat.getNumberInstance().apply {
@@ -825,26 +892,19 @@ private fun CryptoTile(tile: HomeTile, colors: TileColors) {
             return@Column
         }
         if (tile.full) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (p in list) {
-                    Column {
-                        Big(priceText(p.value), colors, 20.sp)
-                        Row {
-                            Small(p.coin.symbol, colors)
-                            p.change?.let { Text(" " + changeText(it), style = TextStyle(color = if (it >= 0) colors.up else colors.down, fontSize = 12.sp)) }
-                        }
+            FullItems(
+                list, bigWidth = 88.dp, lineWidth = 150.dp, perColumn = HALF_ITEMS,
+                big = { p ->
+                    Big(priceText(p.value), colors, 20.sp)
+                    Row {
+                        Small(p.coin.symbol, colors)
+                        p.change?.let { Text(" " + changeText(it), style = TextStyle(color = if (it >= 0) colors.up else colors.down, fontSize = 12.sp)) }
                     }
-                }
-            }
+                },
+                line = { p -> ValueLine(priceText(p.value), p.coin.symbol, colors, p.change) },
+            )
         } else {
-            for (p in list) {
-                Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(priceText(p.value), style = TextStyle(color = colors.text, fontSize = 15.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold))
-                    Spacer(Modifier.width(6.dp))
-                    Small(p.coin.symbol, colors)
-                    p.change?.let { Text(" " + changeText(it), style = TextStyle(color = if (it >= 0) colors.up else colors.down, fontSize = 12.sp), maxLines = 1) }
-                }
-            }
+            for (p in list.take(HALF_ITEMS)) ValueLine(priceText(p.value), p.coin.symbol, colors, p.change)
         }
     }
 }
@@ -911,6 +971,7 @@ private fun description(type: TileType): Int = when (type) {
     TileType.TIMER -> R.string.tile_timer_desc
     TileType.SUN -> R.string.tile_sun_desc
     TileType.SAVED -> R.string.tile_saved_desc
+    TileType.DLTIME -> R.string.tile_dltime_desc
 }
 
 /** City search for the weather tile (Open-Meteo's place search, no location permission) and °C / °F. */
@@ -967,7 +1028,7 @@ private fun CitySheet(config: Map<String, String>, onDismiss: () -> Unit, onPick
     }
 }
 
-/** The rates tile's currencies: one to start from, up to three to show. */
+/** The rates tile's currencies: one to start from, up to [MAX_ITEMS] to show (a half tile shows the first three). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RatesSheet(config: Map<String, String>, onDismiss: () -> Unit, onSave: (Map<String, String>) -> Unit) {
@@ -995,7 +1056,7 @@ private fun RatesSheet(config: Map<String, String>, onDismiss: () -> Unit, onSav
                 val on = code in targets
                 FilterChip(
                     selected = on,
-                    enabled = on || targets.size < 3,
+                    enabled = on || targets.size < MAX_ITEMS,
                     onClick = { targets = if (on) targets - code else targets + code },
                     label = { Text(code) },
                 )
@@ -1177,7 +1238,7 @@ private fun FeedSheet(config: Map<String, String>, onDismiss: () -> Unit, onSave
     }
 }
 
-/** The crypto tile's coins (up to three) and the currency of their prices. */
+/** The crypto tile's coins (up to [MAX_ITEMS]) and the currency of their prices. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CryptoSheet(config: Map<String, String>, onDismiss: () -> Unit, onSave: (Map<String, String>) -> Unit) {
@@ -1196,7 +1257,7 @@ private fun CryptoSheet(config: Map<String, String>, onDismiss: () -> Unit, onSa
         FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (coin in TileData.COINS) {
                 val on = coin.id in coins
-                FilterChip(selected = on, enabled = on || coins.size < 3, onClick = { coins = if (on) coins - coin.id else coins + coin.id }, label = { Text(coin.symbol) })
+                FilterChip(selected = on, enabled = on || coins.size < MAX_ITEMS, onClick = { coins = if (on) coins - coin.id else coins + coin.id }, label = { Text(coin.symbol) })
             }
         }
         Text(stringResource(R.string.tile_crypto_in), Modifier.padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall)

@@ -1383,7 +1383,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_blocked_today">bloqueados hoje</string>
     <string name="tile_blocked_total">%1$s no total</string>
     <string name="tile_rates_from">De</string>
-    <string name="tile_rates_show">Mostrar (até 3)</string>
+    <string name="tile_rates_show">Mostrar (até 6)</string>
     <string name="tile_no_recent">Nenhuma página recente</string>
     <string name="weather_clear">Céu limpo</string>
     <string name="weather_partly">Parcialmente nublado</string>
@@ -1469,4 +1469,10 @@ Por favor, tente novamente mais tarde."</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página levemente desfocada atrás das barras</string>
     <string name="download_with_opum">Baixar com o OPUM</string>
     <string name="tile_short">Bloco</string>
+    <string name="tile_convert_data">Tamanho dos dados</string>
+    <string name="tile_dltime">Tempo de download</string>
+    <string name="tile_dltime_desc">Quanto tempo um download leva na velocidade da sua conexão</string>
+    <string name="tile_dltime_size">Tamanho do arquivo</string>
+    <string name="tile_dltime_speed">Velocidade da conexão</string>
+    <string name="tile_dltime_note">Downloads reais costumam ser um pouco mais lentos.</string>
 </resources>

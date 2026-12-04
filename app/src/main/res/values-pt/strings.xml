@@ -1714,7 +1714,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_blocked_today">bloqueados hoje</string>
     <string name="tile_blocked_total">%1$s no total</string>
     <string name="tile_rates_from">De</string>
-    <string name="tile_rates_show">Mostrar (até 3)</string>
+    <string name="tile_rates_show">Mostrar (até 6)</string>
     <string name="tile_no_recent">Sem páginas recentes</string>
     <string name="weather_clear">Limpo</string>
     <string name="weather_partly">Parcialmente nublado</string>
@@ -1800,4 +1800,10 @@ Por favor, tente novamente mais tarde."</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página ligeiramente desfocada atrás das barras</string>
     <string name="download_with_opum">Transferir com o OPUM</string>
     <string name="tile_short">Mosaico</string>
+    <string name="tile_convert_data">Tamanho dos dados</string>
+    <string name="tile_dltime">Tempo de transferência</string>
+    <string name="tile_dltime_desc">Quanto demora uma transferência à velocidade da sua ligação</string>
+    <string name="tile_dltime_size">Tamanho do ficheiro</string>
+    <string name="tile_dltime_speed">Velocidade da ligação</string>
+    <string name="tile_dltime_note">As transferências reais costumam ser um pouco mais lentas.</string>
 </resources>

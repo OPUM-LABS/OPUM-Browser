@@ -120,17 +120,24 @@ object TileData {
     fun weather(context: Context, lat: String, lon: String, fahrenheit: Boolean, force: Boolean = false): Weather? {
         val key = weatherKey(lat, lon, fahrenheit)
         val old = cached(context, key)
-        if (!force && old != null && System.currentTimeMillis() - old.at < WEATHER_MAX_AGE) return parseWeather(old.text, fahrenheit, old.at)
+        if (!force && old != null && System.currentTimeMillis() - old.at < WEATHER_MAX_AGE) {
+            // a forecast stored before the tile asked for more days is read again at once
+            val kept = parseWeather(old.text, fahrenheit, old.at)
+            if (kept != null && kept.days.size >= FORECAST_DAYS) return kept
+        }
         val unit = if (fahrenheit) "&temperature_unit=fahrenheit" else ""
         val text = get(
             "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}" +
                 "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min" +
-                "&timezone=auto&forecast_days=4$unit"
+                "&timezone=auto&forecast_days=$FORECAST_DAYS$unit"
         )
         val weather = text?.let { parseWeather(it, fahrenheit, System.currentTimeMillis()) }
         if (weather != null) store(context, key, text)
         return weather ?: old?.let { parseWeather(it.text, fahrenheit, it.at) }
     }
+
+    /** Today and the next days a full-width tile can show (owner, 2026-12-04: as many as fit). */
+    const val FORECAST_DAYS = 8
 
     private fun weatherKey(lat: String, lon: String, fahrenheit: Boolean) = "w:$lat,$lon,${if (fahrenheit) "f" else "c"}"
 

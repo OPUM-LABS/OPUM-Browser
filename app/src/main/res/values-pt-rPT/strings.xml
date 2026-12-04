@@ -135,4 +135,10 @@
     <string name="lock_with_own">Um bloqueio próprio</string>
     <string name="download_with_opum">Transferir com o OPUM</string>
     <string name="tile_short">Mosaico</string>
+    <string name="tile_convert_data">Tamanho dos dados</string>
+    <string name="tile_dltime">Tempo de transferência</string>
+    <string name="tile_dltime_desc">Quanto demora uma transferência à velocidade da sua ligação</string>
+    <string name="tile_dltime_size">Tamanho do ficheiro</string>
+    <string name="tile_dltime_speed">Velocidade da ligação</string>
+    <string name="tile_dltime_note">As transferências reais costumam ser um pouco mais lentas.</string>
 </resources>

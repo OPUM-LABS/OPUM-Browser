@@ -1691,7 +1691,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tile_blocked_today">오늘 차단됨</string>
     <string name="tile_blocked_total">총 %1$s</string>
     <string name="tile_rates_from">기준 통화</string>
-    <string name="tile_rates_show">표시 (최대 3개)</string>
+    <string name="tile_rates_show">표시 (최대 6개)</string>
     <string name="tile_no_recent">최근 페이지 없음</string>
     <string name="weather_clear">맑음</string>
     <string name="weather_partly">구름 조금</string>
@@ -1777,4 +1777,10 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="glass_look_summary">반투명 막대와 메뉴, 막대 뒤의 페이지가 부드럽게 흐려집니다</string>
     <string name="download_with_opum">OPUM으로 다운로드</string>
     <string name="tile_short">타일</string>
+    <string name="tile_convert_data">데이터 크기</string>
+    <string name="tile_dltime">다운로드 시간</string>
+    <string name="tile_dltime_desc">연결 속도에서 다운로드에 걸리는 시간</string>
+    <string name="tile_dltime_size">파일 크기</string>
+    <string name="tile_dltime_speed">연결 속도</string>
+    <string name="tile_dltime_note">실제 다운로드는 보통 조금 더 느립니다.</string>
 </resources>

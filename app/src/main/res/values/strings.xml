@@ -1705,7 +1705,7 @@
     <string name="tile_blocked_today">blocked today</string>
     <string name="tile_blocked_total">%1$s in total</string>
     <string name="tile_rates_from">From</string>
-    <string name="tile_rates_show">Show (up to 3)</string>
+    <string name="tile_rates_show">Show (up to 6)</string>
     <string name="tile_no_recent">No recent pages</string>
     <string name="tile_note">Note</string>
     <string name="tile_downloads">Downloads</string>
@@ -1791,4 +1791,10 @@
     <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind the bars</string>
     <string name="download_with_opum">Download with OPUM</string>
     <string name="tile_short">Tile</string>
+    <string name="tile_convert_data">Data size</string>
+    <string name="tile_dltime">Download time</string>
+    <string name="tile_dltime_desc">How long a download takes at your connection\'s speed</string>
+    <string name="tile_dltime_size">File size</string>
+    <string name="tile_dltime_speed">Connection speed</string>
+    <string name="tile_dltime_note">Real downloads are often a little slower.</string>
 </resources>

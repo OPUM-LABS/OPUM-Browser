@@ -57,17 +57,26 @@ import java.text.DecimalFormatSymbols
 /** The last result and its sum, or a hint to tap. */
 @Composable
 internal fun CalcTile(tile: HomeTile, colors: TileColors) {
-    val last = remember(tile.config) { Calc.history(tile.cfg("history")).firstOrNull() }
-    Column {
-        Label(stringResource(R.string.tile_calc), colors, TileType.CALC)
-        Spacer(Modifier.height(2.dp))
-        if (last == null) {
-            Big("0", colors)
-            Small(stringResource(R.string.tile_calc_tap), colors)
-            return@Column
+    val history = remember(tile.config) { Calc.history(tile.cfg("history")) }
+    val last = history.firstOrNull()
+    Row {
+        Column(Modifier.weight(1f)) {
+            Label(stringResource(R.string.tile_calc), colors, TileType.CALC)
+            Spacer(Modifier.height(2.dp))
+            if (last == null) {
+                Big("0", colors)
+                Small(stringResource(R.string.tile_calc_tap), colors)
+                return@Column
+            }
+            Big(resultText(last.result), colors)
+            Small(Calc.display(last.input), colors)
         }
-        Big(resultText(last.result), colors)
-        Small(Calc.display(last.input), colors)
+        // a full tile also shows the sums before (owner, 2026-12-04: use the room)
+        if (tile.full && history.size > 1) {
+            Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                for (earlier in history.drop(1).take(3)) Small(Calc.display(earlier.input) + " = " + resultText(earlier.result), colors)
+            }
+        }
     }
 }
 

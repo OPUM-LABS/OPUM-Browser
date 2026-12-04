@@ -148,4 +148,10 @@
     <string name="tile_on_this_day_desc">Lo que pasó un día como hoy, de Wikipedia</string>
     <string name="download_with_opum">Descargar con OPUM</string>
     <string name="tile_short">Mosaico</string>
+    <string name="tile_convert_data">Tamaño de datos</string>
+    <string name="tile_dltime">Tiempo de descarga</string>
+    <string name="tile_dltime_desc">Cuánto tarda una descarga con la velocidad de tu conexión</string>
+    <string name="tile_dltime_size">Tamaño del archivo</string>
+    <string name="tile_dltime_speed">Velocidad de conexión</string>
+    <string name="tile_dltime_note">Las descargas reales suelen ser algo más lentas.</string>
 </resources>

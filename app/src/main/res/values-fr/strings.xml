@@ -1714,7 +1714,7 @@ Veuillez réessayer plus tard."</string>
     <string name="tile_blocked_today">bloqués aujourd\'hui</string>
     <string name="tile_blocked_total">%1$s au total</string>
     <string name="tile_rates_from">De</string>
-    <string name="tile_rates_show">Afficher (jusqu\'à 3)</string>
+    <string name="tile_rates_show">Afficher (jusqu\'à 6)</string>
     <string name="tile_no_recent">Aucune page récente</string>
     <string name="weather_clear">Dégagé</string>
     <string name="weather_partly">Partiellement nuageux</string>
@@ -1800,4 +1800,10 @@ Veuillez réessayer plus tard."</string>
     <string name="glass_look_summary">Barres et menus translucides, avec la page légèrement floutée derrière les barres</string>
     <string name="download_with_opum">Télécharger avec OPUM</string>
     <string name="tile_short">Tuile</string>
+    <string name="tile_convert_data">Taille des données</string>
+    <string name="tile_dltime">Durée de téléchargement</string>
+    <string name="tile_dltime_desc">Le temps d\'un téléchargement selon la vitesse de votre connexion</string>
+    <string name="tile_dltime_size">Taille du fichier</string>
+    <string name="tile_dltime_speed">Vitesse de connexion</string>
+    <string name="tile_dltime_note">Les téléchargements réels sont souvent un peu plus lents.</string>
 </resources>

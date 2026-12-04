@@ -1750,7 +1750,7 @@
     <string name="tile_blocked_today">محظورة اليوم</string>
     <string name="tile_blocked_total">%1$s إجمالاً</string>
     <string name="tile_rates_from">من</string>
-    <string name="tile_rates_show">عرض (حتى 3)</string>
+    <string name="tile_rates_show">عرض (حتى 6)</string>
     <string name="tile_no_recent">لا توجد صفحات حديثة</string>
     <string name="weather_clear">صافٍ</string>
     <string name="weather_partly">غائم جزئياً</string>
@@ -1836,4 +1836,10 @@
     <string name="glass_look_summary">أشرطة وقوائم شفافة، مع تمويه الصفحة برفق خلف الأشرطة</string>
     <string name="download_with_opum">التنزيل باستخدام OPUM</string>
     <string name="tile_short">مربع</string>
+    <string name="tile_convert_data">حجم البيانات</string>
+    <string name="tile_dltime">مدة التنزيل</string>
+    <string name="tile_dltime_desc">كم يستغرق التنزيل بسرعة اتصالك</string>
+    <string name="tile_dltime_size">حجم الملف</string>
+    <string name="tile_dltime_speed">سرعة الاتصال</string>
+    <string name="tile_dltime_note">غالبًا ما تكون التنزيلات الفعلية أبطأ قليلًا.</string>
 </resources>

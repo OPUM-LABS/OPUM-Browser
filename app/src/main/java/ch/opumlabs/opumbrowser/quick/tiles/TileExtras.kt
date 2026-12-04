@@ -77,7 +77,7 @@ internal fun TodoTile(tile: HomeTile, colors: TileColors) {
             Small(stringResource(R.string.tile_todo_all_done), colors)
             return@Column
         }
-        for ((at, task) in open.take(2)) {
+        ListLines(tile, open) { (at, task) ->
             Row(
                 Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp))
                     .clickable { HomeTiles.setConfig(context, tile.id, tile.config + ("items" to Todo.format(Todo.toggle(tasks, at)))) },
@@ -233,7 +233,7 @@ internal fun CountdownSheet(config: Map<String, String>, onDismiss: () -> Unit, 
 @Composable
 internal fun SavedTile(tile: HomeTile, colors: TileColors) {
     val context = LocalContext.current
-    val count = if (tile.full) 3 else 2
+    val count = listCount(tile)
     var list by remember(count) { mutableStateOf<List<TileData.Download>?>(null) }
     LaunchedEffect(count) {
         while (true) {
@@ -249,7 +249,7 @@ internal fun SavedTile(tile: HomeTile, colors: TileColors) {
             Small(stringResource(R.string.tile_no_saved), colors)
             return@Column
         }
-        for (page in pages) ListLine(TileData.pageTitle(page.name), colors, onClick = { openDownloads(context, page.id) })
+        ListLines(tile, pages) { page -> ListLine(TileData.pageTitle(page.name), colors, onClick = { openDownloads(context, page.id) }) }
     }
 }
 

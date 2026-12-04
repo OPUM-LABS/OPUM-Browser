@@ -1702,7 +1702,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_blocked_today">bugün engellendi</string>
     <string name="tile_blocked_total">toplam %1$s</string>
     <string name="tile_rates_from">Temel para birimi</string>
-    <string name="tile_rates_show">Göster (en fazla 3)</string>
+    <string name="tile_rates_show">Göster (en fazla 6)</string>
     <string name="tile_no_recent">Son sayfa yok</string>
     <string name="weather_clear">Açık</string>
     <string name="weather_partly">Parçalı bulutlu</string>
@@ -1788,4 +1788,10 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; çubukların arkasındaki sayfa hafifçe bulanıklaşır</string>
     <string name="download_with_opum">OPUM ile indir</string>
     <string name="tile_short">Kutucuk</string>
+    <string name="tile_convert_data">Veri boyutu</string>
+    <string name="tile_dltime">İndirme süresi</string>
+    <string name="tile_dltime_desc">Bağlantı hızınızda bir indirmenin ne kadar süreceği</string>
+    <string name="tile_dltime_size">Dosya boyutu</string>
+    <string name="tile_dltime_speed">Bağlantı hızı</string>
+    <string name="tile_dltime_note">Gerçek indirmeler genellikle biraz daha yavaştır.</string>
 </resources>

@@ -1726,7 +1726,7 @@
     <string name="tile_blocked_today">заблокировано сегодня</string>
     <string name="tile_blocked_total">всего %1$s</string>
     <string name="tile_rates_from">Из</string>
-    <string name="tile_rates_show">Показать (до 3)</string>
+    <string name="tile_rates_show">Показать (до 6)</string>
     <string name="tile_no_recent">Нет недавних страниц</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_partly">Переменная облачность</string>
@@ -1812,4 +1812,10 @@
     <string name="glass_look_summary">Полупрозрачные панели и меню, страница за панелями слегка размывается</string>
     <string name="download_with_opum">Скачать в OPUM</string>
     <string name="tile_short">Плитка</string>
+    <string name="tile_convert_data">Объём данных</string>
+    <string name="tile_dltime">Время загрузки</string>
+    <string name="tile_dltime_desc">Сколько займёт загрузка при скорости вашего соединения</string>
+    <string name="tile_dltime_size">Размер файла</string>
+    <string name="tile_dltime_speed">Скорость соединения</string>
+    <string name="tile_dltime_note">На деле загрузка часто идёт немного медленнее.</string>
 </resources>

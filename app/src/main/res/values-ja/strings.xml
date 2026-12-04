@@ -1690,7 +1690,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_blocked_today">今日ブロック</string>
     <string name="tile_blocked_total">合計 %1$s</string>
     <string name="tile_rates_from">基準通貨</string>
-    <string name="tile_rates_show">表示（最大3つ）</string>
+    <string name="tile_rates_show">表示（最大6つ）</string>
     <string name="tile_no_recent">最近のページはありません</string>
     <string name="weather_clear">晴れ</string>
     <string name="weather_partly">晴れ時々曇り</string>
@@ -1776,4 +1776,10 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="glass_look_summary">半透明のバーとメニュー。バーの背後のページがやわらかくぼかされます</string>
     <string name="download_with_opum">OPUM でダウンロード</string>
     <string name="tile_short">タイル</string>
+    <string name="tile_convert_data">データ量</string>
+    <string name="tile_dltime">ダウンロード時間</string>
+    <string name="tile_dltime_desc">回線速度でダウンロードにかかる時間</string>
+    <string name="tile_dltime_size">ファイルサイズ</string>
+    <string name="tile_dltime_speed">回線速度</string>
+    <string name="tile_dltime_note">実際のダウンロードは少し遅くなることがよくあります。</string>
 </resources>

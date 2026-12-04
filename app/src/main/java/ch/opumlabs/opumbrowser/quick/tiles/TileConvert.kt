@@ -50,6 +50,7 @@ private fun Convert.Kind.title(): Int = when (this) {
     Convert.Kind.TEMPERATURE -> R.string.tile_convert_temperature
     Convert.Kind.VOLUME -> R.string.tile_convert_volume
     Convert.Kind.SPEED -> R.string.tile_convert_speed
+    Convert.Kind.DATA -> R.string.tile_convert_data
     Convert.Kind.CURRENCY -> R.string.tile_convert_currency
 }
 
@@ -92,11 +93,22 @@ private fun result(setting: Setting, rates: Map<String, Double>?): String? {
 internal fun ConvertTile(tile: HomeTile, colors: TileColors) {
     val setting = remember(tile.config) { Setting.of(tile.config) }
     val rates = rememberRates(setting.kind == Convert.Kind.CURRENCY)
-    Column {
-        Label(stringResource(setting.kind.title()), colors, TileType.CONVERT)
-        Spacer(Modifier.height(4.dp))
-        Small(setting.value.replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) + " " + setting.from + " =", colors)
-        Big(result(setting, rates) ?: stringResource(R.string.tile_offline), colors, 22.sp)
+    Row {
+        Column(Modifier.weight(1f)) {
+            Label(stringResource(setting.kind.title()), colors, TileType.CONVERT)
+            Spacer(Modifier.height(4.dp))
+            Small(setting.value.replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) + " " + setting.from + " =", colors)
+            Big(result(setting, rates) ?: stringResource(R.string.tile_offline), colors, 22.sp)
+        }
+        // a full tile also shows the number in other units of the kind (owner, 2026-12-04: use the room)
+        if (tile.full) {
+            val value = Convert.parse(setting.value)
+            val others = if (value == null) emptyList() else Convert.others(setting.kind, value, setting.from, setting.to, rates)
+                .map { (unit, out) -> Convert.format(out, money = setting.kind == Convert.Kind.CURRENCY) + " " + unit }
+            Column(Modifier.weight(1f).padding(start = 12.dp, top = 22.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                for (other in others) Small("= $other", colors)
+            }
+        }
     }
 }
 

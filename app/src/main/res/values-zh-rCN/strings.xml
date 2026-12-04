@@ -1690,7 +1690,7 @@
     <string name="tile_blocked_today">今天已拦截</string>
     <string name="tile_blocked_total">共 %1$s</string>
     <string name="tile_rates_from">基准货币</string>
-    <string name="tile_rates_show">显示（最多 3 个）</string>
+    <string name="tile_rates_show">显示（最多 6 个）</string>
     <string name="tile_no_recent">没有最近的页面</string>
     <string name="weather_clear">晴</string>
     <string name="weather_partly">局部多云</string>
@@ -1776,4 +1776,10 @@
     <string name="glass_look_summary">半透明的栏和菜单，栏后面的页面会轻微模糊</string>
     <string name="download_with_opum">使用 OPUM 下载</string>
     <string name="tile_short">卡片</string>
+    <string name="tile_convert_data">数据大小</string>
+    <string name="tile_dltime">下载时间</string>
+    <string name="tile_dltime_desc">按你的网速下载需要多长时间</string>
+    <string name="tile_dltime_size">文件大小</string>
+    <string name="tile_dltime_speed">网速</string>
+    <string name="tile_dltime_note">实际下载通常会慢一些。</string>
 </resources>

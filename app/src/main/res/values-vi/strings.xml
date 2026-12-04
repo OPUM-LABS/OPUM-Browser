@@ -1690,7 +1690,7 @@ Vui lòng thử lại sau."</string>
     <string name="tile_blocked_today">bị chặn hôm nay</string>
     <string name="tile_blocked_total">tổng cộng %1$s</string>
     <string name="tile_rates_from">Từ</string>
-    <string name="tile_rates_show">Hiển thị (tối đa 3)</string>
+    <string name="tile_rates_show">Hiển thị (tối đa 6)</string>
     <string name="tile_no_recent">Không có trang gần đây</string>
     <string name="weather_clear">Quang đãng</string>
     <string name="weather_partly">Có mây rải rác</string>
@@ -1776,4 +1776,10 @@ Vui lòng thử lại sau."</string>
     <string name="glass_look_summary">Thanh và menu trong suốt, trang phía sau các thanh được làm mờ nhẹ</string>
     <string name="download_with_opum">Tải xuống bằng OPUM</string>
     <string name="tile_short">Ô</string>
+    <string name="tile_convert_data">Dung lượng dữ liệu</string>
+    <string name="tile_dltime">Thời gian tải xuống</string>
+    <string name="tile_dltime_desc">Thời gian tải xuống ở tốc độ kết nối của bạn</string>
+    <string name="tile_dltime_size">Kích thước tệp</string>
+    <string name="tile_dltime_speed">Tốc độ kết nối</string>
+    <string name="tile_dltime_note">Thực tế tải xuống thường chậm hơn một chút.</string>
 </resources>

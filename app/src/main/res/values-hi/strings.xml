@@ -1702,7 +1702,7 @@
     <string name="tile_blocked_today">आज ब्लॉक किए गए</string>
     <string name="tile_blocked_total">कुल %1$s</string>
     <string name="tile_rates_from">से</string>
-    <string name="tile_rates_show">दिखाएं (अधिकतम 3)</string>
+    <string name="tile_rates_show">दिखाएं (अधिकतम 6)</string>
     <string name="tile_no_recent">कोई हाल के पेज नहीं</string>
     <string name="weather_clear">साफ़</string>
     <string name="weather_partly">आंशिक रूप से बादल</string>
@@ -1788,4 +1788,10 @@
     <string name="glass_look_summary">पारदर्शी बार और मेनू, बार के पीछे पेज हल्का धुंधला हो जाता है</string>
     <string name="download_with_opum">OPUM से डाउनलोड करें</string>
     <string name="tile_short">टाइल</string>
+    <string name="tile_convert_data">डेटा आकार</string>
+    <string name="tile_dltime">डाउनलोड समय</string>
+    <string name="tile_dltime_desc">आपकी कनेक्शन स्पीड पर डाउनलोड में कितना समय लगेगा</string>
+    <string name="tile_dltime_size">फ़ाइल का आकार</string>
+    <string name="tile_dltime_speed">कनेक्शन स्पीड</string>
+    <string name="tile_dltime_note">असल डाउनलोड अक्सर थोड़े धीमे होते हैं।</string>
 </resources>

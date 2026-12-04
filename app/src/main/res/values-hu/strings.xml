@@ -1703,7 +1703,7 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_blocked_today">ma blokkolva</string>
     <string name="tile_blocked_total">összesen %1$s</string>
     <string name="tile_rates_from">Alapdeviza</string>
-    <string name="tile_rates_show">Megjelenítés (legfeljebb 3)</string>
+    <string name="tile_rates_show">Megjelenítés (legfeljebb 6)</string>
     <string name="tile_no_recent">Nincsenek legutóbbi oldalak</string>
     <string name="weather_clear">Derült</string>
     <string name="weather_partly">Részben felhős</string>
@@ -1789,4 +1789,10 @@ Kérlek, próbáld újra később."</string>
     <string name="glass_look_summary">Áttetsző sávok és menük, a sávok mögött az oldal lágyan elmosódik</string>
     <string name="download_with_opum">Letöltés OPUM-mal</string>
     <string name="tile_short">Csempe</string>
+    <string name="tile_convert_data">Adatméret</string>
+    <string name="tile_dltime">Letöltési idő</string>
+    <string name="tile_dltime_desc">Mennyi ideig tart egy letöltés a kapcsolat sebességével</string>
+    <string name="tile_dltime_size">Fájlméret</string>
+    <string name="tile_dltime_speed">Kapcsolat sebessége</string>
+    <string name="tile_dltime_note">A valódi letöltések gyakran kicsit lassabbak.</string>
 </resources>

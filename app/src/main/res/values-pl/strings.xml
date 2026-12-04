@@ -1727,7 +1727,7 @@ Spróbuj ponownie później."</string>
     <string name="tile_blocked_today">zablokowano dzisiaj</string>
     <string name="tile_blocked_total">łącznie %1$s</string>
     <string name="tile_rates_from">Z</string>
-    <string name="tile_rates_show">Pokaż (do 3)</string>
+    <string name="tile_rates_show">Pokaż (do 6)</string>
     <string name="tile_no_recent">Brak ostatnich stron</string>
     <string name="weather_clear">Bezchmurnie</string>
     <string name="weather_partly">Częściowe zachmurzenie</string>
@@ -1813,4 +1813,10 @@ Spróbuj ponownie później."</string>
     <string name="glass_look_summary">Półprzezroczyste paski i menu, strona za paskami jest delikatnie rozmyta</string>
     <string name="download_with_opum">Pobierz w OPUM</string>
     <string name="tile_short">Kafelek</string>
+    <string name="tile_convert_data">Rozmiar danych</string>
+    <string name="tile_dltime">Czas pobierania</string>
+    <string name="tile_dltime_desc">Jak długo potrwa pobieranie przy prędkości Twojego połączenia</string>
+    <string name="tile_dltime_size">Rozmiar pliku</string>
+    <string name="tile_dltime_speed">Prędkość połączenia</string>
+    <string name="tile_dltime_note">Rzeczywiste pobieranie jest często nieco wolniejsze.</string>
 </resources>

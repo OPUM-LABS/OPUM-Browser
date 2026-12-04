@@ -1689,7 +1689,7 @@
     <string name="tile_blocked_today">ถูกบล็อกวันนี้</string>
     <string name="tile_blocked_total">รวม %1$s</string>
     <string name="tile_rates_from">จาก</string>
-    <string name="tile_rates_show">แสดง (สูงสุด 3)</string>
+    <string name="tile_rates_show">แสดง (สูงสุด 6)</string>
     <string name="tile_no_recent">ไม่มีหน้าล่าสุด</string>
     <string name="weather_clear">ท้องฟ้าแจ่มใส</string>
     <string name="weather_partly">มีเมฆบางส่วน</string>
@@ -1775,4 +1775,10 @@
     <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังแถบจะเบลออย่างนุ่มนวล</string>
     <string name="download_with_opum">ดาวน์โหลดด้วย OPUM</string>
     <string name="tile_short">ไทล์</string>
+    <string name="tile_convert_data">ขนาดข้อมูล</string>
+    <string name="tile_dltime">เวลาดาวน์โหลด</string>
+    <string name="tile_dltime_desc">การดาวน์โหลดใช้เวลานานเท่าใดที่ความเร็วการเชื่อมต่อของคุณ</string>
+    <string name="tile_dltime_size">ขนาดไฟล์</string>
+    <string name="tile_dltime_speed">ความเร็วการเชื่อมต่อ</string>
+    <string name="tile_dltime_note">การดาวน์โหลดจริงมักช้ากว่านี้เล็กน้อย</string>
 </resources>

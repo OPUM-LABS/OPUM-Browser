@@ -1691,7 +1691,7 @@ Silakan coba lagi nanti."</string>
     <string name="tile_blocked_today">diblokir hari ini</string>
     <string name="tile_blocked_total">total %1$s</string>
     <string name="tile_rates_from">Dari</string>
-    <string name="tile_rates_show">Tampilkan (maks. 3)</string>
+    <string name="tile_rates_show">Tampilkan (maks. 6)</string>
     <string name="tile_no_recent">Tidak ada halaman terbaru</string>
     <string name="weather_clear">Cerah</string>
     <string name="weather_partly">Berawan sebagian</string>
@@ -1777,4 +1777,10 @@ Silakan coba lagi nanti."</string>
     <string name="glass_look_summary">Bilah dan menu tembus pandang, halaman di balik bilah sedikit diburamkan</string>
     <string name="download_with_opum">Unduh dengan OPUM</string>
     <string name="tile_short">Petak</string>
+    <string name="tile_convert_data">Ukuran data</string>
+    <string name="tile_dltime">Waktu unduh</string>
+    <string name="tile_dltime_desc">Berapa lama unduhan berlangsung pada kecepatan koneksi Anda</string>
+    <string name="tile_dltime_size">Ukuran file</string>
+    <string name="tile_dltime_speed">Kecepatan koneksi</string>
+    <string name="tile_dltime_note">Unduhan sebenarnya sering sedikit lebih lambat.</string>
 </resources>
