@@ -47,6 +47,19 @@ The results show the page each setting is on; tap one to go there.
 
 Save with the tick at the top right.
 
+### What can I put on the start page?
+
+Tap **Add tile** on the start page and pick a tile: weather, note, to-do list, calculator, countdown, timer, world clock,
+unit converter, exchange rates, crypto, news feed, On this day, Continue reading, Read later, Page changes, downloads,
+trackers blocked and more.
+
+- Hold a tile for its menu: its settings, **Full width**, or **Remove tile**. Hold it and move your finger to drag it
+  to another place.
+- Tiles with a list (Continue reading, Read later, downloads, a news feed) open the whole list when you tap the tile;
+  a tap on a line opens that line.
+- Full-width tiles show more: more days of weather, more rates, two columns of lines.
+- **Home tiles** in the start page's settings turns tiles off. Search Settings for "tiles" to get there.
+
 ### What gestures are there, and how do I change them?
 
 **Settings › Toolbars & controls › Gesture**:
@@ -73,7 +86,10 @@ workspace stays until you delete it, and you can lock it.
 
 **Incognito** is temporary. Its tabs, history, logins (cookies) and download entries are deleted when you leave it;
 downloaded files stay. While you are in incognito, the bookmarks, favourites and saved passwords are those of the
-workspace you came from.
+workspace you came from. The same goes for read later, highlights and watched pages: what you save in incognito goes
+to that workspace and stays.
+
+Each workspace also has its own read-later list, highlights and watched pages.
 
 Use a workspace to keep things apart for good, and incognito for a quick visit that leaves no trace.
 
@@ -83,7 +99,8 @@ again in the chosen workspace. "Main" is the normal browser and is always there.
 ### What does incognito keep?
 
 Nothing of what you visit: no history, cookies, logins or download entries survive leaving incognito. Downloaded files
-stay where you saved them. In **Settings › Incognito** you can also:
+stay where you saved them. Bookmarks, read-later articles, highlights and watched pages you add in incognito are saved
+to the workspace you came from. In **Settings › Incognito** you can also:
 
 - show a notification while incognito tabs are open;
 - delete incognito tabs when the app closes;
@@ -117,6 +134,17 @@ When the filter blocks a whole site, a page says so, with one tap to go back or 
 If a site doesn't work right, open **This site** in the menu (or tap the lock in the address bar), then **Site
 settings**, and turn off **Block ads** or **Block pop-ups** for that site only. All exceptions are listed under **Sites
 where ads are allowed** and **Sites where pop-ups are allowed**, and per site in **Settings › Privacy › Site settings**.
+
+### Can OPUM use secure DNS (DNS over HTTPS or TLS)?
+
+Yes, through Android: **Private DNS** in Android's settings (**Network & internet › Private DNS**) protects every app,
+the pages in OPUM included. With a provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net, your network no
+longer sees which sites you open. OPUM has no DNS setting of its own, because Android's web engine always uses the
+phone's DNS.
+
+**Settings › Privacy › Secure DNS** shows whether it is in use on the network you are on; tap it to open Android's
+network settings. "Not in use" with Android set to Automatic means this network doesn't offer secure DNS: choose a
+provider by name to use it everywhere.
 
 ---
 
@@ -179,13 +207,28 @@ so.
 
 ### What is in a backup? Can I restore only part of it? What if I forget the password?
 
-A backup can hold settings, favourites, bookmarks, history, tabs, passwords and addresses, for every workspace. Untick
-what you don't want. Cookies, site data and downloaded files are never included.
+A backup can hold settings, favourites, bookmarks, history, tabs, passwords, addresses, the read-later list, watched
+pages and highlights, for every workspace. Untick what you don't want. Cookies, site data and downloaded files are never included.
 
 When you restore, untick what you want to keep as it is: only the ticked parts are replaced.
 
 The backup is encrypted with the password you choose. **It cannot be recovered**: without the password the file can't
 be opened, by you or by anyone else. Store it in your password manager.
+
+### How do automatic backups work?
+
+**Settings › Backup & restore › Automatic backup**: turn it on, pick a folder and choose a password. From then on OPUM
+writes a full backup **Daily** or **Weekly** into that folder and keeps the last 3, 5 or 10 (**Backups to keep**); it
+only deletes its own older automatic backups. **Back up now** makes one straight away and shows how the last one went.
+
+- Pick a folder that leaves the phone with you, such as one that a cloud or sync app keeps a copy of, or copy the
+  files to your computer from time to time. A backup that stays on the phone doesn't help when the phone is lost.
+- The password is kept on this phone, locked by Android's key store, so the backups can run without asking you. It
+  is not inside the backups, and you need it to restore them: keep it in your password manager.
+- Android runs the backup when it suits the phone, not while the battery is low. If one fails (the folder is gone,
+  for example), a notification says so.
+
+Restore an automatic backup like any other, with **Restore a backup**.
 
 ### Which bookmark sync should I choose?
 
@@ -318,6 +361,46 @@ Helpful to include:
 - **Read aloud** (menu) uses Android's speech engine. Whether that works offline depends on the engine you use; choose
   it in **Settings › Translate & read aloud › Text to Speech**.
 
+### What is the difference between read later, saved pages and bookmarks?
+
+- A **bookmark** keeps only the address. The page loads fresh each time, so you need a connection.
+- **Read later** (menu, the reader's ⋮ menu, a link's menu, or "Read later with OPUM" when you share a link from
+  another app) keeps the article's text, so it opens in reader mode without a connection. Pictures load when you are
+  online. OPUM remembers where you stopped and marks the article as read when you reach the end. The list is under
+  **Read-later list** in the menu, and on the **Read later** tile.
+- A **saved page** is a copy of the whole page as a file, pictures included, kept with your downloads. It opens as the
+  page looked when you saved it.
+
+### How do highlights and notes work?
+
+Select text on a page or in reader mode and tap **Highlight** in the menu that appears (on some phones it is behind ⋮).
+The passage is marked in your last colour, and it is marked again whenever you open the page, also in reader mode.
+
+- Tap a marked passage to change its colour, add a note or delete it.
+- **Highlights** in the menu lists all of them by page. Search them, edit them, share them as Markdown, or tap one to
+  open its page at that passage.
+- If a page has changed so much that a passage can't be found, the list says **No longer on the page**.
+- On pages without https, the marks show, but tapping them does nothing; change them in the list instead.
+
+### How does watching a page work, and does it use much battery?
+
+Open the page and choose **Watch this page** in the menu. Choose:
+
+- **How often**: every hour, every 6 hours or daily;
+- **Watched part**: the whole page, or **Pick a part**, such as a price or a list, so that changes elsewhere on the
+  page don't count;
+- **Track a number**: the first number in the watched part, kept for a chart; with **Tell me only at or below**, you
+  only hear about it when a price drops far enough;
+- **Run the page's scripts** for pages that build their text with scripts, **Stay signed in** for pages behind a login,
+  and **Only on Wi-Fi**.
+
+The first check only remembers the page. After that, a change brings a notification; tap **What changed** to see the
+lines that were added and removed. **Watched pages** in the menu lists them all, with **Check now**.
+
+It uses little battery: Android starts the checks itself, at most once an hour, and a check only downloads the page,
+or asks the server whether it changed. Android may delay a check a little to save battery. No app keeps running in the
+background, and the only permission needed is notifications; without it, changes show only in **Watched pages**.
+
 ### How do I take a screenshot of a whole page?
 
 Tap **Screenshot** in the menu. A small preview appears with Share, Edit and **Long screenshot**, which captures the
@@ -327,6 +410,9 @@ whole page from top to bottom.
 
 By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand
 downloads to another app, get a notification when a download finishes, and set how many run at the same time.
+
+A file link in another app (GitHub, a chat) opens in your default browser. To download it with OPUM instead, share it
+and choose **Download with OPUM**.
 
 ---
 
@@ -368,7 +454,11 @@ Apart from the sites you open, the app only connects when you use a feature that
 - Google News or your own feeds, if you turn the news on;
 - Google Translate, when you translate;
 - Google Lens or Yandex, when you search for an image;
-- your own sync server, if you set up bookmark sync.
+- your own sync server, if you set up bookmark sync;
+- the services behind the start-page tiles you add: Open-Meteo for weather and finding a city, the European Central
+  Bank's rates (through Frankfurter), CoinGecko, Wikipedia, DeepL, and the news feeds you choose;
+- Wikipedia or Bing, for the picture of the day, if you turn it on;
+- the pages you watch, when they are checked.
 
 The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
 Policy**).
@@ -378,7 +468,8 @@ Policy**).
 Only when a feature needs them:
 
 - **Location, camera, microphone**: when a website asks and you allow it.
-- **Notifications**: for downloads, media controls and the incognito reminder.
+- **Notifications**: for downloads, media controls, the incognito reminder, page changes, the timer tile and a failed
+  automatic backup.
 - **Local network**: to open addresses in your home network.
 - **Biometrics**: to unlock the app lock. OPUM only learns "unlocked" or not.
 - **Install apps**: to open an APK you downloaded.

@@ -6,13 +6,14 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • A clear page tells you when the Web Filter blocks a site, with one tap to go back or allow it
 • Incognito mode with its own tabs, and an optional lock
 • App lock with fingerprint, face or PIN
-• Encrypted backups protected by a password only you know
+• Encrypted backups protected by a password only you know, also automatically every day or week
 • No Google Play Services needed
 
 <b>Yours to shape</b>
 • Put the bars at the top or the bottom, choose the buttons and group them, edit the menu
 • Gestures on the screen edges for back, forward and switching tabs
 • Light, dark and dark web pages; follow your wallpaper colours or pick your own colour, text size and font
+• Glass look: see-through bars with the page softly blurred behind them
 • Every setting can be found with the settings search
 
 <b>Tabs that stay tidy</b>
@@ -21,6 +22,12 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Pages zoom smoothly into their card and back
 • Throw a tab away with a flick, undo when you close one by mistake
 • Close duplicates and old tabs in one go, or let unused tabs archive themselves
+• Bigger cards on tablets, and closed groups shown as a stack of cards
+
+<b>A start page that works for you</b>
+• Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later list, page changes and more
+• Half or full width, moved where you want them by dragging
+• The picture of the day from Wikipedia or Bing as background, if you like
 
 <b>Your bookmarks everywhere</b>
 • Sync bookmarks with Chrome, Firefox, Edge and Brave through the floccus extension, on a server of your own: WebDAV (Nextcloud files, a NAS), S3, Git or Nextcloud Bookmarks
@@ -29,6 +36,8 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 
 <b>Read, watch, listen</b>
 • Reader mode for clean articles
+• Read later: save articles to read offline, and pick up where you stopped
+• Highlights and notes in pages and in the reader, in one list you can search and share
 • Translate pages and text
 • Read pages aloud
 • Video helpers: full-screen controls, speed, picture-in-picture, background playback
@@ -37,9 +46,10 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Screenshots in one tap, with share, edit and long screenshots of whole pages
 • QR code scanner in the address bar
 • Desktop sites with one switch, for one tab or all of them
-• Download manager with pause, resume and notifications
+• Download manager with pause, resume and notifications; share a file link to "Download with OPUM"
+• Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 • Save pages, print to PDF, viewers for images, PDF and text
-• Start page with your shortcuts and optional news
+• Start page with your shortcuts, tiles and optional news
 
 <b>For everyone</b>
 • Works on phones and tablets, in portrait and landscape

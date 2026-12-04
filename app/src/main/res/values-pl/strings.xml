@@ -1901,7 +1901,7 @@ Spróbuj ponownie później."</string>
     <string name="auto_backup_password_note">Jest potrzebne do przywrócenia tych kopii. Zostaje na tym telefonie, chronione przez telefon.</string>
     <string name="auto_backup_turn_on">Włącz</string>
     <string name="auto_backup_done">Kopia zapasowa zapisana</string>
-    <string name="auto_backup_note">Automatyczne kopie zawierają wszystko: ustawienia, zakładki, historię, karty, hasła, adresy, Przeczytaj później i obserwowane strony. Przywraca się je jak każdą kopię, przez „Przywróć kopię zapasową”.</string>
+    <string name="auto_backup_note">Automatyczne kopie zawierają wszystko: ustawienia, zakładki, historię, karty, hasła, adresy, Przeczytaj później, obserwowane strony i zaznaczenia. Przywraca się je jak każdą kopię, przez „Przywróć kopię zapasową”.</string>
     <string name="page_watch_what_changed">Co się zmieniło</string>
     <string name="page_watch_number">Śledź liczbę</string>
     <string name="page_watch_number_note">Pierwsza liczba w obserwowanej części, na przykład cena. Liczą się tylko jej zmiany, zapisywane do wykresu.</string>

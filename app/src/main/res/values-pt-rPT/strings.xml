@@ -223,7 +223,7 @@
     <string name="auto_backup_password_note">Precisa dela para restaurar estas cópias. Fica neste telefone, protegida pelo telefone.</string>
     <string name="auto_backup_turn_on">Ativar</string>
     <string name="auto_backup_done">Cópia de segurança guardada</string>
-    <string name="auto_backup_note">As cópias automáticas guardam tudo: definições, marcadores, histórico, separadores, palavras-passe, moradas, Ler mais tarde e páginas monitorizadas. São restauradas como qualquer cópia, com “Restaurar uma cópia de segurança”.</string>
+    <string name="auto_backup_note">As cópias automáticas guardam tudo: definições, marcadores, histórico, separadores, palavras-passe, moradas, Ler mais tarde, páginas monitorizadas e destaques. São restauradas como qualquer cópia, com “Restaurar uma cópia de segurança”.</string>
     <string name="page_watch_what_changed">O que mudou</string>
     <string name="page_watch_number">Acompanhar um número</string>
     <string name="page_watch_number_note">O primeiro número na parte monitorizada, como um preço. Só as alterações dele contam, e são guardadas para um gráfico.</string>

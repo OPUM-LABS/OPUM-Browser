@@ -1888,7 +1888,7 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="auto_backup_password_note">La necesitas para restaurar estas copias. Se guarda en este teléfono, protegida por el teléfono.</string>
     <string name="auto_backup_turn_on">Activar</string>
     <string name="auto_backup_done">Copia de seguridad guardada</string>
-    <string name="auto_backup_note">Las copias automáticas lo guardan todo: ajustes, marcadores, historial, pestañas, contraseñas, direcciones, Leer más tarde y páginas vigiladas. Se restauran como cualquier copia, con «Restaurar una copia de seguridad».</string>
+    <string name="auto_backup_note">Las copias automáticas lo guardan todo: ajustes, marcadores, historial, pestañas, contraseñas, direcciones, Leer más tarde, páginas vigiladas y resaltados. Se restauran como cualquier copia, con «Restaurar una copia de seguridad».</string>
     <string name="page_watch_what_changed">Qué cambió</string>
     <string name="page_watch_number">Seguir un número</string>
     <string name="page_watch_number_note">El primer número de la parte vigilada, como un precio. Solo cuentan sus cambios, y se guardan para un gráfico.</string>

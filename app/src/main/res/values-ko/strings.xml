@@ -1865,7 +1865,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="auto_backup_password_note">이 백업을 복원할 때 필요합니다. 이 휴대전화에 저장되며 휴대전화가 보호합니다.</string>
     <string name="auto_backup_turn_on">켜기</string>
     <string name="auto_backup_done">백업을 저장했습니다</string>
-    <string name="auto_backup_note">자동 백업에는 설정, 북마크, 방문 기록, 탭, 비밀번호, 주소, 나중에 읽기, 감시 중인 페이지 등 모든 것이 들어 있습니다. 다른 백업처럼 \"백업 복원\"으로 복원합니다.</string>
+    <string name="auto_backup_note">자동 백업에는 설정, 북마크, 방문 기록, 탭, 비밀번호, 주소, 나중에 읽기, 감시 중인 페이지, 강조 표시 등 모든 것이 들어 있습니다. 다른 백업처럼 \"백업 복원\"으로 복원합니다.</string>
     <string name="page_watch_what_changed">변경 내용</string>
     <string name="page_watch_number">숫자 추적</string>
     <string name="page_watch_number_note">감시하는 부분의 첫 번째 숫자(예: 가격). 이 숫자의 변화만 반영되며 차트용으로 보관됩니다.</string>

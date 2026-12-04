@@ -1879,7 +1879,7 @@
     <string name="auto_backup_password_note">You need it to restore these backups. It is kept on this phone, locked by the phone.</string>
     <string name="auto_backup_turn_on">Turn on</string>
     <string name="auto_backup_done">Backup saved</string>
-    <string name="auto_backup_note">Automatic backups hold everything: settings, bookmarks, history, tabs, passwords, addresses, read later and watched pages. They are restored like any backup, with \"Restore a backup\".</string>
+    <string name="auto_backup_note">Automatic backups hold everything: settings, bookmarks, history, tabs, passwords, addresses, read later, watched pages and highlights. They are restored like any backup, with \"Restore a backup\".</string>
     <string name="page_watch_what_changed">What changed</string>
     <string name="page_watch_number">Track a number</string>
     <string name="page_watch_number_note">The first number in the watched part, such as a price. Only its changes count, and they are kept for a chart.</string>

@@ -6,13 +6,14 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Blockiert der Webfilter eine Seite, sagt dir eine klare Seite warum, mit einem Tipp zurück oder zum Erlauben
 • Inkognito-Modus mit eigenen Tabs und optionaler Sperre
 • App-Sperre mit Fingerabdruck, Gesicht oder PIN
-• Verschlüsselte Backups, geschützt durch ein Passwort, das nur du kennst
+• Verschlüsselte Backups, geschützt durch ein Passwort, das nur du kennst, auch automatisch jeden Tag oder jede Woche
 • Keine Google-Play-Dienste nötig
 
 <b>Ganz nach deinem Geschmack</b>
 • Leisten oben oder unten, Schaltflächen auswählen und gruppieren, das Menü anpassen
 • Gesten an den Bildschirmrändern für zurück, vorwärts und Tabwechsel
 • Hell, dunkel und dunkle Webseiten; Farben vom Hintergrundbild oder deine eigene Farbe, Schriftgröße und Schrift
+• Glas-Look: durchscheinende Leisten, die Seite dahinter sanft verschwommen
 • Jede Einstellung lässt sich mit der Einstellungssuche finden
 
 <b>Tabs, die aufgeräumt bleiben</b>
@@ -21,6 +22,12 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Seiten zoomen flüssig in ihre Karte und wieder zurück
 • Einen Tab mit einem Wisch wegwerfen, aus Versehen geschlossene Tabs wiederherstellen
 • Doppelte und alte Tabs auf einmal schließen, oder ungenutzte Tabs automatisch archivieren
+• Größere Karten auf Tablets, geschlossene Gruppen als Kartenstapel
+
+<b>Eine Startseite, die für dich arbeitet</b>
+• Kacheln für Wetter, Notizen, eine To-do-Liste, einen Rechner, die Weltuhr, Wechselkurse, Newsfeeds, deine Leseliste, Seitenänderungen und mehr
+• Halbe oder volle Breite, per Ziehen dort, wo du sie willst
+• Auf Wunsch das Bild des Tages von Wikipedia oder Bing als Hintergrund
 
 <b>Deine Lesezeichen überall</b>
 • Lesezeichen mit Chrome, Firefox, Edge und Brave synchronisieren, über die Erweiterung floccus, auf deinem eigenen Server: WebDAV (Nextcloud-Dateien, ein NAS), S3, Git oder Nextcloud Bookmarks
@@ -29,6 +36,8 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 
 <b>Lesen, schauen, hören</b>
 • Lesemodus für saubere Artikel
+• Später lesen: Artikel offline speichern und dort weiterlesen, wo du aufgehört hast
+• Markierungen und Notizen in Seiten und im Lesemodus, in einer Liste zum Durchsuchen und Teilen
 • Seiten und Texte übersetzen
 • Seiten vorlesen lassen
 • Video-Helfer: Vollbild-Steuerung, Geschwindigkeit, Bild-im-Bild, Wiedergabe im Hintergrund
@@ -37,9 +46,10 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Screenshots mit einem Tipp, zum Teilen, Bearbeiten und als langer Screenshot ganzer Seiten
 • QR-Code-Scanner in der Adressleiste
 • Desktop-Seiten mit einem Schalter, für einen Tab oder alle
-• Download-Manager mit Pause, Fortsetzen und Benachrichtigungen
+• Download-Manager mit Pause, Fortsetzen und Benachrichtigungen; Datei-Links per Teilen an „Mit OPUM herunterladen“
+• Eine Seite oder einen Teil davon beobachten und bei Änderungen benachrichtigt werden; Preise im Diagramm verfolgen
 • Seiten speichern, als PDF drucken, Betrachter für Bilder, PDF und Text
-• Startseite mit deinen Verknüpfungen und optionalen News
+• Startseite mit deinen Verknüpfungen, Kacheln und optionalen News
 
 <b>Für alle</b>
 • Für Handys und Tablets, im Hoch- und Querformat

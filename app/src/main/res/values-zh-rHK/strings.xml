@@ -219,7 +219,7 @@
     <string name="auto_backup_password_note">還原這些備份時需要它。它儲存在這支手機上，由手機保護。</string>
     <string name="auto_backup_turn_on">開啟</string>
     <string name="auto_backup_done">備份已儲存</string>
-    <string name="auto_backup_note">自動備份包含所有內容：設定、書籤、瀏覽紀錄、分頁、密碼、地址、稍後閱讀和追蹤的頁面。它們和其他備份一樣，透過「還原備份」還原。</string>
+    <string name="auto_backup_note">自動備份包含所有內容：設定、書籤、瀏覽紀錄、分頁、密碼、地址、稍後閱讀、追蹤的頁面和標示內容。它們和其他備份一樣，透過「還原備份」還原。</string>
     <string name="page_watch_what_changed">變更內容</string>
     <string name="page_watch_number">追蹤數字</string>
     <string name="page_watch_number_note">追蹤部分中的第一個數字，例如價格。只計算它的變化，並保留下來供圖表使用。</string>

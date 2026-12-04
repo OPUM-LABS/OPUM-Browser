@@ -46,7 +46,7 @@ archive themselves when you stop using them.
 - A clear page when the Web Filter blocks a site, with one tap to go back or allow it
 - Incognito mode with its own tabs and an optional lock
 - App lock with fingerprint, face or PIN
-- Encrypted backups, protected by a password only you know
+- Encrypted backups, protected by a password only you know, also automatically every day or week
 - Bookmark sync with Chrome, Firefox, Edge and Brave through [floccus](https://floccus.org), on your own server:
   WebDAV (Nextcloud files, a NAS), S3, Git or Nextcloud Bookmarks, optionally encrypted, one setup per workspace
 - Import and export of bookmarks (HTML) and passwords (CSV) in the formats of the other browsers
@@ -56,7 +56,13 @@ archive themselves when you stop using them.
 - An editable menu with a quick bar
 - Gestures on the screen edges for back, forward and switching tabs
 - Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
+- Glass look: see-through bars with the page softly blurred behind them
 - Every setting can be found with the settings search
+
+**A start page that works for you**
+- Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later
+  list, page changes and more, in half or full width
+- The picture of the day from Wikipedia or Bing as background, if you like
 
 </td>
 <td width="50%" valign="top">
@@ -66,16 +72,20 @@ archive themselves when you stop using them.
 - Workspaces: separate sets of tabs and logins
 - Throw a tab away with a flick, undo when you close one by mistake
 - Close duplicates and old tabs in one go
+- Bigger cards on tablets, and closed groups shown as a stack of cards
 
 **Read, watch, listen**
 - Reader mode, page and text translation, read aloud
+- Read later: save articles to read offline, and pick up where you stopped
+- Highlights and notes in pages and in the reader, in one list you can search and share
 - Video helpers: full-screen controls, speed, picture-in-picture, background playback
 
 **Handy tools**
 - Screenshots in one tap, also of whole pages
 - QR code scanner in the address bar
 - Desktop sites with one switch
-- Download manager with pause, resume and notifications
+- Download manager with pause, resume and notifications; share a file link to "Download with OPUM"
+- Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Save pages, print to PDF, viewers for images, PDF and text
 
 </td>

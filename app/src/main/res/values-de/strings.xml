@@ -1876,7 +1876,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="auto_backup_password_note">Sie brauchen es, um diese Sicherungen wiederherzustellen. Es bleibt auf diesem Telefon, vom Telefon geschützt.</string>
     <string name="auto_backup_turn_on">Einschalten</string>
     <string name="auto_backup_done">Sicherung gespeichert</string>
-    <string name="auto_backup_note">Automatische Sicherungen enthalten alles: Einstellungen, Lesezeichen, Verlauf, Tabs, Passwörter, Adressen, Später lesen und beobachtete Seiten. Sie werden wie jede Sicherung mit „Sicherung wiederherstellen“ zurückgeholt.</string>
+    <string name="auto_backup_note">Automatische Sicherungen enthalten alles: Einstellungen, Lesezeichen, Verlauf, Tabs, Passwörter, Adressen, Später lesen, beobachtete Seiten und Markierungen. Sie werden wie jede Sicherung mit „Sicherung wiederherstellen“ zurückgeholt.</string>
     <string name="page_watch_what_changed">Was sich geändert hat</string>
     <string name="page_watch_number">Eine Zahl verfolgen</string>
     <string name="page_watch_number_note">Die erste Zahl im beobachteten Teil, zum Beispiel ein Preis. Nur ihre Änderungen zählen, und sie werden für ein Diagramm aufbewahrt.</string>

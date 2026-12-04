@@ -49,6 +49,20 @@ Tippe oben auf der Seite **Einstellungen** auf die Lupe und gib einen Teil des N
 
 Speichere mit dem Häkchen oben rechts.
 
+### Was kann ich auf die Startseite legen?
+
+Tippe auf der Startseite auf **Kachel hinzufügen** und wähle eine Kachel: Wetter, Notiz, To-do-Liste, Rechner,
+Countdown, Timer, Weltuhr, Einheitenrechner, Wechselkurse, Krypto, Newsfeed, An diesem Tag, Weiterlesen, Später lesen,
+Seitenänderungen, Downloads, blockierte Tracker und mehr.
+
+- Halte eine Kachel gedrückt für ihr Menü: ihre Einstellungen, **Volle Breite** oder **Kachel entfernen**. Halte sie
+  gedrückt und bewege den Finger, um sie an einen anderen Platz zu ziehen.
+- Kacheln mit einer Liste (Weiterlesen, Später lesen, Downloads, ein Newsfeed) zeigen die ganze Liste, wenn du auf die
+  Kachel tippst; ein Tipp auf eine Zeile öffnet diese Zeile.
+- Kacheln in voller Breite zeigen mehr: mehr Tage Wetter, mehr Kurse, zwei Spalten mit Zeilen.
+- **Startseiten-Kacheln** in den Einstellungen der Startseite schaltet die Kacheln aus. Suche in den Einstellungen nach
+  „Kacheln“, um dorthin zu kommen.
+
 ### Welche Gesten gibt es, und wie ändere ich sie?
 
 **Einstellungen › Leisten & Steuerung › Gesten**:
@@ -76,7 +90,10 @@ sperren.
 
 **Inkognito** ist vorübergehend. Tabs, Verlauf, Anmeldungen (Cookies) und Download-Einträge werden beim Verlassen
 gelöscht; heruntergeladene Dateien bleiben. Solange du inkognito bist, sind Lesezeichen, Favoriten und
-gespeicherte Passwörter die des Arbeitsbereichs, aus dem du kommst.
+gespeicherte Passwörter die des Arbeitsbereichs, aus dem du kommst. Das gilt auch für Später lesen, Markierungen und
+beobachtete Seiten: Was du inkognito speicherst, landet in diesem Arbeitsbereich und bleibt.
+
+Jeder Arbeitsbereich hat auch seine eigene Leseliste, seine Markierungen und seine beobachteten Seiten.
 
 Nimm einen Arbeitsbereich, um Dinge dauerhaft zu trennen, und Inkognito für einen kurzen Besuch ohne Spuren.
 
@@ -86,8 +103,9 @@ Browser startet dann im gewählten Arbeitsbereich neu. „Standard“ ist der no
 ### Was behält Inkognito?
 
 Nichts von dem, was du besuchst: Verlauf, Cookies, Anmeldungen und Download-Einträge überstehen das Verlassen von
-Inkognito nicht. Heruntergeladene Dateien bleiben, wo du sie gespeichert hast. Unter **Einstellungen › Inkognito**
-kannst du außerdem:
+Inkognito nicht. Heruntergeladene Dateien bleiben, wo du sie gespeichert hast. Lesezeichen, Artikel für später,
+Markierungen und beobachtete Seiten, die du inkognito anlegst, landen im Arbeitsbereich, aus dem du kommst. Unter
+**Einstellungen › Inkognito** kannst du außerdem:
 
 - eine Benachrichtigung zeigen, solange Inkognito-Tabs offen sind;
 - Inkognito-Tabs beim Schließen der App löschen;
@@ -123,6 +141,17 @@ Funktioniert eine Seite nicht richtig, öffne **Diese Seite** im Menü (oder tip
 dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-ups blockieren** nur für diese Seite aus.
 Alle Ausnahmen stehen unter **Seiten, auf denen Werbung erlaubt ist** und **Seiten, auf denen Pop-ups erlaubt sind**,
 und je Seite unter **Einstellungen › Datenschutz › Website-Einstellungen**.
+
+### Kann OPUM sicheres DNS nutzen (DNS over HTTPS oder TLS)?
+
+Ja, über Android: **Privates DNS** in den Android-Einstellungen (**Netzwerk & Internet › Privates DNS**) schützt jede
+App, auch die Seiten in OPUM. Mit einem Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net sieht dein
+Netz nicht mehr, welche Seiten du öffnest. Eine eigene DNS-Einstellung hat OPUM nicht, weil die Web-Engine von Android
+immer das DNS des Telefons nutzt.
+
+**Einstellungen › Datenschutz › Sicheres DNS** zeigt, ob es im Netz, in dem du gerade bist, aktiv ist; ein Tipp öffnet
+die Netzwerkeinstellungen von Android. „Nicht aktiv“, obwohl Android auf Automatisch steht, heißt: Dieses Netz bietet
+kein sicheres DNS an. Wähle einen Anbieter per Name, um es überall zu nutzen.
 
 ---
 
@@ -187,8 +216,8 @@ Fingerabdruck-Sperre aus und sagt das.
 
 ### Was steckt in einer Sicherung? Kann ich nur einen Teil wiederherstellen? Was, wenn ich das Passwort vergesse?
 
-Eine Sicherung kann Einstellungen, Favoriten, Lesezeichen, Verlauf, Tabs, Passwörter und Adressen enthalten, für
-alle Arbeitsbereiche. Entferne den Haken bei dem, was du nicht willst. Cookies, Websitedaten und heruntergeladene
+Eine Sicherung kann Einstellungen, Favoriten, Lesezeichen, Verlauf, Tabs, Passwörter, Adressen, die Leseliste,
+beobachtete Seiten und Markierungen enthalten, für alle Arbeitsbereiche. Entferne den Haken bei dem, was du nicht willst. Cookies, Websitedaten und heruntergeladene
 Dateien sind nie dabei.
 
 Beim Wiederherstellen entfernst du den Haken bei dem, was so bleiben soll, wie es ist: Nur die angehakten Teile werden
@@ -196,6 +225,24 @@ ersetzt.
 
 Die Sicherung ist mit dem Passwort verschlüsselt, das du wählst. **Es lässt sich nicht zurückholen**: Ohne Passwort
 kann die Datei niemand öffnen, auch du nicht. Bewahre es in deinem Passwortmanager auf.
+
+### Wie funktionieren automatische Sicherungen?
+
+**Einstellungen › Sichern & Wiederherstellen › Automatische Sicherung**: Schalte sie ein, wähle einen Ordner und ein
+Passwort. Ab dann schreibt OPUM **Täglich** oder **Wöchentlich** eine vollständige Sicherung in diesen Ordner und
+behält die letzten 3, 5 oder 10 (**Aufzubewahrende Sicherungen**); gelöscht werden nur ältere automatische Sicherungen
+von OPUM selbst. **Jetzt sichern** macht sofort eine und zeigt, wie die letzte gelaufen ist.
+
+- Wähle einen Ordner, der nicht nur auf dem Telefon liegt, etwa einen, den eine Cloud- oder Sync-App kopiert, oder
+  kopiere die Dateien ab und zu auf deinen Computer. Eine Sicherung, die nur auf dem Telefon liegt, hilft nicht, wenn
+  das Telefon weg ist.
+- Das Passwort bleibt auf diesem Telefon, verschlossen im Schlüsselspeicher von Android, damit die Sicherungen ohne
+  Nachfrage laufen können. Es steckt nicht in den Sicherungen, und du brauchst es zum Wiederherstellen: Bewahre es in
+  deinem Passwortmanager auf.
+- Android startet die Sicherung, wenn es dem Telefon passt, nicht bei schwachem Akku. Schlägt eine fehl (zum Beispiel,
+  weil der Ordner weg ist), sagt eine Benachrichtigung das.
+
+Eine automatische Sicherung stellst du wie jede andere mit **Sicherung wiederherstellen** wieder her.
 
 ### Welchen Lesezeichen-Sync soll ich wählen?
 
@@ -337,6 +384,50 @@ Hilfreich sind:
 - **Vorlesen** (Menü) nutzt die Sprachausgabe von Android. Ob das offline geht, hängt von der Sprachausgabe-Engine ab;
   wähle sie unter **Einstellungen › Übersetzen & Vorlesen › Text to Speech**.
 
+### Was ist der Unterschied zwischen Später lesen, gespeicherten Seiten und Lesezeichen?
+
+- Ein **Lesezeichen** merkt sich nur die Adresse. Die Seite lädt jedes Mal neu, du brauchst also eine Verbindung.
+- **Später lesen** (Menü, das ⋮-Menü im Lesemodus, das Menü eines Links, oder „Später lesen mit OPUM“, wenn du einen
+  Link aus einer anderen App teilst) speichert den Text des Artikels, er öffnet sich also ohne Verbindung im
+  Lesemodus. Bilder laden, wenn du online bist. OPUM merkt sich, wo du aufgehört hast, und markiert den Artikel als
+  gelesen, wenn du am Ende bist. Die Liste findest du unter **Leseliste** im Menü und auf der Kachel **Später lesen**.
+- Eine **gespeicherte Seite** ist eine Kopie der ganzen Seite als Datei, mit Bildern, bei deinen Downloads. Sie öffnet
+  sich so, wie die Seite beim Speichern aussah.
+
+### Wie funktionieren Markierungen und Notizen?
+
+Wähle auf einer Seite oder im Lesemodus Text aus und tippe im Menü, das erscheint, auf **Markieren** (auf manchen
+Telefonen steckt es hinter ⋮). Die Stelle wird in deiner zuletzt benutzten Farbe markiert, und zwar jedes Mal, wenn du
+die Seite öffnest, auch im Lesemodus.
+
+- Tippe auf eine markierte Stelle, um die Farbe zu ändern, eine Notiz hinzuzufügen oder sie zu löschen.
+- **Markierungen** im Menü listet alle nach Seite auf. Durchsuche sie, bearbeite sie, teile sie als Markdown, oder
+  tippe auf eine, um ihre Seite an dieser Stelle zu öffnen.
+- Hat sich eine Seite so stark geändert, dass eine Stelle nicht mehr zu finden ist, steht in der Liste **Nicht mehr
+  auf der Seite**.
+- Auf Seiten ohne https sind die Markierungen zu sehen, ein Tipp darauf tut aber nichts; ändere sie dann in der Liste.
+
+### Wie funktioniert das Beobachten einer Seite, und braucht es viel Akku?
+
+Öffne die Seite und wähle im Menü **Diese Seite beobachten**. Wähle:
+
+- **Wie oft**: stündlich, alle 6 Stunden oder täglich;
+- **Beobachteter Teil**: die ganze Seite oder **Teil auswählen**, etwa einen Preis oder eine Liste, damit Änderungen an
+  anderen Stellen nicht zählen;
+- **Eine Zahl verfolgen**: die erste Zahl im beobachteten Teil, für ein Diagramm gespeichert; mit **Nur melden bei
+  höchstens** hörst du nur davon, wenn ein Preis weit genug fällt;
+- **Skripte der Seite ausführen** für Seiten, die ihren Text mit Skripten aufbauen, **Angemeldet bleiben** für Seiten
+  hinter einer Anmeldung, und **Nur im WLAN**.
+
+Die erste Prüfung merkt sich nur die Seite. Danach bringt eine Änderung eine Benachrichtigung; tippe auf **Was sich
+geändert hat**, um die hinzugekommenen und entfernten Zeilen zu sehen. **Beobachtete Seiten** im Menü listet alle auf,
+mit **Jetzt prüfen**.
+
+Es braucht wenig Akku: Android startet die Prüfungen selbst, höchstens einmal pro Stunde, und eine Prüfung lädt nur
+die Seite herunter oder fragt den Server, ob sie sich geändert hat. Android kann eine Prüfung etwas verschieben, um
+Akku zu sparen. Keine App läuft dauernd im Hintergrund, und die einzige nötige Berechtigung sind Benachrichtigungen;
+ohne sie erscheinen Änderungen nur unter **Beobachtete Seiten**.
+
 ### Wie mache ich einen Screenshot einer ganzen Seite?
 
 Tippe im Menü auf **Screenshot**. Eine kleine Vorschau erscheint mit Teilen, Bearbeiten und **Langer Screenshot**, der
@@ -347,6 +438,9 @@ die ganze Seite von oben bis unten aufnimmt.
 Standardmäßig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das
 **Downloadverzeichnis**, gibst Downloads an eine andere App, lässt dich benachrichtigen, wenn ein Download fertig ist,
 und legst fest, wie viele gleichzeitig laufen.
+
+Ein Link auf eine Datei in einer anderen App (GitHub, ein Chat) öffnet sich in deinem Standardbrowser. Um ihn
+stattdessen mit OPUM herunterzuladen, teile ihn und wähle **Mit OPUM herunterladen**.
 
 ---
 
@@ -391,7 +485,12 @@ Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
 - Google News oder deine eigenen Feeds, wenn du die News einschaltest;
 - Google Übersetzer, wenn du übersetzt;
 - Google Lens oder Yandex, wenn du nach einem Bild suchst;
-- dein eigener Sync-Server, wenn du den Lesezeichen-Sync einrichtest.
+- dein eigener Sync-Server, wenn du den Lesezeichen-Sync einrichtest;
+- die Dienste hinter den Startseiten-Kacheln, die du hinzufügst: Open-Meteo für das Wetter und die Suche nach einer
+  Stadt, die Kurse der Europäischen Zentralbank (über Frankfurter), CoinGecko, Wikipedia, DeepL und die Newsfeeds deiner
+  Wahl;
+- Wikipedia oder Bing für das Bild des Tages, wenn du es einschaltest;
+- die Seiten, die du beobachtest, wenn sie geprüft werden.
 
 Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/assets/notice/privacy_de.txt)
 (**Einstellungen › Über die App › Datenschutzbestimmungen**).
@@ -401,7 +500,8 @@ Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/ass
 Nur, wenn eine Funktion sie braucht:
 
 - **Standort, Kamera, Mikrofon**: wenn eine Website danach fragt und du es erlaubst.
-- **Benachrichtigungen**: für Downloads, Mediensteuerung und die Inkognito-Erinnerung.
+- **Benachrichtigungen**: für Downloads, Mediensteuerung, die Inkognito-Erinnerung, Seitenänderungen, die
+  Timer-Kachel und eine fehlgeschlagene automatische Sicherung.
 - **Lokales Netzwerk**: um Adressen in deinem Heimnetz zu öffnen.
 - **Biometrie**: zum Entsperren der App-Sperre. OPUM erfährt nur „entsperrt“ oder nicht.
 - **Apps installieren**: um eine heruntergeladene APK zu öffnen.

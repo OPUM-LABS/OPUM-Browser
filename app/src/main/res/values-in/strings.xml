@@ -1865,7 +1865,7 @@ Silakan coba lagi nanti."</string>
     <string name="auto_backup_password_note">Anda memerlukannya untuk memulihkan cadangan ini. Sandi disimpan di ponsel ini, dilindungi oleh ponsel.</string>
     <string name="auto_backup_turn_on">Aktifkan</string>
     <string name="auto_backup_done">Cadangan disimpan</string>
-    <string name="auto_backup_note">Cadangan otomatis berisi semuanya: setelan, bookmark, riwayat, tab, sandi, alamat, Baca nanti, dan halaman yang dipantau. Cadangan ini dipulihkan seperti cadangan lainnya, dengan \"Pulihkan cadangan\".</string>
+    <string name="auto_backup_note">Cadangan otomatis berisi semuanya: setelan, bookmark, riwayat, tab, sandi, alamat, Baca nanti, halaman yang dipantau, dan sorotan. Cadangan ini dipulihkan seperti cadangan lainnya, dengan \"Pulihkan cadangan\".</string>
     <string name="page_watch_what_changed">Apa yang berubah</string>
     <string name="page_watch_number">Lacak angka</string>
     <string name="page_watch_number_note">Angka pertama di bagian yang dipantau, misalnya harga. Hanya perubahannya yang dihitung, dan disimpan untuk grafik.</string>

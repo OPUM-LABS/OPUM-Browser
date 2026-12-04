@@ -1864,7 +1864,7 @@
     <string name="auto_backup_password_note">恢复这些备份时需要它。它保存在本机上，由手机保护。</string>
     <string name="auto_backup_turn_on">开启</string>
     <string name="auto_backup_done">备份已保存</string>
-    <string name="auto_backup_note">自动备份包含所有内容：设置、书签、历史记录、标签页、密码、地址、稍后阅读和关注的页面。它们和其他备份一样，通过“恢复备份”恢复。</string>
+    <string name="auto_backup_note">自动备份包含所有内容：设置、书签、历史记录、标签页、密码、地址、稍后阅读、关注的页面和高亮内容。它们和其他备份一样，通过“恢复备份”恢复。</string>
     <string name="page_watch_what_changed">变化内容</string>
     <string name="page_watch_number">跟踪数字</string>
     <string name="page_watch_number_note">关注部分中的第一个数字，例如价格。只计算它的变化，并保留下来用于图表。</string>

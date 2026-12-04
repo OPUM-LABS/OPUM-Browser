@@ -1864,7 +1864,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="auto_backup_password_note">これらのバックアップの復元に必要です。この端末に、端末で保護して保存されます。</string>
     <string name="auto_backup_turn_on">オンにする</string>
     <string name="auto_backup_done">バックアップを保存しました</string>
-    <string name="auto_backup_note">自動バックアップにはすべてが含まれます: 設定、ブックマーク、履歴、タブ、パスワード、住所、後で読む、監視中のページ。ほかのバックアップと同じく「バックアップから復元」で復元できます。</string>
+    <string name="auto_backup_note">自動バックアップにはすべてが含まれます: 設定、ブックマーク、履歴、タブ、パスワード、住所、後で読む、監視中のページ、ハイライト。ほかのバックアップと同じく「バックアップから復元」で復元できます。</string>
     <string name="page_watch_what_changed">変更点</string>
     <string name="page_watch_number">数値を追跡</string>
     <string name="page_watch_number_note">監視する部分の最初の数値 (価格など)。その変化だけを対象とし、グラフ用に記録します。</string>

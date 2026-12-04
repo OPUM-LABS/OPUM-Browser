@@ -1877,7 +1877,7 @@ Kérlek, próbáld újra később."</string>
     <string name="auto_backup_password_note">Ez kell a mentések visszaállításához. Ezen a telefonon marad, a telefon védi.</string>
     <string name="auto_backup_turn_on">Bekapcsolás</string>
     <string name="auto_backup_done">Biztonsági mentés elmentve</string>
-    <string name="auto_backup_note">Az automatikus mentések mindent tartalmaznak: beállításokat, könyvjelzőket, előzményeket, lapokat, jelszavakat, címeket, Később olvasandókat és figyelt oldalakat. Úgy állíthatók vissza, mint bármely mentés, a „Biztonsági mentés visszaállítása” lehetőséggel.</string>
+    <string name="auto_backup_note">Az automatikus mentések mindent tartalmaznak: beállításokat, könyvjelzőket, előzményeket, lapokat, jelszavakat, címeket, Később olvasandókat, figyelt oldalakat és kiemeléseket. Úgy állíthatók vissza, mint bármely mentés, a „Biztonsági mentés visszaállítása” lehetőséggel.</string>
     <string name="page_watch_what_changed">Mi változott</string>
     <string name="page_watch_number">Szám követése</string>
     <string name="page_watch_number_note">A figyelt rész első száma, például egy ár. Csak a változásai számítanak, és megmaradnak egy diagramhoz.</string>

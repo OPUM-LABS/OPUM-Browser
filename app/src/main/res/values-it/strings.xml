@@ -1889,7 +1889,7 @@ Riprova tra poco."</string>
     <string name="auto_backup_password_note">Ti serve per ripristinare questi backup. Resta su questo telefono, protetta dal telefono.</string>
     <string name="auto_backup_turn_on">Attiva</string>
     <string name="auto_backup_done">Backup salvato</string>
-    <string name="auto_backup_note">I backup automatici contengono tutto: impostazioni, segnalibri, cronologia, schede, password, indirizzi, Leggi più tardi e pagine monitorate. Si ripristinano come ogni backup, con «Ripristina un backup».</string>
+    <string name="auto_backup_note">I backup automatici contengono tutto: impostazioni, segnalibri, cronologia, schede, password, indirizzi, Leggi più tardi, pagine monitorate ed evidenziazioni. Si ripristinano come ogni backup, con «Ripristina un backup».</string>
     <string name="page_watch_what_changed">Cosa è cambiato</string>
     <string name="page_watch_number">Segui un numero</string>
     <string name="page_watch_number_note">Il primo numero nella parte monitorata, per esempio un prezzo. Contano solo le sue modifiche, conservate per un grafico.</string>

@@ -1864,7 +1864,7 @@ Vui lòng thử lại sau."</string>
     <string name="auto_backup_password_note">Bạn cần nó để khôi phục các bản sao lưu này. Mật khẩu được giữ trên điện thoại này, do điện thoại bảo vệ.</string>
     <string name="auto_backup_turn_on">Bật</string>
     <string name="auto_backup_done">Đã lưu bản sao lưu</string>
-    <string name="auto_backup_note">Bản sao lưu tự động chứa mọi thứ: cài đặt, dấu trang, lịch sử, thẻ, mật khẩu, địa chỉ, Đọc sau và các trang đang theo dõi. Khôi phục như mọi bản sao lưu khác, bằng \"Khôi phục bản sao lưu\".</string>
+    <string name="auto_backup_note">Bản sao lưu tự động chứa mọi thứ: cài đặt, dấu trang, lịch sử, thẻ, mật khẩu, địa chỉ, Đọc sau, các trang đang theo dõi và các đoạn đánh dấu. Khôi phục như mọi bản sao lưu khác, bằng \"Khôi phục bản sao lưu\".</string>
     <string name="page_watch_what_changed">Những gì đã thay đổi</string>
     <string name="page_watch_number">Theo dõi một con số</string>
     <string name="page_watch_number_note">Con số đầu tiên trong phần được theo dõi, chẳng hạn giá. Chỉ tính các thay đổi của nó, và chúng được giữ để vẽ biểu đồ.</string>
