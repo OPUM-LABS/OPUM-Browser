@@ -422,6 +422,10 @@ class ComposeTabOverview(
         activePane.fill(list, currentIndexOf(SyncSettings.secretMode.value))
         // before [enterPicture] is worked out (it is declared further down, so set later): the zoom starts from this picture
         if (currentPicture != null && ImageUtil.isBitmapOk(currentPicture)) activePane.currentTab?.let { fresh[it.uid] = currentPicture }
+        // a tab in a group (opened from the group's view): the overview opens on that group again, not on all tabs;
+        // Back leads to them (owner, 2026-12-04). The opening zoom shrinks into the tab's card in the group's view.
+        val currentGroup = activePane.currentTab?.groupId ?: 0L
+        if (!mini && currentGroup != 0L && activePane.entries.any { it.group && it.tabs[0].groupId == currentGroup }) openGroup = currentGroup
         setPage {
             Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().graphicsLayer { alpha = behind.value }) { Page() }; EnterZoom(); OpenZoom() }
             // the overview covers the browser once the opening zoom is over (one frame later it is on screen)
