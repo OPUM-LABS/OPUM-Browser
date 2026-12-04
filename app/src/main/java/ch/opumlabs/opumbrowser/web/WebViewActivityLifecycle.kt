@@ -1498,11 +1498,9 @@ fun WebViewActivity.refreshDailyPicture() {
         }
     }) { changed ->
         if (!changed || isFinishing) return@launchWork
-        if (ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode()) {
-            onThemeChanged(false)
-        } else {
-            ch.opumlabs.opumbrowser.pref.PrefWeb.saveQuickBack(context, true)
-            onThemeChanged(true)
-        }
+        if (!ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode()) ch.opumlabs.opumbrowser.pref.PrefWeb.saveQuickBack(context, true)
+        // always the full theme: with a picture already set (a new day, another source) the bars kept the old
+        // picture's frost (2026-12-04)
+        onThemeChanged(true)
     }
 }

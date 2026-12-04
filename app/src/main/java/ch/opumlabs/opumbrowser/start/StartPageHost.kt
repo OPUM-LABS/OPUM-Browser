@@ -41,6 +41,11 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
                 if (inSecret) secret else normal
             }.distinctUntilChanged().collect { invalidate() }
         }
+        // a new picture was read into the cache (the picture of the day changed, e.g. its source): the page draws it, not
+        // only the frosted favourites over it; they showed the new picture's blur over the old one (owner, 2026-12-04)
+        scope.launch {
+            androidx.compose.runtime.snapshotFlow { Glass.pictureVersion.intValue }.collect { invalidate() }
+        }
         setPage({ ColorUtil.isDarkPage(true) }) {
             val now = this.actions
             if (now != null) StartPageScreen(model, news, now, menuAnchor = menuAnchor)
