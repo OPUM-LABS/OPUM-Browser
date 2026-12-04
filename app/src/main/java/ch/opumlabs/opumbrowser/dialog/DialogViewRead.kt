@@ -890,6 +890,8 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
                             dialogViewRead.updateBottomRows()
                         }
                         speakBar.toggle(!speakBarShown)
+                        // the browser's bars come and go with the reader's (hidden while scrolling down)
+                        dialogViewRead.browserBars(!speakBarShown)
                         return true
                     }
                 }

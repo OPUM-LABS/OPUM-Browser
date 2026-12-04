@@ -335,6 +335,7 @@ internal fun DialogViewRead.pageListener(): WebViewListener {
                 fullView.setAlpha(1.0f - offset.toFloat() / height)
                 fullView.translationY = this@pageListener.scrollShift.toFloat()
             }
+            barsOnScroll(scrollBase, progress)
             this@pageListener.scrollBase = progress
             val runnable = scrollRunnable
             val scrollBar = this@pageListener.scrollBar
@@ -457,6 +458,7 @@ internal fun DialogViewRead.lockClick(): Boolean {
 
 internal fun DialogViewRead.closeAll() {
     ch.opumlabs.opumbrowser.ui.state.ReaderState.on = false
+    browserBars(true)
     dismissDialogs()
     dismissSaveMenu()
     dismissMoreMenu()

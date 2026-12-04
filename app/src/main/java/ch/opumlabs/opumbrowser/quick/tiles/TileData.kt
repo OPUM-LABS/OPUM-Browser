@@ -250,21 +250,31 @@ object TileData {
     class Price(val coin: Coin, val value: Double, val change: Double?)
 
     fun cachedCrypto(coins: List<String>, currency: String): List<Price>? =
-        peek(cryptoKey(coins, currency))?.let { parseCrypto(it.text, coins, currency) }
+        peek(cryptoKey(currency))?.let { parseCrypto(it.text, coins, currency) }?.takeIf { it.isNotEmpty() }
 
+    /**
+     * Prices of [coins] in [currency]. One request asks for all [COINS] at once (2026-12-05): CoinGecko's free API
+     * allows only a few requests a minute and answered "too many" while the coins of a tile were being changed, each
+     * choice being a request of its own; now a change is served from the answer already there.
+     */
     fun crypto(context: Context, coins: List<String>, currency: String): List<Price>? {
         if (coins.isEmpty()) return null
-        val key = cryptoKey(coins, currency)
+        val key = cryptoKey(currency)
         val old = cached(context, key)
-        if (old != null && System.currentTimeMillis() - old.at < CRYPTO_MAX_AGE) return parseCrypto(old.text, coins, currency)
+        val oldPrices = old?.let { parseCrypto(it.text, coins, currency) }?.takeIf { it.size == coins.size }
+        if (oldPrices != null && System.currentTimeMillis() - old.at < CRYPTO_MAX_AGE) return oldPrices
         val cur = currency.lowercase(Locale.ROOT)
-        val text = get("https://api.coingecko.com/api/v3/simple/price?ids=${enc(coins.joinToString(","))}&vs_currencies=${enc(cur)}&include_24hr_change=true")
+        val ids = (COINS.map { it.id } + coins).distinct()
+        val text = get("https://api.coingecko.com/api/v3/simple/price?ids=${enc(ids.joinToString(","))}&vs_currencies=${enc(cur)}&include_24hr_change=true")
         val prices = text?.let { parseCrypto(it, coins, currency) }?.takeIf { it.isNotEmpty() }
         if (prices != null) store(context, key, text)
-        return prices ?: old?.let { parseCrypto(it.text, coins, currency) }
+        return prices ?: old?.let { parseCrypto(it.text, coins, currency) }?.takeIf { it.isNotEmpty() }
     }
 
-    private fun cryptoKey(coins: List<String>, currency: String) = "c:$currency:${coins.joinToString(",")}"
+    /** Waits before trying again after a failed request (CoinGecko lets a minute pass after "too many"). */
+    const val CRYPTO_RETRY = 70 * 1000L
+
+    private fun cryptoKey(currency: String) = "c:$currency"
 
     internal fun parseCrypto(text: String, coins: List<String>, currency: String): List<Price>? = try {
         val o = JSONObject(text)

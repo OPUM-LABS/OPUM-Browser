@@ -898,7 +898,7 @@ private fun CryptoTile(tile: HomeTile, colors: TileColors) {
             val fresh = withContext(Dispatchers.IO) { TileData.crypto(context, coins, currency) }
             if (fresh != null) prices = fresh
             failed = fresh == null
-            delay(TileData.CRYPTO_MAX_AGE)
+            delay(if (fresh == null) TileData.CRYPTO_RETRY else TileData.CRYPTO_MAX_AGE)
         }
     }
     Column {
