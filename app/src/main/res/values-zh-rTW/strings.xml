@@ -1782,4 +1782,25 @@
     <string name="tile_dltime_size">檔案大小</string>
     <string name="tile_dltime_speed">網速</string>
     <string name="tile_dltime_note">實際下載通常會慢一些。</string>
+    <string name="read_later">稍後閱讀</string>
+    <string name="read_later_list">稍後閱讀清單</string>
+    <string name="read_later_saved">已儲存以便稍後閱讀</string>
+    <string name="read_later_already">已經儲存以便稍後閱讀</string>
+    <string name="read_later_open">開啟清單</string>
+    <string name="read_later_remove">移除</string>
+    <string name="read_later_removed">已從稍後閱讀清單中移除</string>
+    <string name="read_later_empty">尚未儲存任何內容。可在選單、閱讀模式或連結選單中使用「稍後閱讀」儲存文章。</string>
+    <string name="read_later_mark_read">標示為已讀</string>
+    <string name="read_later_mark_unread">標示為未讀</string>
+    <string name="read_later_remove_read">移除已讀文章</string>
+    <string name="read_later_remove_read_confirm">要從清單中移除所有已讀文章嗎？</string>
+    <string name="read_later_open_page">以網頁開啟</string>
+    <string name="read_later_progress">已讀 %1$d%%</string>
+    <string name="read_later_is_read">已讀</string>
+    <string name="read_later_options">選項</string>
+    <string name="read_later_failed">無法載入文章</string>
+    <string name="read_later_share_label">用 OPUM 稍後閱讀</string>
+    <string name="tile_read_later">稍後閱讀</string>
+    <string name="tile_read_later_desc">儲存以便稍後閱讀的文章，離線也能看</string>
+    <string name="tile_no_read_later">沒有要讀的內容</string>
 </resources>

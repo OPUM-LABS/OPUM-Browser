@@ -1783,4 +1783,25 @@ Silakan coba lagi nanti."</string>
     <string name="tile_dltime_size">Ukuran file</string>
     <string name="tile_dltime_speed">Kecepatan koneksi</string>
     <string name="tile_dltime_note">Unduhan sebenarnya sering sedikit lebih lambat.</string>
+    <string name="read_later">Baca nanti</string>
+    <string name="read_later_list">Daftar bacaan</string>
+    <string name="read_later_saved">Disimpan untuk nanti</string>
+    <string name="read_later_already">Sudah disimpan untuk nanti</string>
+    <string name="read_later_open">Buka daftar</string>
+    <string name="read_later_remove">Hapus</string>
+    <string name="read_later_removed">Dihapus dari daftar bacaan</string>
+    <string name="read_later_empty">Belum ada yang disimpan. Simpan artikel dengan “Baca nanti” di menu, di mode baca, atau di menu tautan.</string>
+    <string name="read_later_mark_read">Tandai sudah dibaca</string>
+    <string name="read_later_mark_unread">Tandai belum dibaca</string>
+    <string name="read_later_remove_read">Hapus artikel yang sudah dibaca</string>
+    <string name="read_later_remove_read_confirm">Hapus semua artikel yang sudah dibaca dari daftar?</string>
+    <string name="read_later_open_page">Buka sebagai halaman</string>
+    <string name="read_later_progress">%1$d %% dibaca</string>
+    <string name="read_later_is_read">Selesai dibaca</string>
+    <string name="read_later_options">Opsi</string>
+    <string name="read_later_failed">Artikel tidak dapat dimuat</string>
+    <string name="read_later_share_label">Baca nanti dengan OPUM</string>
+    <string name="tile_read_later">Baca nanti</string>
+    <string name="tile_read_later_desc">Artikel yang Anda simpan untuk dibaca nanti, juga offline</string>
+    <string name="tile_no_read_later">Tidak ada bacaan</string>
 </resources>

@@ -234,6 +234,11 @@
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing"/>
         <activity
+            android:name="ch.opumlabs.opumbrowser.ui.lists.ReadLaterActivity"
+            android:launchMode="singleTop"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustNothing"/>
+        <activity
             android:name="ch.opumlabs.opumbrowser.ui.lists.MemoListActivity"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
@@ -666,6 +671,20 @@
             android:theme="@style/TranslucentTheme"
             android:name="ch.opumlabs.opumbrowser.web.WebDownloadShare"
             android:label="@string/download_with_opum"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
+        <activity
+            android:theme="@style/TranslucentTheme"
+            android:name="ch.opumlabs.opumbrowser.web.ReadLaterShare"
+            android:label="@string/read_later_share_label"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"

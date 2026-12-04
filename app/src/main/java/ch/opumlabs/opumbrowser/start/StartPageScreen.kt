@@ -237,7 +237,12 @@ private fun Home(
     }
     val showNews = ZtwoSettings.newsButton.value
     val stripShown = !plain && (showNews || books.isNotEmpty() || HomeTiles.enabled())
-    val tileHost = remember(model) { TileHost(open = { if (!model.editing) actions.openUrl(it) }, inert = { model.editing }) }
+    val tileHost = remember(model) { TileHost(
+        open = { if (!model.editing) actions.openUrl(it) },
+        inert = { model.editing },
+        readLater = { if (!model.editing) actions.openReadLater(it) },
+        readLaterList = { if (!model.editing) actions.openReadLaterList() },
+    ) }
     val strip: @Composable (Modifier) -> Unit = { mod ->
         HomeStrip(
             style = style,

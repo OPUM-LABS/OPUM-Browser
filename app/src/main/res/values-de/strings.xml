@@ -1794,4 +1794,25 @@ Bitte versuche es später noch einmal."</string>
     <string name="tile_dltime_size">Dateigröße</string>
     <string name="tile_dltime_speed">Verbindungsgeschwindigkeit</string>
     <string name="tile_dltime_note">Echte Downloads sind oft etwas langsamer.</string>
+    <string name="read_later">Später lesen</string>
+    <string name="read_later_list">Leseliste</string>
+    <string name="read_later_saved">Für später gespeichert</string>
+    <string name="read_later_already">Bereits für später gespeichert</string>
+    <string name="read_later_open">Liste öffnen</string>
+    <string name="read_later_remove">Entfernen</string>
+    <string name="read_later_removed">Aus der Leseliste entfernt</string>
+    <string name="read_later_empty">Noch nichts gespeichert. Speichern Sie einen Artikel mit „Später lesen“ im Menü, im Lesemodus oder im Menü eines Links.</string>
+    <string name="read_later_mark_read">Als gelesen markieren</string>
+    <string name="read_later_mark_unread">Als ungelesen markieren</string>
+    <string name="read_later_remove_read">Gelesene Artikel entfernen</string>
+    <string name="read_later_remove_read_confirm">Alle gelesenen Artikel aus der Liste entfernen?</string>
+    <string name="read_later_open_page">Als Seite öffnen</string>
+    <string name="read_later_progress">%1$d %% gelesen</string>
+    <string name="read_later_is_read">Gelesen</string>
+    <string name="read_later_options">Optionen</string>
+    <string name="read_later_failed">Der Artikel konnte nicht geladen werden</string>
+    <string name="read_later_share_label">Später lesen mit OPUM</string>
+    <string name="tile_read_later">Später lesen</string>
+    <string name="tile_read_later_desc">Artikel, die Sie für später gespeichert haben, auch offline</string>
+    <string name="tile_no_read_later">Nichts zu lesen</string>
 </resources>

@@ -31,7 +31,8 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     TIMER("timer", R.string.tile_timer, true),
     SUN("sun", R.string.tile_sun, false),
     SAVED("saved", R.string.tile_saved, true),
-    DLTIME("dltime", R.string.tile_dltime, false);
+    DLTIME("dltime", R.string.tile_dltime, false),
+    READ_LATER("readlater", R.string.tile_read_later, true);
 
     companion object {
         fun of(key: String?): TileType? = entries.firstOrNull { it.key == key }

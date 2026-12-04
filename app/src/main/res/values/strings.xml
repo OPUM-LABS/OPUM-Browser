@@ -1797,4 +1797,25 @@
     <string name="tile_dltime_size">File size</string>
     <string name="tile_dltime_speed">Connection speed</string>
     <string name="tile_dltime_note">Real downloads are often a little slower.</string>
+    <string name="read_later">Read later</string>
+    <string name="read_later_list">Read-later list</string>
+    <string name="read_later_saved">Saved for later</string>
+    <string name="read_later_already">Already saved for later</string>
+    <string name="read_later_open">Open list</string>
+    <string name="read_later_remove">Remove</string>
+    <string name="read_later_removed">Removed from the read-later list</string>
+    <string name="read_later_empty">Nothing saved yet. Save an article with “Read later” in the menu, in reader mode or in a link’s menu.</string>
+    <string name="read_later_mark_read">Mark as read</string>
+    <string name="read_later_mark_unread">Mark as unread</string>
+    <string name="read_later_remove_read">Remove read articles</string>
+    <string name="read_later_remove_read_confirm">Remove all read articles from the list?</string>
+    <string name="read_later_open_page">Open as page</string>
+    <string name="read_later_progress">%1$d %% read</string>
+    <string name="read_later_is_read">Finished</string>
+    <string name="read_later_options">Options</string>
+    <string name="read_later_failed">The article could not be loaded</string>
+    <string name="read_later_share_label">Read later with OPUM</string>
+    <string name="tile_read_later">Read later</string>
+    <string name="tile_read_later_desc">Articles you saved to read later, offline too</string>
+    <string name="tile_no_read_later">Nothing to read</string>
 </resources>

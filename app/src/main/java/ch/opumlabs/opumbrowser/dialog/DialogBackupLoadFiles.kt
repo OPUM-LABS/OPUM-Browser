@@ -416,6 +416,7 @@ fun DialogBackupLoad.wanted(db: String?): Boolean = when (db) {
     "DbBookIcon.db" -> checkHistory.checked == true || checkTabs.checked == true
     "DbBookPass.db" -> checkPassword.checked == true
     ch.opumlabs.opumbrowser.db.book.DbBookAddr.NAME -> checkAddress.checked == true
+    ch.opumlabs.opumbrowser.readlater.DbReadLater.NAME -> checkReadLater.checked == true
     else -> checkSetting.checked == true
 }
 

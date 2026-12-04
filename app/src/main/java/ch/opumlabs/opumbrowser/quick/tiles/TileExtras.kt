@@ -275,3 +275,29 @@ internal fun WeekBars(values: List<Long>, color: Color, empty: Color, modifier: 
         }
     }
 }
+
+// ---- read later ----
+
+/** The next articles on the read-later list (unread, newest first) and how many are waiting; a tap on one opens it in the reader. */
+@Composable
+internal fun ReadLaterTile(tile: HomeTile, colors: TileColors, host: TileHost) {
+    val context = LocalContext.current
+    var unread by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.readlater.ReadLaterItem>?>(null) }
+    LaunchedEffect(ch.opumlabs.opumbrowser.readlater.ReadLater.version) {
+        unread = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.readlater.ReadLater.list(context).filter { !it.isRead } }
+    }
+    Column {
+        val list = unread
+        val title = stringResource(R.string.tile_read_later)
+        Label(if (list.isNullOrEmpty()) title else "$title · ${list.size}", colors, TileType.READ_LATER)
+        Spacer(Modifier.height(6.dp))
+        if (list == null) return@Column
+        if (list.isEmpty()) {
+            Small(stringResource(R.string.tile_no_read_later), colors)
+            return@Column
+        }
+        ListLines(tile, list.take(listCount(tile))) { item ->
+            ListLine(item.title, colors, onClick = { if (!host.inert()) host.readLater(item.id) })
+        }
+    }
+}

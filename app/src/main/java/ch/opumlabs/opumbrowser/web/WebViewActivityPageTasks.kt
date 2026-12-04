@@ -354,7 +354,11 @@ internal fun fakeTsCheck(wa: WebViewActivity, url: String? = null, page: String?
     activity.pageVideo.findPageVideos("tsfake:" + url, page, null, null)
 }
 
-internal fun showViewReadDialog(wa: WebViewActivity, url: String? = null, title: String? = null, showQuickAddDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickItem? = null, fromHtml: Boolean = false, transOn: Boolean = false) {
+/**
+ * Opens the reader on the current page, or with [stored] on a saved read-later article ([readLaterId], last read to
+ * [readLaterStart] percent) without reading any page.
+ */
+internal fun showViewReadDialog(wa: WebViewActivity, url: String? = null, title: String? = null, showQuickAddDialogQuickItem: ch.opumlabs.opumbrowser.quick.QuickItem? = null, fromHtml: Boolean = false, transOn: Boolean = false, stored: ReaderExtract.Result? = null, readLaterId: Long = -1L, readLaterStart: Int = 0) {
     val webViewActivity = wa
     val quickItem = showQuickAddDialogQuickItem
     webViewActivity.quickState.quickAddDialogOpen = false
@@ -363,6 +367,9 @@ internal fun showViewReadDialog(wa: WebViewActivity, url: String? = null, title:
     }
     val dialogViewRead = DialogViewRead(webViewActivity)
     webViewActivity.dialogsState.viewReadDialog = dialogViewRead
+    dialogViewRead.storedArticle = stored
+    dialogViewRead.readLaterId = readLaterId
+    dialogViewRead.readLaterStart = readLaterStart
     dialogViewRead.openReader(
         webViewActivity,
         webViewActivity.pageState.webBody,

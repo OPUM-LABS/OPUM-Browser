@@ -98,8 +98,16 @@ import java.time.LocalDate
 import java.time.format.TextStyle as DateStyle
 import java.util.Locale
 
-/** What the tiles need from the start page: open an address, and whether taps are off (shortcuts being edited). */
-class TileHost(val open: (String) -> Unit, val inert: () -> Boolean)
+/**
+ * What the tiles need from the start page: open an address, whether taps are off (shortcuts being edited), and open a
+ * read-later article in the reader or the read-later list.
+ */
+class TileHost(
+    val open: (String) -> Unit,
+    val inert: () -> Boolean,
+    val readLater: (Long) -> Unit = {},
+    val readLaterList: () -> Unit = {},
+)
 
 /**
  * Colours of the tiles, matching the home strip's chips. On a background picture ([picture]) the cards are a dark glass
@@ -138,6 +146,7 @@ internal class TileColors(private val dark: Boolean, picture: Boolean = false, v
         TileType.SUN -> if (dark) Color(0xFFFFD54F) else Color(0xFFF57F17)
         TileType.SAVED -> if (dark) Color(0xFFB0BEC5) else Color(0xFF546E7A)
         TileType.DLTIME -> if (dark) Color(0xFF81D4FA) else Color(0xFF0277BD)
+        TileType.READ_LATER -> if (dark) Color(0xFFDCE775) else Color(0xFF827717)
     }
 
     /** A price going up or down. */
@@ -198,12 +207,14 @@ private fun TileType.icon(): Int = when (this) {
     TileType.SUN -> R.drawable.ic_tile_sun
     TileType.SAVED -> R.drawable.outline_offline_pin_black_24
     TileType.DLTIME -> R.drawable.ic_tile_speed
+    TileType.READ_LATER -> R.drawable.outline_read_later_black_24
 }
 
 /** Kinds with a settings sheet (in the tile's menu). */
 private val TileType.hasSettings: Boolean
     get() = this != TileType.TRACKERS && this != TileType.RECENT && this != TileType.DOWNLOADS && this != TileType.ON_THIS_DAY &&
-        this != TileType.CALC && this != TileType.TODO && this != TileType.TIMER && this != TileType.SAVED
+        this != TileType.CALC && this != TileType.TODO && this != TileType.TIMER && this != TileType.SAVED &&
+        this != TileType.READ_LATER
 
 /**
  * The block of start-page tiles (2026-12-02): rows of [HomeTiles.ROW_DP] with [HomeTiles.GAP_DP] between and around
@@ -320,6 +331,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 TileType.SUN -> SunTile(tile, colors)
                 TileType.SAVED -> SavedTile(tile, colors)
                 TileType.DLTIME -> DownloadTimeTile(tile, colors)
+                TileType.READ_LATER -> ReadLaterTile(tile, colors, host)
             }
         }
         OpumTheme(darkTheme = dark) {
@@ -381,7 +393,7 @@ private fun tap(context: Context, tile: HomeTile, host: TileHost, openDetails: (
         TileType.RATES, TileType.NOTE, TileType.CLOCK, TileType.TRANSLATE, TileType.CRYPTO, TileType.CALC,
         TileType.TODO, TileType.COUNTDOWN, TileType.CONVERT, TileType.TIMER, TileType.SUN, TileType.DLTIME -> openSettings()
 
-        TileType.TRACKERS, TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED -> openDetails()
+        TileType.TRACKERS, TileType.RECENT, TileType.DOWNLOADS, TileType.ON_THIS_DAY, TileType.SAVED, TileType.READ_LATER -> openDetails()
         TileType.FEED -> if (tile.cfg("url") == null) openSettings() else openDetails()
     }
 }
@@ -972,6 +984,7 @@ private fun description(type: TileType): Int = when (type) {
     TileType.SUN -> R.string.tile_sun_desc
     TileType.SAVED -> R.string.tile_saved_desc
     TileType.DLTIME -> R.string.tile_dltime_desc
+    TileType.READ_LATER -> R.string.tile_read_later_desc
 }
 
 /** City search for the weather tile (Open-Meteo's place search, no location permission) and °C / °F. */

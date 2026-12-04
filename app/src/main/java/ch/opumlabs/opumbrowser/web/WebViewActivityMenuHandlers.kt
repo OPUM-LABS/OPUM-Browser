@@ -1389,6 +1389,19 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                77 -> {
+                    // Read later: the page's article is kept as reader text (WebViewActivityReadLater)
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.saveForLater()
+                    return
+                }
+
+                78 -> {
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.openReadLaterList()
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

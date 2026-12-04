@@ -1781,4 +1781,25 @@
     <string name="tile_dltime_size">ขนาดไฟล์</string>
     <string name="tile_dltime_speed">ความเร็วการเชื่อมต่อ</string>
     <string name="tile_dltime_note">การดาวน์โหลดจริงมักช้ากว่านี้เล็กน้อย</string>
+    <string name="read_later">อ่านภายหลัง</string>
+    <string name="read_later_list">รายการอ่าน</string>
+    <string name="read_later_saved">บันทึกไว้อ่านภายหลังแล้ว</string>
+    <string name="read_later_already">บันทึกไว้อ่านภายหลังอยู่แล้ว</string>
+    <string name="read_later_open">เปิดรายการ</string>
+    <string name="read_later_remove">นำออก</string>
+    <string name="read_later_removed">นำออกจากรายการอ่านแล้ว</string>
+    <string name="read_later_empty">ยังไม่มีสิ่งที่บันทึกไว้ บันทึกบทความด้วย “อ่านภายหลัง” ในเมนู ในโหมดอ่าน หรือในเมนูของลิงก์</string>
+    <string name="read_later_mark_read">ทำเครื่องหมายว่าอ่านแล้ว</string>
+    <string name="read_later_mark_unread">ทำเครื่องหมายว่ายังไม่อ่าน</string>
+    <string name="read_later_remove_read">นำบทความที่อ่านแล้วออก</string>
+    <string name="read_later_remove_read_confirm">นำบทความที่อ่านแล้วทั้งหมดออกจากรายการหรือไม่</string>
+    <string name="read_later_open_page">เปิดเป็นหน้าเว็บ</string>
+    <string name="read_later_progress">อ่านแล้ว %1$d%%</string>
+    <string name="read_later_is_read">อ่านแล้ว</string>
+    <string name="read_later_options">ตัวเลือก</string>
+    <string name="read_later_failed">โหลดบทความไม่ได้</string>
+    <string name="read_later_share_label">อ่านภายหลังด้วย OPUM</string>
+    <string name="tile_read_later">อ่านภายหลัง</string>
+    <string name="tile_read_later_desc">บทความที่บันทึกไว้อ่านภายหลัง ใช้ได้แม้ออฟไลน์</string>
+    <string name="tile_no_read_later">ไม่มีอะไรให้อ่าน</string>
 </resources>

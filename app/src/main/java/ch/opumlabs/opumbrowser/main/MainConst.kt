@@ -302,7 +302,10 @@ object MainConst {
             AppR.string.workspaces,
             // 75 this site (page info), 76 restart (2026-11-26, from the menu's header)
             AppR.string.this_site,
-            AppR.string.mh_restart
+            AppR.string.mh_restart,
+            // 77 save the page to read later, 78 the read-later list (2026-12-04)
+            AppR.string.read_later,
+            AppR.string.read_later_list
         )
         mainMenuIconsBlack = intArrayOf(
             AppR.drawable.outline_border_clear_black_24,
@@ -381,7 +384,9 @@ object MainConst {
             AppR.drawable.outline_remove_selection_black_24,
             AppR.drawable.outline_workspaces_black_24,
             AppR.drawable.outline_info_black_24,
-            AppR.drawable.outline_restart_alt_black_24
+            AppR.drawable.outline_restart_alt_black_24,
+            AppR.drawable.outline_read_later_black_24,
+            AppR.drawable.outline_article_black_24
         )
         mainMenuIconsDark = intArrayOf(
             AppR.drawable.outline_border_clear_dark_24,
@@ -460,7 +465,9 @@ object MainConst {
             AppR.drawable.outline_remove_selection_dark_24,
             AppR.drawable.outline_workspaces_dark_24,
             AppR.drawable.outline_info_dark_24,
-            AppR.drawable.outline_restart_alt_dark_24
+            AppR.drawable.outline_restart_alt_dark_24,
+            AppR.drawable.outline_read_later_dark_24,
+            AppR.drawable.outline_article_dark_24
         )
         moreIconsBlack = intArrayOf(AppR.drawable.outline_more_vert_black_24, AppR.drawable.outline_qr_code_black_24, AppR.drawable.outline_mic_black_24)
         moreIconsDark = intArrayOf(AppR.drawable.outline_more_vert_dark_24, AppR.drawable.outline_qr_code_dark_24, AppR.drawable.outline_mic_dark_24)

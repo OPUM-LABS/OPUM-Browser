@@ -1794,4 +1794,25 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_dltime_size">Dosya boyutu</string>
     <string name="tile_dltime_speed">Bağlantı hızı</string>
     <string name="tile_dltime_note">Gerçek indirmeler genellikle biraz daha yavaştır.</string>
+    <string name="read_later">Sonra oku</string>
+    <string name="read_later_list">Okuma listesi</string>
+    <string name="read_later_saved">Sonrası için kaydedildi</string>
+    <string name="read_later_already">Zaten sonrası için kaydedildi</string>
+    <string name="read_later_open">Listeyi aç</string>
+    <string name="read_later_remove">Kaldır</string>
+    <string name="read_later_removed">Okuma listesinden kaldırıldı</string>
+    <string name="read_later_empty">Henüz kayıt yok. Bir makaleyi menüdeki, okuma modundaki veya bir bağlantının menüsündeki “Sonra oku” ile kaydedin.</string>
+    <string name="read_later_mark_read">Okundu olarak işaretle</string>
+    <string name="read_later_mark_unread">Okunmadı olarak işaretle</string>
+    <string name="read_later_remove_read">Okunan makaleleri kaldır</string>
+    <string name="read_later_remove_read_confirm">Okunan tüm makaleler listeden kaldırılsın mı?</string>
+    <string name="read_later_open_page">Sayfa olarak aç</string>
+    <string name="read_later_progress">%%%1$d okundu</string>
+    <string name="read_later_is_read">Okundu</string>
+    <string name="read_later_options">Seçenekler</string>
+    <string name="read_later_failed">Makale yüklenemedi</string>
+    <string name="read_later_share_label">OPUM ile sonra oku</string>
+    <string name="tile_read_later">Sonra oku</string>
+    <string name="tile_read_later_desc">Sonra okumak için kaydettiğiniz makaleler, çevrimdışı da</string>
+    <string name="tile_no_read_later">Okunacak bir şey yok</string>
 </resources>

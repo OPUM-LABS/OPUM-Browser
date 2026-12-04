@@ -154,6 +154,16 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
     var fontBoldState: Boolean = false
     var loadCover: ch.opumlabs.opumbrowser.ui.components.LoadCover? = null
     var readFromHtml: Boolean = false
+    /** A saved read-later article to show instead of reading the page ([startStoredArticle]). */
+    var storedArticle: ch.opumlabs.opumbrowser.web.ReaderExtract.Result? = null
+    /** The read-later entry this reader shows, or -1. */
+    var readLaterId: Long = -1L
+    /** Where reading stopped last time, in percent. */
+    var readLaterStart: Int = 0
+    var readLaterRestored: Boolean = false
+    /** The article Readability found in the page, kept for the more menu's "Read later". */
+    var lastExtract: ch.opumlabs.opumbrowser.web.ReaderExtract.Result? = null
+    internal var readLaterSaved by androidx.compose.runtime.mutableStateOf(false)
     var videoImage: WebVideoImage? = null
     var quickUrl: String? = null
     var pinchGuide: ch.opumlabs.opumbrowser.ui.components.PinchGuide? = null
@@ -566,6 +576,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
                     readTask.createWebView()
                     return
                 }
+                if (startStoredArticle()) return
                 val dialogReadListener: DialogReadListener? = readListener
                 if (readFromHtml || dialogReadListener == null) return
                 val page = dialogReadListener.currentWeb() ?: return
@@ -596,6 +607,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
                         ReaderMenuItem(3, null, AppR.string.auto_speak, ReadSettings.autoSpeak.value),
                         ReaderMenuItem(4, null, AppR.string.trans_auto, ReadSettings.autoTrans.value),
                         ReaderMenuItem(5, null, AppR.string.show_image, ReadSettings.readImages.value),
+                        ReaderMenuItem(6, null, AppR.string.read_later, readLaterSaved),
                     )
                 }
             }
@@ -1939,6 +1951,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
             }
             dialogViewRead.applyBold()
             dialogViewRead.fitUnderTopBar()
+            dialogViewRead.restoreReadLaterPosition()
             dialogViewRead.startTrans()
             if (dialogViewRead.pageJs.isNullOrEmpty()) {
                 dialogViewRead.runInBackground(dialogViewRead.injectPageJsTask())

@@ -1806,4 +1806,25 @@ Veuillez réessayer plus tard."</string>
     <string name="tile_dltime_size">Taille du fichier</string>
     <string name="tile_dltime_speed">Vitesse de connexion</string>
     <string name="tile_dltime_note">Les téléchargements réels sont souvent un peu plus lents.</string>
+    <string name="read_later">Lire plus tard</string>
+    <string name="read_later_list">Liste de lecture</string>
+    <string name="read_later_saved">Enregistré pour plus tard</string>
+    <string name="read_later_already">Déjà enregistré pour plus tard</string>
+    <string name="read_later_open">Ouvrir la liste</string>
+    <string name="read_later_remove">Retirer</string>
+    <string name="read_later_removed">Retiré de la liste de lecture</string>
+    <string name="read_later_empty">Rien d\'enregistré pour l\'instant. Enregistrez un article avec « Lire plus tard » dans le menu, en mode lecture ou dans le menu d\'un lien.</string>
+    <string name="read_later_mark_read">Marquer comme lu</string>
+    <string name="read_later_mark_unread">Marquer comme non lu</string>
+    <string name="read_later_remove_read">Retirer les articles lus</string>
+    <string name="read_later_remove_read_confirm">Retirer tous les articles lus de la liste ?</string>
+    <string name="read_later_open_page">Ouvrir comme page</string>
+    <string name="read_later_progress">%1$d %% lu</string>
+    <string name="read_later_is_read">Lu</string>
+    <string name="read_later_options">Options</string>
+    <string name="read_later_failed">Impossible de charger l\'article</string>
+    <string name="read_later_share_label">Lire plus tard avec OPUM</string>
+    <string name="tile_read_later">Lire plus tard</string>
+    <string name="tile_read_later_desc">Articles enregistrés pour plus tard, même hors ligne</string>
+    <string name="tile_no_read_later">Rien à lire</string>
 </resources>

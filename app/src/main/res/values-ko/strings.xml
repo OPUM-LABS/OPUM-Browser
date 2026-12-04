@@ -1783,4 +1783,25 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tile_dltime_size">파일 크기</string>
     <string name="tile_dltime_speed">연결 속도</string>
     <string name="tile_dltime_note">실제 다운로드는 보통 조금 더 느립니다.</string>
+    <string name="read_later">나중에 읽기</string>
+    <string name="read_later_list">읽기 목록</string>
+    <string name="read_later_saved">나중에 읽도록 저장됨</string>
+    <string name="read_later_already">이미 나중에 읽도록 저장됨</string>
+    <string name="read_later_open">목록 열기</string>
+    <string name="read_later_remove">삭제</string>
+    <string name="read_later_removed">읽기 목록에서 삭제됨</string>
+    <string name="read_later_empty">아직 저장된 항목이 없습니다. 메뉴, 리더 모드 또는 링크 메뉴의 \'나중에 읽기\'로 기사를 저장하세요.</string>
+    <string name="read_later_mark_read">읽음으로 표시</string>
+    <string name="read_later_mark_unread">읽지 않음으로 표시</string>
+    <string name="read_later_remove_read">읽은 기사 삭제</string>
+    <string name="read_later_remove_read_confirm">목록에서 읽은 기사를 모두 삭제할까요?</string>
+    <string name="read_later_open_page">페이지로 열기</string>
+    <string name="read_later_progress">%1$d%% 읽음</string>
+    <string name="read_later_is_read">읽음</string>
+    <string name="read_later_options">옵션</string>
+    <string name="read_later_failed">기사를 불러올 수 없습니다</string>
+    <string name="read_later_share_label">OPUM으로 나중에 읽기</string>
+    <string name="tile_read_later">나중에 읽기</string>
+    <string name="tile_read_later_desc">나중에 읽으려고 저장한 기사, 오프라인에서도</string>
+    <string name="tile_no_read_later">읽을 항목 없음</string>
 </resources>

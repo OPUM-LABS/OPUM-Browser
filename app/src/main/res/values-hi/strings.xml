@@ -1794,4 +1794,25 @@
     <string name="tile_dltime_size">फ़ाइल का आकार</string>
     <string name="tile_dltime_speed">कनेक्शन स्पीड</string>
     <string name="tile_dltime_note">असल डाउनलोड अक्सर थोड़े धीमे होते हैं।</string>
+    <string name="read_later">बाद में पढ़ें</string>
+    <string name="read_later_list">पढ़ने की सूची</string>
+    <string name="read_later_saved">बाद के लिए सहेजा गया</string>
+    <string name="read_later_already">पहले से बाद के लिए सहेजा गया</string>
+    <string name="read_later_open">सूची खोलें</string>
+    <string name="read_later_remove">हटाएं</string>
+    <string name="read_later_removed">पढ़ने की सूची से हटाया गया</string>
+    <string name="read_later_empty">अभी तक कुछ सहेजा नहीं गया। मेनू, रीडर मोड या किसी लिंक के मेनू में “बाद में पढ़ें” से लेख सहेजें।</string>
+    <string name="read_later_mark_read">पढ़ा हुआ चिह्नित करें</string>
+    <string name="read_later_mark_unread">बिना पढ़ा चिह्नित करें</string>
+    <string name="read_later_remove_read">पढ़े हुए लेख हटाएं</string>
+    <string name="read_later_remove_read_confirm">सूची से सभी पढ़े हुए लेख हटाएं?</string>
+    <string name="read_later_open_page">पेज के रूप में खोलें</string>
+    <string name="read_later_progress">%1$d %% पढ़ा गया</string>
+    <string name="read_later_is_read">पढ़ा गया</string>
+    <string name="read_later_options">विकल्प</string>
+    <string name="read_later_failed">लेख लोड नहीं हो सका</string>
+    <string name="read_later_share_label">OPUM में बाद में पढ़ें</string>
+    <string name="tile_read_later">बाद में पढ़ें</string>
+    <string name="tile_read_later_desc">बाद में पढ़ने के लिए सहेजे गए लेख, ऑफ़लाइन भी</string>
+    <string name="tile_no_read_later">पढ़ने को कुछ नहीं</string>
 </resources>

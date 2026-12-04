@@ -1818,4 +1818,25 @@
     <string name="tile_dltime_size">Розмір файлу</string>
     <string name="tile_dltime_speed">Швидкість з\'єднання</string>
     <string name="tile_dltime_note">Насправді завантаження часто трохи повільніше.</string>
+    <string name="read_later">Прочитати пізніше</string>
+    <string name="read_later_list">Список для читання</string>
+    <string name="read_later_saved">Збережено на потім</string>
+    <string name="read_later_already">Уже збережено на потім</string>
+    <string name="read_later_open">Відкрити список</string>
+    <string name="read_later_remove">Вилучити</string>
+    <string name="read_later_removed">Вилучено зі списку для читання</string>
+    <string name="read_later_empty">Поки нічого не збережено. Збережіть статтю через «Прочитати пізніше» в меню, у режимі читання або в меню посилання.</string>
+    <string name="read_later_mark_read">Позначити як прочитане</string>
+    <string name="read_later_mark_unread">Позначити як непрочитане</string>
+    <string name="read_later_remove_read">Вилучити прочитані</string>
+    <string name="read_later_remove_read_confirm">Вилучити зі списку всі прочитані статті?</string>
+    <string name="read_later_open_page">Відкрити як сторінку</string>
+    <string name="read_later_progress">Прочитано %1$d %%</string>
+    <string name="read_later_is_read">Прочитано</string>
+    <string name="read_later_options">Параметри</string>
+    <string name="read_later_failed">Не вдалося завантажити статтю</string>
+    <string name="read_later_share_label">Прочитати пізніше в OPUM</string>
+    <string name="tile_read_later">Прочитати пізніше</string>
+    <string name="tile_read_later_desc">Статті, збережені на потім, зокрема офлайн</string>
+    <string name="tile_no_read_later">Нічого читати</string>
 </resources>

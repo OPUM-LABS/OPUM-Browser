@@ -25,6 +25,12 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
         if (!wa.isBusy()) wa.runMenuItem(null, 29)
     }
 
+    override fun openReadLater(id: Long) {
+        if (!wa.isBusy()) wa.openReadLater(id)
+    }
+
+    override fun openReadLaterList() = wa.openReadLaterList()
+
     override fun openNewsSettings() = quick.openNewsSettings()
 
     override fun pull(x: Float, y: Float, action: Int): Boolean {

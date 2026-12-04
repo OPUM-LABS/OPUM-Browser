@@ -1842,4 +1842,25 @@
     <string name="tile_dltime_size">حجم الملف</string>
     <string name="tile_dltime_speed">سرعة الاتصال</string>
     <string name="tile_dltime_note">غالبًا ما تكون التنزيلات الفعلية أبطأ قليلًا.</string>
+    <string name="read_later">القراءة لاحقًا</string>
+    <string name="read_later_list">قائمة القراءة</string>
+    <string name="read_later_saved">تم الحفظ للقراءة لاحقًا</string>
+    <string name="read_later_already">محفوظ مسبقًا للقراءة لاحقًا</string>
+    <string name="read_later_open">فتح القائمة</string>
+    <string name="read_later_remove">إزالة</string>
+    <string name="read_later_removed">تمت الإزالة من قائمة القراءة</string>
+    <string name="read_later_empty">لا يوجد شيء محفوظ بعد. احفظ مقالًا باستخدام «القراءة لاحقًا» في القائمة أو في وضع القراءة أو في قائمة الرابط.</string>
+    <string name="read_later_mark_read">وضع علامة كمقروء</string>
+    <string name="read_later_mark_unread">وضع علامة كغير مقروء</string>
+    <string name="read_later_remove_read">إزالة المقالات المقروءة</string>
+    <string name="read_later_remove_read_confirm">هل تريد إزالة كل المقالات المقروءة من القائمة؟</string>
+    <string name="read_later_open_page">فتح كصفحة</string>
+    <string name="read_later_progress">تمت قراءة %1$d %%</string>
+    <string name="read_later_is_read">مقروء</string>
+    <string name="read_later_options">خيارات</string>
+    <string name="read_later_failed">تعذّر تحميل المقال</string>
+    <string name="read_later_share_label">القراءة لاحقًا مع OPUM</string>
+    <string name="tile_read_later">القراءة لاحقًا</string>
+    <string name="tile_read_later_desc">مقالات حفظتها لقراءتها لاحقًا، حتى دون اتصال</string>
+    <string name="tile_no_read_later">لا شيء للقراءة</string>
 </resources>

@@ -1475,4 +1475,25 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_dltime_size">Tamanho do arquivo</string>
     <string name="tile_dltime_speed">Velocidade da conexão</string>
     <string name="tile_dltime_note">Downloads reais costumam ser um pouco mais lentos.</string>
+    <string name="read_later">Ler mais tarde</string>
+    <string name="read_later_list">Lista de leitura</string>
+    <string name="read_later_saved">Salvo para mais tarde</string>
+    <string name="read_later_already">Já salvo para mais tarde</string>
+    <string name="read_later_open">Abrir lista</string>
+    <string name="read_later_remove">Remover</string>
+    <string name="read_later_removed">Removido da lista de leitura</string>
+    <string name="read_later_empty">Nada salvo ainda. Salve um artigo com “Ler mais tarde” no menu, no modo de leitura ou no menu de um link.</string>
+    <string name="read_later_mark_read">Marcar como lido</string>
+    <string name="read_later_mark_unread">Marcar como não lido</string>
+    <string name="read_later_remove_read">Remover artigos lidos</string>
+    <string name="read_later_remove_read_confirm">Remover da lista todos os artigos lidos?</string>
+    <string name="read_later_open_page">Abrir como página</string>
+    <string name="read_later_progress">%1$d %% lido</string>
+    <string name="read_later_is_read">Lido</string>
+    <string name="read_later_options">Opções</string>
+    <string name="read_later_failed">Não foi possível carregar o artigo</string>
+    <string name="read_later_share_label">Ler mais tarde com OPUM</string>
+    <string name="tile_read_later">Ler mais tarde</string>
+    <string name="tile_read_later_desc">Artigos que você salvou para ler mais tarde, também offline</string>
+    <string name="tile_no_read_later">Nada para ler</string>
 </resources>

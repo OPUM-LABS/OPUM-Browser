@@ -343,6 +343,7 @@ internal fun DialogViewRead.articleHtmlCallback(): ValueCallback<String> {
             ch.opumlabs.opumbrowser.web.ReaderExtract.run(page, dialogViewRead.pageUrl) { found ->
                 val task = dialogViewRead.readTask
                 if (found != null && task != null) {
+                    dialogViewRead.lastExtract = found
                     task.startLoadArticle(found)
                 } else if (isHttpUrl(dialogViewRead.pageUrl)) {
                     page.evaluateJavascript(
@@ -439,6 +440,7 @@ internal fun DialogViewRead.showCoverProgressTask(): Runnable {
                         readTask.createWebView()
                         return
                     }
+                    if (startStoredArticle()) return
                     val dialogReadListener: DialogReadListener? = readListener
                     if (readFromHtml || dialogReadListener == null) return
                     val page = dialogReadListener.currentWeb() ?: return
@@ -807,6 +809,7 @@ internal fun DialogViewRead.openReader(
     this.htmlLoading = htmlLoading
     ch.opumlabs.opumbrowser.ui.state.ReaderState.label = ctx?.getString(AppR.string.reader_mode) ?: ""
     ch.opumlabs.opumbrowser.ui.state.ReaderState.on = true
+    checkReadLater()
     val handler = uiHandler ?: return
     handler.post { buildReader() }
 }
@@ -881,6 +884,7 @@ internal fun DialogViewRead.readerFrame(context: Context): RelativeLayout {
 
 internal fun DialogViewRead.closeReader(dialogReadListener: DialogReadListener?) {
     if (alive) {
+        saveReadLaterPosition()
         alive = false
         getViewTreeObserver().removeOnPreDrawListener(barsFit)
         ch.opumlabs.opumbrowser.ui.state.ReaderState.on = false

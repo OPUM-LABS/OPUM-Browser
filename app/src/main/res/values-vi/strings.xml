@@ -1782,4 +1782,25 @@ Vui lòng thử lại sau."</string>
     <string name="tile_dltime_size">Kích thước tệp</string>
     <string name="tile_dltime_speed">Tốc độ kết nối</string>
     <string name="tile_dltime_note">Thực tế tải xuống thường chậm hơn một chút.</string>
+    <string name="read_later">Đọc sau</string>
+    <string name="read_later_list">Danh sách đọc</string>
+    <string name="read_later_saved">Đã lưu để đọc sau</string>
+    <string name="read_later_already">Đã được lưu để đọc sau</string>
+    <string name="read_later_open">Mở danh sách</string>
+    <string name="read_later_remove">Xóa</string>
+    <string name="read_later_removed">Đã xóa khỏi danh sách đọc</string>
+    <string name="read_later_empty">Chưa có gì được lưu. Lưu bài viết bằng “Đọc sau” trong menu, ở chế độ đọc hoặc trong menu của liên kết.</string>
+    <string name="read_later_mark_read">Đánh dấu đã đọc</string>
+    <string name="read_later_mark_unread">Đánh dấu chưa đọc</string>
+    <string name="read_later_remove_read">Xóa bài đã đọc</string>
+    <string name="read_later_remove_read_confirm">Xóa tất cả bài đã đọc khỏi danh sách?</string>
+    <string name="read_later_open_page">Mở dưới dạng trang</string>
+    <string name="read_later_progress">Đã đọc %1$d%%</string>
+    <string name="read_later_is_read">Đã đọc</string>
+    <string name="read_later_options">Tùy chọn</string>
+    <string name="read_later_failed">Không thể tải bài viết</string>
+    <string name="read_later_share_label">Đọc sau với OPUM</string>
+    <string name="tile_read_later">Đọc sau</string>
+    <string name="tile_read_later_desc">Bài viết bạn đã lưu để đọc sau, cả khi ngoại tuyến</string>
+    <string name="tile_no_read_later">Không có gì để đọc</string>
 </resources>

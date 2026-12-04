@@ -1117,6 +1117,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     refreshDailyPicture()
     // a link shared with "Download with OPUM" (WebDownloadShare)
     takeSharedDownload()
+    takeReadLaterOpen()
     val createBusy = miscState.resumeAfterCreate
     miscState.resumeAfterCreate = false
     isPaused = false

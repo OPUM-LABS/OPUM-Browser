@@ -1155,6 +1155,16 @@ class DialogUrlLink(
                 }
                 index++
             }
+            // a fixed row after the configurable ones (their order setting keeps its 12 places)
+            if (URLUtil.isNetworkUrl(linkUrl)) {
+                mainLinkItems.add(
+                    MainLinkItem(
+                        READ_LATER_ITEM,
+                        if (AppState.darkUi) AppR.drawable.outline_read_later_dark_24 else AppR.drawable.outline_read_later_black_24,
+                        AppR.string.read_later
+                    )
+                )
+            }
             return mainLinkItems
         }
         while (index < 12) {
@@ -1194,6 +1204,17 @@ class DialogUrlLink(
         if (urlLinkListener == null) return
         val dialogLink = linkBox ?: return
         if (dialogLink.isLoading) {
+            return
+        }
+        if (!image && which == READ_LATER_ITEM) {
+            val url = linkUrl
+            val context = appContext
+            if (url != null && context != null) {
+                // the address is kept at once, the article's text is fetched in the background
+                ch.opumlabs.opumbrowser.readlater.ReadLaterFetch.save(context, url, null)
+                showToast(context, AppR.string.read_later_saved)
+            }
+            dismiss()
             return
         }
         if (!image) {
@@ -1315,6 +1336,8 @@ class DialogUrlLink(
 
     companion object {
         const val Y0: Int = 0
+        /** The link row "Read later" (after the 12 configurable rows, which use 0–11). */
+        const val READ_LATER_ITEM: Int = 100
     }
 }
 

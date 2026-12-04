@@ -1782,4 +1782,25 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_dltime_size">ファイルサイズ</string>
     <string name="tile_dltime_speed">回線速度</string>
     <string name="tile_dltime_note">実際のダウンロードは少し遅くなることがよくあります。</string>
+    <string name="read_later">後で読む</string>
+    <string name="read_later_list">後で読むリスト</string>
+    <string name="read_later_saved">後で読むに保存しました</string>
+    <string name="read_later_already">すでに後で読むに保存されています</string>
+    <string name="read_later_open">リストを開く</string>
+    <string name="read_later_remove">削除</string>
+    <string name="read_later_removed">後で読むリストから削除しました</string>
+    <string name="read_later_empty">まだ何も保存されていません。メニュー、リーダーモード、リンクのメニューの「後で読む」で記事を保存できます。</string>
+    <string name="read_later_mark_read">既読にする</string>
+    <string name="read_later_mark_unread">未読にする</string>
+    <string name="read_later_remove_read">既読の記事を削除</string>
+    <string name="read_later_remove_read_confirm">既読の記事をすべてリストから削除しますか？</string>
+    <string name="read_later_open_page">ページとして開く</string>
+    <string name="read_later_progress">%1$d%% 読了</string>
+    <string name="read_later_is_read">既読</string>
+    <string name="read_later_options">オプション</string>
+    <string name="read_later_failed">記事を読み込めませんでした</string>
+    <string name="read_later_share_label">OPUM で後で読む</string>
+    <string name="tile_read_later">後で読む</string>
+    <string name="tile_read_later_desc">後で読むために保存した記事（オフラインでも）</string>
+    <string name="tile_no_read_later">読むものはありません</string>
 </resources>

@@ -20,6 +20,12 @@ interface StartActions {
     /** Opens the list of all bookmarks. */
     fun openAllBooks()
 
+    /** Opens a saved read-later article in the reader. */
+    fun openReadLater(id: Long)
+
+    /** Opens the read-later list. */
+    fun openReadLaterList()
+
     /** Opens the news settings. */
     fun openNewsSettings()
 

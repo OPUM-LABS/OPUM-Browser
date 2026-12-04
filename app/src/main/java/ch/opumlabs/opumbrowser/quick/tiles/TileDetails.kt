@@ -74,6 +74,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         subtitle = subtitle,
         actions = when {
             tile.type == TileType.DOWNLOADS || tile.type == TileType.SAVED -> ({ TextButton(onClick = { close(); openDownloads(context) }) { Text(stringResource(R.string.tile_downloads)) } })
+            tile.type == TileType.READ_LATER -> ({ TextButton(onClick = { close(); host.readLaterList() }) { Text(stringResource(R.string.read_later_list)) } })
             tile.type == TileType.TRACKERS -> ({
                 TextButton(onClick = {
                     close()
@@ -97,6 +98,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
             TileType.SAVED -> DownloadDetails(pages = true)
             TileType.FEED -> if (feed != null) FeedDetails(feed, host)
             TileType.ON_THIS_DAY -> OnThisDayDetails(host)
+            TileType.READ_LATER -> ReadLaterDetails(host)
             else -> Unit
         }
         Spacer(Modifier.padding(bottom = 8.dp))
@@ -129,6 +131,23 @@ private fun OpumSheetScope.DownloadDetails(pages: Boolean) {
         val size = if (d.size > 0) android.text.format.Formatter.formatShortFileSize(context, d.size) else null
         DetailLine(AnnotatedString(if (pages) TileData.pageTitle(d.name) else d.name), listOfNotNull(size, ago(d.time)).joinToString(" · ")) {
             close(); openDownloads(context, d.id)
+        }
+    }
+}
+
+@Composable
+private fun OpumSheetScope.ReadLaterDetails(host: TileHost) {
+    val context = LocalContext.current
+    var items by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.readlater.ReadLaterItem>?>(null) }
+    LaunchedEffect(ch.opumlabs.opumbrowser.readlater.ReadLater.version) {
+        items = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.readlater.ReadLater.list(context).filter { !it.isRead }.take(DETAIL_COUNT) }
+    }
+    val list = items ?: return
+    if (list.isEmpty()) return Empty(stringResource(R.string.tile_no_read_later))
+    for (item in list) {
+        val read = if (item.progress in 1..99) stringResource(R.string.read_later_progress, item.progress) else null
+        DetailLine(AnnotatedString(item.title), listOfNotNull(item.site, read ?: ago(item.added)).joinToString(" · ")) {
+            close(); host.readLater(item.id)
         }
     }
 }

@@ -434,7 +434,11 @@ internal fun DialogViewRead.dismissSaveMenu() {
 internal fun DialogViewRead.pickMenu(more: Boolean, id: Int) {
     if (more) {
         dismissMoreMenu()
-        if (id == 5) togglePictures() else dismissMoreMenuStep().onItem(null, id)
+        when (id) {
+            5 -> togglePictures()
+            6 -> toggleReadLater()
+            else -> dismissMoreMenuStep().onItem(null, id)
+        }
     } else {
         dismissSaveMenu()
         dismissSaveMenuStep().onItem(null, id)

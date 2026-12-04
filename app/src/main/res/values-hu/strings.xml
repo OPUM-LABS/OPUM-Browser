@@ -1795,4 +1795,25 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_dltime_size">Fájlméret</string>
     <string name="tile_dltime_speed">Kapcsolat sebessége</string>
     <string name="tile_dltime_note">A valódi letöltések gyakran kicsit lassabbak.</string>
+    <string name="read_later">Elolvasom később</string>
+    <string name="read_later_list">Olvasási lista</string>
+    <string name="read_later_saved">Mentve későbbre</string>
+    <string name="read_later_already">Már mentve későbbre</string>
+    <string name="read_later_open">Lista megnyitása</string>
+    <string name="read_later_remove">Eltávolítás</string>
+    <string name="read_later_removed">Eltávolítva az olvasási listáról</string>
+    <string name="read_later_empty">Még nincs mentett cikk. Mentsen egy cikket az „Elolvasom később” paranccsal a menüben, olvasó módban vagy egy link menüjében.</string>
+    <string name="read_later_mark_read">Megjelölés olvasottként</string>
+    <string name="read_later_mark_unread">Megjelölés olvasatlanként</string>
+    <string name="read_later_remove_read">Olvasott cikkek eltávolítása</string>
+    <string name="read_later_remove_read_confirm">Eltávolítja a listáról az összes olvasott cikket?</string>
+    <string name="read_later_open_page">Megnyitás oldalként</string>
+    <string name="read_later_progress">%1$d %% elolvasva</string>
+    <string name="read_later_is_read">Elolvasva</string>
+    <string name="read_later_options">Lehetőségek</string>
+    <string name="read_later_failed">A cikket nem sikerült betölteni</string>
+    <string name="read_later_share_label">Elolvasom később – OPUM</string>
+    <string name="tile_read_later">Elolvasom később</string>
+    <string name="tile_read_later_desc">Későbbre mentett cikkek, offline is</string>
+    <string name="tile_no_read_later">Nincs mit olvasni</string>
 </resources>
