@@ -1382,8 +1382,8 @@ Vui lòng thử lại sau."</string>
     <string name="hd_screen_button">Nút trên trang</string>
     <string name="hd_action">Thao tác</string>
     <string name="new_group">Nhóm mới</string>
-    <string name="tab_current_pos">Thẻ hiện tại</string>
-    <string name="pos_like_address">Giống thanh địa chỉ</string>
+    <string name="tab_current_pos">Vị trí bắt đầu thẻ</string>
+    <string name="pos_like_address">Theo thanh địa chỉ</string>
     <string name="at_top">Ở trên cùng</string>
     <string name="group_empty">Chưa có thẻ nào trong nhóm này</string>
     <string name="incognito_short">Ẩn danh</string>

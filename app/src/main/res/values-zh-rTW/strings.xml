@@ -1382,8 +1382,8 @@
     <string name="hd_screen_button">頁面上的按鈕</string>
     <string name="hd_action">動作</string>
     <string name="new_group">新增分組</string>
-    <string name="tab_current_pos">目前分頁</string>
-    <string name="pos_like_address">與網址列相同</string>
+    <string name="tab_current_pos">分頁起始位置</string>
+    <string name="pos_like_address">跟隨網址列</string>
     <string name="at_top">頂端</string>
     <string name="group_empty">這個分組中還沒有分頁</string>
     <string name="incognito_short">無痕</string>

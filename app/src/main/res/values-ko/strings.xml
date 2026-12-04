@@ -1383,8 +1383,8 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="hd_screen_button">페이지 위 버튼</string>
     <string name="hd_action">동작</string>
     <string name="new_group">새 그룹</string>
-    <string name="tab_current_pos">현재 탭</string>
-    <string name="pos_like_address">주소창과 같게</string>
+    <string name="tab_current_pos">탭 시작 위치</string>
+    <string name="pos_like_address">주소창 따라가기</string>
     <string name="at_top">맨 위</string>
     <string name="group_empty">이 그룹에는 아직 탭이 없습니다</string>
     <string name="incognito_short">시크릿</string>

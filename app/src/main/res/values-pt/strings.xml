@@ -1400,8 +1400,8 @@ Por favor, tente novamente mais tarde."</string>
     <string name="hd_screen_button">Botão na página</string>
     <string name="hd_action">Ação</string>
     <string name="new_group">Novo grupo</string>
-    <string name="tab_current_pos">Aba atual</string>
-    <string name="pos_like_address">Igual à barra de endereço</string>
+    <string name="tab_current_pos">Início das abas</string>
+    <string name="pos_like_address">Seguir a barra de endereço</string>
     <string name="at_top">No topo</string>
     <string name="group_empty">Ainda não há abas neste grupo</string>
     <string name="incognito_short">Anônimo</string>

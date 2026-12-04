@@ -1392,8 +1392,8 @@ Kérlek, próbáld újra később."</string>
     <string name="hd_screen_button">Gomb az oldalon</string>
     <string name="hd_action">Művelet</string>
     <string name="new_group">Új csoport</string>
-    <string name="tab_current_pos">Aktuális lap</string>
-    <string name="pos_like_address">Mint a címsor</string>
+    <string name="tab_current_pos">Lapok kezdete</string>
+    <string name="pos_like_address">A címsort követi</string>
     <string name="at_top">Felül</string>
     <string name="group_empty">Ebben a csoportban még nincsenek lapok</string>
     <string name="incognito_short">Inkognitó</string>

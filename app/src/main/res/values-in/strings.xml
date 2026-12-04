@@ -1383,8 +1383,8 @@ Silakan coba lagi nanti."</string>
     <string name="hd_screen_button">Tombol di halaman</string>
     <string name="hd_action">Tindakan</string>
     <string name="new_group">Grup baru</string>
-    <string name="tab_current_pos">Tab saat ini</string>
-    <string name="pos_like_address">Seperti bilah alamat</string>
+    <string name="tab_current_pos">Tab dimulai</string>
+    <string name="pos_like_address">Ikuti bilah alamat</string>
     <string name="at_top">Di atas</string>
     <string name="group_empty">Belum ada tab di grup ini</string>
     <string name="incognito_short">Samaran</string>

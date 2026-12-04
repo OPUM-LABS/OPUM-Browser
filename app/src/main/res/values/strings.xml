@@ -1116,8 +1116,8 @@
     <string name="hd_screen_button">Button on the page</string>
     <string name="hd_action">Action</string>
     <string name="new_group">New group</string>
-    <string name="tab_current_pos">Current tab</string>
-    <string name="pos_like_address">Like the address bar</string>
+    <string name="tab_current_pos">Tabs start</string>
+    <string name="pos_like_address">Follow the address bar</string>
     <string name="at_top">At the top</string>
     <string name="group_empty">No tabs in this group yet</string>
     <string name="incognito_short">Incognito</string>

@@ -1401,8 +1401,8 @@ Riprova tra poco."</string>
     <string name="hd_screen_button">Pulsante sulla pagina</string>
     <string name="hd_action">Azione</string>
     <string name="new_group">Nuovo gruppo</string>
-    <string name="tab_current_pos">Scheda attuale</string>
-    <string name="pos_like_address">Come la barra degli indirizzi</string>
+    <string name="tab_current_pos">Inizio delle schede</string>
+    <string name="pos_like_address">Segui la barra degli indirizzi</string>
     <string name="at_top">In alto</string>
     <string name="group_empty">Ancora nessuna scheda in questo gruppo</string>
     <string name="incognito_short">In incognito</string>

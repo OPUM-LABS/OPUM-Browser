@@ -1382,8 +1382,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="hd_screen_button">ページ上のボタン</string>
     <string name="hd_action">操作</string>
     <string name="new_group">新しいグループ</string>
-    <string name="tab_current_pos">現在のタブ</string>
-    <string name="pos_like_address">アドレスバーと同じ</string>
+    <string name="tab_current_pos">タブの開始位置</string>
+    <string name="pos_like_address">アドレスバーに合わせる</string>
     <string name="at_top">上部</string>
     <string name="group_empty">このグループにはまだタブがありません</string>
     <string name="incognito_short">シークレット</string>

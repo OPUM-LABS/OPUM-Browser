@@ -1410,8 +1410,8 @@ Spróbuj ponownie później."</string>
     <string name="hd_screen_button">Przycisk na stronie</string>
     <string name="hd_action">Działanie</string>
     <string name="new_group">Nowa grupa</string>
-    <string name="tab_current_pos">Bieżąca karta</string>
-    <string name="pos_like_address">Jak pasek adresu</string>
+    <string name="tab_current_pos">Początek kart</string>
+    <string name="pos_like_address">Zgodnie z paskiem adresu</string>
     <string name="at_top">Na górze</string>
     <string name="group_empty">W tej grupie nie ma jeszcze kart</string>
     <string name="incognito_short">Incognito</string>

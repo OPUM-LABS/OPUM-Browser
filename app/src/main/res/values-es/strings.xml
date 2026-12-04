@@ -1400,8 +1400,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="hd_screen_button">Botón en la página</string>
     <string name="hd_action">Acción</string>
     <string name="new_group">Nuevo grupo</string>
-    <string name="tab_current_pos">Pestaña actual</string>
-    <string name="pos_like_address">Igual que la barra de direcciones</string>
+    <string name="tab_current_pos">Las pestañas empiezan</string>
+    <string name="pos_like_address">Seguir la barra de direcciones</string>
     <string name="at_top">Arriba</string>
     <string name="group_empty">Aún no hay pestañas en este grupo</string>
     <string name="incognito_short">Incógnito</string>

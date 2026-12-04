@@ -1381,8 +1381,8 @@
     <string name="hd_screen_button">ปุ่มบนหน้า</string>
     <string name="hd_action">การทำงาน</string>
     <string name="new_group">กลุ่มใหม่</string>
-    <string name="tab_current_pos">แท็บปัจจุบัน</string>
-    <string name="pos_like_address">เหมือนแถบที่อยู่</string>
+    <string name="tab_current_pos">จุดเริ่มต้นของแท็บ</string>
+    <string name="pos_like_address">ตามแถบที่อยู่</string>
     <string name="at_top">ด้านบนสุด</string>
     <string name="group_empty">ยังไม่มีแท็บในกลุ่มนี้</string>
     <string name="incognito_short">ไม่ระบุตัวตน</string>

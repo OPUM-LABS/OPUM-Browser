@@ -1100,8 +1100,8 @@ Veuillez réessayer plus tard."</string>
     <string name="hd_screen_button">Bouton sur la page</string>
     <string name="hd_action">Action</string>
     <string name="new_group">Nouveau groupe</string>
-    <string name="tab_current_pos">Onglet actuel</string>
-    <string name="pos_like_address">Comme la barre d’adresse</string>
+    <string name="tab_current_pos">Début des onglets</string>
+    <string name="pos_like_address">Suivre la barre d’adresse</string>
     <string name="at_top">En haut</string>
     <string name="group_empty">Aucun onglet dans ce groupe pour l’instant</string>
     <string name="incognito_short">Privé</string>

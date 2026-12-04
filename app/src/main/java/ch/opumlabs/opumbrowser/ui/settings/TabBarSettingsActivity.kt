@@ -94,6 +94,13 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         val anim = rememberPref({ AlbumSettings.tabAnim.value }) { AlbumSettings.edit(context) { set(AlbumSettings.tabAnim, it) } }
         val railRight = rememberPref({ ZoneSettings.tabRailRight.value }) { ZoneSettings.edit(context) { set(ZoneSettings.tabRailRight, it) } }
         val picture = rememberPref({ ZoneSettings.tabPicture.value }) { ZoneSettings.edit(context) { set(ZoneSettings.tabPicture, it) } }
+        // where the overview's tabs start (also in its ⋮ menu); searchable here too (2026-12-04)
+        val tabsStart = rememberPref({ ZtwoSettings.tabCurrentPos.value.coerceIn(0, 2) }) { value ->
+            ZtwoSettings.edit(context) {
+                set(ZtwoSettings.tabCurrentPos, value)
+                set(ZtwoSettings.tabDown, value == 2) // the old "At the bottom" switch, kept in step
+            }
+        }
         // read again when coming back from the bar editor
         var tick by remember { mutableIntStateOf(0) }
         OnScreenResume { tick++ }
@@ -101,7 +108,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         // the sizes while their sliders are dragged, so the preview follows the finger
         var liveWidth by remember { mutableIntStateOf(width.value) }
         var liveHeight by remember { mutableIntStateOf(height.value) }
-        var choosing by remember { mutableIntStateOf(0) } // 1 tab bar place, 6 / 7 swipe up / down
+        var choosing by remember { mutableIntStateOf(0) } // 1 tab bar place, 6 / 7 swipe up / down, 8 where the overview's tabs start
         var picker by remember { mutableIntStateOf(0) }   // 6 or 7: action picker
         var selected by remember { mutableStateOf<Part?>(null) }
         // the outline only marks the part for a moment
@@ -221,6 +228,13 @@ class TabBarSettingsActivity : OpumComposeActivity() {
                     checked = picture.value, onCheckedChange = picture::set,
                 )
             }
+            item {
+                SettingChoiceRow(
+                    title = stringResource(R.string.tab_current_pos),
+                    value = stringResource(tabsStartLabels[tabsStart.value]),
+                    onClick = { choosing = 8 },
+                )
+            }
         }
 
         when (choosing) {
@@ -229,6 +243,13 @@ class TabBarSettingsActivity : OpumComposeActivity() {
                 options = tabBarOrder.map { stringResource(tabBarLabels[it]) },
                 selectedIndex = tabBarOrder.indexOf(tabBar.value),
                 onSelect = { index -> selected = Part.TABS; tabBar.set(tabBarOrder[index]) },
+                onDismiss = { choosing = 0 },
+            )
+            8 -> ChoiceDialog(
+                title = stringResource(R.string.tab_current_pos),
+                options = tabsStartLabels.map { stringResource(it) },
+                selectedIndex = tabsStart.value,
+                onSelect = { tabsStart.set(it) },
                 onDismiss = { choosing = 0 },
             )
             6, 7 -> {
@@ -264,6 +285,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
                     indicator.reload(ZtwoSettings.tabIndi.value); loop.reload(ZtwoSettings.tabLoop.value)
                     anim.reload(AlbumSettings.tabAnim.value); railRight.reload(ZoneSettings.tabRailRight.value)
                     picture.reload(ZoneSettings.tabPicture.value)
+                    tabsStart.reload(ZtwoSettings.tabCurrentPos.value.coerceIn(0, 2))
                 },
                 onDismiss = { resetting = false },
             )
@@ -334,6 +356,8 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         /** Order of the tab bar places in the choice, and their labels (index = value: 0 none, 1 / 2 by the top bar, 3 / 4 by the bottom bar). */
         val tabBarOrder: IntArray = intArrayOf(1, 2, 3, 4, 0)
         val tabBarLabels: IntArray = intArrayOf(R.string.not_show, R.string.above_top, R.string.below_top, R.string.above_bot, R.string.below_bot)
+        /** "Tabs start" in the tab overview, by `ZtwoSettings.tabCurrentPos` (0 follow the address bar, 1 top, 2 bottom). */
+        val tabsStartLabels: IntArray = intArrayOf(R.string.pos_like_address, R.string.at_top, R.string.at_bottom)
 
         /** Restores the defaults of this page. */
         @JvmStatic
@@ -351,6 +375,9 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             if (!AlbumSettings.tabAnim.value) AlbumSettings.reset(context, listOf(AlbumSettings.tabAnim))
             if (ZoneSettings.tabRailRight.value) ZoneSettings.reset(context, listOf(ZoneSettings.tabRailRight))
             if (ZoneSettings.tabPicture.value) ZoneSettings.reset(context, listOf(ZoneSettings.tabPicture))
+            if (ZtwoSettings.tabCurrentPos.value != 0 || ZtwoSettings.tabDown.value) {
+                ZtwoSettings.reset(context, listOf(ZtwoSettings.tabCurrentPos, ZtwoSettings.tabDown))
+            }
         }
     }
 }

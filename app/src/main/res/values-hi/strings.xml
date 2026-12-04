@@ -1391,8 +1391,8 @@
     <string name="hd_screen_button">पेज पर बटन</string>
     <string name="hd_action">कार्रवाई</string>
     <string name="new_group">नया ग्रुप</string>
-    <string name="tab_current_pos">मौजूदा टैब</string>
-    <string name="pos_like_address">पता बार की तरह</string>
+    <string name="tab_current_pos">टैब कहाँ से शुरू हों</string>
+    <string name="pos_like_address">पता बार के अनुसार</string>
     <string name="at_top">सबसे ऊपर</string>
     <string name="group_empty">इस ग्रुप में अभी कोई टैब नहीं है</string>
     <string name="incognito_short">गुप्त</string>

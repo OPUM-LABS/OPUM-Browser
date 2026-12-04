@@ -1409,8 +1409,8 @@
     <string name="hd_screen_button">Кнопка на странице</string>
     <string name="hd_action">Действие</string>
     <string name="new_group">Новая группа</string>
-    <string name="tab_current_pos">Текущая вкладка</string>
-    <string name="pos_like_address">Как адресная строка</string>
+    <string name="tab_current_pos">Начало вкладок</string>
+    <string name="pos_like_address">Как у адресной строки</string>
     <string name="at_top">Вверху</string>
     <string name="group_empty">В этой группе пока нет вкладок</string>
     <string name="incognito_short">Инкогнито</string>

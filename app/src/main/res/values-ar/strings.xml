@@ -1427,8 +1427,8 @@
     <string name="hd_screen_button">زر على الصفحة</string>
     <string name="hd_action">الإجراء</string>
     <string name="new_group">مجموعة جديدة</string>
-    <string name="tab_current_pos">علامة التبويب الحالية</string>
-    <string name="pos_like_address">مثل شريط العناوين</string>
+    <string name="tab_current_pos">بداية علامات التبويب</string>
+    <string name="pos_like_address">اتباع شريط العناوين</string>
     <string name="at_top">في الأعلى</string>
     <string name="group_empty">لا توجد علامات تبويب في هذه المجموعة بعد</string>
     <string name="incognito_short">متخفٍ</string>

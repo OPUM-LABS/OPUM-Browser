@@ -1391,8 +1391,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="hd_screen_button">Sayfadaki düğme</string>
     <string name="hd_action">İşlem</string>
     <string name="new_group">Yeni grup</string>
-    <string name="tab_current_pos">Geçerli sekme</string>
-    <string name="pos_like_address">Adres çubuğu gibi</string>
+    <string name="tab_current_pos">Sekmelerin başlangıcı</string>
+    <string name="pos_like_address">Adres çubuğunu takip et</string>
     <string name="at_top">En üstte</string>
     <string name="group_empty">Bu grupta henüz sekme yok</string>
     <string name="incognito_short">Gizli</string>

@@ -292,9 +292,13 @@ class ComposeTabOverview(
     /** The tab search text (null = search is closed). */
     private var query by mutableStateOf<String?>(null)
     private var swipeDelete by mutableStateOf(ZoneSettings.swipeDelete.value)
-    /** Where the current tab is put when the overview opens (`ZtwoSettings.tabCurrentPos`): 0 like the address bar, 1 top, 2 bottom. */
+    /** Where the tabs start (`ZtwoSettings.tabCurrentPos`, "Tabs start"): 0 follow the address bar, 1 top, 2 bottom. */
     private var currentPos by mutableIntStateOf(ZtwoSettings.tabCurrentPos.value.coerceIn(0, 2))
-    /** The cards sit at the bottom of the screen, close to the thumb, and the current tab opens at the bottom edge. */
+    /**
+     * The cards stack upwards from the bottom of the screen, close to the thumb (the first tab at the bottom left), in the
+     * overview and in a group's view; changing it turns the order round at once (it used to move only where the current
+     * tab rested on opening, so a full screen of tabs looked the same, owner 2026-12-04).
+     */
     private val atBottom get() = when (currentPos) { 1 -> false; 2 -> true; else -> addressAtBottom() }
     /** The clean-up dialog is open. */
     private var cleanUpOpen by mutableStateOf(false)
@@ -708,7 +712,8 @@ class ComposeTabOverview(
         if (pane.entries.size < 2) return
         edit(pane) {
             val ascending = pane.entries.sortedBy { entry -> entry.tabs.maxOf { lastUsedOf(it) } }
-            val sorted = if (atBottom) ascending else ascending.reversed()
+            // the most recent first: it sits at the top, or at the bottom when the cards stack from there
+            val sorted = ascending.reversed()
             pane.entries.clear()
             pane.entries.addAll(sorted)
         }
@@ -1817,21 +1822,23 @@ class ComposeTabOverview(
         val wideRows = with(LocalDensity.current) { TabOverviewSizes.rowColumns(LocalWindowInfo.current.containerSize.width.toDp().value) > 1 }
         if (wideRows) { Grid(pane, token, onCloseEntry, rows = layout); return }
         val listState = rememberLazyListState()
-        LaunchedEffect(pane) {
+        val reversed = atBottom
+        // the current row in view; again when the order is turned round (at the bottom the rows stack upwards, the
+        // current one resting at the bottom edge)
+        LaunchedEffect(pane, reversed) {
             val target = shown.indexOfFirst { pane.currentTab != null && it.tabs.contains(pane.currentTab) }
             if (target > 0) listState.scrollToItem(target)
-            if (atBottom && target >= 0) {
-                // the current row rests at the bottom edge instead of the top
-                val info = listState.layoutInfo
-                info.visibleItemsInfo.firstOrNull()?.let { item ->
-                    val room = info.viewportEndOffset - info.viewportStartOffset - item.size - info.afterContentPadding
-                    if (room > 0) listState.scrollBy(-room.toFloat())
-                }
-            }
         }
         var drag by remember { mutableStateOf<GridDrag?>(null) }
         val density = LocalDensity.current
-        val rowSlots = { listState.layoutInfo.visibleItemsInfo.map { Slot(it.index, 0f, it.offset.toFloat(), listState.layoutInfo.viewportSize.width.toFloat(), it.size.toFloat()) } }
+        // on the screen, top down: a reversed list reports its offsets from the bottom edge
+        val rowSlots = {
+            val info = listState.layoutInfo
+            info.visibleItemsInfo.map {
+                val top = if (reversed) info.viewportSize.height - it.offset - it.size else it.offset
+                Slot(it.index, 0f, top.toFloat(), info.viewportSize.width.toFloat(), it.size.toFloat())
+            }
+        }
         LaunchedEffect(drag) { dragging = drag != null }
         LaunchedEffect(drag) {
             val held = drag ?: return@LaunchedEffect
@@ -1839,7 +1846,8 @@ class ComposeTabOverview(
                 delay(16)
                 val info = listState.layoutInfo
                 val slot = info.visibleItemsInfo.firstOrNull { it.index == pane.entries.indexOf(held.entry) } ?: continue
-                val centre = slot.offset + held.dy + slot.size / 2f
+                // offsets count from the bottom edge when reversed, the finger's move the other way round
+                val centre = slot.offset + (if (reversed) -held.dy else held.dy) + slot.size / 2f
                 val edge = with(density) { 90.dp.toPx() }
                 val step = with(density) { 12.dp.toPx() }
                 val delta = when {
@@ -1853,7 +1861,8 @@ class ComposeTabOverview(
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState, modifier = Modifier.fillMaxSize(), userScrollEnabled = drag == null, contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
+            reverseLayout = reversed,
+            verticalArrangement = Arrangement.spacedBy(10.dp, if (reversed) Alignment.Bottom else Alignment.Top),
         ) {
             listItems(shown, key = { System.identityHashCode(it) }) { entry ->
                 val mine = drag?.entry === entry
@@ -2190,19 +2199,21 @@ class ComposeTabOverview(
         var drag by remember { mutableStateOf<GridDrag?>(null) }
         val density = LocalDensity.current
         val scope = rememberCoroutineScope()
-        LaunchedEffect(pane) {
+        val reversed = atBottom
+        // the current card in view; again when the order is turned round (at the bottom the cards stack upwards from
+        // the bottom edge, the first tab at the bottom left, so the current card rests near the thumb, owner 2026-12-04)
+        LaunchedEffect(pane, reversed) {
             val target = pane.entries.indexOfFirst { pane.currentTab != null && it.tabs.contains(pane.currentTab) }
             if (target > 1) state.scrollToItem(target)
-            if (atBottom && target >= 0) {
-                // the current card rests at the bottom edge instead of the top
-                val info = state.layoutInfo
-                info.visibleItemsInfo.firstOrNull()?.let { item ->
-                    val room = info.viewportEndOffset - info.viewportStartOffset - item.size.height - info.afterContentPadding
-                    if (room > 0) state.scrollBy(-room.toFloat())
-                }
+        }
+        // on the screen, top down: a reversed grid reports its offsets from the bottom edge
+        val gridSlots = {
+            val info = state.layoutInfo
+            info.visibleItemsInfo.map {
+                val top = if (reversed) info.viewportSize.height - it.offset.y - it.size.height else it.offset.y
+                Slot(it.index, it.offset.x.toFloat(), top.toFloat(), it.size.width.toFloat(), it.size.height.toFloat())
             }
         }
-        val gridSlots = { state.layoutInfo.visibleItemsInfo.map { Slot(it.index, it.offset.x.toFloat(), it.offset.y.toFloat(), it.size.width.toFloat(), it.size.height.toFloat()) } }
         LaunchedEffect(drag) { dragging = drag != null }
         // scroll while a card is held near the top or bottom edge
         LaunchedEffect(drag) {
@@ -2211,7 +2222,7 @@ class ComposeTabOverview(
                 delay(16)
                 val info = state.layoutInfo
                 val slot = info.visibleItemsInfo.firstOrNull { it.index == pane.entries.indexOf(held.entry) } ?: continue
-                val centre = slot.offset.y + held.dy + slot.size.height / 2f
+                val centre = slot.offset.y + (if (reversed) -held.dy else held.dy) + slot.size.height / 2f
                 val edge = with(density) { 90.dp.toPx() }
                 val step = with(density) { 12.dp.toPx() }
                 val delta = when {
@@ -2226,11 +2237,11 @@ class ComposeTabOverview(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val cols = if (rows != 0) TabOverviewSizes.rowColumns(maxWidth.value) else TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(cols), state = state, userScrollEnabled = drag == null,
+            columns = GridCells.Fixed(cols), state = state, userScrollEnabled = drag == null, reverseLayout = reversed,
             modifier = Modifier.fillMaxSize().pinchColumns(rows == 0 && drag == null) { pinch(it) },
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(if (rows != 0) 10.dp else 12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
+            verticalArrangement = Arrangement.spacedBy(if (rows != 0) 10.dp else 12.dp, if (reversed) Alignment.Bottom else Alignment.Top),
         ) {
             items(pane.entries.filter { matches(it) }, key = { System.identityHashCode(it) }) { entry ->
                 val mine = drag?.entry === entry
@@ -2420,7 +2431,8 @@ class ComposeTabOverview(
                         val tx = target.left + target.width / 2f
                         val ty = target.top + target.height / 2f
                         val sameRow = abs(target.top - slot.top) < slot.height / 2
-                        val passed = if (sameRow) { if (target.index > heldIndex) cx >= tx else cx <= tx } else { if (target.index > heldIndex) cy >= ty else cy <= ty }
+                        // by where the target lies on the screen (stacked from the bottom, later tabs lie higher up)
+                        val passed = if (sameRow) { if (target.left > slot.left) cx >= tx else cx <= tx } else { if (target.top > slot.top) cy >= ty else cy <= ty }
                         if (passed) {
                             moveEntry(pane, heldIndex, target.index)
                             held.hover = null
@@ -2530,11 +2542,18 @@ class ComposeTabOverview(
             newTab = { newTabInGroup(pane, entry) },
         ) {
             val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
+            // the group's cards follow the overview's order: stacked from the bottom when the tabs start there
+            val reversed = atBottom
+            val groupState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            LaunchedEffect(entry, reversed) {
+                val target = entry.tabs.indexOfFirst { it === pane.currentTab }
+                if (target > 0) groupState.scrollToItem(target)
+            }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)),
+                columns = GridCells.Fixed(TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)), state = groupState, reverseLayout = reversed,
                 modifier = Modifier.fillMaxSize().pinchColumns(true) { pinch(it) }, contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp, if (reversed) Alignment.Bottom else Alignment.Top),
             ) {
                 items(entry.tabs, key = { it.uid }) { tab ->
                     TabCard(

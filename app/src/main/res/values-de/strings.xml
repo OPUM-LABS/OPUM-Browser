@@ -1106,8 +1106,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="hd_screen_button">Schaltfläche auf der Seite</string>
     <string name="hd_action">Aktion</string>
     <string name="new_group">Neue Gruppe</string>
-    <string name="tab_current_pos">Aktueller Tab</string>
-    <string name="pos_like_address">Wie die Adressleiste</string>
+    <string name="tab_current_pos">Tabs beginnen</string>
+    <string name="pos_like_address">Der Adressleiste folgen</string>
     <string name="at_top">Oben</string>
     <string name="group_empty">Noch keine Tabs in dieser Gruppe</string>
     <string name="incognito_short">Inkognito</string>

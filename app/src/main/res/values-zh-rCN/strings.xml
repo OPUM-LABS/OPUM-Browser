@@ -1382,8 +1382,8 @@
     <string name="hd_screen_button">页面上的按钮</string>
     <string name="hd_action">操作</string>
     <string name="new_group">新建分组</string>
-    <string name="tab_current_pos">当前标签页</string>
-    <string name="pos_like_address">与地址栏相同</string>
+    <string name="tab_current_pos">标签页起始位置</string>
+    <string name="pos_like_address">跟随地址栏</string>
     <string name="at_top">顶部</string>
     <string name="group_empty">此分组中还没有标签页</string>
     <string name="incognito_short">无痕</string>

@@ -1409,8 +1409,8 @@
     <string name="hd_screen_button">Кнопка на сторінці</string>
     <string name="hd_action">Дія</string>
     <string name="new_group">Нова група</string>
-    <string name="tab_current_pos">Поточна вкладка</string>
-    <string name="pos_like_address">Як адресний рядок</string>
+    <string name="tab_current_pos">Початок вкладок</string>
+    <string name="pos_like_address">Як в адресного рядка</string>
     <string name="at_top">Угорі</string>
     <string name="group_empty">У цій групі ще немає вкладок</string>
     <string name="incognito_short">Інкогніто</string>
