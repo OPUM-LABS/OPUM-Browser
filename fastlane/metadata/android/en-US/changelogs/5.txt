@@ -1,0 +1,10 @@
+What's new
+• Read later: save articles to read offline
+• Highlights and notes in pages and in reader mode
+• Watch a page for changes, with notifications and a price chart
+• Automatic backups, daily or weekly, to a folder you choose
+• Tablets: bigger tab cards, groups as a stack of cards, large tiles two columns wide
+• New tiles: read later, page changes, download time
+• "Download with OPUM" and "Read later" in the share menu
+• Secure DNS status in Privacy settings
+• Many bug fixes

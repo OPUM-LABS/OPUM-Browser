@@ -1,0 +1,10 @@
+Neu
+• Später lesen: Artikel offline speichern
+• Markierungen und Notizen in Seiten und im Lesemodus
+• Seiten beobachten, mit Benachrichtigung und Preisdiagramm
+• Automatische Sicherungen, täglich oder wöchentlich
+• Tablets: größere Tab-Karten, Gruppen als Kartenstapel, große Kacheln
+• Neue Kacheln: Später lesen, Seitenänderungen, Downloadzeit
+• „Mit OPUM herunterladen“ und „Später lesen“ im Teilen-Menü
+• Status von sicherem DNS im Datenschutz
+• Viele Fehlerbehebungen
