@@ -315,6 +315,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         }
         val handler = webViewActivity.mainHandler ?: return
         handler.post(pageFinishedStep())
+        webViewActivity.showHighlights()
         if (!webViewActivity.pageState.siteFixMainFrame) return
         val webPage = webViewActivity.currentPage ?: return
         evalJs(

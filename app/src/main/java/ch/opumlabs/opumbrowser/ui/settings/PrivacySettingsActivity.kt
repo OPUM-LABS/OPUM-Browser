@@ -16,6 +16,7 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 
 /**
  * Settings › Privacy. Only links since 2026-11-25: cookies, JavaScript and HTTPS; clear data; site settings. When
@@ -54,6 +55,15 @@ class PrivacySettingsActivity : OpumComposeActivity() {
                     onClick = { SiteSettingsActivity.open(context, null) },
                 )
             }
+            item {
+                // Android's Private DNS covers every app, the pages too; the browser itself cannot change DNS for its pages
+                SettingRow(
+                    title = stringResource(R.string.secure_dns),
+                    summary = "$tick".let { secureDnsSummary(context) },
+                    onClick = { openNetworkSettings(context) },
+                )
+            }
+            settingsFooter(context.getString(R.string.secure_dns_note))
         }
 
         if (resetting) {
@@ -66,6 +76,37 @@ class PrivacySettingsActivity : OpumComposeActivity() {
     }
 
     companion object {
+        /** Whether Android's Private DNS is in use on the current network, and with which server. */
+        @JvmStatic
+        fun secureDnsSummary(context: Context): String {
+            val lp = try {
+                val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+                cm?.getLinkProperties(cm.activeNetwork)
+            } catch (_: Exception) {
+                null
+            }
+            val server = lp?.privateDnsServerName
+            return when {
+                lp == null -> context.getString(R.string.secure_dns_unknown)
+                !server.isNullOrEmpty() -> context.getString(R.string.secure_dns_on, server)
+                lp.isPrivateDnsActive -> context.getString(R.string.secure_dns_auto)
+                else -> context.getString(R.string.secure_dns_off)
+            }
+        }
+
+        /** Android's network settings, where Private DNS is set. */
+        @JvmStatic
+        fun openNetworkSettings(context: Context) {
+            try {
+                context.startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS))
+            } catch (_: Exception) {
+                try {
+                    context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                } catch (_: Exception) {
+                }
+            }
+        }
+
         /** Restores the defaults of the Privacy pages (site settings keep their own reset). */
         @JvmStatic
         fun resetToDefaults(context: Context) {

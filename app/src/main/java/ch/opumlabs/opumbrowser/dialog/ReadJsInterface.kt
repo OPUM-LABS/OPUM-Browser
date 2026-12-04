@@ -36,6 +36,12 @@ import kotlin.String
 
 class ReadJsInterface(private val dialog: DialogViewRead) {
 
+    /** A tap on a highlight's mark (HighlightJs); the reader checks it belongs to the open article. */
+    @JavascriptInterface
+    fun onHighlightTap(id: String?) {
+        dialog.uiHandler?.post { dialog.highlightTapped(id) }
+    }
+
     private fun articleReady() {
         val dialogViewRead = dialog
         if (dialogViewRead.ctx != null) {

@@ -474,6 +474,12 @@ class BrowserJsInterface(val wa: WebViewActivity) {
         webViewActivity.runInBackground(AddBlockCountTask())
     }
 
+    /** A tap on a highlight's mark (HighlightJs); the browser checks it belongs to the open page. */
+    @JavascriptInterface
+    fun onHighlightTap(id: String?) {
+        wa.mainHandler?.post { wa.highlightTapped(id) }
+    }
+
     @JavascriptInterface
     fun onJsResult(callback: String?, result: String?) {
         if (callback.isNullOrEmpty()) {

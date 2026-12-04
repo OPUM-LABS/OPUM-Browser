@@ -98,7 +98,7 @@ object MenuCatalog {
         R.string.mg_page to intArrayOf(75, 14, 11, 69, 77, 79, 31, 17, 3001, 3002, 3003, 35, 32),
         R.string.mg_tabs to intArrayOf(5, 30, 70, 21, 74, 71, 3004, 3005),
         R.string.mg_nav to intArrayOf(26, 27, 28, 44, 53, 52, 51, 3006),
-        R.string.mg_library to intArrayOf(78, 80, 3, 4, 29, 33, 3007),
+        R.string.mg_library to intArrayOf(78, 80, 81, 3, 4, 29, 33, 3007),
         R.string.mg_view to intArrayOf(22, 19, 47, 20, 18, 54, 46, 6),
         R.string.mg_privacy to intArrayOf(62, 73, 40),
         R.string.mg_app to intArrayOf(65, 25, 76),

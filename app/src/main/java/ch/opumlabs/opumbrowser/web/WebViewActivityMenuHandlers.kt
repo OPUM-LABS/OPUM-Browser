@@ -1415,6 +1415,12 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                81 -> {
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.openHighlightList()
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

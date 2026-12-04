@@ -818,6 +818,8 @@ class WebMiscState {
     var scriptCacheTime: Long = 0
     var scriptCacheUrl: String? = null
     var overrideUrl: String? = null
+    /** A highlight to scroll to once its page has loaded (from the highlights list), -1 for none. */
+    var highlightFocus: Long = -1L
     var scriptCache: ScriptCache? = null
     var hintsDismissed: Boolean = false
     /** Acting on the preview's Open with. */

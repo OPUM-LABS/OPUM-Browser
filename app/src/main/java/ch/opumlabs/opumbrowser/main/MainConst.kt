@@ -308,7 +308,9 @@ object MainConst {
             AppR.string.read_later_list,
             // 79 watch the page for changes, 80 the watched pages (2026-12-04)
             AppR.string.page_watch,
-            AppR.string.page_watch_list
+            AppR.string.page_watch_list,
+            // 81 the highlights (2026-12-04)
+            AppR.string.highlights
         )
         mainMenuIconsBlack = intArrayOf(
             AppR.drawable.outline_border_clear_black_24,
@@ -391,7 +393,8 @@ object MainConst {
             AppR.drawable.outline_read_later_black_24,
             AppR.drawable.outline_article_black_24,
             AppR.drawable.outline_visibility_black_24,
-            AppR.drawable.outline_page_watch_black_24
+            AppR.drawable.outline_page_watch_black_24,
+            AppR.drawable.outline_highlight_black_24
         )
         mainMenuIconsDark = intArrayOf(
             AppR.drawable.outline_border_clear_dark_24,
@@ -474,7 +477,8 @@ object MainConst {
             AppR.drawable.outline_read_later_dark_24,
             AppR.drawable.outline_article_dark_24,
             AppR.drawable.outline_visibility_dark_24,
-            AppR.drawable.outline_page_watch_dark_24
+            AppR.drawable.outline_page_watch_dark_24,
+            AppR.drawable.outline_highlight_dark_24
         )
         moreIconsBlack = intArrayOf(AppR.drawable.outline_more_vert_black_24, AppR.drawable.outline_qr_code_black_24, AppR.drawable.outline_mic_black_24)
         moreIconsDark = intArrayOf(AppR.drawable.outline_more_vert_dark_24, AppR.drawable.outline_qr_code_dark_24, AppR.drawable.outline_mic_dark_24)

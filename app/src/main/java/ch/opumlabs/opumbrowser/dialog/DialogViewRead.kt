@@ -1857,6 +1857,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
                         .setOnMenuItemClickListener(
                             jsResultStep()
                         )
+                    addHighlightItem(actionMode, menu, maxId + 3, maxOrder + 3)
                     actionModeRef = actionMode
                     page?.post { invalidateActionMode() }
                 }
@@ -1952,6 +1953,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
             dialogViewRead.applyBold()
             dialogViewRead.fitUnderTopBar()
             dialogViewRead.restoreReadLaterPosition()
+            dialogViewRead.showHighlights()
             dialogViewRead.startTrans()
             if (dialogViewRead.pageJs.isNullOrEmpty()) {
                 dialogViewRead.runInBackground(dialogViewRead.injectPageJsTask())

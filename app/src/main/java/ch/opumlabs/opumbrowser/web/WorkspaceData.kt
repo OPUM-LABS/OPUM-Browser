@@ -40,11 +40,12 @@ object WorkspaceData {
         "DbBookDown_table" to { c -> DbBookDown.get(c).writableDatabase },
         ch.opumlabs.opumbrowser.readlater.DbReadLater.TABLE to { c -> ch.opumlabs.opumbrowser.readlater.DbReadLater.get(c).writableDatabase },
         ch.opumlabs.opumbrowser.watch.DbPageWatch.TABLE to { c -> ch.opumlabs.opumbrowser.watch.DbPageWatch.get(c).writableDatabase },
+        ch.opumlabs.opumbrowser.highlight.DbHighlight.TABLE to { c -> ch.opumlabs.opumbrowser.highlight.DbHighlight.get(c).writableDatabase },
     )
 
     /**
      * Deletes every row of workspace [number] (tabs, history, bookmarks, quick access, recent searches, passwords,
-     * addresses, saved pages, download entries, read later, watched pages; downloaded files stay). Never Main's or incognito's. Background thread.
+     * addresses, saved pages, download entries, read later, watched pages, highlights; downloaded files stay). Never Main's or incognito's. Background thread.
      */
     fun deleteRows(context: Context, number: Int): Int {
         if (number < Workspaces.FIRST_NUMBER) return 0

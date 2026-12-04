@@ -181,6 +181,7 @@ fun WebViewActivity.lifecycleOnActionModeStarted(actionMode: ActionMode?, superO
                 }
                 menu.add(0, maxId + 1, maxOrder + 1, AppR.string.google_trans)
                     .setOnMenuItemClickListener(actionModeMenuClick(this))
+                addHighlightItem(actionMode, menu, maxId + 2, maxOrder + 2)
                 dialogsState.actionMode = actionMode
                 val webBody: MyWebBody? = if (currentPage != null) pageState.webBody else null
                 if (currentPage != null && webBody != null) {
@@ -1127,6 +1128,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     // a link shared with "Download with OPUM" (WebDownloadShare)
     takeSharedDownload()
     takeReadLaterOpen()
+    takeHighlightOpen()
     val createBusy = miscState.resumeAfterCreate
     miscState.resumeAfterCreate = false
     isPaused = false

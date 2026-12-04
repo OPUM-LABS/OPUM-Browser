@@ -32,11 +32,12 @@ class BackupParts(
     val address: Boolean,
     val readLater: Boolean,
     val pageWatch: Boolean,
+    val highlight: Boolean,
 ) {
-    fun any(): Boolean = setting || quick || bookmark || history || tabs || password || address || readLater || pageWatch
+    fun any(): Boolean = setting || quick || bookmark || history || tabs || password || address || readLater || pageWatch || highlight
 
     /** The boxes other than settings (each one can be "nothing to save"). */
-    fun dataCount(): Int = listOf(quick, bookmark, history, tabs, password, address, readLater, pageWatch).count { it }
+    fun dataCount(): Int = listOf(quick, bookmark, history, tabs, password, address, readLater, pageWatch, highlight).count { it }
 
     /** The progress steps of a backup with these parts. */
     fun steps(): Int {
@@ -50,13 +51,14 @@ class BackupParts(
         if (address) steps++
         if (readLater) steps++
         if (pageWatch) steps++
+        if (highlight) steps++
         return steps + 5
     }
 
     companion object {
         val ALL = BackupParts(
             setting = true, quick = true, bookmark = true, history = true, tabs = true, password = true, address = true,
-            readLater = true, pageWatch = true,
+            readLater = true, pageWatch = true, highlight = true,
         )
     }
 }
@@ -152,6 +154,7 @@ class BackupWriter(
         if (parts.address && !addCounted(dir, DbBookAddr.NAME, list)) return false
         if (parts.readLater && !addCounted(dir, DbReadLater.NAME, list)) return false
         if (parts.pageWatch && !addCounted(dir, DbPageWatch.NAME, list)) return false
+        if (parts.highlight && !addCounted(dir, ch.opumlabs.opumbrowser.highlight.DbHighlight.NAME, list)) return false
         if (list.isEmpty()) return false
         // the settings files only with "Settings" (2026-11-25: they were always saved); the workspace list always,
         // it belongs to the data (which rows are which workspace's)
