@@ -1512,6 +1512,7 @@
     <string name="ob_overview_title">كيف تريد عرض علامات التبويب المفتوحة؟</string>
     <string name="ob_overview_text">اختر كيف تعرض نظرة علامات التبويب علاماتك المفتوحة. يمكنك التبديل في أي وقت من النظرة العامة.</string>
     <string name="tab_rail_right">عناصر التحكم في نظرة علامات التبويب على اليمين (الوضع الأفقي)</string>
+    <string name="tab_rail_info">فقط على هاتف في الوضع الأفقي، حيث تنتقل عناصر التحكم إلى الجانب.</string>
     <string name="tab_picture">صورة الخلفية خلف علامات التبويب</string>
     <string name="tab_picture_info">صورة صفحة البدء، معتّمة. ليس في وضع التصفح المتخفي.</string>
     <string name="scroll_lock_hint">لا تتحرك هذه الصفحة: إنها تنتظر نافذة أخفاها مرشح الويب.</string>

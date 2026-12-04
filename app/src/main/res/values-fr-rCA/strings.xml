@@ -100,6 +100,7 @@
     <string name="ob_overview_title">Comment afficher les onglets ouverts?</string>
     <string name="ob_overview_text">Choisissez comment l’aperçu des onglets affiche vos onglets ouverts. Vous pouvez changer à tout moment dans l’aperçu.</string>
     <string name="tab_rail_right">Commandes de l’aperçu des onglets à droite (paysage)</string>
+    <string name="tab_rail_info">Uniquement sur un téléphone tenu à l’horizontale, où les commandes passent sur le côté.</string>
     <string name="tab_picture">Image de fond derrière les onglets</string>
     <string name="tab_picture_info">L’image de la page d’accueil, atténuée. Pas en navigation privée.</string>
     <string name="own_picture">Image personnelle…</string>

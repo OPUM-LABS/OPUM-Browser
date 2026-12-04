@@ -1476,6 +1476,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="ob_overview_title">Como as abas abertas devem aparecer?</string>
     <string name="ob_overview_text">Escolha como a visão geral das abas mostra suas abas abertas. Você pode mudar a qualquer momento na visão geral.</string>
     <string name="tab_rail_right">Controles da visão geral das abas à direita (paisagem)</string>
+    <string name="tab_rail_info">Só num telefone na horizontal, onde os controlos passam para o lado.</string>
     <string name="tab_picture">Imagem de fundo atrás das abas</string>
     <string name="tab_picture_info">A imagem da página inicial, escurecida. Não no modo anônimo.</string>
     <string name="scroll_lock_hint">Esta página não rola: ela espera uma janela que o filtro da web ocultou.</string>

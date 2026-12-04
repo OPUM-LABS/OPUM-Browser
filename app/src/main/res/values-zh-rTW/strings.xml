@@ -1452,6 +1452,7 @@
     <string name="ob_overview_title">開啟的分頁要如何顯示？</string>
     <string name="ob_overview_text">選擇分頁總覽顯示已開啟分頁的方式。你可以隨時在總覽中切換。</string>
     <string name="tab_rail_right">分頁總覽控制項在右側（橫向）</string>
+    <string name="tab_rail_info">僅適用於橫向握持的手機，此時控制項會移到側邊。</string>
     <string name="tab_picture">分頁後方的背景圖片</string>
     <string name="tab_picture_info">起始頁的圖片，調暗顯示。無痕模式中不顯示。</string>
     <string name="scroll_lock_hint">此頁面無法捲動：它正在等待被網頁過濾器隱藏的對話框。</string>

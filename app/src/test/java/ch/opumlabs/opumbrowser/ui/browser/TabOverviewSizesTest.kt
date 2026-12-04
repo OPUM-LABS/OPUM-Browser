@@ -38,6 +38,12 @@ class TabOverviewSizesTest {
     }
 
     @Test
+    fun onlyPhonesGetTheSideRail() {
+        assertEquals(true, TabOverviewSizes.railPossible(411))
+        assertEquals(false, TabOverviewSizes.railPossible(800))
+    }
+
+    @Test
     fun deckShowsAtMostTwoCardsBehind() {
         assertEquals(0, TabOverviewSizes.stackEdges(1))
         assertEquals(1, TabOverviewSizes.stackEdges(2))

@@ -1465,6 +1465,7 @@ Kérlek, próbáld újra később."</string>
     <string name="ob_overview_title">Hogyan jelenjenek meg a nyitott lapok?</string>
     <string name="ob_overview_text">Válaszd ki, hogyan mutassa a lapáttekintő a nyitott lapjaidat. Az áttekintőben bármikor átválthatsz.</string>
     <string name="tab_rail_right">A lapáttekintő vezérlői jobb oldalon (fekvő)</string>
+    <string name="tab_rail_info">Csak fekvő helyzetű telefonon, ahol a vezérlők oldalra kerülnek.</string>
     <string name="tab_picture">Háttérkép a lapok mögött</string>
     <string name="tab_picture_info">A kezdőlap képe, halványítva. Inkognitó módban nem.</string>
     <string name="scroll_lock_hint">Ez az oldal nem görget: egy ablakra vár, amelyet a webszűrő elrejtett.</string>

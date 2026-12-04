@@ -14,6 +14,10 @@ internal object TabOverviewSizes {
     const val TABLET_CARD = 270f
     const val ROW_MIN = 360f
     const val ROW_MAX = 560f
+    /** Below this height (dp) a wide overview puts its header and buttons in a side rail (a phone on its side). */
+    const val RAIL_MAX_HEIGHT = 520
+    /** Whether this device can ever show the side rail: its shorter side is under [RAIL_MAX_HEIGHT] (phones, not tablets). */
+    fun railPossible(smallestWidthDp: Int): Boolean = smallestWidthDp < RAIL_MAX_HEIGHT
     /** Pinch steps kept: from three fewer to three more columns than the screen's own count. */
     const val ZOOM_MIN = -3
     const val ZOOM_MAX = 3

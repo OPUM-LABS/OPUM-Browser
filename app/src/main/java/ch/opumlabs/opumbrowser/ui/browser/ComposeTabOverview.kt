@@ -272,6 +272,8 @@ class ComposeTabOverview(
 
     private val panes = listOf(Pane(false), Pane(true))
     private var page by mutableIntStateOf(if (SyncSettings.secretMode.value) 1 else 0)
+    /** The header and buttons sit in the side rail (a phone on its side): only then can it move left or right. */
+    private var railShown by mutableStateOf(false)
     /** The group whose popup is open (its group id). */
     private var openGroup by mutableStateOf<Long?>(null)
     private var finished = false
@@ -1594,7 +1596,8 @@ class ComposeTabOverview(
                             text = { Text(stringResource(R.string.mini_mode)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_center_focus_weak_black_24) }, onClick = { menu = false; toggleMini() },
                             trailingIcon = { if (ZoneSettings.tabMiniMode.value) Icon(Sym.Check, contentDescription = null) },
                         )
-                        DropdownMenuItem(
+                    // only while the controls sit in the side rail (a phone on its side); elsewhere it did nothing (owner, 2026-12-04)
+                    if (railShown) DropdownMenuItem(
                         text = { Text(stringResource(R.string.tab_rail_right)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
                         onClick = { menu = false; ZoneSettings.edit(activity) { set(ZoneSettings.tabRailRight, !ZoneSettings.tabRailRight.value) } },
                         trailingIcon = { if (railRight) Icon(Sym.Check, contentDescription = null) },
@@ -1653,7 +1656,9 @@ class ComposeTabOverview(
             }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 // a phone on its side: the header and the buttons move to a rail on the left, so the cards keep the height
-                if (maxWidth > maxHeight && maxHeight < 520.dp) {
+                val sideRail = maxWidth > maxHeight && maxHeight < TabOverviewSizes.RAIL_MAX_HEIGHT.dp
+                androidx.compose.runtime.SideEffect { railShown = sideRail }
+                if (sideRail) {
                     Row(
                         Modifier.fillMaxSize().then(if (mini) Modifier else Modifier.statusBarsPadding())
                             .navigationBarsPadding().displayCutoutPadding(),

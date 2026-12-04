@@ -220,7 +220,12 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             settingsFooter(getString(R.string.tab_indi_info) + "\n" + getString(R.string.tab_loop_info))
             settingsHeader(getString(R.string.hd_tab_overview))
             item {
-                SettingSwitchRow(title = stringResource(R.string.tab_rail_right), checked = railRight.value, onCheckedChange = railRight::set)
+                // only a phone on its side puts the controls in a side rail; on a tablet it can never apply (2026-12-04)
+                SettingSwitchRow(
+                    title = stringResource(R.string.tab_rail_right), summary = stringResource(R.string.tab_rail_info),
+                    checked = railRight.value, onCheckedChange = railRight::set,
+                    enabled = ch.opumlabs.opumbrowser.ui.browser.TabOverviewSizes.railPossible(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp),
+                )
             }
             item {
                 SettingSwitchRow(
