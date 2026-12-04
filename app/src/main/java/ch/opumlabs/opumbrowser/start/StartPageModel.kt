@@ -48,11 +48,14 @@ class StartPageModel(
     var openFolder by mutableStateOf<String?>(null)
         private set
 
-    /** The page shown (home or news) is scrolled to its top: a pull down refreshes (written by the screen). */
+    /** The page shown (home or news) is scrolled to its top (written by the screen). */
     var atTop = true
 
-    /** A pull down may start now. */
-    val canPull: Boolean get() = atTop && !editing && openFolder == null
+    /**
+     * A pull down may start now: only on the news page, at its top, where it reads the news again. On the favourites
+     * it did nothing anyone could see (they are read again after every change anyway), so it is gone there (owner, 2026-12-04).
+     */
+    val canPull: Boolean get() = atTop && newsOpen && !editing && openFolder == null
 
     /** A change is being written (a drop on another favourite): taps wait for it. */
     var saving by mutableStateOf(false)

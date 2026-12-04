@@ -113,6 +113,25 @@ class StartNews(context: Context, private val actions: StartActions, private val
         }
     }
 
+    /**
+     * A pull down or the reload button on the news page: the shown tab is read again now, whatever its age (it used to
+     * wait for 30 minutes, so a pull mostly did nothing, owner 2026-12-04). What was read before stays until the new list is in.
+     */
+    fun reloadNow() {
+        if (!open) return
+        val list = tabsNow()
+        if (list.none { it.first == tab }) {
+            show(TAB_ALL)
+            return
+        }
+        tabs = list
+        if (tab == TAB_TOP) {
+            if (!loading) loadTop()
+        } else {
+            loadRss(false)
+        }
+    }
+
     /** After the feeds dialog: My feeds (or the feed's own tab) again, read again. */
     fun feedsChanged() = show(if (tab == TAB_TOP) TAB_ALL else tab)
 

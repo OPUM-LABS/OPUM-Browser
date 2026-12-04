@@ -1680,9 +1680,9 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
     override fun reload() {
-        // the start page reads its favourites and news again (a pull down, the reload button)
+        // the start page reads its favourites and news again (a pull down on the news page, the reload button)
         startHost?.let { host ->
-            host.refresh()
+            host.reloadNow()
             post { if (alive && trail.shown) webViewClient.onPageFinished(this, START_URL) }
             return
         }

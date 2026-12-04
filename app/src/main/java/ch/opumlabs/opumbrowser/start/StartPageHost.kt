@@ -161,6 +161,12 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
         news.resume()
     }
 
+    /** A pull down or the reload button: as [refresh], and the news are read again now, not only when stale. */
+    fun reloadNow() {
+        model.reload()
+        news.reloadNow()
+    }
+
     /** Touches on the start page stay here: the site under it never gets them. */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean = true

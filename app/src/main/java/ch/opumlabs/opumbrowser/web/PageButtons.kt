@@ -712,9 +712,8 @@ class PageButtons(val wa: WebViewActivity) {
                 if (currentPage?.url.isNullOrEmpty()) {
                     updatePageProgress(100)
                 }
-                if (!onStartPage || !ZtwoSettings.newsUse.value || floatingState.rssButton == null) return
-                val handler = mainHandler ?: return
-                handler.post { this.pageButtons.newsFloatRefresh() }
+                // the start page's news load again on a reload (StartPageHost.reloadNow): they are no longer stopped
+                // here right after, which threw away the load the reload had just started (2026-12-04)
             }
 
         }
@@ -805,13 +804,6 @@ class PageButtons(val wa: WebViewActivity) {
                 }
                 webViewActivity.pageButtons.showUpButton()
             }
-        }
-    }
-
-    fun newsFloatRefresh() {
-        val webViewActivity = wa
-        if (webViewActivity.onStartPage && ZtwoSettings.newsUse.value && webViewActivity.floatingState.rssButton != null) {
-            webViewActivity.pageQuick.stopNews()
         }
     }
 
