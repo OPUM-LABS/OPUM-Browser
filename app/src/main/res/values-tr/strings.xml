@@ -1787,4 +1787,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="glass_look">Cam</string>
     <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; çubukların arkasındaki sayfa hafifçe bulanıklaşır</string>
     <string name="download_with_opum">OPUM ile indir</string>
+    <string name="tile_short">Kutucuk</string>
 </resources>

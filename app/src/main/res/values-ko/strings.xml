@@ -1776,4 +1776,5 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="glass_look">유리</string>
     <string name="glass_look_summary">반투명 막대와 메뉴, 막대 뒤의 페이지가 부드럽게 흐려집니다</string>
     <string name="download_with_opum">OPUM으로 다운로드</string>
+    <string name="tile_short">타일</string>
 </resources>

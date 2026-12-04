@@ -1788,4 +1788,5 @@ Kérlek, próbáld újra később."</string>
     <string name="glass_look">Üveg</string>
     <string name="glass_look_summary">Áttetsző sávok és menük, a sávok mögött az oldal lágyan elmosódik</string>
     <string name="download_with_opum">Letöltés OPUM-mal</string>
+    <string name="tile_short">Csempe</string>
 </resources>

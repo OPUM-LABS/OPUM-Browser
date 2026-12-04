@@ -1800,4 +1800,5 @@ Riprova tra poco."</string>
     <string name="glass_look">Vetro</string>
     <string name="glass_look_summary">Barre e menu traslucidi, con la pagina leggermente sfocata dietro le barre</string>
     <string name="download_with_opum">Scarica con OPUM</string>
+    <string name="tile_short">Riquadro</string>
 </resources>

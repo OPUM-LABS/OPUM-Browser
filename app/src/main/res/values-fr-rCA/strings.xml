@@ -134,4 +134,5 @@
     <string name="lock_with_app">Le verrouillage de l\'appli</string>
     <string name="lock_with_own">Un verrouillage à part</string>
     <string name="download_with_opum">Télécharger avec OPUM</string>
+    <string name="tile_short">Tuile</string>
 </resources>

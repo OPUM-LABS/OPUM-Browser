@@ -1775,4 +1775,5 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="glass_look">ガラス</string>
     <string name="glass_look_summary">半透明のバーとメニュー。バーの背後のページがやわらかくぼかされます</string>
     <string name="download_with_opum">OPUM でダウンロード</string>
+    <string name="tile_short">タイル</string>
 </resources>

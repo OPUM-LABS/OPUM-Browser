@@ -1775,4 +1775,5 @@ Vui lòng thử lại sau."</string>
     <string name="glass_look">Kính</string>
     <string name="glass_look_summary">Thanh và menu trong suốt, trang phía sau các thanh được làm mờ nhẹ</string>
     <string name="download_with_opum">Tải xuống bằng OPUM</string>
+    <string name="tile_short">Ô</string>
 </resources>

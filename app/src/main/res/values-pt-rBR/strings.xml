@@ -1468,4 +1468,5 @@ Por favor, tente novamente mais tarde."</string>
     <string name="glass_look">Vidro</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página levemente desfocada atrás das barras</string>
     <string name="download_with_opum">Baixar com o OPUM</string>
+    <string name="tile_short">Bloco</string>
 </resources>

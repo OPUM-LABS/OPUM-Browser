@@ -1811,4 +1811,5 @@
     <string name="glass_look">Скло</string>
     <string name="glass_look_summary">Напівпрозорі панелі та меню, сторінка за панелями злегка розмивається</string>
     <string name="download_with_opum">Завантажити в OPUM</string>
+    <string name="tile_short">Плитка</string>
 </resources>

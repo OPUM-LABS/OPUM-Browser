@@ -134,4 +134,5 @@
     <string name="lock_with_app">O bloqueio da app</string>
     <string name="lock_with_own">Um bloqueio próprio</string>
     <string name="download_with_opum">Transferir com o OPUM</string>
+    <string name="tile_short">Mosaico</string>
 </resources>

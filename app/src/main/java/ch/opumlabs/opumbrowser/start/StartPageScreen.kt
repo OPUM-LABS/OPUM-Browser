@@ -244,7 +244,6 @@ private fun Home(
             showNews = showNews,
             books = books,
             showAddTile = HomeTiles.enabled(),
-            noTilesYet = tiles.isEmpty(),
             onNews = { model.openNews() },
             onBook = { if (!model.editing) actions.openUrl(UrlExtract.normalizeUrl(null, it.path) ?: it.path) },
             onAllBooks = { if (!model.editing) actions.openAllBooks() },

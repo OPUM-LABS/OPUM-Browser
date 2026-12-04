@@ -1787,4 +1787,5 @@
     <string name="glass_look">काँच</string>
     <string name="glass_look_summary">पारदर्शी बार और मेनू, बार के पीछे पेज हल्का धुंधला हो जाता है</string>
     <string name="download_with_opum">OPUM से डाउनलोड करें</string>
+    <string name="tile_short">टाइल</string>
 </resources>

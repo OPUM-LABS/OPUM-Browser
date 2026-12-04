@@ -1774,4 +1774,5 @@
     <string name="glass_look">กระจก</string>
     <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังแถบจะเบลออย่างนุ่มนวล</string>
     <string name="download_with_opum">ดาวน์โหลดด้วย OPUM</string>
+    <string name="tile_short">ไทล์</string>
 </resources>

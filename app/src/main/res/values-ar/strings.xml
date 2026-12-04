@@ -1835,4 +1835,5 @@
     <string name="glass_look">زجاج</string>
     <string name="glass_look_summary">أشرطة وقوائم شفافة، مع تمويه الصفحة برفق خلف الأشرطة</string>
     <string name="download_with_opum">التنزيل باستخدام OPUM</string>
+    <string name="tile_short">مربع</string>
 </resources>

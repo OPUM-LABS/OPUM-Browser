@@ -1790,4 +1790,5 @@
     <string name="glass_look">Glass</string>
     <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind the bars</string>
     <string name="download_with_opum">Download with OPUM</string>
+    <string name="tile_short">Tile</string>
 </resources>

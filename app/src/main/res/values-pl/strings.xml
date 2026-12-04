@@ -1812,4 +1812,5 @@ Spróbuj ponownie później."</string>
     <string name="glass_look">Szkło</string>
     <string name="glass_look_summary">Półprzezroczyste paski i menu, strona za paskami jest delikatnie rozmyta</string>
     <string name="download_with_opum">Pobierz w OPUM</string>
+    <string name="tile_short">Kafelek</string>
 </resources>

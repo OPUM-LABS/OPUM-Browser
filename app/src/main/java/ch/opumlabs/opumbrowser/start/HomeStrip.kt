@@ -30,6 +30,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,7 +91,7 @@ fun readHomeBooks(context: Context): List<HomeBook> {
 }
 
 /**
- * The start page's strip of chips: News, the recent bookmarks with "All bookmarks", and "Add tile". Centred while it
+ * The start page's strip of chips: News, the recent bookmarks with "All bookmarks", and "+ Tile". Centred while it
  * fits; scrolls sideways when the bookmarks make it wider than the screen.
  */
 @Composable
@@ -96,7 +100,6 @@ fun HomeStrip(
     showNews: Boolean,
     books: List<HomeBook>,
     showAddTile: Boolean,
-    noTilesYet: Boolean,
     onNews: () -> Unit,
     onBook: (HomeBook) -> Unit,
     onAllBooks: () -> Unit,
@@ -133,17 +136,10 @@ fun HomeStrip(
                 }
             }
             if (showAddTile) {
-                // a hint with its name while there is no tile yet, just the plus once there are some
+                // "+ Tile" always (owner, 2026-12-04: a bare plus did not say what it adds); read out as "Add tile"
                 val addIcon = if (dark) R.drawable.outline_add_dark_24 else R.drawable.outline_add_black_24
-                if (noTilesYet) {
-                    Chip(stringResource(R.string.tile_add), chip, text, onClick = onAddTile) {
-                        Image(painterResource(addIcon), null, Modifier.size(18.dp))
-                    }
-                } else {
-                    Box(
-                        Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).background(chip).clickable(onClick = onAddTile),
-                        contentAlignment = Alignment.Center,
-                    ) { Image(painterResource(addIcon), stringResource(R.string.tile_add), Modifier.size(18.dp)) }
+                Chip(stringResource(R.string.tile_short), chip, text, description = stringResource(R.string.tile_add), onClick = onAddTile) {
+                    Image(painterResource(addIcon), null, Modifier.size(18.dp))
                 }
             }
         }
@@ -151,9 +147,18 @@ fun HomeStrip(
 }
 
 @Composable
-private fun Chip(label: String, back: Color, text: Color, bold: Boolean = false, onClick: () -> Unit, icon: @Composable () -> Unit) {
+private fun Chip(
+    label: String,
+    back: Color,
+    text: Color,
+    bold: Boolean = false,
+    description: String? = null,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
     Row(
         Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(back).clickable(onClick = onClick)
+            .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = description; role = Role.Button } else Modifier)
             .padding(start = 10.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

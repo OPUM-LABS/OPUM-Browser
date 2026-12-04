@@ -1799,4 +1799,5 @@ Veuillez réessayer plus tard."</string>
     <string name="glass_look">Verre</string>
     <string name="glass_look_summary">Barres et menus translucides, avec la page légèrement floutée derrière les barres</string>
     <string name="download_with_opum">Télécharger avec OPUM</string>
+    <string name="tile_short">Tuile</string>
 </resources>

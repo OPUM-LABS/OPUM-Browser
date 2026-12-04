@@ -1799,4 +1799,5 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="glass_look">Cristal</string>
     <string name="glass_look_summary">Barras y menús translúcidos, con la página suavemente desenfocada detrás de las barras</string>
     <string name="download_with_opum">Descargar con OPUM</string>
+    <string name="tile_short">Mosaico</string>
 </resources>
