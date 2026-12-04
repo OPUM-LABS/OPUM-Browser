@@ -26,7 +26,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 
 <b>A start page that works for you</b>
 • Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later list, page changes and more
-• Half or full width, moved where you want them by dragging
+• Small or large, moved where you want them by dragging
 • The picture of the day from Wikipedia or Bing as background, if you like
 
 <b>Your bookmarks everywhere</b>

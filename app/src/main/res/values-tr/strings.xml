@@ -1691,7 +1691,6 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tile_rates_desc">Avrupa Merkez Bankası günlük kurları</string>
     <string name="tile_recent_desc">Son ziyaret ettiğiniz sayfalar</string>
     <string name="tile_settings">Kutucuk ayarları</string>
-    <string name="tile_full_width">Tam genişlik</string>
     <string name="tile_move_earlier">Öne taşı</string>
     <string name="tile_move_later">Geriye taşı</string>
     <string name="tile_remove">Kutucuğu kaldır</string>
@@ -1788,6 +1787,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; çubukların arkasındaki sayfa hafifçe bulanıklaşır</string>
     <string name="download_with_opum">OPUM ile indir</string>
     <string name="tile_short">Kutucuk</string>
+    <string name="tile_large">Büyük kutucuk</string>
     <string name="tile_convert_data">Veri boyutu</string>
     <string name="tile_dltime">İndirme süresi</string>
     <string name="tile_dltime_desc">Bağlantı hızınızda bir indirmenin ne kadar süreceği</string>

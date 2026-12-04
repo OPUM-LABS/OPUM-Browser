@@ -1680,7 +1680,6 @@ Silakan coba lagi nanti."</string>
     <string name="tile_rates_desc">Kurs harian Bank Sentral Eropa</string>
     <string name="tile_recent_desc">Halaman terakhir yang Anda kunjungi</string>
     <string name="tile_settings">Pengaturan petak</string>
-    <string name="tile_full_width">Lebar penuh</string>
     <string name="tile_move_earlier">Pindah lebih awal</string>
     <string name="tile_move_later">Pindah lebih akhir</string>
     <string name="tile_remove">Hapus petak</string>
@@ -1777,6 +1776,7 @@ Silakan coba lagi nanti."</string>
     <string name="glass_look_summary">Bilah dan menu tembus pandang, halaman di balik bilah sedikit diburamkan</string>
     <string name="download_with_opum">Unduh dengan OPUM</string>
     <string name="tile_short">Petak</string>
+    <string name="tile_large">Petak besar</string>
     <string name="tile_convert_data">Ukuran data</string>
     <string name="tile_dltime">Waktu unduh</string>
     <string name="tile_dltime_desc">Berapa lama unduhan berlangsung pada kecepatan koneksi Anda</string>

@@ -1679,7 +1679,6 @@ Vui lòng thử lại sau."</string>
     <string name="tile_rates_desc">Tỷ giá hằng ngày của Ngân hàng Trung ương châu Âu</string>
     <string name="tile_recent_desc">Những trang bạn truy cập gần đây</string>
     <string name="tile_settings">Cài đặt ô</string>
-    <string name="tile_full_width">Toàn chiều rộng</string>
     <string name="tile_move_earlier">Chuyển lên trước</string>
     <string name="tile_move_later">Chuyển ra sau</string>
     <string name="tile_remove">Xóa ô</string>
@@ -1776,6 +1775,7 @@ Vui lòng thử lại sau."</string>
     <string name="glass_look_summary">Thanh và menu trong suốt, trang phía sau các thanh được làm mờ nhẹ</string>
     <string name="download_with_opum">Tải xuống bằng OPUM</string>
     <string name="tile_short">Ô</string>
+    <string name="tile_large">Ô lớn</string>
     <string name="tile_convert_data">Dung lượng dữ liệu</string>
     <string name="tile_dltime">Thời gian tải xuống</string>
     <string name="tile_dltime_desc">Thời gian tải xuống ở tốc độ kết nối của bạn</string>

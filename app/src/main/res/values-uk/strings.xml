@@ -1715,7 +1715,6 @@
     <string name="tile_rates_desc">Щоденні курси Європейського центрального банку</string>
     <string name="tile_recent_desc">Останні відвідані сторінки</string>
     <string name="tile_settings">Налаштування плитки</string>
-    <string name="tile_full_width">На всю ширину</string>
     <string name="tile_move_earlier">Перемістити раніше</string>
     <string name="tile_move_later">Перемістити пізніше</string>
     <string name="tile_remove">Видалити плитку</string>
@@ -1812,6 +1811,7 @@
     <string name="glass_look_summary">Напівпрозорі панелі та меню, сторінка за панелями злегка розмивається</string>
     <string name="download_with_opum">Завантажити в OPUM</string>
     <string name="tile_short">Плитка</string>
+    <string name="tile_large">Велика плитка</string>
     <string name="tile_convert_data">Обсяг даних</string>
     <string name="tile_dltime">Час завантаження</string>
     <string name="tile_dltime_desc">Скільки триватиме завантаження за швидкості вашого з\'єднання</string>

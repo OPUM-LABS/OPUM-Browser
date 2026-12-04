@@ -1678,7 +1678,6 @@
     <string name="tile_rates_desc">อัตรารายวันของธนาคารกลางยุโรป</string>
     <string name="tile_recent_desc">หน้าที่คุณเข้าชมล่าสุด</string>
     <string name="tile_settings">การตั้งค่าไทล์</string>
-    <string name="tile_full_width">เต็มความกว้าง</string>
     <string name="tile_move_earlier">ย้ายไปก่อน</string>
     <string name="tile_move_later">ย้ายไปหลัง</string>
     <string name="tile_remove">ลบไทล์</string>
@@ -1775,6 +1774,7 @@
     <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังแถบจะเบลออย่างนุ่มนวล</string>
     <string name="download_with_opum">ดาวน์โหลดด้วย OPUM</string>
     <string name="tile_short">ไทล์</string>
+    <string name="tile_large">ไทล์ขนาดใหญ่</string>
     <string name="tile_convert_data">ขนาดข้อมูล</string>
     <string name="tile_dltime">เวลาดาวน์โหลด</string>
     <string name="tile_dltime_desc">การดาวน์โหลดใช้เวลานานเท่าใดที่ความเร็วการเชื่อมต่อของคุณ</string>

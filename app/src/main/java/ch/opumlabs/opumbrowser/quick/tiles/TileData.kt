@@ -136,7 +136,7 @@ object TileData {
         return weather ?: old?.let { parseWeather(it.text, fahrenheit, it.at) }
     }
 
-    /** Today and the next days a full-width tile can show (owner, 2026-12-04: as many as fit). */
+    /** Today and the next days a large tile can show (owner, 2026-12-04: as many as fit). */
     const val FORECAST_DAYS = 8
 
     private fun weatherKey(lat: String, lon: String, fahrenheit: Boolean) = "w:$lat,$lon,${if (fahrenheit) "f" else "c"}"

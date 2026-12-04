@@ -1691,7 +1691,6 @@
     <string name="tile_rates_desc">यूरोपीय सेंट्रल बैंक की दैनिक दरें</string>
     <string name="tile_recent_desc">आपके हाल में देखे गए पेज</string>
     <string name="tile_settings">टाइल सेटिंग्स</string>
-    <string name="tile_full_width">पूरी चौड़ाई</string>
     <string name="tile_move_earlier">पहले ले जाएं</string>
     <string name="tile_move_later">बाद में ले जाएं</string>
     <string name="tile_remove">टाइल हटाएं</string>
@@ -1788,6 +1787,7 @@
     <string name="glass_look_summary">पारदर्शी बार और मेनू, बार के पीछे पेज हल्का धुंधला हो जाता है</string>
     <string name="download_with_opum">OPUM से डाउनलोड करें</string>
     <string name="tile_short">टाइल</string>
+    <string name="tile_large">बड़ी टाइल</string>
     <string name="tile_convert_data">डेटा आकार</string>
     <string name="tile_dltime">डाउनलोड समय</string>
     <string name="tile_dltime_desc">आपकी कनेक्शन स्पीड पर डाउनलोड में कितना समय लगेगा</string>

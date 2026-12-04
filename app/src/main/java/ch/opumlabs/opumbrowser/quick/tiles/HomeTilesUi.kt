@@ -251,9 +251,12 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
         val places = HashMap<Int, IntOffset>()
         val widths = HashMap<Int, Int>()
         rows.forEachIndexed { r, row ->
-            row.forEachIndexed { c, tile ->
-                places[tile.id] = IntOffset(if (tile.full) 0 else c * (half + gap), r * (rowHeight + gap))
-                widths[tile.id] = if (tile.full) width else half
+            var c = 0
+            for (tile in row) {
+                val span = HomeTiles.span(tile, columns)
+                places[tile.id] = IntOffset(c * (half + gap), r * (rowHeight + gap))
+                widths[tile.id] = if (c + span == columns) width - c * (half + gap) else span * half + (span - 1) * gap
+                c += span
             }
         }
         val placeables = measurables.mapIndexed { i, m ->
@@ -343,7 +346,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
                 if (tile.type.hasSettings) {
                     BubbleMenuItem(stringResource(R.string.tile_settings), { menu = false; settings = true }, icon = R.drawable.outline_settings_black_24)
                 }
-                BubbleMenuItem(stringResource(R.string.tile_full_width), { menu = false; HomeTiles.setFull(context, tile.id, !tile.full) }, checked = tile.full)
+                BubbleMenuItem(stringResource(R.string.tile_large), { menu = false; HomeTiles.setFull(context, tile.id, !tile.full) }, checked = tile.full)
                 BubbleMenuItem(stringResource(R.string.tile_remove), { menu = false; HomeTiles.remove(context, tile.id) }, icon = R.drawable.outline_delete_black_20, destructive = true)
             }
             if (details) TileDetails(tile, host) { details = false }
@@ -818,7 +821,7 @@ private fun FeedTile(tile: HomeTile, colors: TileColors, host: TileHost) {
 }
 
 /**
- * A full-width tile's values (owner, 2026-12-04: use the room): in one row of big values while they all fit
+ * A large tile's values (owner, 2026-12-04: use the room): in one row of big values while they all fit
  * ([bigWidth] each), else in columns of [perColumn] lines, as many columns as fit ([lineWidth] each).
  */
 @Composable

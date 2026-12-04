@@ -1703,7 +1703,6 @@ Veuillez réessayer plus tard."</string>
     <string name="tile_rates_desc">Taux du jour de la Banque centrale européenne</string>
     <string name="tile_recent_desc">Les dernières pages visitées</string>
     <string name="tile_settings">Réglages de la tuile</string>
-    <string name="tile_full_width">Pleine largeur</string>
     <string name="tile_move_earlier">Déplacer avant</string>
     <string name="tile_move_later">Déplacer après</string>
     <string name="tile_remove">Retirer la tuile</string>
@@ -1800,6 +1799,7 @@ Veuillez réessayer plus tard."</string>
     <string name="glass_look_summary">Barres et menus translucides, avec la page légèrement floutée derrière les barres</string>
     <string name="download_with_opum">Télécharger avec OPUM</string>
     <string name="tile_short">Tuile</string>
+    <string name="tile_large">Grande tuile</string>
     <string name="tile_convert_data">Taille des données</string>
     <string name="tile_dltime">Durée de téléchargement</string>
     <string name="tile_dltime_desc">Le temps d\'un téléchargement selon la vitesse de votre connexion</string>

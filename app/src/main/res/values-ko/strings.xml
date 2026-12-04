@@ -1680,7 +1680,6 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tile_rates_desc">유럽중앙은행 일일 환율</string>
     <string name="tile_recent_desc">최근 방문한 페이지</string>
     <string name="tile_settings">타일 설정</string>
-    <string name="tile_full_width">전체 너비</string>
     <string name="tile_move_earlier">앞으로 이동</string>
     <string name="tile_move_later">뒤로 이동</string>
     <string name="tile_remove">타일 제거</string>
@@ -1777,6 +1776,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="glass_look_summary">반투명 막대와 메뉴, 막대 뒤의 페이지가 부드럽게 흐려집니다</string>
     <string name="download_with_opum">OPUM으로 다운로드</string>
     <string name="tile_short">타일</string>
+    <string name="tile_large">큰 타일</string>
     <string name="tile_convert_data">데이터 크기</string>
     <string name="tile_dltime">다운로드 시간</string>
     <string name="tile_dltime_desc">연결 속도에서 다운로드에 걸리는 시간</string>

@@ -1372,7 +1372,6 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_rates_desc">Cotações diárias do Banco Central Europeu</string>
     <string name="tile_recent_desc">As últimas páginas visitadas</string>
     <string name="tile_settings">Configurações do bloco</string>
-    <string name="tile_full_width">Largura total</string>
     <string name="tile_move_earlier">Mover para antes</string>
     <string name="tile_move_later">Mover para depois</string>
     <string name="tile_remove">Remover bloco</string>
@@ -1469,6 +1468,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página levemente desfocada atrás das barras</string>
     <string name="download_with_opum">Baixar com o OPUM</string>
     <string name="tile_short">Bloco</string>
+    <string name="tile_large">Bloco grande</string>
     <string name="tile_convert_data">Tamanho dos dados</string>
     <string name="tile_dltime">Tempo de download</string>
     <string name="tile_dltime_desc">Quanto tempo um download leva na velocidade da sua conexão</string>

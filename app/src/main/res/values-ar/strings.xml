@@ -1739,7 +1739,6 @@
     <string name="tile_rates_desc">الأسعار اليومية للبنك المركزي الأوروبي</string>
     <string name="tile_recent_desc">آخر الصفحات التي زرتها</string>
     <string name="tile_settings">إعدادات المربع</string>
-    <string name="tile_full_width">العرض الكامل</string>
     <string name="tile_move_earlier">نقل للأمام</string>
     <string name="tile_move_later">نقل للخلف</string>
     <string name="tile_remove">إزالة المربع</string>
@@ -1836,6 +1835,7 @@
     <string name="glass_look_summary">أشرطة وقوائم شفافة، مع تمويه الصفحة برفق خلف الأشرطة</string>
     <string name="download_with_opum">التنزيل باستخدام OPUM</string>
     <string name="tile_short">مربع</string>
+    <string name="tile_large">مربع كبير</string>
     <string name="tile_convert_data">حجم البيانات</string>
     <string name="tile_dltime">مدة التنزيل</string>
     <string name="tile_dltime_desc">كم يستغرق التنزيل بسرعة اتصالك</string>

@@ -34,10 +34,24 @@ class HomeTilesTest {
     fun fourColumnsOnWideScreens() {
         assertEquals(2, HomeTiles.columns(411))
         assertEquals(4, HomeTiles.columns(891))
+        // a large tile takes two of the four columns: it shares its row with small tiles around it
         assertEquals(
-            listOf(listOf(1, 2, 3, 4), listOf(5), listOf(6), listOf(7, 8)),
+            listOf(listOf(1, 2, 3, 4), listOf(5, 6, 7), listOf(8)),
             ids(HomeTiles.rowsOf(listOf(half(1), half(2), half(3), half(4), half(5), full(6), half(7), half(8)), 4)),
         )
+    }
+
+    @Test
+    fun largeTilesOnWideScreens() {
+        // two large tiles fill a row; a large tile that does not fit after three small ones starts the next row
+        assertEquals(listOf(listOf(1, 2), listOf(3)), ids(HomeTiles.rowsOf(listOf(full(1), full(2), half(3)), 4)))
+        assertEquals(
+            listOf(listOf(1, 2, 3), listOf(4, 5)),
+            ids(HomeTiles.rowsOf(listOf(half(1), half(2), half(3), full(4), full(5)), 4)),
+        )
+        assertEquals(2, HomeTiles.span(full(1), 4))
+        assertEquals(2, HomeTiles.span(full(1), 2))
+        assertEquals(1, HomeTiles.span(half(1), 4))
     }
 
     @Test

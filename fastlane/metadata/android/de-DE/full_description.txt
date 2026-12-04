@@ -26,7 +26,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 
 <b>Eine Startseite, die für dich arbeitet</b>
 • Kacheln für Wetter, Notizen, eine To-do-Liste, einen Rechner, die Weltuhr, Wechselkurse, Newsfeeds, deine Leseliste, Seitenänderungen und mehr
-• Halbe oder volle Breite, per Ziehen dort, wo du sie willst
+• Klein oder groß, per Ziehen dort, wo du sie willst
 • Auf Wunsch das Bild des Tages von Wikipedia oder Bing als Hintergrund
 
 <b>Deine Lesezeichen überall</b>

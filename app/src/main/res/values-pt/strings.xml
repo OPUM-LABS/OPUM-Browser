@@ -1703,7 +1703,6 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tile_rates_desc">Taxas diárias do Banco Central Europeu</string>
     <string name="tile_recent_desc">As últimas páginas visitadas</string>
     <string name="tile_settings">Definições do mosaico</string>
-    <string name="tile_full_width">Largura total</string>
     <string name="tile_move_earlier">Mover para antes</string>
     <string name="tile_move_later">Mover para depois</string>
     <string name="tile_remove">Remover mosaico</string>
@@ -1800,6 +1799,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página ligeiramente desfocada atrás das barras</string>
     <string name="download_with_opum">Transferir com o OPUM</string>
     <string name="tile_short">Mosaico</string>
+    <string name="tile_large">Mosaico grande</string>
     <string name="tile_convert_data">Tamanho dos dados</string>
     <string name="tile_dltime">Tempo de transferência</string>
     <string name="tile_dltime_desc">Quanto demora uma transferência à velocidade da sua ligação</string>

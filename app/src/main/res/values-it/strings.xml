@@ -1704,7 +1704,6 @@ Riprova tra poco."</string>
     <string name="tile_rates_desc">Tassi giornalieri della Banca centrale europea</string>
     <string name="tile_recent_desc">Le ultime pagine visitate</string>
     <string name="tile_settings">Impostazioni del riquadro</string>
-    <string name="tile_full_width">Larghezza intera</string>
     <string name="tile_move_earlier">Sposta prima</string>
     <string name="tile_move_later">Sposta dopo</string>
     <string name="tile_remove">Rimuovi riquadro</string>
@@ -1801,6 +1800,7 @@ Riprova tra poco."</string>
     <string name="glass_look_summary">Barre e menu traslucidi, con la pagina leggermente sfocata dietro le barre</string>
     <string name="download_with_opum">Scarica con OPUM</string>
     <string name="tile_short">Riquadro</string>
+    <string name="tile_large">Riquadro grande</string>
     <string name="tile_convert_data">Dimensione dati</string>
     <string name="tile_dltime">Tempo di download</string>
     <string name="tile_dltime_desc">Quanto dura un download alla velocità della tua connessione</string>

@@ -1691,7 +1691,6 @@ Bitte versuche es später noch einmal."</string>
     <string name="tile_rates_desc">Tageskurse der Europäischen Zentralbank</string>
     <string name="tile_recent_desc">Die zuletzt besuchten Seiten</string>
     <string name="tile_settings">Kachel-Einstellungen</string>
-    <string name="tile_full_width">Volle Breite</string>
     <string name="tile_move_earlier">Nach vorne</string>
     <string name="tile_move_later">Nach hinten</string>
     <string name="tile_remove">Kachel entfernen</string>
@@ -1788,6 +1787,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="glass_look_summary">Durchscheinende Leisten und Menüs, die Seite hinter den Leisten wird sanft verschwommen</string>
     <string name="download_with_opum">Mit OPUM herunterladen</string>
     <string name="tile_short">Kachel</string>
+    <string name="tile_large">Große Kachel</string>
     <string name="tile_convert_data">Datenmenge</string>
     <string name="tile_dltime">Downloadzeit</string>
     <string name="tile_dltime_desc">Wie lange ein Download bei Ihrer Verbindungsgeschwindigkeit dauert</string>

@@ -40,7 +40,10 @@ enum class TileType(val key: String, val title: Int, val single: Boolean) {
     }
 }
 
-/** One tile on the start page: [full] = the whole width, else half; [config] holds the tile's own settings. */
+/**
+ * One tile on the start page: [full] = a large tile, two columns wide (the whole width on an upright phone), else one
+ * column; [config] holds the tile's own settings. The flag keeps its stored name "full" from before large tiles.
+ */
 data class HomeTile(val id: Int, val type: TileType, val full: Boolean, val config: Map<String, String> = emptyMap()) {
     fun cfg(key: String): String? = config[key]?.takeIf { it.isNotEmpty() }
 }
@@ -99,24 +102,34 @@ object HomeTiles {
 
     fun columns(context: Context): Int = columns(context.resources.configuration.screenWidthDp)
 
+    /** Columns a large tile takes: two, so on a wide screen it is about as wide as on the upright phone (owner, 2026-12-04). */
+    const val LARGE_SPAN = 2
+
+    /** Columns [tile] takes out of [columns]. */
+    fun span(tile: HomeTile, columns: Int): Int = if (tile.full) LARGE_SPAN.coerceAtMost(columns) else 1
+
     /**
-     * The rows the tiles fill, in order: a half tile takes one of [columns] places, a full one the whole row. A half
-     * tile next to a full one keeps its row to itself, so the order stays as the user set it.
+     * The rows the tiles fill, in order, each row from the left without gaps: a tile takes [span] of [columns] places. A
+     * tile that does not fit in what is left of a row starts the next one, so the order stays as the user set it (a
+     * small tile before a large one on a phone keeps its row to itself).
      */
     fun rowsOf(list: List<HomeTile>, columns: Int = 2): List<List<HomeTile>> {
         val rows = ArrayList<List<HomeTile>>()
         var open = ArrayList<HomeTile>()
+        var used = 0
         for (tile in list) {
-            if (tile.full) {
-                if (open.isNotEmpty()) rows.add(open)
+            val span = span(tile, columns)
+            if (used + span > columns) {
+                rows.add(open)
                 open = ArrayList()
-                rows.add(listOf(tile))
-            } else {
-                open.add(tile)
-                if (open.size == columns) {
-                    rows.add(open)
-                    open = ArrayList()
-                }
+                used = 0
+            }
+            open.add(tile)
+            used += span
+            if (used == columns) {
+                rows.add(open)
+                open = ArrayList()
+                used = 0
             }
         }
         if (open.isNotEmpty()) rows.add(open)

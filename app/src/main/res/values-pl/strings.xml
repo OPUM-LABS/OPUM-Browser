@@ -1716,7 +1716,6 @@ Spróbuj ponownie później."</string>
     <string name="tile_rates_desc">Dzienne kursy Europejskiego Banku Centralnego</string>
     <string name="tile_recent_desc">Ostatnio odwiedzone strony</string>
     <string name="tile_settings">Ustawienia kafelka</string>
-    <string name="tile_full_width">Pełna szerokość</string>
     <string name="tile_move_earlier">Przesuń wcześniej</string>
     <string name="tile_move_later">Przesuń później</string>
     <string name="tile_remove">Usuń kafelek</string>
@@ -1813,6 +1812,7 @@ Spróbuj ponownie później."</string>
     <string name="glass_look_summary">Półprzezroczyste paski i menu, strona za paskami jest delikatnie rozmyta</string>
     <string name="download_with_opum">Pobierz w OPUM</string>
     <string name="tile_short">Kafelek</string>
+    <string name="tile_large">Duży kafelek</string>
     <string name="tile_convert_data">Rozmiar danych</string>
     <string name="tile_dltime">Czas pobierania</string>
     <string name="tile_dltime_desc">Jak długo potrwa pobieranie przy prędkości Twojego połączenia</string>

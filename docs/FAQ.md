@@ -53,11 +53,12 @@ Tap **Add tile** on the start page and pick a tile: weather, note, to-do list, c
 unit converter, exchange rates, crypto, news feed, On this day, Continue reading, Read later, Page changes, downloads,
 trackers blocked and more.
 
-- Hold a tile for its menu: its settings, **Full width**, or **Remove tile**. Hold it and move your finger to drag it
+- Hold a tile for its menu: its settings, **Large tile**, or **Remove tile**. Hold it and move your finger to drag it
   to another place.
 - Tiles with a list (Continue reading, Read later, downloads, a news feed) open the whole list when you tap the tile;
   a tap on a line opens that line.
-- Full-width tiles show more: more days of weather, more rates, two columns of lines.
+- Large tiles are two columns wide (the whole width on an upright phone) and show more: more days of weather, more
+  rates, two columns of lines.
 - **Home tiles** in the start page's settings turns tiles off. Search Settings for "tiles" to get there.
 
 ### What gestures are there, and how do I change them?

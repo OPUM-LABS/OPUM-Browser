@@ -1692,7 +1692,6 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_rates_desc">Az Európai Központi Bank napi árfolyamai</string>
     <string name="tile_recent_desc">A legutóbb meglátogatott oldalak</string>
     <string name="tile_settings">Csempe beállításai</string>
-    <string name="tile_full_width">Teljes szélesség</string>
     <string name="tile_move_earlier">Előrébb</string>
     <string name="tile_move_later">Hátrébb</string>
     <string name="tile_remove">Csempe eltávolítása</string>
@@ -1789,6 +1788,7 @@ Kérlek, próbáld újra később."</string>
     <string name="glass_look_summary">Áttetsző sávok és menük, a sávok mögött az oldal lágyan elmosódik</string>
     <string name="download_with_opum">Letöltés OPUM-mal</string>
     <string name="tile_short">Csempe</string>
+    <string name="tile_large">Nagy csempe</string>
     <string name="tile_convert_data">Adatméret</string>
     <string name="tile_dltime">Letöltési idő</string>
     <string name="tile_dltime_desc">Mennyi ideig tart egy letöltés a kapcsolat sebességével</string>

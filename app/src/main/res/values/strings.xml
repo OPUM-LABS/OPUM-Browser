@@ -1694,7 +1694,6 @@
     <string name="tile_rates_desc">Daily rates of the European Central Bank</string>
     <string name="tile_recent_desc">The last pages you visited</string>
     <string name="tile_settings">Tile settings</string>
-    <string name="tile_full_width">Full width</string>
     <string name="tile_move_earlier">Move earlier</string>
     <string name="tile_move_later">Move later</string>
     <string name="tile_remove">Remove tile</string>
@@ -1791,6 +1790,7 @@
     <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind the bars</string>
     <string name="download_with_opum">Download with OPUM</string>
     <string name="tile_short">Tile</string>
+    <string name="tile_large">Large tile</string>
     <string name="tile_convert_data">Data size</string>
     <string name="tile_dltime">Download time</string>
     <string name="tile_dltime_desc">How long a download takes at your connection\'s speed</string>

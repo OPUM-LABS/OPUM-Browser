@@ -1679,7 +1679,6 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tile_rates_desc">欧州中央銀行の日次レート</string>
     <string name="tile_recent_desc">最近閲覧したページ</string>
     <string name="tile_settings">タイルの設定</string>
-    <string name="tile_full_width">全幅</string>
     <string name="tile_move_earlier">前へ移動</string>
     <string name="tile_move_later">後ろへ移動</string>
     <string name="tile_remove">タイルを削除</string>
@@ -1776,6 +1775,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="glass_look_summary">半透明のバーとメニュー。バーの背後のページがやわらかくぼかされます</string>
     <string name="download_with_opum">OPUM でダウンロード</string>
     <string name="tile_short">タイル</string>
+    <string name="tile_large">大きいタイル</string>
     <string name="tile_convert_data">データ量</string>
     <string name="tile_dltime">ダウンロード時間</string>
     <string name="tile_dltime_desc">回線速度でダウンロードにかかる時間</string>

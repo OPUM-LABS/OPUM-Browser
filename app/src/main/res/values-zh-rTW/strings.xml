@@ -1679,7 +1679,6 @@
     <string name="tile_rates_desc">歐洲央行每日匯率</string>
     <string name="tile_recent_desc">最近造訪的頁面</string>
     <string name="tile_settings">卡片設定</string>
-    <string name="tile_full_width">全寬</string>
     <string name="tile_move_earlier">往前移</string>
     <string name="tile_move_later">往後移</string>
     <string name="tile_remove">移除卡片</string>
@@ -1776,6 +1775,7 @@
     <string name="glass_look_summary">半透明的列和選單，列後面的頁面會輕微模糊</string>
     <string name="download_with_opum">使用 OPUM 下載</string>
     <string name="tile_short">卡片</string>
+    <string name="tile_large">大卡片</string>
     <string name="tile_convert_data">資料大小</string>
     <string name="tile_dltime">下載時間</string>
     <string name="tile_dltime_desc">以你的網速下載需要多久</string>

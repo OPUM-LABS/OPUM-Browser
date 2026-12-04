@@ -96,7 +96,7 @@ object Convert {
     }
 
     /**
-     * [value] in [from] in up to [count] more units of [kind] besides [from] and [to], for a full-width tile: the units
+     * [value] in [from] in up to [count] more units of [kind] besides [from] and [to], for a large tile: the units
      * whose numbers read best (nearest to 1–1000, so not "1,000,000 mm" for a kilometre), in the kind's order.
      * Currencies keep their order (the common ones first).
      */

@@ -14,7 +14,7 @@ object DownloadTime {
     const val SPEED = "100"
     const val SPEED_UNIT = "Mbit/s"
 
-    /** Common connection speeds a full-width tile compares with (Mbit/s). */
+    /** Common connection speeds a large tile compares with (Mbit/s). */
     val COMMON_SPEEDS = listOf(10.0, 50.0, 250.0, 1000.0)
 
     /** Seconds [size] in [sizeUnit] takes at [speed] in [speedUnit]; null when a unit is unknown or the speed is not above 0. */

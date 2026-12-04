@@ -61,7 +61,7 @@ archive themselves when you stop using them.
 
 **A start page that works for you**
 - Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later
-  list, page changes and more, in half or full width
+  list, page changes and more, small or large
 - The picture of the day from Wikipedia or Bing as background, if you like
 
 </td>

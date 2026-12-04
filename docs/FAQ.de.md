@@ -55,11 +55,12 @@ Tippe auf der Startseite auf **Kachel hinzufügen** und wähle eine Kachel: Wett
 Countdown, Timer, Weltuhr, Einheitenrechner, Wechselkurse, Krypto, Newsfeed, An diesem Tag, Weiterlesen, Später lesen,
 Seitenänderungen, Downloads, blockierte Tracker und mehr.
 
-- Halte eine Kachel gedrückt für ihr Menü: ihre Einstellungen, **Volle Breite** oder **Kachel entfernen**. Halte sie
+- Halte eine Kachel gedrückt für ihr Menü: ihre Einstellungen, **Große Kachel** oder **Kachel entfernen**. Halte sie
   gedrückt und bewege den Finger, um sie an einen anderen Platz zu ziehen.
 - Kacheln mit einer Liste (Weiterlesen, Später lesen, Downloads, ein Newsfeed) zeigen die ganze Liste, wenn du auf die
   Kachel tippst; ein Tipp auf eine Zeile öffnet diese Zeile.
-- Kacheln in voller Breite zeigen mehr: mehr Tage Wetter, mehr Kurse, zwei Spalten mit Zeilen.
+- Große Kacheln sind zwei Spalten breit (auf dem Handy hochkant die ganze Breite) und zeigen mehr: mehr Tage Wetter,
+  mehr Kurse, zwei Spalten mit Zeilen.
 - **Startseiten-Kacheln** in den Einstellungen der Startseite schaltet die Kacheln aus. Suche in den Einstellungen nach
   „Kacheln“, um dorthin zu kommen.
 

@@ -135,6 +135,7 @@
     <string name="lock_with_own">Un verrouillage à part</string>
     <string name="download_with_opum">Télécharger avec OPUM</string>
     <string name="tile_short">Tuile</string>
+    <string name="tile_large">Grande tuile</string>
     <string name="tile_convert_data">Taille des données</string>
     <string name="tile_dltime">Durée de téléchargement</string>
     <string name="tile_dltime_desc">Le temps d\'un téléchargement selon la vitesse de votre connexion</string>
