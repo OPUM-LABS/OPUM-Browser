@@ -930,9 +930,15 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
 
                 31 -> {
                     val currentUrl = webViewActivity.currentPageUrl(false)
+                    // a news article read over the start page: switching the reader off shows the article itself (it
+                    // used to close the reader and leave only the news list, owner 2026-12-04); Back leads to the news
+                    val article = if (webViewActivity.onStartPage && webViewActivity.isReaderOpen()) {
+                        webViewActivity.dialogsState.viewReadDialog?.pageUrl?.takeIf { it.isNotEmpty() && it != START_URL }
+                    } else null
                     // the reader button switches the reader off again
                     if (webViewActivity.closeReaderFirst()) {
                         webViewActivity.closeMenuDialogs()
+                        if (article != null) webViewActivity.openInCurrentPage(article, webViewActivity.pageState.pageUrl)
                         return
                     }
                     if (!currentUrl.isNullOrEmpty() && START_URL != currentUrl) {
