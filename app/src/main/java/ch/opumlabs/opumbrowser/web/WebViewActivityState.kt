@@ -1110,6 +1110,8 @@ class WebAreaState {
     val areaSelectBusy: Boolean get() = areaSelectJob.running
     var areaResultCallbackText: String? = null
     var areaToolbar: WebAreaView? = null
+    /** The area toolbar picks the part of a page to watch (Watch this page), with the watch sheet's other choices. */
+    var watchPick: PageWatchDraft? = null
     var areaMenuX: Int = 0
     var areaMenuY: Int = 0
 }

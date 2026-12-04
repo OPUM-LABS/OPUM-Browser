@@ -95,10 +95,10 @@ object MenuCatalog {
      * [LINKS], is folded: actions that only open a settings page.
      */
     val groups: List<Pair<Int, IntArray>> = listOf(
-        R.string.mg_page to intArrayOf(75, 14, 11, 69, 77, 31, 17, 3001, 3002, 3003, 35, 32),
+        R.string.mg_page to intArrayOf(75, 14, 11, 69, 77, 79, 31, 17, 3001, 3002, 3003, 35, 32),
         R.string.mg_tabs to intArrayOf(5, 30, 70, 21, 74, 71, 3004, 3005),
         R.string.mg_nav to intArrayOf(26, 27, 28, 44, 53, 52, 51, 3006),
-        R.string.mg_library to intArrayOf(78, 3, 4, 29, 33, 3007),
+        R.string.mg_library to intArrayOf(78, 80, 3, 4, 29, 33, 3007),
         R.string.mg_view to intArrayOf(22, 19, 47, 20, 18, 54, 46, 6),
         R.string.mg_privacy to intArrayOf(62, 73, 40),
         R.string.mg_app to intArrayOf(65, 25, 76),
@@ -138,7 +138,7 @@ object MenuCatalog {
         groups.flatMap { (_, ids) -> ids.toList() + ids.flatMap { family(it)?.members?.toList() ?: emptyList() } }.associateWith { label(context, it) }
 
     /** Actions that work on a web page only: left out of the menu while the start page is shown. */
-    private val pageOnly = setOf(7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 31, 32, 43, 45, 47, 63, 64, 67, 69, 73, 75, 77, 3001, 3002, 3003)
+    private val pageOnly = setOf(7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 31, 32, 43, 45, 47, 63, 64, 67, 69, 73, 75, 77, 79, 3001, 3002, 3003)
 
     /** The default layout (menu, quick bar), also what the menu settings' reset restores. */
     val STANDARD = intArrayOf(5, 3, 4, 29, 12, 14, 11, 31, 69, 15, 22, 19, 17, 9) to intArrayOf(21, 20, 62, 16, 25)

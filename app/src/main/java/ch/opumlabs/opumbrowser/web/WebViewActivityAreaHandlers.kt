@@ -91,11 +91,18 @@ internal fun blockImageDialogDismissed(webViewActivity: WebViewActivity): Dialog
 internal fun areaToolbarListener(webViewActivity: WebViewActivity): WebAreaListener {
     return object : WebAreaListener {
         override fun onClose() {
+            // watch mode: the watch sheet comes back
+            webViewActivity.watchPickClosed()
             webViewActivity.hidePageOverlays(true)
         }
 
         override fun onDone() {
             if (webViewActivity.areaState.areaToolbar == null) return
+            // watch mode (Watch this page): the picked part goes to the watch sheet, not to the block editor
+            if (webViewActivity.areaState.watchPick != null) {
+                webViewActivity.watchPartPicked()
+                return
+            }
             val page = webViewActivity.currentPage ?: return
             page.evaluateJavascript(
                 "(function(){if(!window.sbcmd)return null;var cmd=window.sbcmd;var eles=window.sbattr;if(eles){eles.forEach((ele)=>{if(!ele)ele='null';cmd+='!@!'+ele;});}return cmd;})();",
@@ -272,6 +279,7 @@ internal fun removeAreaToolbar(webViewActivity: WebViewActivity) {
     webAreaView.release()
     webViewActivity.pageState.webBody?.removeView(webViewActivity.areaState.areaToolbar)
     webViewActivity.areaState.areaToolbar = null
+    webViewActivity.areaState.watchPick = null
     webViewActivity.currentPage?.setOnTouchListener(null)
 }
 

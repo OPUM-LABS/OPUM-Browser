@@ -1402,6 +1402,19 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                79 -> {
+                    // Watch this page: checked in the background, a change shows a notification (WebViewActivityPageWatch)
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.openPageWatch()
+                    return
+                }
+
+                80 -> {
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.openPageWatchList()
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

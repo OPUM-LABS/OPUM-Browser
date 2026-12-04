@@ -242,6 +242,7 @@ private fun Home(
         inert = { model.editing },
         readLater = { if (!model.editing) actions.openReadLater(it) },
         readLaterList = { if (!model.editing) actions.openReadLaterList() },
+        pageWatchList = { if (!model.editing) actions.openPageWatchList() },
     ) }
     val strip: @Composable (Modifier) -> Unit = { mod ->
         HomeStrip(

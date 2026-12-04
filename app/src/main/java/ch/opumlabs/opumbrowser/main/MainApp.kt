@@ -511,6 +511,7 @@ class MainApp : Application() {
             ch.opumlabs.opumbrowser.db.book.DbBookAddr.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.sync.BookmarkSyncStore.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.sync.BookmarkSync.schedule(applicationContext)
+            ch.opumlabs.opumbrowser.watch.PageWatch.schedule(applicationContext)
         })
         payState = 0
         pendingVideoUrl = null

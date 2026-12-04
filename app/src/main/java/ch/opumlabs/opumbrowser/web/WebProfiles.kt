@@ -107,6 +107,33 @@ object WebProfiles {
         }
     }
 
+    /**
+     * The cookies workspace [number] keeps for [url] (Main's are the default profile's; where profiles are not
+     * supported, all spaces share those). For the page watcher's checks. Main thread.
+     */
+    fun cookiesFor(number: Int, url: String): String? = try {
+        val name = nameFor(number)
+        if (name == Profile.DEFAULT_PROFILE_NAME || !supported()) {
+            CookieManager.getInstance().getCookie(url)
+        } else {
+            ProfileStore.getInstance().getProfile(name)?.cookieManager?.getCookie(url)
+        }
+    } catch (e: Throwable) {
+        Log.w(TAG, "cookies of $number: ${e.message}")
+        null
+    }
+
+    /** Gives a new [webView] the profile of workspace [number] (a page loaded for that workspace). Main thread. */
+    fun applyFor(webView: WebView, number: Int) {
+        val name = nameFor(number)
+        if (name == Profile.DEFAULT_PROFILE_NAME || !supported()) return
+        try {
+            WebViewCompat.setProfile(webView, name)
+        } catch (e: Throwable) {
+            Log.w(TAG, "set profile $name: ${e.message}")
+        }
+    }
+
     /** The site storage of the profile in use (null as in [cookieManager]). */
     fun webStorage(): WebStorage? {
         if (currentName() == Profile.DEFAULT_PROFILE_NAME) return WebStorage.getInstance()

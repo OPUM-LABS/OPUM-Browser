@@ -31,6 +31,8 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
 
     override fun openReadLaterList() = wa.openReadLaterList()
 
+    override fun openPageWatchList() = wa.openPageWatchList()
+
     override fun openNewsSettings() = quick.openNewsSettings()
 
     override fun pull(x: Float, y: Float, action: Int): Boolean {

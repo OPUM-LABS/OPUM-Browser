@@ -16,6 +16,8 @@
     <!-- downloads as user-initiated data transfer jobs on Android 14+ (down/DownTransferJob, 2026-11-20) -->
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- keeps the page watcher's background checks over a restart of the phone (watch/PageWatch) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
@@ -174,6 +176,18 @@
             android:name="ch.opumlabs.opumbrowser.sync.BookmarkSyncJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <!-- the page watcher's background checks (watch/PageWatchJob, 2026-12-04) -->
+        <service
+            android:name="ch.opumlabs.opumbrowser.watch.PageWatchJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <activity
+            android:theme="@style/TranslucentTheme"
+            android:name="ch.opumlabs.opumbrowser.watch.PageWatchOpen"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""/>
         <service
             android:name="ch.opumlabs.opumbrowser.down.DownTransferJob"
             android:exported="false"
@@ -235,6 +249,11 @@
             android:windowSoftInputMode="adjustNothing"/>
         <activity
             android:name="ch.opumlabs.opumbrowser.ui.lists.ReadLaterActivity"
+            android:launchMode="singleTop"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustNothing"/>
+        <activity
+            android:name="ch.opumlabs.opumbrowser.ui.lists.PageWatchActivity"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing"/>

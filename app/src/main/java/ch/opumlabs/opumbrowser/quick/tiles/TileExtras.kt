@@ -301,3 +301,42 @@ internal fun ReadLaterTile(tile: HomeTile, colors: TileColors, host: TileHost) {
         }
     }
 }
+
+// ---- page changes ----
+
+/** The watched pages that changed, new changes first, then the latest. */
+internal fun pageWatchChanges(context: android.content.Context): List<ch.opumlabs.opumbrowser.watch.PageWatchItem> =
+    ch.opumlabs.opumbrowser.watch.PageWatch.list(context).filter { it.changed > 0L }
+        .sortedWith(compareByDescending<ch.opumlabs.opumbrowser.watch.PageWatchItem> { it.unseen }.thenByDescending { it.changed })
+
+/** Opens a watched page and counts its change as seen. */
+internal fun openWatched(context: android.content.Context, item: ch.opumlabs.opumbrowser.watch.PageWatchItem, host: TileHost) {
+    val app = context.applicationContext
+    ch.opumlabs.opumbrowser.main.Background.run(app) { ch.opumlabs.opumbrowser.watch.PageWatch.seen(app, item.id) }
+    host.open(item.url)
+}
+
+/** The pages that changed (new ones in bold) and how many are new; a tap on one opens it. */
+@Composable
+internal fun PageWatchTile(tile: HomeTile, colors: TileColors, host: TileHost) {
+    val context = LocalContext.current
+    var changes by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.watch.PageWatchItem>?>(null) }
+    LaunchedEffect(ch.opumlabs.opumbrowser.watch.PageWatch.version) {
+        changes = withContext(Dispatchers.IO) { pageWatchChanges(context) }
+    }
+    Column {
+        val list = changes
+        val title = stringResource(R.string.tile_page_watch)
+        val fresh = list?.count { it.unseen } ?: 0
+        Label(if (fresh == 0) title else "$title · ${stringResource(R.string.tile_page_watch_new, fresh)}", colors, TileType.PAGE_WATCH)
+        Spacer(Modifier.height(6.dp))
+        if (list == null) return@Column
+        if (list.isEmpty()) {
+            Small(stringResource(R.string.tile_no_page_watch), colors)
+            return@Column
+        }
+        ListLines(tile, list.take(listCount(tile))) { item ->
+            ListLine(if (item.unseen) "● ${item.title}" else item.title, colors, onClick = { if (!host.inert()) openWatched(context, item, host) })
+        }
+    }
+}

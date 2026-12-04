@@ -26,6 +26,9 @@ interface StartActions {
     /** Opens the read-later list. */
     fun openReadLaterList()
 
+    /** The watched-pages list (the page-changes tile's big view). */
+    fun openPageWatchList()
+
     /** Opens the news settings. */
     fun openNewsSettings()
 

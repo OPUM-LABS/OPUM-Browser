@@ -584,6 +584,10 @@ when (requestCode) {
 
 fun WebViewActivity.lifecycleOnRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray, superOnRequestPermissionsResult: (Int, Array<out String>, IntArray) -> Unit) {
     superOnRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == ch.opumlabs.opumbrowser.watch.PageWatch.NOTIFY_REQUEST) {
+        pageWatchNotifyAnswer(grantResults)
+        return
+    }
     if (requestCode == ch.opumlabs.opumbrowser.net.LocalNet.REQUEST_CODE) {
         // asked from the network error page: allowed, so the local page can load now
         val page = currentPage

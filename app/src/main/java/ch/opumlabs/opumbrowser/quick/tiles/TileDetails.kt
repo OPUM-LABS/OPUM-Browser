@@ -75,6 +75,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         actions = when {
             tile.type == TileType.DOWNLOADS || tile.type == TileType.SAVED -> ({ TextButton(onClick = { close(); openDownloads(context) }) { Text(stringResource(R.string.tile_downloads)) } })
             tile.type == TileType.READ_LATER -> ({ TextButton(onClick = { close(); host.readLaterList() }) { Text(stringResource(R.string.read_later_list)) } })
+            tile.type == TileType.PAGE_WATCH -> ({ TextButton(onClick = { close(); host.pageWatchList() }) { Text(stringResource(R.string.page_watch_list)) } })
             tile.type == TileType.TRACKERS -> ({
                 TextButton(onClick = {
                     close()
@@ -99,6 +100,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
             TileType.FEED -> if (feed != null) FeedDetails(feed, host)
             TileType.ON_THIS_DAY -> OnThisDayDetails(host)
             TileType.READ_LATER -> ReadLaterDetails(host)
+            TileType.PAGE_WATCH -> PageWatchDetails(host)
             else -> Unit
         }
         Spacer(Modifier.padding(bottom = 8.dp))
@@ -148,6 +150,29 @@ private fun OpumSheetScope.ReadLaterDetails(host: TileHost) {
         val read = if (item.progress in 1..99) stringResource(R.string.read_later_progress, item.progress) else null
         DetailLine(AnnotatedString(item.title), listOfNotNull(item.site, read ?: ago(item.added)).joinToString(" · ")) {
             close(); host.readLater(item.id)
+        }
+    }
+}
+
+/** Every watched page with a change, new ones first: what changed and when; a tap opens the page. */
+@Composable
+private fun OpumSheetScope.PageWatchDetails(host: TileHost) {
+    val context = LocalContext.current
+    var items by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.watch.PageWatchItem>?>(null) }
+    LaunchedEffect(ch.opumlabs.opumbrowser.watch.PageWatch.version) {
+        items = withContext(Dispatchers.IO) { pageWatchChanges(context).take(DETAIL_COUNT) }
+    }
+    val list = items ?: return
+    if (list.isEmpty()) return Empty(stringResource(R.string.tile_no_page_watch))
+    for (item in list) {
+        val what = item.summary?.takeIf { it.isNotEmpty() }?.replace('\n', ' ') ?: item.title
+        val text = androidx.compose.ui.text.buildAnnotatedString {
+            if (item.unseen) pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+            append(item.title)
+            if (item.unseen) pop()
+        }
+        DetailLine(text, listOfNotNull(what.takeIf { it != item.title }, ago(item.changed)).joinToString(" · ")) {
+            close(); openWatched(context, item, host)
         }
     }
 }
@@ -246,7 +271,7 @@ private fun WeekRow(label: String, value: String) {
 }
 
 /** "5 minutes ago", "yesterday" …; null when the time is unknown. */
-private fun ago(time: Long): String? {
+internal fun ago(time: Long): String? {
     if (time <= 0L) return null
     val now = System.currentTimeMillis()
     // under a minute DateUtils says "0 minutes ago"
