@@ -1767,6 +1767,7 @@
     <string name="tile_feed_yours">你的訂閱來源</string>
     <string name="tile_crypto_in">價格單位</string>
     <string name="daily_picture">每日圖片</string>
+    <string name="own_picture">自訂圖片…</string>
     <string name="daily_picture_summary">每天一個新的首頁背景</string>
     <string name="daily_picture_source">圖片來源</string>
     <string name="daily_picture_source_info">維基百科的圖片大多是橫向的，直握手機時會顯示圖片的中間部分。Bing 的圖片也有直向尺寸。Bing 屬於 Microsoft，載入圖片時它會看到你的 IP 位址。</string>

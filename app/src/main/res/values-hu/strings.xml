@@ -1780,6 +1780,7 @@ Kérlek, próbáld újra később."</string>
     <string name="tile_feed_yours">Az Ön hírcsatornái</string>
     <string name="tile_crypto_in">Árak ebben</string>
     <string name="daily_picture">A nap képe</string>
+    <string name="own_picture">Saját kép…</string>
     <string name="daily_picture_summary">Minden nap új háttér a kezdőlapon</string>
     <string name="daily_picture_source">Képforrás</string>
     <string name="daily_picture_source_info">A Wikipédia képei többnyire szélesek, ezért egy állva tartott telefon a közepüket mutatja. A Bing képei álló méretben is elérhetők. A Bing a Microsofté, amely a kép betöltésekor látja az Ön IP-címét.</string>

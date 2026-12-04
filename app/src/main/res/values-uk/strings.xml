@@ -1803,6 +1803,7 @@
     <string name="tile_feed_yours">Ваші стрічки</string>
     <string name="tile_crypto_in">Ціни в</string>
     <string name="daily_picture">Зображення дня</string>
+    <string name="own_picture">Власне зображення…</string>
     <string name="daily_picture_summary">Щодня новий фон початкової сторінки</string>
     <string name="daily_picture_source">Джерело зображень</string>
     <string name="daily_picture_source_info">Зображення Вікіпедії здебільшого широкі, тому телефон у вертикальному положенні показує їхню середину. Зображення Bing є й у вертикальному форматі. Bing належить Microsoft, яка бачить вашу IP-адресу під час завантаження зображення.</string>

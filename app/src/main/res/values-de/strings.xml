@@ -1779,6 +1779,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="tile_feed_yours">Ihre Feeds</string>
     <string name="tile_crypto_in">Kurse in</string>
     <string name="daily_picture">Bild des Tages</string>
+    <string name="own_picture">Eigenes Bild…</string>
     <string name="daily_picture_summary">Jeden Tag ein neuer Hintergrund für die Startseite</string>
     <string name="daily_picture_source">Bildquelle</string>
     <string name="daily_picture_source_info">Die Bilder von Wikipedia sind meist breit, ein hochkant gehaltenes Handy zeigt deshalb ihre Mitte. Die Bilder von Bing gibt es auch im Hochformat. Bing gehört zu Microsoft, das beim Laden des Bildes Ihre IP-Adresse sieht.</string>

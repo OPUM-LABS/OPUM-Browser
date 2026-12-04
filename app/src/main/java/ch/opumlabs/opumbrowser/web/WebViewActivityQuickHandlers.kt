@@ -532,17 +532,12 @@ class QuickSubMenuListener(val wa: WebViewActivity) : MyPopupListener {
         }
         if (id == 2) {
             webViewActivity.closeSubMenu()
+            // a radio choice: chosen again it stays on (it used to be a switch that turned it off)
             val dp = ch.opumlabs.opumbrowser.quick.DailyPicture
-            val on = !dp.enabled()
-            dp.setEnabled(webViewActivity.appContext, on)
-            if (on) {
-                webViewActivity.closeQuickSettingsMenu()
-                webViewActivity.refreshDailyPicture()
-            } else {
-                // off: the picture goes as with "Not used"
-                val handler = webViewActivity.mainHandler ?: return true
-                if (isDarkMode()) handler.post(backupDirStep())
-            }
+            if (dp.enabled()) return false
+            dp.setEnabled(webViewActivity.appContext, true)
+            webViewActivity.closeQuickSettingsMenu()
+            webViewActivity.refreshDailyPicture()
             return false
         }
         // "Not used" ends the picture of the day too

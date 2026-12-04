@@ -1774,6 +1774,7 @@
     <string name="tile_feed_yours">Your feeds</string>
     <string name="tile_crypto_in">Prices in</string>
     <string name="daily_picture">Picture of the day</string>
+    <string name="own_picture">Own picture…</string>
     <string name="daily_picture_summary">A new start page background every day</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly">Partly cloudy</string>

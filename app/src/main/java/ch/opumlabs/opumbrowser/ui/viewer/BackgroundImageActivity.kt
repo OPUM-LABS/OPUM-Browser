@@ -111,6 +111,9 @@ class BackgroundImageActivity : OpumComposeActivity() {
         ScreenUtil.applyScreenOrientation(this)
         lifecycleScope.launchWork(applicationContext, "BackgroundImage.loadStored", {
             val context = applicationContext
+            // the picture of the day is not the user's own: the cards start empty, so a portrait chosen alone also
+            // becomes the landscape picture instead of leaving the day's one there (2026-12-04)
+            if (ch.opumlabs.opumbrowser.quick.DailyPicture.enabled()) return@launchWork Pair(null, null)
             val portraitImage = decode(FileNames.backupDirPath2(context, SyncSettings.secretMode.value, false))
             val landscapeImage = decode(FileNames.backupDirPath2(context, SyncSettings.secretMode.value, true))
             Pair(portraitImage, landscapeImage)
@@ -198,6 +201,17 @@ class BackgroundImageActivity : OpumComposeActivity() {
                 okPortrait = FileNames.copyFile(landscapePath, portraitPath)
             }
             val ok = okPortrait || okLandscape
+            if (ok) {
+                // a copied orientation is read again from its file; the start page and the frosted bars and tiles
+                // draw the new picture (they kept the old one when a picture was already set, 2026-12-04)
+                for (path in listOf(portraitPath, landscapePath)) {
+                    val key = ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path ?: continue)
+                    if ((path == portraitPath && !portraitChanged) || (path == landscapePath && !landscapeChanged)) {
+                        ch.opumlabs.opumbrowser.glide.ImageCache.remove(key)
+                    }
+                }
+                ch.opumlabs.opumbrowser.main.Glass.pictureLoaded()
+            }
             Pair(ok, portraitPath)
         }) { (ok, portraitPath) ->
             working = false

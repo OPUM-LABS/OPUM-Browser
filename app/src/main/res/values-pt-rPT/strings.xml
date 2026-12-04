@@ -102,6 +102,7 @@
     <string name="tab_rail_right">Controlos da vista geral dos separadores à direita (horizontal)</string>
     <string name="tab_picture">Imagem de fundo atrás dos separadores</string>
     <string name="tab_picture_info">A imagem da página inicial, escurecida. Não no modo de navegação anónima.</string>
+    <string name="own_picture">Imagem própria…</string>
     <string name="scroll_lock_hint">Esta página não se desloca: espera uma janela que o filtro da web ocultou.</string>
     <string name="scroll_unlock">Desbloquear deslocamento</string>
     <string name="scroll_show_dialog">Mostrar janela</string>

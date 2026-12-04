@@ -98,6 +98,7 @@
     <string name="tab_rail_right">分頁總覽控制項在右側（橫向）</string>
     <string name="tab_picture">分頁後方的背景圖片</string>
     <string name="tab_picture_info">起始頁的圖片，調暗顯示。無痕模式中不顯示。</string>
+    <string name="own_picture">自訂圖片…</string>
     <string name="scroll_lock_hint">此頁面無法捲動：它正在等待被網頁過濾器隱藏的對話框。</string>
     <string name="scroll_unlock">解除捲動鎖定</string>
     <string name="scroll_show_dialog">顯示對話框</string>

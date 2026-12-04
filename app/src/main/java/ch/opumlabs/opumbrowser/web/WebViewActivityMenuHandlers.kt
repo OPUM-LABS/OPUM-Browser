@@ -273,11 +273,14 @@ internal fun quickMenuListener(wa: WebViewActivity): MyPopupListener {
                 if (view != null) {
                     webViewActivity.closeQuickSettingsMenu()
                     webViewActivity.pageState.cameraUri = null
+                    // one choice of three, as radio buttons (was "Change", "Not used" and a switch, which mixed buttons
+                    // and a toggle, owner 2026-12-04); "Own picture…" opens the picture screen even when chosen already
+                    val daily = ch.opumlabs.opumbrowser.quick.DailyPicture.enabled()
+                    val picture = ColorUtil.isDarkMode()
                     val popMenuItems: ArrayList<PopMenuItem> = ArrayList<PopMenuItem>()
-                    popMenuItems.add(PopMenuItem(0, AppR.string.do_change))
-                    popMenuItems.add(PopMenuItem(1, AppR.string.not_used))
-                    // Wikipedia's picture of the day, a new one every day (2026-12-02)
-                    popMenuItems.add(PopMenuItem(2, AppR.string.daily_picture, ch.opumlabs.opumbrowser.quick.DailyPicture.enabled()).apply { isShown = true })
+                    popMenuItems.add(PopMenuItem(1, AppR.string.not_used, !picture).apply { isRadio = true })
+                    popMenuItems.add(PopMenuItem(0, AppR.string.own_picture, picture && !daily).apply { isRadio = true })
+                    popMenuItems.add(PopMenuItem(2, AppR.string.daily_picture, daily).apply { isRadio = true })
                     val quickSubMenu = MyPopupMenu(
                         webViewActivity,
                         webViewActivity.pageState.webBody,

@@ -102,6 +102,7 @@
     <string name="tab_rail_right">Commandes de l’aperçu des onglets à droite (paysage)</string>
     <string name="tab_picture">Image de fond derrière les onglets</string>
     <string name="tab_picture_info">L’image de la page d’accueil, atténuée. Pas en navigation privée.</string>
+    <string name="own_picture">Image personnelle…</string>
     <string name="scroll_lock_hint">Cette page ne défile pas : elle attend une fenêtre que le filtre Web a masquée.</string>
     <string name="scroll_unlock">Débloquer le défilement</string>
     <string name="scroll_show_dialog">Afficher la fenêtre</string>

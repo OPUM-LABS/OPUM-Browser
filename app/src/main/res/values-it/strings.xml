@@ -1792,6 +1792,7 @@ Riprova tra poco."</string>
     <string name="tile_feed_yours">I tuoi feed</string>
     <string name="tile_crypto_in">Prezzi in</string>
     <string name="daily_picture">Immagine del giorno</string>
+    <string name="own_picture">Immagine personale…</string>
     <string name="daily_picture_summary">Ogni giorno un nuovo sfondo per la pagina iniziale</string>
     <string name="daily_picture_source">Fonte delle immagini</string>
     <string name="daily_picture_source_info">Le immagini di Wikipedia sono per lo più larghe, quindi un telefono tenuto in verticale ne mostra il centro. Le immagini di Bing esistono anche in formato verticale. Bing appartiene a Microsoft, che vede il tuo indirizzo IP quando l\'immagine viene caricata.</string>

@@ -37,7 +37,8 @@ import ch.opumlabs.opumbrowser.view.PopMenuItem
 /**
  * The app's small anchored menus (rotation, speed, tab and quick menus, …): a list of [PopMenuItem]s with an optional
  * icon ([PopMenuItem.iconRes]), the label ([PopMenuItem.titleRes] string resource or [PopMenuItem.title] text), a check
- * mark ([PopMenuItem.isChecked]) or a switch ([PopMenuItem.isChecked] with [PopMenuItem.isShown]), and dimmed disabled
+ * mark ([PopMenuItem.isChecked]), a switch ([PopMenuItem.isChecked] with [PopMenuItem.isShown]) or a radio button in
+ * front ([PopMenuItem.isRadio], one choice of several), and dimmed disabled
  * rows ([PopMenuItem.isDisabled]). Compose since 2026-11-16 (Material 3 surface in an anchored [PopupWindow]); the
  * constructor, [MyPopupListener] and the [MyPopupWrap] contract are unchanged:
  * - a row tap calls [MyPopupListener.onItem]; when it returns true the menu closes;
@@ -188,7 +189,7 @@ class MyPopupMenu(
         for (item in items) {
             val s = if (item.titleRes != 0) host.getString(item.titleRes) else item.title
             // about 9 dp per character at the menu text size, the row's padding, and its icon / switch / check
-            val row = 9 * (s?.length ?: 0) + 64 + (if (withIcons) 40 else 0) + (if (item.isShown) 64 else if (item.isChecked) 32 else 0)
+            val row = 9 * (s?.length ?: 0) + 64 + (if (withIcons || item.isRadio) 40 else 0) + (if (item.isShown) 64 else if (item.isChecked && !item.isRadio) 32 else 0)
             if (row > wanted) wanted = row
         }
         return wanted.coerceIn(196, 300).dp
@@ -203,7 +204,10 @@ class MyPopupMenu(
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (item.iconRes != 0) {
+            if (item.isRadio) {
+                androidx.compose.material3.RadioButton(selected = item.isChecked, onClick = null, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(16.dp))
+            } else if (item.iconRes != 0) {
                 Icon(painterResource(item.iconRes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(16.dp))
             } else if (withIcons) {
@@ -216,7 +220,7 @@ class MyPopupMenu(
             )
             if (item.isShown) {
                 Switch(checked = item.isChecked, onCheckedChange = null, modifier = Modifier.padding(start = 8.dp))
-            } else if (item.isChecked) {
+            } else if (item.isChecked && !item.isRadio) {
                 Icon(painterResource(R.drawable.outline_check_black_24), contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp).size(24.dp))
             }
@@ -265,6 +269,8 @@ class PopMenuItem {
     var isChecked: Boolean = false
     var isShown: Boolean = false
     var isDisabled: Boolean = false
+    /** One choice of several: a radio button in front, selected when [isChecked]. */
+    var isRadio: Boolean = false
 
     constructor(id: Int, titleRes: Int) {
         this.id = id
