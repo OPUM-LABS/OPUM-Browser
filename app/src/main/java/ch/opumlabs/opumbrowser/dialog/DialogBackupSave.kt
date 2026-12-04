@@ -8,45 +8,11 @@ import ch.opumlabs.opumbrowser.async.running
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import java.util.ArrayList
 import ch.opumlabs.opumbrowser.R as AppR
 import android.content.Context
-import android.database.Cursor
-import ch.opumlabs.opumbrowser.db.DbExport.RowWriter
-import ch.opumlabs.opumbrowser.db.DbExport.exportCsv
-import ch.opumlabs.opumbrowser.db.DbUtil.query
-import ch.opumlabs.opumbrowser.db.book.DbAdsCmd
-import ch.opumlabs.opumbrowser.db.book.DbBookAds
-import ch.opumlabs.opumbrowser.db.book.DbBookAgent
-import ch.opumlabs.opumbrowser.db.book.DbBookBlock
-import ch.opumlabs.opumbrowser.db.book.DbBookFilter
-import ch.opumlabs.opumbrowser.db.book.DbBookHistory
-import ch.opumlabs.opumbrowser.db.book.DbBookIcon
-import ch.opumlabs.opumbrowser.db.book.DbBookJava
-import ch.opumlabs.opumbrowser.db.book.DbBookLink
-import ch.opumlabs.opumbrowser.db.book.DbBookLocale
-import ch.opumlabs.opumbrowser.db.book.DbBookMemo
-import ch.opumlabs.opumbrowser.db.book.DbBookOver
-import ch.opumlabs.opumbrowser.db.book.DbBookPass
-import ch.opumlabs.opumbrowser.db.book.DbBookPop
-import ch.opumlabs.opumbrowser.db.book.DbBookQuick
-import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
-import ch.opumlabs.opumbrowser.db.book.DbBookRecent
-import ch.opumlabs.opumbrowser.db.book.DbBookScript
-import ch.opumlabs.opumbrowser.db.book.DbBookSearch
-import ch.opumlabs.opumbrowser.db.book.DbBookTab
-import ch.opumlabs.opumbrowser.db.book.DbBookTmem
-import ch.opumlabs.opumbrowser.db.book.DbBookTrans
-import ch.opumlabs.opumbrowser.db.book.DbBookUser
-import ch.opumlabs.opumbrowser.db.book.DbBookWeb
-import ch.opumlabs.opumbrowser.db.book.DbRecentLang
-import ch.opumlabs.opumbrowser.db.book.DbTabState
-import ch.opumlabs.opumbrowser.db.book.DbTabThumb
-import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUri
-import ch.opumlabs.opumbrowser.main.MainUri.createUri
 import ch.opumlabs.opumbrowser.main.MainUri.findChild
 import ch.opumlabs.opumbrowser.main.MainUri.externalVolumes
 import ch.opumlabs.opumbrowser.main.AppIntents.pickTreeFolder
@@ -54,17 +20,12 @@ import ch.opumlabs.opumbrowser.main.FileNames.backupDirPath
 import ch.opumlabs.opumbrowser.main.ScreenUtil.closeKeyboard
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.FileNames.fileTimeStamp
-import ch.opumlabs.opumbrowser.main.FileNames.newCacheFilePath
 import ch.opumlabs.opumbrowser.main.FileNames.safeFileName
 import ch.opumlabs.opumbrowser.main.FileNames.copyFile
-import ch.opumlabs.opumbrowser.main.FileNames.deleteRecursive
 import ch.opumlabs.opumbrowser.pref.PrefPath
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.main.Md5FileNameGenerator
-import net.lingala.zip4j.core.ZipFile
-import net.lingala.zip4j.model.ZipParameters
-import java.io.BufferedWriter
 import java.io.File
 import android.os.Handler
 import android.os.Looper
@@ -88,10 +49,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -103,12 +64,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
-import ch.opumlabs.opumbrowser.main.StreamUtil
 import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * Backup export (Settings > Backup > export): pick what to save (settings, quick access, bookmarks, history, tabs,
- * passwords), a file name and a folder, then [BackupWork] copies the databases / prefs, zips them with the
+ * passwords), a file name and a folder, then [BackupWriter] copies the databases / prefs, zips them with the
  * backup password and writes "<name>.dat" into the folder. Progress while saving, Cancel / Canceling, a message with
  * Retry when it failed or there was nothing to save; Success / Cancelled close it.
  * Compose now (on [ComposeBottomDialog]); same constructor, shows itself. [saveFolder] is still called with the folder the
@@ -127,11 +87,9 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
     var lastProgressTime: Long = 0
     private var saveJob: Job? = null
     var mainBusy: Boolean = false
-    var itemCount: Int = 0
     var folderList: ArrayList<String?>? = null
     var folderPath: String? = null
     var progressRunnable: Runnable
-    var saveMode: Int
     var hostActivity: android.app.Activity?
     var appContext: Context?
     val checkSetting: Check = Check()
@@ -170,7 +128,6 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             if (progressCount > max) progressCount = max
             progress = if (max <= 0) 0f else progressCount.toFloat() / max
         }
-        this.saveMode = 2
         this.hostActivity = settingBackup
         this.appContext = context
         var stamp: String? = FileNames.fileTimeStamp(System.currentTimeMillis())
@@ -360,288 +317,20 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
     }
 
     /** Resets the counters and shows the progress for the checked parts (the step count of a full backup). */
-    private fun beginSave() {
-        itemCount = 0
+    private fun beginSave(parts: BackupParts) {
         stage = 1
         applyMainOn(true)
         mainLabel = AppR.string.cancel
         setCanceledOnTouchOutside(false)
         progressCount = 0
-        var historyOn: Boolean
-        var historyOrTabs = true
-        var steps = if (checkSetting.checked) 18 else 0
-        steps = if (checkQuick.checked) steps + 1 else steps
-        steps = if (checkBookmark.checked) steps + 1 else steps
-        if (checkHistory.checked) {
-            steps++
-            historyOn = true
-        } else {
-            historyOn = false
-        }
-        if (checkTabs.checked) {
-            steps += 3
-        } else {
-            historyOrTabs = historyOn
-        }
-        steps = if (historyOrTabs) steps + 1 else steps
-        val total = (if (checkPassword.checked) steps + 1 else steps) + (if (checkAddress.checked) 1 else 0) + (if (checkReadLater.checked) 1 else 0) + (if (checkPageWatch.checked) 1 else 0) + 5
-        progressMax = total
+        progressMax = parts.steps()
         lastProgressTime = 0L
         progress = 0f
         applyVeil(false)
     }
 
-    /** The backup work of one start; [saved] is the result. */
-    private class BackupWork(private val dialog: DialogBackupSave, private val name: String?) {
-        var saved: Boolean = false
-
-        /**
-         * Saves a backup: copies the selected databases and preference files into a temp folder, adds the exports,
-         * zips the folder, encrypts it with the backup password and writes it into the chosen folder through MainUri
-         * (any document-tree folder, Google Drive included, via the system picker). Cancel stops at the next step.
-         */
-        fun run() {
-            val name = this.name ?: return
-            val context = dialog.appContext
-            var saved = false
-            val dir = FileNames.newCacheFilePath(context)
-            if (dir.isNullOrEmpty()) {
-                this.saved = false
-                return
-            }
-            val tempDir = File(dir)
-            FileNames.deleteRecursive(tempDir)
-            if (!tempDir.mkdirs()) {
-                this.saved = false
-                return
-            }
-            var zipPath: String? = null
-            try {
-                val list = ArrayList<File>()
-                if (dialog.checkSetting.checked) {
-                    for (index in 0..17) {
-                        dialog.exportDb(context, dir, dbNames[index])?.let { file ->
-                            list.add(file)
-                        }
-                        if (dialog.isCancelled()) {
-                            this.saved = false
-                            return
-                        }
-                        dialog.stepProgress()
-                    }
-                }
-                if (dialog.checkQuick.checked) {
-                    if (!addCounted(dialog, context, dir, "DbBookQuick.db", list)) {
-                        return
-                    }
-                }
-                if (dialog.checkBookmark.checked) {
-                    if (!addCounted(dialog, context, dir, "DbBookWeb.db", list)) {
-                        return
-                    }
-                }
-                var withIcons = false
-                if (dialog.checkHistory.checked) {
-                    val file = dialog.exportDb(context, dir, "DbBookHistory.db")
-                    if (file != null) {
-                        list.add(file)
-                        withIcons = true
-                    } else {
-                        dialog.itemCount++
-                    }
-                    if (dialog.isCancelled()) {
-                        this.saved = false
-                        return
-                    }
-                    dialog.stepProgress()
-                }
-                if (dialog.checkTabs.checked) {
-                    val file = dialog.exportDb(context, dir, "DbBookTab3.db")
-                    val tabs = file != null
-                    if (tabs) {
-                        list.add(file)
-                        withIcons = true
-                    } else {
-                        dialog.itemCount++
-                    }
-                    if (dialog.isCancelled()) {
-                        this.saved = false
-                        return
-                    }
-                    dialog.stepProgress()
-                    if (tabs) {
-                        for (extra in arrayOf<String?>("DbTabState.db")) {
-                            dialog.exportDb(context, dir, extra)?.let { fileValue ->
-                                list.add(fileValue)
-                            }
-                            if (dialog.isCancelled()) {
-                                this.saved = false
-                                return
-                            }
-                            dialog.stepProgress()
-                        }
-                    }
-                }
-                if (withIcons) {
-                    dialog.exportDb(context, dir, "DbBookIcon.db")?.let { file ->
-                        list.add(file)
-                    }
-                    if (dialog.isCancelled()) {
-                        this.saved = false
-                        return
-                    }
-                    dialog.stepProgress()
-                }
-                if (dialog.checkPassword.checked) {
-                    if (!addCounted(dialog, context, dir, "DbBookPass.db", list)) {
-                        return
-                    }
-                }
-                if (dialog.checkAddress.checked) {
-                    if (!addCounted(dialog, context, dir, ch.opumlabs.opumbrowser.db.book.DbBookAddr.NAME, list)) {
-                        return
-                    }
-                }
-                if (dialog.checkReadLater.checked) {
-                    if (!addCounted(dialog, context, dir, ch.opumlabs.opumbrowser.readlater.DbReadLater.NAME, list)) {
-                        return
-                    }
-                }
-                if (dialog.checkPageWatch.checked) {
-                    if (!addCounted(dialog, context, dir, ch.opumlabs.opumbrowser.watch.DbPageWatch.NAME, list)) {
-                        return
-                    }
-                }
-                if (list.isEmpty()) {
-                    this.saved = false
-                    return
-                }
-                var prefs: Array<File>? = null
-                if (context != null) {
-                    val prefDir = File(context.filesDir, ".pref")
-                    if (prefDir.isDirectory()) {
-                        prefs = prefDir.listFiles()
-                    }
-                }
-                // the settings files only with "Settings" (2026-11-25: they were always saved); the workspace list always,
-                // it belongs to the data (which rows are which workspace's)
-                val withSettings = dialog.checkSetting.checked
-                if (prefs != null) {
-                    for (pref in prefs) {
-                        val prefName = pref.getName()
-                        if (prefName.isNullOrEmpty()) {
-                            continue
-                        }
-                        if (!withSettings && prefName != "PrefSpace") {
-                            continue
-                        }
-                        for (index in secretTables.indices) {
-                            if (prefName == secretTables[index]) {
-                                var copy: File? = copyHashed(pref, dir, prefName)
-                                // the sync passwords go into the backup opened, so it restores on any phone (see PassCrypt)
-                                if (copy != null && prefName == ch.opumlabs.opumbrowser.pref.PrefBookSync.NAME) {
-                                    try { ch.opumlabs.opumbrowser.sync.BookmarkSyncStore.openAllIn(copy) } catch (_: Exception) { copy.delete(); copy = null }
-                                }
-                                if (copy != null) {
-                                    list.add(copy)
-                                }
-                                if (dialog.isCancelled()) {
-                                    this.saved = false
-                                    return
-                                }
-                                break
-                            }
-                        }
-                    }
-                }
-                dialog.stepProgress()
-                if (list.isEmpty()) {
-                    this.saved = false
-                    return
-                }
-                val exports = arrayOf<BooleanArray>(
-                    booleanArrayOf(false, false),
-                    booleanArrayOf(false, true),
-                    booleanArrayOf(true, false),
-                    booleanArrayOf(true, true)
-                )
-                for (export in exports) {
-                    // the start page's background pictures are settings too
-                    if (!withSettings) break
-                    copyBackImage(context, dir, export[0], export[1])?.let { file ->
-                        list.add(file)
-                    }
-                    if (dialog.isCancelled()) {
-                        this.saved = false
-                        return
-                    }
-                }
-                dialog.stepProgress()
-                zipPath = dir + "2"
-                val zip = File(zipPath)
-                if (zip.exists()) {
-                    zip.delete()
-                }
-                val zipped = dialog.zipFiles(list, zipPath)
-                val secret = dialog.pendingPassword
-                var outPath: String? = zipPath
-                if (zipped && secret != null) {
-                    outPath = zipPath + "e"
-                    if (!BackupCrypto.encrypt(zipPath, outPath, secret)) {
-                        this.saved = false
-                        return
-                    }
-                }
-                try {
-                    dialog.stepProgress()
-                    val item = MainUri.createUri(context, MainUri.storageVolume(), null, name)
-                    if (item != null && zipped) {
-                        saved = MainUri.moveUri(context, outPath, item.uriString, false, true)
-                    }
-                } catch (_: Exception) {
-                    saved = false
-                }
-                if (outPath != zipPath) {
-                    File(outPath).delete()
-                }
-                dialog.stepProgress()
-            } catch (e: Throwable) {
-                AppLog.skipped("DialogBackupSave.doInBackground", e)
-            }
-            FileNames.deleteRecursive(tempDir)
-            if (!zipPath.isNullOrEmpty()) {
-                File(zipPath).delete()
-            }
-            dialog.stepProgress()
-            this.saved = saved
-        }
-
-        /** Adds one database copy (counting a failure); returns false when cancelled.  */
-        fun addCounted(
-            dialog: DialogBackupSave,
-            context: Context?,
-            dir: String?,
-            db: String?,
-            list: ArrayList<File>?
-        ): Boolean {
-            val file = dialog.exportDb(context, dir, db)
-            if (file != null) {
-                list?.add(file)
-            } else {
-                dialog.itemCount++
-            }
-            if (dialog.isCancelled()) {
-                saved = false
-                return false
-            }
-            dialog.stepProgress()
-            return true
-        }
-
-    }
-
     /** Saved: closes with "Success"; otherwise "Fail" (or "Nothing to save") and Retry. */
-    private fun showSaveResult(saved: Boolean) {
+    private fun showSaveResult(saved: Boolean, parts: BackupParts, missing: Int) {
         if (saved) {
             showToast(appContext, AppR.string.success)
             dismiss()
@@ -651,356 +340,10 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             return
         }
         applyVeil(false)
-        if (checkSetting.checked) {
-            showMessage(AppR.string.fail)
-        } else {
-            val skipped = (if (checkQuick.checked) 1 else 0) + (if (checkBookmark.checked) 1 else 0) + (if (checkHistory.checked) 1 else 0) +
-                (if (checkTabs.checked) 1 else 0) + (if (checkPassword.checked) 1 else 0) + (if (checkAddress.checked) 1 else 0) +
-                (if (checkReadLater.checked) 1 else 0) + (if (checkPageWatch.checked) 1 else 0)
-            showMessage(if (skipped == itemCount) AppR.string.save_empty else AppR.string.fail)
-        }
+        showMessage(if (!parts.setting && parts.dataCount() == missing) AppR.string.save_empty else AppR.string.fail)
         mainLabel = AppR.string.retry
         applyMainOn(true)
         setCanceledOnTouchOutside(true)
-    }
-
-    fun exportDb(context: Context?, dir: String?, extra: String?): File? {
-        if (saveMode == 2) {
-            if (context == null) {
-                return null
-            }
-            val dbFile = context.getDatabasePath(extra)
-            if (dbFile == null || !dbFile.exists()) {
-                return null
-            }
-            val copy = compactCopy(dbFile, dir) ?: copyHashed(dbFile, dir, dbFile.getName())
-            // saved passwords go into the backup opened, so it restores on any phone (see PassCrypt)
-            if (copy != null && "DbBookPass.db" == extra) {
-                try { DbBookPass.openAllIn(copy) } catch (_: Exception) { copy.delete(); return null }
-            }
-            if (copy != null && ch.opumlabs.opumbrowser.db.book.DbBookAddr.NAME == extra) {
-                try { ch.opumlabs.opumbrowser.db.book.DbBookAddr.openAllIn(copy) } catch (_: Exception) { copy.delete(); return null }
-            }
-            return copy
-        }
-        if (context == null) {
-            return null
-        }
-        val dbPath = context.getDatabasePath(extra)
-        if (dbPath == null || dbPath.getName().isNullOrEmpty()) {
-            return null
-        }
-        val md5FileNameGenerator = dir + "/" + Md5FileNameGenerator().generate(dbPath.getName())
-        if ("DbAdsCmd.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbAdsCmd.get(context).writableDatabase,
-                    "DbAdsCmd_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_host", record.getString(record.getColumnIndex("_host")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_ele", record.getString(record.getColumnIndex("_ele")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_doc", record.getString(record.getColumnIndex("_doc")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_rsv1", record.getString(record.getColumnIndex("_rsv1")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_rsv2", record.getString(record.getColumnIndex("_rsv2")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookAds.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookAds.get(context).writableDatabase,
-                    "DbBookAds_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookAgent.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookAgent.get(context).writableDatabase,
-                    "DbBookAgent_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_text", record.getString(record.getColumnIndex("_text")))
-            })
-        } else if ("DbBookBlock.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookBlock.get(context).writableDatabase,
-                    "DbBookBlock_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeIntEntry(bufferedWriter, "_type", record.getInt(record.getColumnIndex("_type")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_image", record.getString(record.getColumnIndex("_image")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookFilter.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookFilter.get(context).writableDatabase,
-                    "DbBookFilter_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-                        && StreamUtil.writeIntEntry(bufferedWriter, "_use", record.getInt(record.getColumnIndex("_use")))
-            })
-        } else if ("DbBookJava.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookJava.get(context).writableDatabase,
-                    "DbBookJava_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookLink.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookLink.get(context).writableDatabase,
-                    "DbBookLink_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookLocale.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookLocale.get(context).writableDatabase,
-                    "DbBookLocale_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_code", record.getString(record.getColumnIndex("_code")))
-                        && StreamUtil.writeIntEntry(bufferedWriter, "_index", record.getInt(record.getColumnIndex("_index")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_name", record.getString(record.getColumnIndex("_name")))
-            })
-        } else if ("DbBookMemo.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookMemo.get(context).writableDatabase,
-                    "DbBookMemo_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_text", record.getString(record.getColumnIndex("_text")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-                        && StreamUtil.writeIntEntry(bufferedWriter, "_order", record.getInt(record.getColumnIndex("_order")))
-            })
-        } else if ("DbBookOver.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookOver.get(context).writableDatabase,
-                    "DbBookOver_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookPop.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookPop.get(context).writableDatabase,
-                    "DbBookPop_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_path", record.getString(record.getColumnIndex("_path")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookRecent.db" == extra) {
-            if (md5FileNameGenerator.isNullOrEmpty()) {
-                return null
-            }
-            var cursor: Cursor?
-            try {
-                cursor = query(
-                    DbBookRecent.get(context).writableDatabase,
-                    "DbBookRecent_table",
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            } catch (_: Exception) {
-                cursor = null
-            }
-            return exportCsv(cursor, md5FileNameGenerator, RowWriter { bufferedWriter: BufferedWriter, record: Cursor ->
-                StreamUtil.writeLineMark(bufferedWriter)
-                        && StreamUtil.writeIntEntry(bufferedWriter, "_secret", record.getInt(record.getColumnIndex("_secret")))
-                        && StreamUtil.writeStringEntry(bufferedWriter, "_title", record.getString(record.getColumnIndex("_title")))
-                        && StreamUtil.writeLongEntry(bufferedWriter, "_time", record.getLong(record.getColumnIndex("_time")))
-            })
-        } else if ("DbBookScript.db" == extra) {
-            return DbBookScript.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookSearch.db" == extra) {
-            return DbBookSearch.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookTmem.db" == extra) {
-            return DbBookTmem.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookTrans.db" == extra) {
-            return DbBookTrans.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookUser.db" == extra) {
-            return DbBookUser.exportFile(context, md5FileNameGenerator)
-        } else if ("DbRecentLang.db" == extra) {
-            return DbRecentLang.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookHistory.db" == extra) {
-            return DbBookHistory.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookIcon.db" == extra) {
-            return DbBookIcon.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookPass.db" == extra) {
-            return DbBookPass.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookQuick.db" == extra) {
-            return DbBookQuick.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookTab3.db" == extra) {
-            return DbBookTab.exportFile(context, md5FileNameGenerator)
-        } else if ("DbBookWeb.db" == extra) {
-            return DbBookWeb.exportFile(context, md5FileNameGenerator)
-        } else if ("DbTabState.db" == extra) {
-            return DbTabState.exportFile(context, md5FileNameGenerator)
-        } else if ("DbTabThumb.db" == extra) {
-            return DbTabThumb.exportFile(context, md5FileNameGenerator)
-        }
-        return null
     }
 
     /** True once the running save was cancelled (read by the backup work). */
@@ -1039,7 +382,11 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             showToast(appContext, AppR.string.long_name)
             return
         }
-        if (!checkSetting.checked && !checkQuick.checked && !checkBookmark.checked && !checkHistory.checked && !checkTabs.checked && !checkPassword.checked && !checkAddress.checked && !checkReadLater.checked && !checkPageWatch.checked) {
+        val parts = BackupParts(
+            checkSetting.checked, checkQuick.checked, checkBookmark.checked, checkHistory.checked, checkTabs.checked,
+            checkPassword.checked, checkAddress.checked, checkReadLater.checked, checkPageWatch.checked,
+        )
+        if (!parts.any()) {
             targetError = true
             showToast(appContext, AppR.string.backup_target)
             return
@@ -1054,21 +401,25 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             showToast(appContext, AppR.string.backup_password_mismatch)
             return
         }
-        pendingPassword = password.toCharArray()
+        val secret = password.toCharArray()
+        pendingPassword = secret
         val fileName = FileNames.safeFileName(trimmedName + ".dat")
-        closeKeyboard(appContext, window?.decorView)
+        val ctx = appContext ?: return
+        closeKeyboard(ctx, window?.decorView)
         saveJob?.cancel()
-        beginSave()
-        val work = BackupWork(this, fileName)
+        beginSave(parts)
+        val folder = MainUri.storageVolume()
+        val work = BackupWriter(ctx.applicationContext, parts, secret, cancelled = { isCancelled() }, step = { stepProgress() })
         saveJob = taskScope.launch {
+            var saved = false
             try {
-                offMain(appContext, "DialogBackupSave.save") { work.run() }
+                offMain(ctx, "DialogBackupSave.save") { saved = work.write(folder, fileName ?: "OPUM_backup.dat") && !isCancelled() }
             } catch (e: CancellationException) {
-                showToast(appContext, AppR.string.cancelled)
+                showToast(ctx, AppR.string.cancelled)
                 dismiss()
                 throw e
             }
-            showSaveResult(work.saved)
+            showSaveResult(saved, parts, work.missing)
         }
     }
 
@@ -1120,29 +471,6 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             folderPath = MainUri.displayPath(ctx, volume)
             mainHandler?.post { showFolder() }
         })
-    }
-
-    @Throws(Throwable::class)
-    fun zipFiles(files: ArrayList<File>?, zipPath: String?): Boolean {
-        if (!files.isNullOrEmpty()) {
-            try {
-                val zipFile = ZipFile(zipPath)
-                zipFile.setFileNameCharset(MainConst.defaultCharset)
-                val progressMonitor = zipFile.progressMonitor
-                val zipParameters = ZipParameters()
-                zipParameters.compressionMethod = 8
-                zipParameters.compressionLevel = 9
-                // The archive is encrypted as a whole afterwards with the user's password (BackupCrypto).
-                zipParameters.isEncryptFiles = false
-                zipFile.addFiles(files, zipParameters)
-                if (progressMonitor.result != 2) {
-                    return true
-                }
-            } catch (e: Exception) {
-                AppLog.skipped("DialogBackupSave.zipFiles", e)
-            }
-        }
-        return false
     }
 
     override fun cancel() {

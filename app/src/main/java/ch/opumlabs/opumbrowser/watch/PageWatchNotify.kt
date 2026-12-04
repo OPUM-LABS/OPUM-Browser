@@ -8,6 +8,8 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.AppLog
+import ch.opumlabs.opumbrowser.ui.lists.PageWatchActivity
+import ch.opumlabs.opumbrowser.web.WorkspaceSwitch
 
 /** "This page changed" notifications of the page watcher, one per page, grouped. */
 object PageWatchNotify {
@@ -26,7 +28,15 @@ object PageWatchNotify {
             )
             val open = PendingIntent.getActivity(
                 context, id(item.id),
-                Intent(context, PageWatchOpen::class.java).putExtra(PageWatchOpen.EXTRA_ID, item.id).putExtra("EXTRA_PATH", item.url),
+                Intent(context, PageWatchOpen::class.java).putExtra(PageWatchOpen.EXTRA_ID, item.id).putExtra("EXTRA_PATH", item.url)
+                    .putExtra(WorkspaceSwitch.EXTRA_SPACE, item.secret.toIntOrNull() ?: -1),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            // "What changed": the list with this page's changes open
+            val show = PendingIntent.getActivity(
+                context, id(item.id) xor 0x0F000000,
+                Intent(context, PageWatchActivity::class.java).putExtra(PageWatchActivity.EXTRA_SHOW, item.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             val text = summary.ifBlank { context.getString(R.string.page_watch_changed) }
@@ -40,6 +50,7 @@ object PageWatchNotify {
                 .setGroup(GROUP)
                 .setAutoCancel(true)
                 .setContentIntent(open)
+                .addAction(0, context.getString(R.string.page_watch_what_changed), show)
                 .build()
             manager.notify(id(item.id), notification)
             // several changed pages fold into one group

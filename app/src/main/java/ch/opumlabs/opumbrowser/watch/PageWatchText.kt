@@ -34,7 +34,22 @@ data class PageWatchItem(
     val added: Long,
     /** The workspace it belongs to (its number as text). */
     val secret: String = "",
+    /** Track the first number of the watched part (a price) instead of any text change. */
+    val number: Boolean = false,
+    /** With [number]: tell only when the number is at or below this; null tells every change of it. */
+    val target: Double? = null,
 )
+
+/** One line of the "What changed" view ([PageWatchText.diff]). */
+data class DiffLine(val kind: Int, val text: String) {
+    companion object {
+        const val SAME = 0
+        const val ADDED = 1
+        const val REMOVED = 2
+        /** Unchanged lines left out ([text] is their count). */
+        const val GAP = 3
+    }
+}
 
 /** The page watcher's plain parts, without Android (unit-tested). */
 object PageWatchText {
@@ -132,6 +147,139 @@ object PageWatchText {
         }
         val text = shown.joinToString("\n")
         return if (text.length <= max) text else text.substring(0, max - 1).trimEnd() + "…"
+    }
+
+    /** A number in text: digits with thousands marks (' ’ space . ,) and a decimal point or comma. */
+    private val NUMBER = Regex("\\d(?:[\\d'’\\u00A0\\u202F .,]*\\d)?")
+
+    /**
+     * The first number in [text] (a price such as "CHF 1'299.90", "1.299,90 €", "$1,299" or "89.–"), or null. A single
+     * "." or "," with three digits after it is a thousands mark, with one or two a decimal mark; with both, the last one
+     * is the decimal mark.
+     */
+    fun number(text: String?): Double? {
+        if (text.isNullOrEmpty()) return null
+        for (match in NUMBER.findAll(text)) {
+            parseNumber(match.value)?.let { return it }
+        }
+        return null
+    }
+
+    private fun parseNumber(raw: String): Double? {
+        // a space only joins digit groups of three ("1 299"), else it ends the number ("2 items")
+        var s = raw
+        val spaced = Regex("^(\\d{1,3})((?:[ \\u00A0\\u202F]\\d{3})+)(?!\\d)")
+        s = spaced.find(s)?.let { m -> s.replaceFirst(m.value, m.value.filter { it.isDigit() }) } ?: s
+        s = s.substringBefore(' ').substringBefore('\u00A0').substringBefore('\u202F')
+        s = s.replace("'", "").replace("’", "")
+        val dot = s.lastIndexOf('.')
+        val comma = s.lastIndexOf(',')
+        val normal = when {
+            dot >= 0 && comma >= 0 -> {
+                val decimal = if (dot > comma) '.' else ','
+                val thousands = if (decimal == '.') ',' else '.'
+                s.replace(thousands.toString(), "").replace(decimal, '.')
+            }
+            dot >= 0 || comma >= 0 -> {
+                val mark = if (dot >= 0) '.' else ','
+                val parts = s.split(mark)
+                if (parts.size == 2 && parts[1].length in 1..2) parts[0] + "." + parts[1]
+                else if (parts.drop(1).all { it.length == 3 }) parts.joinToString("")
+                else parts[0]
+            }
+            else -> s
+        }
+        return normal.toDoubleOrNull()
+    }
+
+    /** [value] for showing: no ".0", at most two decimals. */
+    fun formatNumber(value: Double): String {
+        val rounded = Math.round(value * 100) / 100.0
+        return if (rounded == Math.floor(rounded) && kotlin.math.abs(rounded) < 1e15) rounded.toLong().toString()
+        else java.lang.String.format(java.util.Locale.ROOT, "%.2f", rounded).trimEnd('0').trimEnd('.')
+    }
+
+    /** "100 → 89": the tracked number's change. */
+    fun numberChange(old: Double?, new: Double): String =
+        if (old == null) formatNumber(new) else formatNumber(old) + " → " + formatNumber(new)
+
+    /** Whether a tracked number [value] is worth telling: any change without [target], else at or below it. */
+    fun tells(value: Double, target: Double?): Boolean = target == null || value <= target
+
+    /** Lines compared at most (old × new) before falling back to "which lines are new / gone". */
+    private const val MAX_CELLS = 1_500_000
+
+    /**
+     * The lines of [old] and [new] (stored texts) as one list: unchanged, removed and added, in page order (a longest
+     * common sequence; for very long texts, the lines found in only one of them). Unchanged runs keep [context] lines
+     * next to a change and become one [DiffLine.GAP] otherwise.
+     */
+    fun diff(old: String, new: String, context: Int = 1): List<DiffLine> {
+        val a = old.split('\n').filter { it.isNotEmpty() }
+        val b = new.split('\n').filter { it.isNotEmpty() }
+        var start = 0
+        while (start < a.size && start < b.size && a[start] == b[start]) start++
+        var endA = a.size
+        var endB = b.size
+        while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) { endA--; endB-- }
+        val raw = ArrayList<DiffLine>()
+        for (i in 0 until start) raw.add(DiffLine(DiffLine.SAME, a[i]))
+        val midA = a.subList(start, endA)
+        val midB = b.subList(start, endB)
+        if (midA.size.toLong() * midB.size <= MAX_CELLS) {
+            raw.addAll(lcs(midA, midB))
+        } else {
+            val inB = midB.toHashSet()
+            val inA = midA.toHashSet()
+            midA.filter { it !in inB }.forEach { raw.add(DiffLine(DiffLine.REMOVED, it)) }
+            midB.forEach { raw.add(DiffLine(if (it in inA) DiffLine.SAME else DiffLine.ADDED, it)) }
+        }
+        for (i in endA until a.size) raw.add(DiffLine(DiffLine.SAME, a[i]))
+        return collapse(raw, context)
+    }
+
+    private fun lcs(a: List<String>, b: List<String>): List<DiffLine> {
+        val n = a.size
+        val m = b.size
+        // lengths of the common sequence of a[i..] and b[j..]
+        val len = Array(n + 1) { IntArray(m + 1) }
+        for (i in n - 1 downTo 0) for (j in m - 1 downTo 0) {
+            len[i][j] = if (a[i] == b[j]) len[i + 1][j + 1] + 1 else maxOf(len[i + 1][j], len[i][j + 1])
+        }
+        val out = ArrayList<DiffLine>(n + m)
+        var i = 0
+        var j = 0
+        while (i < n && j < m) {
+            when {
+                a[i] == b[j] -> { out.add(DiffLine(DiffLine.SAME, a[i])); i++; j++ }
+                len[i + 1][j] >= len[i][j + 1] -> { out.add(DiffLine(DiffLine.REMOVED, a[i])); i++ }
+                else -> { out.add(DiffLine(DiffLine.ADDED, b[j])); j++ }
+            }
+        }
+        while (i < n) out.add(DiffLine(DiffLine.REMOVED, a[i++]))
+        while (j < m) out.add(DiffLine(DiffLine.ADDED, b[j++]))
+        return out
+    }
+
+    private fun collapse(lines: List<DiffLine>, context: Int): List<DiffLine> {
+        val keep = BooleanArray(lines.size)
+        lines.forEachIndexed { index, line ->
+            if (line.kind != DiffLine.SAME) {
+                for (k in maxOf(0, index - context)..minOf(lines.size - 1, index + context)) keep[k] = true
+            }
+        }
+        val out = ArrayList<DiffLine>()
+        var skipped = 0
+        lines.forEachIndexed { index, line ->
+            if (keep[index]) {
+                if (skipped > 0) { out.add(DiffLine(DiffLine.GAP, skipped.toString())); skipped = 0 }
+                out.add(line)
+            } else {
+                skipped++
+            }
+        }
+        if (skipped > 0) out.add(DiffLine(DiffLine.GAP, skipped.toString()))
+        return out
     }
 
     /** The page's name for the list when it has no title: its host without "www.". */

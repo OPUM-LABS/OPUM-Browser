@@ -46,6 +46,9 @@ object RendererRecovery {
         activity.startJob { activity.reattachTabViews(null) }
     }
 
+    /** The browser window while it is open (null when none is). */
+    fun liveBrowser(): WebViewActivity? = browser?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
+
     /** The browser window that recovers (set when it is created). */
     fun attach(activity: WebViewActivity) {
         browser = WeakReference(activity)

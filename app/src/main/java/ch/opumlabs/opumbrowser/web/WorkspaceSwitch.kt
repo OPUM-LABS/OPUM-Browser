@@ -44,6 +44,57 @@ object WorkspaceSwitch {
         return was
     }
 
+    /**
+     * An address to open once the screen is rebuilt in the other space (a watched page's notification, 2026-12-04):
+     * set by [openFromIntent], taken by the rebuilt screen ([takePendingUrl]).
+     */
+    @Volatile
+    private var pendingUrl: String? = null
+
+    /** The address waiting for the rebuilt screen (null: it starts with its open tab, as usual). */
+    @JvmStatic
+    fun takePendingUrl(): String? {
+        val url = pendingUrl
+        pendingUrl = null
+        return url
+    }
+
+    /** The intent extra naming the workspace an address belongs to ([openFromIntent]). */
+    const val EXTRA_SPACE = "EXTRA_SPACE"
+
+    /**
+     * Whether workspace [number] can be opened for an address: not the one in use, not from incognito (its exit
+     * restarts the app), and it still exists.
+     */
+    fun otherSpace(number: Int): Boolean {
+        if (number < 0 || SyncSettings.secretMode.value || number == Workspaces.currentNumber()) return false
+        return number == Workspaces.MAIN || number in Workspaces.all().map { it.number }
+    }
+
+    /**
+     * An address for another workspace ([EXTRA_SPACE]) reached the open browser screen: that space opens (after its
+     * lock, when it has one) and the address in a new tab there. False when the address stays in this space.
+     */
+    fun openFromIntent(wa: WebViewActivity, intent: android.content.Intent): Boolean {
+        val number = intent.getIntExtra(EXTRA_SPACE, -1)
+        val url = intent.getStringExtra("EXTRA_PATH")
+        if (url.isNullOrEmpty() || !otherSpace(number)) return false
+        pendingUrl = url
+        open(wa, number)
+        return true
+    }
+
+    /**
+     * No browser screen is open: workspace [number] is made the one in use before the browser starts, so it starts
+     * there. False when that needs the lock screen (the address then opens in the space in use).
+     */
+    fun switchBeforeStart(context: android.content.Context, number: Int): Boolean {
+        if (!otherSpace(number)) return false
+        if (SecretSettings.lockType.value != 0 && Workspaces.isLocked(number, Workspaces.all())) return false
+        switchNumber(context, number, SyncSettings.normalIndex.value)
+        return true
+    }
+
     /** Whether [wa] is being left for another space (it must not save its tabs, page states or pictures now). */
     @JvmStatic
     fun isLeaving(wa: WebViewActivity): Boolean = leavingScreen?.get() === wa
@@ -79,7 +130,7 @@ object WorkspaceSwitch {
     fun onUnlockResult(wa: WebViewActivity, resultCode: Int) {
         val number = pending
         pending = -1
-        if (resultCode == Activity.RESULT_OK && number >= 0) enter(wa, number)
+        if (resultCode == Activity.RESULT_OK && number >= 0) enter(wa, number) else pendingUrl = null
         pictureTaken = false
     }
 

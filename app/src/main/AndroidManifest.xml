@@ -176,6 +176,11 @@
             android:name="ch.opumlabs.opumbrowser.sync.BookmarkSyncJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <!-- automatic backups (backup/AutoBackupJob, 2026-12-04) -->
+        <service
+            android:name="ch.opumlabs.opumbrowser.backup.AutoBackupJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
         <!-- the page watcher's background checks (watch/PageWatchJob, 2026-12-04) -->
         <service
             android:name="ch.opumlabs.opumbrowser.watch.PageWatchJob"

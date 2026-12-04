@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,8 +58,23 @@ import kotlinx.coroutines.withContext
  * Watched pages (menu action 80, 2026-12-04): the pages of the workspace in use that are checked for changes, new
  * changes first. A tap opens the page (and counts the change as seen); a long press or ⋮ has check now, edit, pause /
  * resume, share and stop watching. The chosen page goes back to the browser through [ReadLaterOpen].
+ * "What changed" ([PageWatchChangeSheet], 2026-12-04) shows the last change line by line, a tracked number its chart;
+ * a notification's "What changed" opens this screen with it ([EXTRA_SHOW]).
  */
 class PageWatchActivity : OpumComposeActivity() {
+
+    /** The page whose changes to show (from a notification), -1 for none. */
+    private var showRequest by mutableStateOf(-1L)
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        if (savedInstanceState == null) showRequest = intent.getLongExtra(EXTRA_SHOW, -1L)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        showRequest = intent.getLongExtra(EXTRA_SHOW, -1L)
+    }
 
     @OptIn(ExperimentalFoundationApi::class)
     @Composable
@@ -69,11 +85,28 @@ class PageWatchActivity : OpumComposeActivity() {
         var menuFor by remember { mutableStateOf<PageWatchItem?>(null) }
         var editing by remember { mutableStateOf<PageWatchItem?>(null) }
         var checking by remember { mutableStateOf(emptySet<Long>()) }
+        var showing by remember { mutableStateOf<PageWatchItem?>(null) }
+        var charts by remember { mutableStateOf<Map<Long, List<Pair<Long, Double>>>>(emptyMap()) }
         val scope = rememberCoroutineScope()
 
         LaunchedEffect(PageWatch.version) {
-            items = withContext(Dispatchers.IO) { PageWatch.list(context) }
+            withContext(Dispatchers.IO) {
+                val list = PageWatch.list(context)
+                charts = list.filter { it.number }.associate { it.id to PageWatch.values(context, it.id) }
+                items = list
+            }
             loaded = true
+        }
+        // a notification's "What changed": the page's changes, counted as seen
+        LaunchedEffect(showRequest) {
+            val id = showRequest
+            if (id < 0) return@LaunchedEffect
+            showing = withContext(Dispatchers.IO) {
+                PageWatch.seen(context, id)
+                PageWatch.item(context, id)
+            }
+            // cleared only now: a new key earlier would cancel this effect before the page is read
+            showRequest = -1L
         }
         fun change(block: () -> Unit) {
             scope.launch(Dispatchers.IO) { block() }
@@ -108,6 +141,7 @@ class PageWatchActivity : OpumComposeActivity() {
                     items(items, key = { it.id }) { item ->
                         PageWatchRow(
                             item,
+                            chart = charts[item.id],
                             checking = item.id in checking,
                             modifier = Modifier.combinedClickable(onClick = { open(item) }, onLongClick = { menuFor = item }),
                             onMore = { menuFor = item },
@@ -123,6 +157,11 @@ class PageWatchActivity : OpumComposeActivity() {
                 title = { Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 text = {
                     Column {
+                        if (item.changed > 0L || item.number) {
+                            SheetAction(stringResource(R.string.page_watch_what_changed)) {
+                                menuFor = null; showing = item; change { PageWatch.seen(context, item.id) }
+                            }
+                        }
                         SheetAction(stringResource(R.string.page_watch_check_now)) { menuFor = null; checkNow(item) }
                         SheetAction(stringResource(R.string.edit)) { menuFor = null; editing = item }
                         SheetAction(stringResource(if (item.paused) R.string.resume else R.string.pause)) {
@@ -143,19 +182,30 @@ class PageWatchActivity : OpumComposeActivity() {
         editing?.let { item ->
             OpumSheet(onDismiss = { editing = null }) {
                 PageWatchForm(
-                    PageWatchDraft(item.url, item.title, item.selector, item.interval, item.scripts, item.cookies, item.wifiOnly, item.id),
+                    PageWatchDraft(
+                        item.url, item.title, item.selector, item.interval, item.scripts, item.cookies, item.wifiOnly, item.id,
+                        item.number, item.target,
+                    ),
                     onPick = null,
                     onStop = { close() },
                     onSave = { close() },
                 )
             }
         }
+        showing?.let { item ->
+            PageWatchChangeSheet(context, item, onOpen = { open(item) }, onDismiss = { showing = null })
+        }
+    }
+
+    companion object {
+        /** The id of the page whose "What changed" opens with the screen. */
+        const val EXTRA_SHOW = "EXTRA_WATCH_SHOW"
     }
 }
 
 /** One page: its title and site, what changed last (new changes in bold), when it was checked and changed. */
 @Composable
-private fun PageWatchRow(item: PageWatchItem, checking: Boolean, modifier: Modifier, onMore: () -> Unit) {
+private fun PageWatchRow(item: PageWatchItem, chart: List<Pair<Long, Double>>?, checking: Boolean, modifier: Modifier, onMore: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     AppListItem(
         modifier = modifier.alpha(if (item.paused) 0.6f else 1f),
@@ -173,6 +223,9 @@ private fun PageWatchRow(item: PageWatchItem, checking: Boolean, modifier: Modif
                     item.changed <= 0L -> {}
                     summary.isNullOrEmpty() -> Text(stringResource(R.string.page_watch_order), maxLines = 1)
                     else -> Text(summary, maxLines = 3, overflow = TextOverflow.Ellipsis, color = if (item.unseen) scheme.onSurface else scheme.onSurfaceVariant)
+                }
+                if (chart != null && chart.size >= 2) {
+                    NumberChart(chart, Modifier.fillMaxWidth().height(36.dp).padding(vertical = 4.dp), compact = true, stroke = 1.5.dp)
                 }
                 errorText(item.error)?.let { Text(stringResource(it), color = scheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text(statusLine(item, checking), style = MaterialTheme.typography.labelMedium)

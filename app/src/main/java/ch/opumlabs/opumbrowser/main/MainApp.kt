@@ -512,6 +512,7 @@ class MainApp : Application() {
             ch.opumlabs.opumbrowser.sync.BookmarkSyncStore.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.sync.BookmarkSync.schedule(applicationContext)
             ch.opumlabs.opumbrowser.watch.PageWatch.schedule(applicationContext)
+            ch.opumlabs.opumbrowser.backup.AutoBackup.schedule(applicationContext)
         })
         payState = 0
         pendingVideoUrl = null

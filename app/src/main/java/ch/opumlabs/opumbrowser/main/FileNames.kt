@@ -1172,7 +1172,7 @@ object FileNames {
 
     @JvmStatic
     fun fileTimeStamp(time: Long): String {
-        return SimpleDateFormat("yyyyMMdd_hhmmss", MainApp.currentLocale()).format(Date(time))
+        return SimpleDateFormat("yyyyMMdd_HHmmss", MainApp.currentLocale()).format(Date(time))
     }
 
     @JvmStatic

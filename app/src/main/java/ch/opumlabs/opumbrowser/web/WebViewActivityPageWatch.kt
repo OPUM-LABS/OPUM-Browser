@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.webkit.URLUtil
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,6 +51,9 @@ class PageWatchDraft(
     val wifiOnly: Boolean,
     /** The page is watched already (the sheet offers "Stop watching"). */
     val id: Long,
+    /** Track the first number of the part; [target]: tell only at or below it. */
+    val number: Boolean = false,
+    val target: Double? = null,
 )
 
 /** Menu action 79: the watch sheet for the open page (with its current choices when it is watched already). */
@@ -65,7 +69,7 @@ fun WebViewActivity.openPageWatch() {
     Background.run(context) {
         val item = PageWatch.find(context, url)
         val draft = if (item != null) {
-            PageWatchDraft(url, item.title, item.selector, item.interval, item.scripts, item.cookies, item.wifiOnly, item.id)
+            PageWatchDraft(url, item.title, item.selector, item.interval, item.scripts, item.cookies, item.wifiOnly, item.id, item.number, item.target)
         } else {
             PageWatchDraft(url, title, null, PageWatchText.DEFAULT_INTERVAL, scripts = false, cookies = false, wifiOnly = false, id = -1L)
         }
@@ -117,7 +121,7 @@ internal fun WebViewActivity.watchPickClosed() {
 }
 
 private fun PageWatchDraft.copyWith(selector: String?) =
-    PageWatchDraft(url, title, selector, interval, scripts, cookies, wifiOnly, id)
+    PageWatchDraft(url, title, selector, interval, scripts, cookies, wifiOnly, id, number, target)
 
 /** Asked when the first page is watched, from Android 13 on: without it the changes show only in the list. */
 private fun WebViewActivity.askNotifications() {
@@ -162,7 +166,10 @@ fun PageWatchForm(draft: PageWatchDraft, onPick: ((PageWatchDraft) -> Unit)?, on
     var scripts by remember { mutableStateOf(draft.scripts) }
     var cookies by remember { mutableStateOf(draft.cookies) }
     var wifiOnly by remember { mutableStateOf(draft.wifiOnly) }
-    fun current() = PageWatchDraft(draft.url, draft.title, selector, interval, scripts, cookies, wifiOnly, draft.id)
+    var number by remember { mutableStateOf(draft.number) }
+    var targetText by remember { mutableStateOf(draft.target?.let { PageWatchText.formatNumber(it) }.orEmpty()) }
+    fun target(): Double? = PageWatchText.number(targetText)
+    fun current() = PageWatchDraft(draft.url, draft.title, selector, interval, scripts, cookies, wifiOnly, draft.id, number, target())
 
     SheetTitle(stringResource(AppR.string.page_watch), draft.title?.takeIf { it.isNotBlank() } ?: PageWatchText.site(draft.url))
     val intervals = PageWatchText.INTERVALS
@@ -202,6 +209,23 @@ fun PageWatchForm(draft: PageWatchDraft, onPick: ((PageWatchDraft) -> Unit)?, on
         onCheckedChange = { cookies = it },
     )
     SettingSwitchRow(
+        title = stringResource(AppR.string.page_watch_number),
+        summary = stringResource(AppR.string.page_watch_number_note),
+        checked = number,
+        onCheckedChange = { number = it },
+    )
+    if (number) {
+        androidx.compose.material3.OutlinedTextField(
+            value = targetText,
+            onValueChange = { targetText = it.take(20) },
+            label = { Text(stringResource(AppR.string.page_watch_target)) },
+            supportingText = { Text(stringResource(AppR.string.page_watch_target_note)) },
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+    }
+    SettingSwitchRow(
         title = stringResource(AppR.string.page_watch_wifi),
         checked = wifiOnly,
         onCheckedChange = { wifiOnly = it },
@@ -217,7 +241,7 @@ fun PageWatchForm(draft: PageWatchDraft, onPick: ((PageWatchDraft) -> Unit)?, on
         }
         DialogButton(stringResource(if (draft.id >= 0) AppR.string.save else AppR.string.page_watch_save), onClick = {
             val d = current()
-            Background.run(app) { PageWatch.save(app, d.url, d.title, d.selector, d.interval, d.scripts, d.cookies, d.wifiOnly) }
+            Background.run(app) { PageWatch.save(app, d.url, d.title, d.selector, d.interval, d.scripts, d.cookies, d.wifiOnly, d.number, d.target) }
             if (draft.id < 0) showToast(app, AppR.string.page_watch_started)
             onSave()
         })

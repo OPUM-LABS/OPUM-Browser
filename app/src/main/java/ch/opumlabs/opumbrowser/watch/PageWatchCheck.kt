@@ -71,6 +71,10 @@ object PageWatchCheck {
         val text = PageWatchText.join(lines)
         val hash = PageWatchText.hash(text)
         val oldText = state.text
+        // a tracked number: its first point is kept at once (also when tracking starts on a page watched before)
+        val value = if (item.number) PageWatchText.number(text) else null
+        val lastValue = if (item.number) PageWatch.lastValue(app, item.id) else null
+        if (value != null && lastValue == null) PageWatch.addValue(app, item.id, value)
         if (state.hash == null || oldText == null) {
             PageWatch.record(app, item.id, 0, hash, text, page.etag, page.modified, null)
             return false
@@ -79,9 +83,22 @@ object PageWatchCheck {
             PageWatch.record(app, item.id, 0, null, null, page.etag, page.modified, null)
             return false
         }
-        val summary = PageWatchText.summary(oldText, text) ?: ""
-        PageWatch.record(app, item.id, 0, hash, text, page.etag, page.modified, summary)
-        PageWatchNotify.changed(app, item, summary)
+        val textSummary = PageWatchText.summary(oldText, text) ?: ""
+        if (item.number) {
+            // only the number counts: other text changes are kept quietly
+            if (value == null || lastValue == null || value == lastValue) {
+                PageWatch.record(app, item.id, 0, hash, text, page.etag, page.modified, null)
+                return false
+            }
+            PageWatch.addValue(app, item.id, value)
+            val summary = PageWatchText.numberChange(lastValue, value) + if (textSummary.isNotEmpty()) "\n" + textSummary else ""
+            val tell = PageWatchText.tells(value, item.target)
+            PageWatch.record(app, item.id, 0, hash, text, page.etag, page.modified, summary, prev = oldText, tell = tell)
+            if (tell) PageWatchNotify.changed(app, item, summary)
+            return tell
+        }
+        PageWatch.record(app, item.id, 0, hash, text, page.etag, page.modified, textSummary, prev = oldText)
+        PageWatchNotify.changed(app, item, textSummary)
         return true
     }
 

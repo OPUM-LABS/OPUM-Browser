@@ -353,7 +353,10 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     // rebuilt for another space: starts like after a restart (its open tab, nothing of the screen it replaces)
     val spaceSwitch = WorkspaceSwitch.takeRelaunch()
     if (spaceSwitch) {
-        activity.intent = AppIntents.browserIntent(activity).putExtra("EXTRA_PATH", "web_restart_url")
+        // a watched page's notification for that space: its page opens in a new tab there
+        val pending = WorkspaceSwitch.takePendingUrl()
+        activity.intent = AppIntents.browserIntent(activity).putExtra("EXTRA_PATH", pending ?: "web_restart_url")
+        if (pending != null) activity.intent.putExtra("EXTRA_EXT", true)
     }
     superOnCreate(if (spaceSwitch) null else bundle)
     activity.installSplashScreen()
@@ -938,6 +941,12 @@ fun WebViewActivity.lifecycleOnNewIntent(intent: Intent, superOnNewIntent: (Inte
     tabsState.layoutRtl = isRtl(appContext)
     // "Download with OPUM": only the download dialog, taken in onResume (takeSharedDownload); the page stays as it is
     if (intent.getBooleanExtra(SharedDownload.EXTRA, false)) {
+        pageState.startupPending = false
+        pageState.useAppKeypad = false
+        return
+    }
+    // an address of another workspace (a watched page's notification): that space opens with it
+    if (WorkspaceSwitch.openFromIntent(this, intent)) {
         pageState.startupPending = false
         pageState.useAppKeypad = false
         return
