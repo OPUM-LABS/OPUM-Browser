@@ -13,7 +13,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.regex.Pattern
 
 /**
  * Pages end to end, served by [TestServer] inside the test: open, back and forward, rotation, reader mode, history.
@@ -82,11 +81,11 @@ class PageFlowTest {
         Browser.open(server.url("/alpha.html"))
         assertTrue(currentTitleIs("Alpha page"))
         Browser.tapDesc(str(R.string.reader_mode))
-        // the address bar says "Reader mode" while the reader is open
-        val readerAddress = By.desc(Pattern.compile("(?=.*${Pattern.quote(str(R.string.address_bar))})(?=.*${Pattern.quote(str(R.string.reader_mode))}).*", Pattern.DOTALL))
-        assertTrue("reader open", has(readerAddress, 15_000))
-        Browser.tapDesc(str(R.string.reader_mode))
-        assertTrue("reader closed", Browser.device.wait(androidx.test.uiautomator.Until.gone(readerAddress), 10_000) == true)
+        // the browser's bars are hidden while reading; the reader's own top bar names the site
+        val readerSite = By.text("127.0.0.1")
+        assertTrue("reader open", has(readerSite, 15_000))
+        Browser.device.pressBack()
+        assertTrue("reader closed", Browser.device.wait(androidx.test.uiautomator.Until.gone(readerSite), 10_000) == true)
     }
 
     @Test

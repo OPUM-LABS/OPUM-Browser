@@ -890,8 +890,6 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
                             dialogViewRead.updateBottomRows()
                         }
                         speakBar.toggle(!speakBarShown)
-                        // the browser's bars come and go with the reader's (hidden while scrolling down)
-                        dialogViewRead.browserBars(!speakBarShown)
                         return true
                     }
                 }
@@ -1345,6 +1343,8 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
         if (alive && miniWin.miniAnim == null && miniWin.miniMode != mini) {
             miniWin.miniMode = mini
             ch.opumlabs.opumbrowser.ui.state.ReaderState.on = !mini
+            // the small window floats over the page: the browser's bars come back for it
+            browserBars(mini)
             this.webBody?.let { webBody ->
                 val paddingLeft = webBody.paddingLeft
                 val paddingTop = webBody.paddingTop
@@ -1559,7 +1559,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
         top.content({ readerDark }) {
             ReaderTopBar(
                 top, topPx, MainApp.dp4, btnBack, btnMini, btnOpen, btnSave, btnReload, btnMore,
-                saveMenu, moreMenu,
+                readerSite, saveMenu, moreMenu,
                 onMenuDismiss = { more -> if (more) dismissMoreMenu() else dismissSaveMenu() },
                 onMenuPick = { more, id -> pickMenu(more, id) },
             )
@@ -1591,6 +1591,9 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
 
     /** Compose chrome state: theme, and the save (PDF / TXT) and more menus of the top bar (null = closed). */
     internal var readerDark by androidx.compose.runtime.mutableStateOf(AppState.darkUi)
+
+    /** The site's name in the top bar (set when the reader opens). */
+    internal var readerSite by androidx.compose.runtime.mutableStateOf("")
     internal var saveMenu by androidx.compose.runtime.mutableStateOf<List<ReaderMenuItem>?>(null)
     internal var moreMenu by androidx.compose.runtime.mutableStateOf<List<ReaderMenuItem>?>(null)
 

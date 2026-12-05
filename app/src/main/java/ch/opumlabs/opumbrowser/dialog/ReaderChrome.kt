@@ -5,7 +5,6 @@ import android.view.View
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import ch.opumlabs.opumbrowser.R
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -186,6 +186,7 @@ internal fun ReaderTopBar(
     save: ReadBtn,
     reload: ReadBtn,
     more: ReadBtn,
+    site: String,
     saveMenu: List<ReaderMenuItem>?,
     moreMenu: List<ReaderMenuItem>?,
     onMenuDismiss: (Boolean) -> Unit,
@@ -197,7 +198,14 @@ internal fun ReaderTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ReaderIconButton(back, anchor)
-            Spacer(Modifier.weight(1f))
+            // the site's name (the browser's address bar is hidden while reading)
+            Text(
+                site,
+                Modifier.weight(1f).padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             ReaderIconButton(mini, anchor)
             ReaderIconButton(open, anchor)
             Box {

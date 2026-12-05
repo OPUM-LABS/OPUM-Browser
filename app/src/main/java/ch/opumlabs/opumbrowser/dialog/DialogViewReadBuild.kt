@@ -765,6 +765,7 @@ internal fun DialogViewRead.openReader(
     webBody = myWebBody
     this.pageUrl = pageUrl
     this.pageTitle = pageTitle
+    readerSite = pageUrl?.let { ch.opumlabs.opumbrowser.readlater.ReadLaterText.site(it) }.orEmpty()
     val darkUi = AppState.darkUi
     configChanged = darkUi
     textSizeState = ReadSettings.textSize.value
@@ -809,6 +810,7 @@ internal fun DialogViewRead.openReader(
     this.htmlLoading = htmlLoading
     ch.opumlabs.opumbrowser.ui.state.ReaderState.label = ctx?.getString(AppR.string.reader_mode) ?: ""
     ch.opumlabs.opumbrowser.ui.state.ReaderState.on = true
+    if (!miniWin.showFromMini) browserBars(false)
     checkReadLater()
     val handler = uiHandler ?: return
     handler.post { buildReader() }
@@ -888,6 +890,7 @@ internal fun DialogViewRead.closeReader(dialogReadListener: DialogReadListener?)
         alive = false
         getViewTreeObserver().removeOnPreDrawListener(barsFit)
         ch.opumlabs.opumbrowser.ui.state.ReaderState.on = false
+        browserBars(true)
         val textSizeState = this.textSizeState
         val textSize = ReadSettings.textSize.value
         if (textSizeState != textSize) {
@@ -1195,21 +1198,21 @@ internal fun DialogViewRead.applyWindow(statusColor: Int, fullScreenSet: Boolean
 }
 
 /**
- * The browser's top bar lies over the top of the reading view (its web view starts under the status bar), so the
- * page's own 20 px top padding left the title hidden behind the bar (2026-11-21: on Wikipedia only a "-" of
- * "Switzerland - Wikipedia" showed). Moves the content down by the part of the reader the top bar covers; a bar at
- * the bottom of the screen covers nothing here.
+ * The reader's own top bar (back, site name, buttons) lies over the top of the reading view, so the page's own 20 px
+ * top padding left the title hidden behind it (2026-11-21: on Wikipedia only a "-" of "Switzerland - Wikipedia"
+ * showed). Moves the content down by the part of the reader the bar covers. The browser's bars are hidden while
+ * reading (2026-12-05), so only the reader's bar counts.
  */
 internal fun DialogViewRead.fitUnderTopBar(attempt: Int = 0) {
     val web = page ?: return
-    val bar = (activity as? ch.opumlabs.opumbrowser.web.WebViewActivity)?.barsState?.topBarFrame ?: return
+    val bar = topBar ?: return
     web.postDelayed({
         // the reader fades in after loading: wait until it is on screen (up to ~2 s)
         if (!web.isShown || web.height <= 0) {
             if (attempt < 12 && page === web) fitUnderTopBar(attempt + 1)
             return@postDelayed
         }
-        if (!bar.isShown || bar.height <= 0) return@postDelayed
+        if (bar.height <= 0) return@postDelayed
         val w = IntArray(2)
         val b = IntArray(2)
         web.getLocationOnScreen(w)

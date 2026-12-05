@@ -55,6 +55,9 @@ class BarScroll {
     private var lastPublished = Int.MIN_VALUE
     private var pendingExpanded: Boolean? = null
 
+    /** The reader is open in full: the bars stay hidden under it (page loads and tab changes would bring them back). */
+    private fun readerHolds(): Boolean = ch.opumlabs.opumbrowser.ui.state.ReaderState.on
+
     fun getTop(): Int = behavior?.state?.heightOffset?.roundToInt() ?: 0
 
     fun getHeight(): Int = rangeState
@@ -70,6 +73,7 @@ class BarScroll {
 
     /** Was `AppBarLayout.setExpanded(expanded)` (animated). */
     fun setExpanded(expanded: Boolean) {
+        if (expanded && readerHolds()) return
         val behaviorNow = behavior
         val scopeNow = scope
         if (behaviorNow == null || scopeNow == null) {
@@ -87,6 +91,7 @@ class BarScroll {
 
     /** Was `setExpanded(expanded, false)`: jump without animation. */
     fun setExpandedNow(expanded: Boolean) {
+        if (expanded && readerHolds()) return
         val behaviorNow = behavior
         if (behaviorNow == null) {
             pendingExpanded = expanded
