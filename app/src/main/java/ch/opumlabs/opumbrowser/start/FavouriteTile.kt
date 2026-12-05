@@ -91,7 +91,7 @@ fun FavouriteTile(
     }
     val labelShown = favourite != null
     Box(modifier.fillMaxWidth().height(TILE_DP.dp)) {
-        if (style.glass && labelShown) FrostedCard(style)
+        if (labelShown) FrostedCard(style)
         // the add button on a picture: a frosted disc like the cards (owner, 2026-12-03)
         val frostedAdd = favourite == null && style.glass && style.picture
         if (compact) {
@@ -132,27 +132,20 @@ fun FavouriteTile(
 }
 
 /**
- * The glass look's card behind a favourite: on a picture the frosted card of the home tiles ([FrostedGlass], owner
- * 2026-12-03), else a faint card.
+ * The card behind a favourite: with the glass look on a picture the frosted card of the home tiles ([FrostedGlass],
+ * owner 2026-12-03); otherwise a solid card in the theme's colour, like the tiles (owner 2026-12-05: with Glass off,
+ * or a plain page, the favourites had no card).
  */
 @Composable
 private fun BoxScope.FrostedCard(style: StartStyle) {
     val dark = lightLabels(style)
-    val card = when {
-        style.picture -> FrostedGlass.card(dark)
-        dark -> Color(0x1AFFFFFF)
-        else -> Color(0x0F000000)
-    }
-    val edge = when {
-        style.picture -> FrostedGlass.edge(dark)
-        dark -> Color(0x26FFFFFF)
-        else -> Color(0x14000000)
-    }
+    val frosted = style.picture && style.glass
+    val card = if (frosted) FrostedGlass.card(dark) else FrostedGlass.solid(dark)
     val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier.align(Alignment.TopCenter).padding(top = 3.dp).fillMaxWidth().height(76.dp).padding(horizontal = 4.dp)
-            .clip(shape).glassBackdrop(style.picture, frost = FrostedGlass.FROST).background(card)
-            .border(1.dp, edge, shape),
+            .clip(shape).glassBackdrop(frosted, frost = FrostedGlass.FROST).background(card)
+            .then(if (frosted) Modifier.border(1.dp, FrostedGlass.edge(dark), shape) else Modifier),
     )
 }
 

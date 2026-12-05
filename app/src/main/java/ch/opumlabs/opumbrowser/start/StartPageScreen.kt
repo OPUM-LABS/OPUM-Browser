@@ -113,7 +113,9 @@ fun StartPageScreen(
     val quickBack by BrowserSettings.quickBack.flow.collectAsState()
     val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
     val secret by ch.opumlabs.opumbrowser.pref.store.SyncSettings.secretMode.flow.collectAsState()
-    val style = if (plain) StartStyle.plain(darkUi) else StartStyle.now(darkUi, darkHome, if (secret) quickBackSecret else quickBack)
+    // the glass look: frosted or solid cards, redrawn at once when it is switched (2026-12-05)
+    val glass by BrowserSettings.glass.flow.collectAsState()
+    val style = if (plain) StartStyle.plain(darkUi, glass) else StartStyle.now(darkUi, darkHome, if (secret) quickBackSecret else quickBack, glass)
     // the tiles changed (added, removed, resized, moved)
     var tilesVersion by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) {

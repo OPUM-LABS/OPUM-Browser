@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -28,21 +29,29 @@ fun OpumTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    MaterialTheme(colorScheme = appColorScheme(darkTheme, dynamicColor), shapes = OpumShapes, content = content)
+}
+
+/**
+ * The app's colour scheme ([OpumTheme]) for light or [dark], also where the surrounding theme has the other darkness:
+ * the start page's cards on a dark picture in the light theme take the dark scheme of the same colour.
+ */
+@Composable
+fun appColorScheme(dark: Boolean, dynamicColor: Boolean = true): ColorScheme {
     val context = LocalContext.current
     val colorTheme by BrowserSettings.colorTheme.flow.collectAsState()
     val themeColor by BrowserSettings.themeColor.flow.collectAsState()
     val wallColors by BrowserSettings.wallColors.flow.collectAsState()
     val choice = AppColor.choiceFor(colorTheme, themeColor, wallColors == 1)
-    val colorScheme = remember(choice, darkTheme, dynamicColor) {
+    return remember(choice, dark, dynamicColor) {
         when {
-            choice != null -> AppColor.colorScheme(choice.seed, darkTheme, choice.style)
+            choice != null -> AppColor.colorScheme(choice.seed, dark, choice.style)
             dynamicColor ->
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            darkTheme -> darkColorScheme()
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dark -> darkColorScheme()
             else -> lightColorScheme()
         }
     }
-    MaterialTheme(colorScheme = colorScheme, shapes = OpumShapes, content = content)
 }
 
 /**

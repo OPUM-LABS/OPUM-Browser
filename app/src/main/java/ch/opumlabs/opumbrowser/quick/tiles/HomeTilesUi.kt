@@ -111,20 +111,20 @@ class TileHost(
 )
 
 /**
- * Colours of the tiles, matching the home strip's chips. On a background picture ([picture]) the cards are a dark glass
- * ([dark]) or a light one (the light theme, 2026-12-03), so their text stays readable on any photo.
+ * Colours of the tiles. With the glass look on a background picture ([picture], [glass]) the cards are frosted glass
+ * ([frosted]); otherwise they are solid ([solid], owner 2026-12-05: they stayed see-through with Glass off). Both are
+ * in the theme's colour, dark ([dark]) or light, so their text stays readable on any photo.
  */
-internal class TileColors(private val dark: Boolean, picture: Boolean = false, val glass: Boolean = false) {
+internal class TileColors(
+    private val dark: Boolean,
+    picture: Boolean = false,
+    val glass: Boolean = false,
+    solid: Color = if (dark) Color(0xFF2B2D31) else Color(0xFFECEEF1),
+    frosted: Color = solid,
+) {
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     val soft = text.copy(alpha = if (picture) 0.85f else 0.62f)
-    val card = when {
-        // frosted glass (owner, 2026-12-03, later the same day), the same as the favourites' cards. Without the blur
-        // (no glass) the card stays denser below, so text reads on the sharp photo
-        picture && glass -> ch.opumlabs.opumbrowser.quick.FrostedGlass.card(dark)
-        picture -> if (dark) Color(0xBF101317) else Color(0xBFF4F5F7)
-        dark -> Color(0x24FFFFFF)
-        else -> Color(0x0F000000)
-    }
+    val card = if (glass) frosted else solid
 
     /** Each kind's own colour (owner, 2026-12-02): a light tint of the card and its icon, so a tile is known at a glance. */
     fun accent(type: TileType): Color = when (type) {
@@ -167,7 +167,7 @@ internal class TileColors(private val dark: Boolean, picture: Boolean = false, v
     }
 
     /** The light rim of a frosted card; null without the glass look. */
-    val edge: Color? = if (picture && glass) ch.opumlabs.opumbrowser.quick.FrostedGlass.edge(dark) else null
+    val edge: Color? = if (glass) ch.opumlabs.opumbrowser.quick.FrostedGlass.edge(dark) else null
 
     /** How strongly a tile's colour tints its card. */
     val tintAlpha = if (dark) 0.13f else 0.10f
@@ -230,7 +230,9 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
     // watched, so switching the glass look in the settings shows when the start page comes back
     val glassOn by ch.opumlabs.opumbrowser.pref.store.BrowserSettings.glass.flow.collectAsState()
     val glass = picture && glassOn
-    val colors = remember(dark, picture, glass) { TileColors(dark, picture, glass) }
+    val solid = ch.opumlabs.opumbrowser.quick.FrostedGlass.solid(dark)
+    val frosted = ch.opumlabs.opumbrowser.quick.FrostedGlass.card(dark)
+    val colors = remember(dark, picture, glass, solid, frosted) { TileColors(dark, picture, glass, solid, frosted) }
     val context = LocalContext.current
     val drag = remember { TileDrag { list -> HomeTiles.setOrder(context, list.map { it.id }) } }
     val shown = drag.order ?: tiles

@@ -108,11 +108,12 @@ fun HomeStrip(
 ) {
     val dark = style.dark
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
-    // on a picture the chips get the tiles' glass (dark or light with the theme), so their text reads on any photo
-    val chip = when {
-        style.picture -> if (dark) Color(0x99101317) else Color(0x99F4F5F7)
-        dark -> Color(0x24FFFFFF)
-        else -> Color(0x0F000000)
+    // with the glass look on a picture the chips are see-through like the tiles' glass (dark or light with the theme),
+    // so their text reads on any photo; otherwise solid in the theme's colour, like the tiles and favourites (2026-12-05)
+    val chip = if (style.picture && style.glass) {
+        if (dark) Color(0x99101317) else Color(0x99F4F5F7)
+    } else {
+        ch.opumlabs.opumbrowser.quick.FrostedGlass.solid(dark)
     }
     BoxWithConstraints(modifier.fillMaxWidth().height(STRIP_DP.dp)) {
         val full = maxWidth

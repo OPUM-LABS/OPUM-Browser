@@ -15,7 +15,7 @@ data class StartStyle(
     val dark: Boolean,
     /** The app's own dark theme (not the start page's dark-on-a-picture choice). */
     val darkUi: Boolean,
-    /** The glass look: frosted cards behind the favourites. */
+    /** The glass look: frosted cards behind the favourites on a picture (solid cards without it). */
     val glass: Boolean,
 ) {
     /** The page's own colour behind everything (0 = the picture shows). */
@@ -50,8 +50,8 @@ data class StartStyle(
 
     companion object {
         /** The favourites alone on the app's own colours, no picture (the editor opened from the search panel). */
-        fun plain(darkUi: Boolean = AppState.darkUi): StartStyle {
-            return StartStyle(picture = false, dark = darkUi, darkUi = darkUi, glass = Glass.on())
+        fun plain(darkUi: Boolean = AppState.darkUi, glass: Boolean = Glass.on()): StartStyle {
+            return StartStyle(picture = false, dark = darkUi, darkUi = darkUi, glass = glass)
         }
 
         /**
@@ -62,12 +62,13 @@ data class StartStyle(
             darkUi: Boolean = AppState.darkUi,
             darkHome: Boolean = BrowserSettings.darkHome.value,
             picture: Boolean = ColorUtil.isDarkBars(true),
+            glass: Boolean = Glass.on(),
         ): StartStyle {
             return StartStyle(
                 picture = picture,
                 dark = if (!picture) darkUi else (darkUi || darkHome),
                 darkUi = darkUi,
-                glass = Glass.on(),
+                glass = glass,
             )
         }
     }

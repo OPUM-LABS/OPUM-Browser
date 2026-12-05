@@ -27,9 +27,19 @@ object FrostedGlass {
     /** How much of the blur covers the picture behind the card; the rest shows the picture sharp. */
     const val FROST = 0.6f
 
-    /** The card's tint: dark glass for light text, light glass for dark text. */
+    /** The card's tint: dark glass for light text, light glass for dark text, in the theme's colour. */
+    @Composable
     fun card(dark: Boolean): androidx.compose.ui.graphics.Color =
-        androidx.compose.ui.graphics.Color(if (dark) 0x66101317 else 0x80F4F5F7)
+        solid(dark).copy(alpha = if (dark) 0.4f else 0.5f)
+
+    /**
+     * A card without the glass look (owner, 2026-12-05): solid, in the theme's colour (Own, System or Neutral), so tiles
+     * and favourites have a ground of their own; the glass cards were the only ones, and with Glass off the favourites
+     * had none and the tiles stayed see-through.
+     */
+    @Composable
+    fun solid(dark: Boolean): androidx.compose.ui.graphics.Color =
+        ch.opumlabs.opumbrowser.ui.theme.appColorScheme(dark).surfaceContainerHigh
 
     /** The light rim around the card. */
     fun edge(dark: Boolean): androidx.compose.ui.graphics.Color =
