@@ -12,7 +12,7 @@
     <string name="add_home_2">Thêm vào màn hình chính của điện thoại</string>
     <string name="add_icon">Thêm nút</string>
     <string name="add_page">Thêm trang hiện tại</string>
-    <string name="add_quick">Thêm vào trang chủ OPUM</string>
+    <string name="add_quick">Thêm vào trang chủ OPUM Browser</string>
     <string name="add_site">Thêm trang web hiện tại</string>
     <string name="added">Đã thêm</string>
     <string name="addr_icon_info">2. Bạn có thể loại bỏ nó bằng cách nhấp vào biểu tượng.</string>
@@ -335,7 +335,7 @@ Bạn nên dọn dẹp dữ liệu của mình theo định kỳ."</string>
     <string name="page_address">Địa chỉ</string>
     <string name="recent_only_saved">Chỉ khi tìm kiếm gần đây được lưu</string>
     <string name="hd_typing">Khi gõ vào thanh địa chỉ</string>
-    <string name="default_is_opum">OPUM là trình duyệt mặc định của bạn</string>
+    <string name="default_is_opum">OPUM Browser là trình duyệt mặc định của bạn</string>
     <string name="default_open">Mở ứng dụng mặc định của Android</string>
     <string name="notifications">Thông báo</string>
     <string name="notif_open">Mở cài đặt thông báo của Android</string>
@@ -839,7 +839,7 @@ Vui lòng thử lại sau."</string>
     <string name="sort_size">Kích thước</string>
     <string name="sort_time">Thời gian</string>
     <string name="sort_user">Phân loại người dùng</string>
-    <string name="soul_home">Trang chủ OPUM</string>
+    <string name="opum_home">Trang chủ OPUM Browser</string>
     <string name="space_title">Khoảng trống</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Đọc lớn tiếng</string>
@@ -1179,17 +1179,17 @@ Vui lòng thử lại sau."</string>
     <string name="ob_privacy_text">Bộ lọc web tích hợp chặn quảng cáo và trình theo dõi, giúp trang tải nhanh hơn và ít theo dõi bạn hơn.</string>
     <string name="ob_data_title">Mang theo dữ liệu</string>
     <string name="ob_data_text">Chuyển từ điện thoại hoặc trình duyệt khác? Mang theo trang đánh dấu và mật khẩu.</string>
-    <string name="ob_restore_backup">Khôi phục bản sao lưu OPUM</string>
-    <string name="ob_restore_backup_sum">Cài đặt, trang đánh dấu và hơn thế từ tệp sao lưu OPUM</string>
-    <string name="ob_default_title">Đặt OPUM làm trình duyệt mặc định</string>
+    <string name="ob_restore_backup">Khôi phục bản sao lưu OPUM Browser</string>
+    <string name="ob_restore_backup_sum">Cài đặt, trang đánh dấu và hơn thế từ tệp sao lưu OPUM Browser</string>
+    <string name="ob_default_title">Đặt OPUM Browser làm trình duyệt mặc định</string>
     <string name="ob_default_text">Các liên kết bạn chạm trong ứng dụng khác sẽ mở tại đây.</string>
-    <string name="ob_default_done">OPUM là trình duyệt mặc định của bạn</string>
+    <string name="ob_default_done">OPUM Browser là trình duyệt mặc định của bạn</string>
     <string name="ob_notify_title">Luôn cập nhật</string>
     <string name="ob_notify_text">Cho phép thông báo để xem tiến trình tải xuống, biết khi nào tải xong và được nhắc khi các thẻ ẩn danh vẫn đang mở.</string>
     <string name="ob_notify_allow">Cho phép thông báo</string>
     <string name="ob_notify_done">Thông báo đã bật</string>
     <string name="ob_done_title">Đã sẵn sàng</string>
-    <string name="ob_done_text">Mọi lựa chọn đều có thể thay đổi trong Cài đặt bất cứ lúc nào, cùng nhiều tùy chọn khác để OPUM thật sự là của bạn.</string>
+    <string name="ob_done_text">Mọi lựa chọn đều có thể thay đổi trong Cài đặt bất cứ lúc nào, cùng nhiều tùy chọn khác để OPUM Browser thật sự là của bạn.</string>
     <string name="ob_done_button">Bắt đầu duyệt web</string>
     <string name="ob_dark_pages">Trang web tối</string>
     <string name="ob_single_bar">Tối giản: một thanh ở dưới</string>
@@ -1213,7 +1213,7 @@ Vui lòng thử lại sau."</string>
     <string name="tip_rate">Đánh giá</string>
     <string name="tip_recommend">Giới thiệu</string>
     <string name="tips_show">Hiển thị mẹo</string>
-    <string name="tips_show_sum">Gợi ý ngắn khi bạn làm quen với OPUM</string>
+    <string name="tips_show_sum">Gợi ý ngắn khi bạn làm quen với OPUM Browser</string>
     <string name="tips_reset">Hiển thị lại tất cả mẹo</string>
     <string name="tips_reset_done">Các mẹo sẽ hiển thị lại</string>
     <string name="bar_group">Nhóm</string>
@@ -1282,7 +1282,7 @@ Vui lòng thử lại sau."</string>
     <string name="backup_password_load_note">Chỉ cần cho các bản sao lưu được lưu kèm mật khẩu.</string>
     <string name="group_none">Không nhóm</string>
     <string name="group_folder">Thư mục</string>
-    <string name="safe_start_note">OPUM đã đóng đột ngột hai lần nên đã mở trang bắt đầu thay vì trang cuối cùng.</string>
+    <string name="safe_start_note">OPUM Browser đã đóng đột ngột hai lần nên đã mở trang bắt đầu thay vì trang cuối cùng.</string>
     <string name="set_group_basics">Cơ bản</string>
     <string name="set_group_look">Giao diện</string>
     <string name="set_group_privacy">Quyền riêng tư và bảo mật</string>
@@ -1531,11 +1531,11 @@ Vui lòng thử lại sau."</string>
     <string name="pass_check_weak">Yếu (%1$d)</string>
     <string name="pass_check_note">Chỉ kiểm tra trên điện thoại này. Không gửi gì đi.</string>
     <string name="pass_manager">Trình quản lý mật khẩu</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Ứng dụng khác</string>
     <string name="pass_choose_app">Chọn ứng dụng tự động điền</string>
     <string name="pass_choose_app_sum">Mở cài đặt Android cho mật khẩu và tự động điền</string>
-    <string name="pass_other_info">Bitwarden, 1Password hoặc ứng dụng khác lưu và điền thông tin đăng nhập qua tự động điền của Android. Trình quản lý của OPUM tắt: không hỏi lưu, không thanh, không nút. Thông tin đã lưu trong OPUM vẫn ở danh sách dưới để xuất (CSV) hoặc xóa.</string>
+    <string name="pass_other_info">Bitwarden, 1Password hoặc ứng dụng khác lưu và điền thông tin đăng nhập qua tự động điền của Android. Trình quản lý của OPUM Browser tắt: không hỏi lưu, không thanh, không nút. Thông tin đã lưu trong OPUM Browser vẫn ở danh sách dưới để xuất (CSV) hoặc xóa.</string>
     <string name="addresses">Địa chỉ</string>
     <string name="addr_save">Lưu và điền địa chỉ</string>
     <string name="addr_save_sum">Đề nghị lưu địa chỉ bạn gửi trong biểu mẫu, và điền địa chỉ đã lưu khi trang hỏi địa chỉ</string>
@@ -1777,7 +1777,7 @@ Vui lòng thử lại sau."</string>
     <string name="daily_picture_source_info">Ảnh của Wikipedia thường nằm ngang, nên điện thoại cầm dọc sẽ hiển thị phần giữa. Ảnh của Bing cũng có khổ dọc. Bing thuộc về Microsoft, công ty thấy địa chỉ IP của bạn khi ảnh được tải.</string>
     <string name="glass_look">Kính</string>
     <string name="glass_look_summary">Thanh và menu trong suốt, trang phía sau các thanh được làm mờ nhẹ</string>
-    <string name="download_with_opum">Tải xuống bằng OPUM</string>
+    <string name="download_with_opum">Tải xuống bằng OPUM Browser</string>
     <string name="tile_short">Ô</string>
     <string name="tile_large">Ô lớn</string>
     <string name="tile_convert_data">Dung lượng dữ liệu</string>
@@ -1803,7 +1803,7 @@ Vui lòng thử lại sau."</string>
     <string name="read_later_is_read">Đã đọc</string>
     <string name="read_later_options">Tùy chọn</string>
     <string name="read_later_failed">Không thể tải bài viết</string>
-    <string name="read_later_share_label">Đọc sau với OPUM</string>
+    <string name="read_later_share_label">Đọc sau với OPUM Browser</string>
     <string name="tile_read_later">Đọc sau</string>
     <string name="tile_read_later_desc">Bài viết bạn đã lưu để đọc sau, cả khi ngoại tuyến</string>
     <string name="tile_no_read_later">Không có gì để đọc</string>
@@ -1909,5 +1909,5 @@ Vui lòng thử lại sau."</string>
     <string name="secure_dns_auto">Tự động: đang dùng trên mạng này</string>
     <string name="secure_dns_off">Không dùng. Chạm để thiết lập DNS riêng.</string>
     <string name="secure_dns_unknown">Không có kết nối mạng</string>
-    <string name="secure_dns_note">DNS an toàn được đặt trong Android (Mạng và Internet › DNS riêng) và bảo vệ mọi ứng dụng, kể cả các trang trong OPUM. Nhà cung cấp như dns.quad9.net, one.one.one.one hoặc dns.mullvad.net giấu với mạng của bạn những trang bạn mở.</string>
+    <string name="secure_dns_note">DNS an toàn được đặt trong Android (Mạng và Internet › DNS riêng) và bảo vệ mọi ứng dụng, kể cả các trang trong OPUM Browser. Nhà cung cấp như dns.quad9.net, one.one.one.one hoặc dns.mullvad.net giấu với mạng của bạn những trang bạn mở.</string>
 </resources>

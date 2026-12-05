@@ -202,7 +202,7 @@ object WebData {
 
     @JvmStatic
     fun userAgentPref(): String {
-        val agent = ZtwoSettings.soulAgent.value
+        val agent = ZtwoSettings.appAgent.value
         return (if (!agent.isNullOrEmpty()) agent else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) OPUM/4.0 Chrome/131.0.0.0 Mobile Safari/537.36")
     }
 
@@ -362,7 +362,7 @@ object WebData {
 
     @JvmStatic
     fun initUserAgent(context: Context?) {
-        if (MainApp.defaultUserAgent.isNullOrEmpty() || ZtwoSettings.soulAgent.value.isNullOrEmpty()) {
+        if (MainApp.defaultUserAgent.isNullOrEmpty() || ZtwoSettings.appAgent.value.isNullOrEmpty()) {
             var userAgent: String? = MainApp.defaultUserAgent
             if (userAgent.isNullOrEmpty()) {
                 userAgent = null
@@ -381,7 +381,7 @@ object WebData {
                 }
             }
             if (userAgent.isNotEmpty()) {
-                if (ZtwoSettings.soulAgentName.value.isNullOrEmpty()) {
+                if (ZtwoSettings.appAgentName.value.isNullOrEmpty()) {
                     val sb = StringBuilder()
                     sb.append(randomBetween(65, 90).toChar())
                     val minorVersion = randomBetween(3, 9)
@@ -390,14 +390,14 @@ object WebData {
                     }
                     sb.append("/")
                     val agentName = sb.toString()
-                    ZtwoSettings.edit(context) { set(ZtwoSettings.soulAgentName, agentName) }
+                    ZtwoSettings.edit(context) { set(ZtwoSettings.appAgentName, agentName) }
                 }
-                userAgent = userAgent.replace("; wv", "").replace("Version/", ZtwoSettings.soulAgentName.value.orEmpty())
+                userAgent = userAgent.replace("; wv", "").replace("Version/", ZtwoSettings.appAgentName.value.orEmpty())
             }
-            if (userAgent.isNullOrEmpty() || userAgent == ZtwoSettings.soulAgent.value) {
+            if (userAgent.isNullOrEmpty() || userAgent == ZtwoSettings.appAgent.value) {
                 return
             }
-            ZtwoSettings.edit(context) { set(ZtwoSettings.soulAgent, userAgent) }
+            ZtwoSettings.edit(context) { set(ZtwoSettings.appAgent, userAgent) }
         }
     }
 
@@ -524,7 +524,7 @@ object WebData {
     @JvmStatic
     fun defaultUserAgent(context: Context?): String {
         initUserAgent(context)
-        val agent = ZtwoSettings.soulAgent.value
+        val agent = ZtwoSettings.appAgent.value
         return (if (!agent.isNullOrEmpty()) agent else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) OPUM/4.0 Chrome/131.0.0.0 Mobile Safari/537.36")
     }
 

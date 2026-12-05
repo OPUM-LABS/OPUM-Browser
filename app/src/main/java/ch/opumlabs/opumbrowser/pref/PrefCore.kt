@@ -322,6 +322,16 @@ open class PrefCore(context: Context?, prefName: String?) {
     /** The file holds a value for [key] (stored once; absent = never changed). */
     fun has(key: String?): Boolean = synchronized(this.dataLock) { this.json?.has(key) == true }
 
+    /** Removes every key not in [keep]; true when something was removed (the caller saves). */
+    fun dropKeysExcept(keep: Set<String>): Boolean {
+        synchronized(dataLock) {
+            val jsonObject = json ?: return false
+            val stale = jsonObject.keySet().filter { it !in keep }
+            for (k in stale) jsonObject.remove(k)
+            return stale.isNotEmpty()
+        }
+    }
+
     fun removeKey(key: String?) {
         synchronized(dataLock) {
             val jsonObject = json ?: return

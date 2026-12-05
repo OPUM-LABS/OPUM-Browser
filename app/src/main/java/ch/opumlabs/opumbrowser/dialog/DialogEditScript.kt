@@ -428,7 +428,7 @@ class DialogEditScript(
         }
         page.append("</textarea></body></html>")
         pendingJs = page.toString()
-        baseUrl = httpsUrl("soul_script_", null)
+        baseUrl = httpsUrl("opum_script_", null)
         if (jsReady && !pendingJs.isNullOrEmpty() && mainHandler != null) {
             mainHandler.post { runPendingJsTask() }
         }

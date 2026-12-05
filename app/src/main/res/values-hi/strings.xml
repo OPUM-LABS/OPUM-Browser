@@ -12,7 +12,7 @@
     <string name="add_home_2">फ़ोन की होम स्क्रीन में जोड़ें</string>
     <string name="add_icon">बटन जोड़ें</string>
     <string name="add_page">वर्तमान पृष्ठ जोड़ें</string>
-    <string name="add_quick">आत्मा होमपेज में जोड़ें</string>
+    <string name="add_quick">OPUM Browser होमपेज में जोड़ें</string>
     <string name="add_site">वर्तमान साइट जोड़ें</string>
     <string name="added">जोड़ा</string>
     <string name="addr_icon_info">2. आप आइकन पर क्लिक करके इसे हटा सकते हैं।</string>
@@ -337,7 +337,7 @@
     <string name="page_address">पता</string>
     <string name="recent_only_saved">केवल जब हाल की खोजें सहेजी जाती हैं</string>
     <string name="hd_typing">पता बार में टाइप करते समय</string>
-    <string name="default_is_opum">OPUM आपका डिफ़ॉल्ट ब्राउज़र है</string>
+    <string name="default_is_opum">OPUM Browser आपका डिफ़ॉल्ट ब्राउज़र है</string>
     <string name="default_open">Android के डिफ़ॉल्ट ऐप खोलता है</string>
     <string name="notifications">सूचनाएँ</string>
     <string name="notif_open">Android की सूचना सेटिंग खोलता है</string>
@@ -618,7 +618,7 @@
     <string name="not_supported_page">असमर्थित पृष्ठ</string>
     <string name="not_used">उपयोग नहीं किया</string>
     <string name="noti_invalid">अमान्य</string>
-    <string name="notice">"प्रारंभ बटन दबाकर, आप आत्मा ब्राउज़र
+    <string name="notice">"प्रारंभ बटन दबाकर, आप OPUM Browser
 %1$s और %2$s से सहमत होते हैं।"</string>
     <string name="notice_privacy">गोपनीयता नीति</string>
     <string name="notice_tos">सेवा की शर्तें</string>
@@ -841,7 +841,7 @@
     <string name="sort_size">आकार</string>
     <string name="sort_time">समय</string>
     <string name="sort_user">उपयोगकर्ता प्रकार</string>
-    <string name="soul_home">आत्मा होमपेज</string>
+    <string name="opum_home">OPUM Browser होमपेज</string>
     <string name="space_title">अंतरिक्ष</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">जोर से पढ़ें</string>
@@ -1186,17 +1186,17 @@
     <string name="ob_privacy_text">बिल्ट-इन वेब फ़िल्टर विज्ञापनों और ट्रैकरों को रोकता है, जिससे पेज तेज़ी से लोड होते हैं और आपको कम ट्रैक करते हैं।</string>
     <string name="ob_data_title">अपना डेटा लाएँ</string>
     <string name="ob_data_text">किसी दूसरे फ़ोन या ब्राउज़र से आ रहे हैं? अपने बुकमार्क और पासवर्ड साथ लाएँ।</string>
-    <string name="ob_restore_backup">OPUM बैकअप पुनर्स्थापित करें</string>
-    <string name="ob_restore_backup_sum">OPUM बैकअप फ़ाइल से सेटिंग, बुकमार्क और बहुत कुछ</string>
-    <string name="ob_default_title">OPUM को डिफ़ॉल्ट ब्राउज़र बनाएँ</string>
+    <string name="ob_restore_backup">OPUM Browser बैकअप पुनर्स्थापित करें</string>
+    <string name="ob_restore_backup_sum">OPUM Browser बैकअप फ़ाइल से सेटिंग, बुकमार्क और बहुत कुछ</string>
+    <string name="ob_default_title">OPUM Browser को डिफ़ॉल्ट ब्राउज़र बनाएँ</string>
     <string name="ob_default_text">दूसरे ऐप में टैप किए गए लिंक यहाँ खुलेंगे।</string>
-    <string name="ob_default_done">OPUM आपका डिफ़ॉल्ट ब्राउज़र है</string>
+    <string name="ob_default_done">OPUM Browser आपका डिफ़ॉल्ट ब्राउज़र है</string>
     <string name="ob_notify_title">अपडेट रहें</string>
     <string name="ob_notify_text">सूचनाओं की अनुमति दें, ताकि आप अपने डाउनलोड की प्रगति और उनके पूरे होने की जानकारी देख सकें, और गुप्त टैब खुले रहने पर आपको याद दिलाया जा सके।</string>
     <string name="ob_notify_allow">सूचनाओं की अनुमति दें</string>
     <string name="ob_notify_done">सूचनाएं चालू हैं</string>
     <string name="ob_done_title">सब तैयार है</string>
-    <string name="ob_done_text">आपने जो भी चुना है उसे कभी भी सेटिंग में बदल सकते हैं, साथ ही OPUM को अपना बनाने के लिए और भी बहुत कुछ है।</string>
+    <string name="ob_done_text">आपने जो भी चुना है उसे कभी भी सेटिंग में बदल सकते हैं, साथ ही OPUM Browser को अपना बनाने के लिए और भी बहुत कुछ है।</string>
     <string name="ob_done_button">ब्राउज़िंग शुरू करें</string>
     <string name="ob_dark_pages">डार्क वेब पेज</string>
     <string name="ob_single_bar">न्यूनतम: नीचे एक ही बार</string>
@@ -1220,7 +1220,7 @@
     <string name="tip_rate">रेटिंग दें</string>
     <string name="tip_recommend">सुझाएँ</string>
     <string name="tips_show">सुझाव दिखाएँ</string>
-    <string name="tips_show_sum">OPUM को जानते समय छोटे सुझाव</string>
+    <string name="tips_show_sum">OPUM Browser को जानते समय छोटे सुझाव</string>
     <string name="tips_reset">सभी सुझाव फिर से दिखाएँ</string>
     <string name="tips_reset_done">सुझाव फिर से दिखेंगे</string>
     <string name="bar_group">समूह</string>
@@ -1291,7 +1291,7 @@
     <string name="backup_password_load_note">सिर्फ़ पासवर्ड के साथ सेव किए गए बैकअप के लिए ज़रूरी है।</string>
     <string name="group_none">कोई ग्रुपिंग नहीं</string>
     <string name="group_folder">फ़ोल्डर</string>
-    <string name="safe_start_note">OPUM दो बार अचानक बंद हो गया, इसलिए आखिरी पेज की जगह स्टार्ट पेज खोला गया।</string>
+    <string name="safe_start_note">OPUM Browser दो बार अचानक बंद हो गया, इसलिए आखिरी पेज की जगह स्टार्ट पेज खोला गया।</string>
     <string name="set_group_basics">बुनियादी</string>
     <string name="set_group_look">रूप-रंग</string>
     <string name="set_group_privacy">निजता और सुरक्षा</string>
@@ -1543,11 +1543,11 @@
     <string name="pass_check_weak">कमज़ोर (%1$d)</string>
     <string name="pass_check_note">सिर्फ़ इस फ़ोन पर जाँचा गया। कुछ भी भेजा नहीं जाता।</string>
     <string name="pass_manager">पासवर्ड मैनेजर</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">कोई दूसरा ऐप</string>
     <string name="pass_choose_app">ऑटोफ़िल ऐप चुनें</string>
     <string name="pass_choose_app_sum">पासवर्ड और ऑटोफ़िल की Android सेटिंग्स खोलता है</string>
-    <string name="pass_other_info">Bitwarden, 1Password या कोई दूसरा ऐप Android ऑटोफ़िल से लॉगिन सहेजता और भरता है। OPUM का अपना पासवर्ड मैनेजर बंद है: सहेजने का संकेत, पट्टी या बटन नहीं। OPUM में सहेजे लॉगिन नीचे की सूची में निर्यात (CSV) या हटाने के लिए रहते हैं।</string>
+    <string name="pass_other_info">Bitwarden, 1Password या कोई दूसरा ऐप Android ऑटोफ़िल से लॉगिन सहेजता और भरता है। OPUM Browser का अपना पासवर्ड मैनेजर बंद है: सहेजने का संकेत, पट्टी या बटन नहीं। OPUM Browser में सहेजे लॉगिन नीचे की सूची में निर्यात (CSV) या हटाने के लिए रहते हैं।</string>
     <string name="addresses">पते</string>
     <string name="addr_save">पते सहेजें और भरें</string>
     <string name="addr_save_sum">फ़ॉर्म में भेजा गया पता सहेजने की पेशकश करता है, और जब कोई पेज पता माँगे तो सहेजा गया पता भरता है</string>
@@ -1789,7 +1789,7 @@
     <string name="daily_picture_source_info">विकिपीडिया के चित्र ज़्यादातर चौड़े होते हैं, इसलिए सीधा पकड़ा फ़ोन उनका बीच का हिस्सा दिखाता है। Bing के चित्र खड़े आकार में भी आते हैं। Bing, Microsoft का है, जो चित्र लोड होने पर आपका IP पता देखता है।</string>
     <string name="glass_look">काँच</string>
     <string name="glass_look_summary">पारदर्शी बार और मेनू, बार के पीछे पेज हल्का धुंधला हो जाता है</string>
-    <string name="download_with_opum">OPUM से डाउनलोड करें</string>
+    <string name="download_with_opum">OPUM Browser से डाउनलोड करें</string>
     <string name="tile_short">टाइल</string>
     <string name="tile_large">बड़ी टाइल</string>
     <string name="tile_convert_data">डेटा आकार</string>
@@ -1815,7 +1815,7 @@
     <string name="read_later_is_read">पढ़ा गया</string>
     <string name="read_later_options">विकल्प</string>
     <string name="read_later_failed">लेख लोड नहीं हो सका</string>
-    <string name="read_later_share_label">OPUM में बाद में पढ़ें</string>
+    <string name="read_later_share_label">OPUM Browser में बाद में पढ़ें</string>
     <string name="tile_read_later">बाद में पढ़ें</string>
     <string name="tile_read_later_desc">बाद में पढ़ने के लिए सहेजे गए लेख, ऑफ़लाइन भी</string>
     <string name="tile_no_read_later">पढ़ने को कुछ नहीं</string>
@@ -1921,5 +1921,5 @@
     <string name="secure_dns_auto">अपने-आप: इस नेटवर्क पर इस्तेमाल हो रहा है</string>
     <string name="secure_dns_off">इस्तेमाल नहीं हो रहा। निजी DNS सेट करने के लिए टैप करें।</string>
     <string name="secure_dns_unknown">नेटवर्क कनेक्शन नहीं है</string>
-    <string name="secure_dns_note">सुरक्षित DNS को Android में सेट किया जाता है (नेटवर्क और इंटरनेट › निजी DNS) और यह हर ऐप को सुरक्षित रखता है, OPUM के पेज भी। dns.quad9.net, one.one.one.one या dns.mullvad.net जैसा प्रदाता आपके नेटवर्क से छिपाता है कि आप कौन-सी साइटें खोलते हैं।</string>
+    <string name="secure_dns_note">सुरक्षित DNS को Android में सेट किया जाता है (नेटवर्क और इंटरनेट › निजी DNS) और यह हर ऐप को सुरक्षित रखता है, OPUM Browser के पेज भी। dns.quad9.net, one.one.one.one या dns.mullvad.net जैसा प्रदाता आपके नेटवर्क से छिपाता है कि आप कौन-सी साइटें खोलते हैं।</string>
 </resources>

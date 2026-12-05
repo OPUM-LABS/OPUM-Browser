@@ -124,10 +124,10 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
         /** What a page setting opens, in words (1 home page, 2 start page, 3 new tab). */
         fun pageName(context: Context, type: Int): String {
             val value = when (type) { 1 -> BrowserSettings.homePage.value; 2 -> BrowserSettings.startPage.value; else -> BrowserSettings.tabPage.value }
-            if (value.isNullOrEmpty()) return context.getString(if (type == 2) R.string.last_page else R.string.soul_home)
+            if (value.isNullOrEmpty()) return context.getString(if (type == 2) R.string.last_page else R.string.opum_home)
             return when (value) {
                 HOME_LINK -> context.getString(R.string.home_page)
-                START_URL -> context.getString(R.string.soul_home)
+                START_URL -> context.getString(R.string.opum_home)
                 "about:blank" -> context.getString(R.string.blank_page)
                 else -> value
             }

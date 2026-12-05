@@ -20,10 +20,10 @@ Einstellung lässt sich dort finden. Diese Seite beantwortet die Fragen, für di
 
 ## Erste Schritte
 
-### Wie mache ich OPUM zum Standardbrowser, und was ändert sich?
+### Wie mache ich OPUM Browser zum Standardbrowser, und was ändert sich?
 
 **Einstellungen › Allgemein › Als Standardbrowser setzen** öffnet die Browserwahl von Android. Wähle OPUM Browser.
-Danach öffnen sich Links, die du in anderen Apps antippst (Mail, Chat, Notizen), in OPUM. Sonst ändert sich nichts, und
+Danach öffnen sich Links, die du in anderen Apps antippst (Mail, Chat, Notizen), in OPUM Browser. Sonst ändert sich nichts, und
 du kannst es jederzeit auf demselben Weg zurückstellen.
 
 ### Wo ist die Einstellung X?
@@ -84,7 +84,7 @@ Leiste außerdem eine eigene Aktion fürs Gedrückthalten und fürs Hochwischen 
 
 ### Was ist der Unterschied zwischen einem Arbeitsbereich und Inkognito?
 
-Ein **Arbeitsbereich** ist ein eigener, dauerhafter Browser in OPUM, zum Beispiel „Arbeit“ und „Zuhause“. Jeder
+Ein **Arbeitsbereich** ist ein eigener, dauerhafter Browser in OPUM Browser, zum Beispiel „Arbeit“ und „Zuhause“. Jeder
 Arbeitsbereich hat eigene Tabs, Verlauf, Lesezeichen, Favoriten, gespeicherte Passwörter und Adressen, Cookies und
 Websitedaten. Die Einstellungen gelten für alle. Ein Arbeitsbereich bleibt, bis du ihn löschst, und du kannst ihn
 sperren.
@@ -126,7 +126,7 @@ kein Fingerabdruck mehr eingerichtet ist.
 Hast du PIN oder Muster vergessen, tippe auf dem Sperrbildschirm auf **Passwort zurücksetzen**. Dabei werden die Daten gelöscht,
 die du unter **Beim Zurücksetzen der Sperre gelöscht** gewählt hast. Mit „Nur gesperrte Arbeitsbereiche“ werden nur die
 Daten der gesperrten Arbeitsbereiche gelöscht (Tabs, Verlauf, Lesezeichen, Passwörter und mehr), und ihre Sperre wird
-entfernt. Einen anderen Weg gibt es nicht: OPUM hat kein Konto und kann die Sperre nicht für dich zurücksetzen.
+entfernt. Einen anderen Weg gibt es nicht: OPUM Browser hat kein Konto und kann die Sperre nicht für dich zurücksetzen.
 
 ### Was blockiert der Webfilter, und wie erlaube ich eine Seite, die nicht mehr geht?
 
@@ -143,11 +143,11 @@ dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-up
 Alle Ausnahmen stehen unter **Seiten, auf denen Werbung erlaubt ist** und **Seiten, auf denen Pop-ups erlaubt sind**,
 und je Seite unter **Einstellungen › Datenschutz › Website-Einstellungen**.
 
-### Kann OPUM sicheres DNS nutzen (DNS over HTTPS oder TLS)?
+### Kann OPUM Browser sicheres DNS nutzen (DNS over HTTPS oder TLS)?
 
 Ja, über Android: **Privates DNS** in den Android-Einstellungen (**Netzwerk & Internet › Privates DNS**) schützt jede
-App, auch die Seiten in OPUM. Mit einem Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net sieht dein
-Netz nicht mehr, welche Seiten du öffnest. Eine eigene DNS-Einstellung hat OPUM nicht, weil die Web-Engine von Android
+App, auch die Seiten in OPUM Browser. Mit einem Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net sieht dein
+Netz nicht mehr, welche Seiten du öffnest. Eine eigene DNS-Einstellung hat OPUM Browser nicht, weil die Web-Engine von Android
 immer das DNS des Telefons nutzt.
 
 **Einstellungen › Datenschutz › Sicheres DNS** zeigt, ob es im Netz, in dem du gerade bist, aktiv ist; ein Tipp öffnet
@@ -162,31 +162,31 @@ kein sicheres DNS an. Wähle einen Anbieter per Name, um es überall zu nutzen.
 
 Sie sind auf dem Telefon verschlüsselt (AES-256-GCM), mit einem Schlüssel, den Android in seinem sicheren
 Schlüsselspeicher (Android Keystore) aufbewahrt. Der Schlüssel verlässt das Telefon nie und lässt sich nicht
-herauskopieren, auch nicht von OPUM. Wer die Dateien von OPUM auf ein anderes Gerät kopiert, sieht nur unlesbare Daten.
+herauskopieren, auch nicht von OPUM Browser. Wer die Dateien von OPUM Browser auf ein anderes Gerät kopiert, sieht nur unlesbare Daten.
 
-Wovor das nicht schützt: vor jemandem, der dein Telefon entsperren und OPUM öffnen kann. Schalte die **App-Sperre** oder
+Wovor das nicht schützt: vor jemandem, der dein Telefon entsperren und OPUM Browser öffnen kann. Schalte die **App-Sperre** oder
 eine Sperre für die Passwortliste ein, wenn andere dein Telefon benutzen.
 
 Weil der Schlüssel an dieses Telefon gebunden ist, kommen Passwörter und Adressen nur mit einer Sicherung auf ein neues
 Telefon (siehe [Sicherung, neues Telefon und Sync](#sicherung-neues-telefon-und-sync)). Die Sicherung ist mit deinem
 Sicherungspasswort verschlüsselt.
 
-### Soll ich den Passwortmanager von OPUM oder eine andere App nutzen (Bitwarden, 1Password …)?
+### Soll ich den Passwortmanager von OPUM Browser oder eine andere App nutzen (Bitwarden, 1Password …)?
 
 **Einstellungen › Sicherheit & Passwörter › Passwort › Passwortmanager**:
 
-- **OPUM** (Standard): OPUM bietet an, Logins zu speichern, zeigt auf Anmeldeseiten eine Ausfüllleiste und füllt nur,
+- **OPUM Browser** (Standard): OPUM Browser bietet an, Logins zu speichern, zeigt auf Anmeldeseiten eine Ausfüllleiste und füllt nur,
   wenn du tippst. Passwörter bleiben auf diesem Telefon und in deinen Sicherungen.
 - **Andere App**: Bitwarden, 1Password oder eine andere Passwort-App speichert und füllt Logins über Android-Autofill.
-  Der Passwortmanager von OPUM ist dann aus: keine Speicherabfrage, keine Ausfüllleiste, keine Passwort-Schaltfläche.
-  In OPUM gespeicherte Logins bleiben in der Liste, damit du sie für die andere App exportieren (CSV) oder löschen
+  Der Passwortmanager von OPUM Browser ist dann aus: keine Speicherabfrage, keine Ausfüllleiste, keine Passwort-Schaltfläche.
+  In OPUM Browser gespeicherte Logins bleiben in der Liste, damit du sie für die andere App exportieren (CSV) oder löschen
   kannst. **Autofill-App wählen** öffnet die passende Einstellung von Android.
 
 Mit einer anderen App füllt diese App auch Adressen aus.
 
-### Warum bietet OPUM an, ein Login oder eine Adresse zu speichern, und wie stelle ich das ab?
+### Warum bietet OPUM Browser an, ein Login oder eine Adresse zu speichern, und wie stelle ich das ab?
 
-Wenn du ein Anmelde- oder Adressformular abschickst, fragt OPUM, ob es das Eingegebene speichern soll. Ohne deinen Tipp
+Wenn du ein Anmelde- oder Adressformular abschickst, fragt OPUM Browser, ob es das Eingegebene speichern soll. Ohne deinen Tipp
 wird nichts gespeichert, und nichts wird ausgefüllt, bevor du einen gespeicherten Eintrag antippst.
 
 - Logins: **Einstellungen › Sicherheit & Passwörter › Passwort**. Schalte das Speichern oder die **Ausfüllleiste auf
@@ -208,11 +208,11 @@ wird nichts gespeichert, und nichts wird ausgefüllt, bevor du einen gespeichert
 
 Bei Websites musst du dich neu anmelden: Cookies und Websitedaten gehören nicht zur Sicherung.
 
-Mit einer Sperre per Fingerabdruck oder Gesicht: OPUM speichert deinen Fingerabdruck nicht, sondern fragt Android,
+Mit einer Sperre per Fingerabdruck oder Gesicht: OPUM Browser speichert deinen Fingerabdruck nicht, sondern fragt Android,
 und Android akzeptiert jeden Fingerabdruck und jedes Gesicht, die auf dem Telefon eingerichtet sind. Der Fingerabdruck
-des neuen Telefons entsperrt OPUM also. Richte ihn in Android vor dem Wiederherstellen ein (die Seite Sichern &
+des neuen Telefons entsperrt OPUM Browser also. Richte ihn in Android vor dem Wiederherstellen ein (die Seite Sichern &
 Wiederherstellen bietet **Fingerabdruck einrichten** an, wenn keiner da ist). Bis dahin öffnet die Displaysperre des
-Telefons (PIN, Muster oder Passwort) OPUM. Hat ein Telefon keins von beidem, schaltet die Wiederherstellung die
+Telefons (PIN, Muster oder Passwort) OPUM Browser. Hat ein Telefon keins von beidem, schaltet die Wiederherstellung die
 Fingerabdruck-Sperre aus und sagt das.
 
 ### Was steckt in einer Sicherung? Kann ich nur einen Teil wiederherstellen? Was, wenn ich das Passwort vergesse?
@@ -230,9 +230,9 @@ kann die Datei niemand öffnen, auch du nicht. Bewahre es in deinem Passwortmana
 ### Wie funktionieren automatische Sicherungen?
 
 **Einstellungen › Sichern & Wiederherstellen › Automatische Sicherung**: Schalte sie ein, wähle einen Ordner und ein
-Passwort. Ab dann schreibt OPUM **Täglich** oder **Wöchentlich** eine vollständige Sicherung in diesen Ordner und
+Passwort. Ab dann schreibt OPUM Browser **Täglich** oder **Wöchentlich** eine vollständige Sicherung in diesen Ordner und
 behält die letzten 3, 5 oder 10 (**Aufzubewahrende Sicherungen**); gelöscht werden nur ältere automatische Sicherungen
-von OPUM selbst. **Jetzt sichern** macht sofort eine und zeigt, wie die letzte gelaufen ist.
+von OPUM Browser selbst. **Jetzt sichern** macht sofort eine und zeigt, wie die letzte gelaufen ist.
 
 - Wähle einen Ordner, der nicht nur auf dem Telefon liegt, etwa einen, den eine Cloud- oder Sync-App kopiert, oder
   kopiere die Dateien ab und zu auf deinen Computer. Eine Sicherung, die nur auf dem Telefon liegt, hilft nicht, wenn
@@ -247,9 +247,9 @@ Eine automatische Sicherung stellst du wie jede andere mit **Sicherung wiederher
 
 ### Welchen Lesezeichen-Sync soll ich wählen?
 
-Der Lesezeichen-Sync hält die Lesezeichen von OPUM gleich wie in Chrome, Firefox, Edge oder Brave auf deinem Computer,
+Der Lesezeichen-Sync hält die Lesezeichen von OPUM Browser gleich wie in Chrome, Firefox, Edge oder Brave auf deinem Computer,
 über die kostenlose Erweiterung [floccus](https://floccus.org) und einen eigenen Server. Dazwischen gibt es keinen
-OPUM-Server.
+Server von OPUM Labs.
 
 Wähle nach dem, was du schon hast:
 
@@ -271,13 +271,13 @@ Telefons übernehmen** einmalig fest, welche Seite gewinnt.
 
 Ein NAS oder Heimserver nutzt oft ein selbst erstelltes Zertifikat, das Android nicht kennt, deshalb wird die
 Verbindung abgelehnt. **Diesem Zertifikat vertrauen** zeigt den SHA-256-Fingerabdruck des Zertifikats. Stimmt er mit dem
-Fingerabdruck auf deinem Server überein, bestätige ihn. Ab dann akzeptiert OPUM für diesen Server genau dieses
+Fingerabdruck auf deinem Server überein, bestätige ihn. Ab dann akzeptiert OPUM Browser für diesen Server genau dieses
 Zertifikat, und kein anderes.
 
 Das ist sicher, solange du den Fingerabdruck vergleichst. Stimmt er nicht überein, sitzt womöglich jemand zwischen dir
 und dem Server: dann nicht bestätigen.
 
-Für einen Server in deinem Heimnetz braucht OPUM eventuell auch die Berechtigung **Lokales Netzwerk** (gleiche Seite).
+Für einen Server in deinem Heimnetz braucht OPUM Browser eventuell auch die Berechtigung **Lokales Netzwerk** (gleiche Seite).
 
 ---
 
@@ -285,7 +285,7 @@ Für einen Server in deinem Heimnetz braucht OPUM eventuell auch die Berechtigun
 
 ### Eine Seite lädt nicht. Wie finde ich heraus, warum?
 
-Die Fehlerseite von OPUM sagt, was schiefging, soweit das Telefon es erkennen kann:
+Die Fehlerseite von OPUM Browser sagt, was schiefging, soweit das Telefon es erkennen kann:
 
 - gar kein Netzwerk;
 - ein WLAN, bei dem man sich zuerst anmelden muss (Hotel, Zug);
@@ -388,9 +388,9 @@ Hilfreich sind:
 ### Was ist der Unterschied zwischen Später lesen, gespeicherten Seiten und Lesezeichen?
 
 - Ein **Lesezeichen** merkt sich nur die Adresse. Die Seite lädt jedes Mal neu, du brauchst also eine Verbindung.
-- **Später lesen** (Menü, das ⋮-Menü im Lesemodus, das Menü eines Links, oder „Später lesen mit OPUM“, wenn du einen
+- **Später lesen** (Menü, das ⋮-Menü im Lesemodus, das Menü eines Links, oder „Später lesen mit OPUM Browser“, wenn du einen
   Link aus einer anderen App teilst) speichert den Text des Artikels, er öffnet sich also ohne Verbindung im
-  Lesemodus. Bilder laden, wenn du online bist. OPUM merkt sich, wo du aufgehört hast, und markiert den Artikel als
+  Lesemodus. Bilder laden, wenn du online bist. OPUM Browser merkt sich, wo du aufgehört hast, und markiert den Artikel als
   gelesen, wenn du am Ende bist. Die Liste findest du unter **Leseliste** im Menü und auf der Kachel **Später lesen**.
 - Eine **gespeicherte Seite** ist eine Kopie der ganzen Seite als Datei, mit Bildern, bei deinen Downloads. Sie öffnet
   sich so, wie die Seite beim Speichern aussah.
@@ -441,7 +441,7 @@ Standardmäßig im Download-Ordner des Telefons. Unter **Einstellungen › Downl
 und legst fest, wie viele gleichzeitig laufen.
 
 Ein Link auf eine Datei in einer anderen App (GitHub, ein Chat) öffnet sich in deinem Standardbrowser. Um ihn
-stattdessen mit OPUM herunterzuladen, teile ihn und wähle **Mit OPUM herunterladen**.
+stattdessen mit OPUM Browser herunterzuladen, teile ihn und wähle **Mit OPUM Browser herunterladen**.
 
 ---
 
@@ -474,7 +474,7 @@ gleich sein, nimm den [Lesezeichen-Sync](#welchen-lesezeichen-sync-soll-ich-wäh
 
 ## Datenschutz und Berechtigungen
 
-### Sammelt OPUM Daten über mich? Was verlässt das Telefon?
+### Sammelt OPUM Browser Daten über mich? Was verlässt das Telefon?
 
 Nein. Es gibt kein Konto, keine Analyse, keine Werbung und keine Absturzberichte, und OPUM Labs bekommt nichts von der
 App.
@@ -496,7 +496,7 @@ Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
 Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/assets/notice/privacy_de.txt)
 (**Einstellungen › Über die App › Datenschutzbestimmungen**).
 
-### Warum fragt OPUM nach Berechtigungen?
+### Warum fragt OPUM Browser nach Berechtigungen?
 
 Nur, wenn eine Funktion sie braucht:
 
@@ -504,6 +504,6 @@ Nur, wenn eine Funktion sie braucht:
 - **Benachrichtigungen**: für Downloads, Mediensteuerung, die Inkognito-Erinnerung, Seitenänderungen, die
   Timer-Kachel und eine fehlgeschlagene automatische Sicherung.
 - **Lokales Netzwerk**: um Adressen in deinem Heimnetz zu öffnen.
-- **Biometrie**: zum Entsperren der App-Sperre. OPUM erfährt nur „entsperrt“ oder nicht.
+- **Biometrie**: zum Entsperren der App-Sperre. OPUM Browser erfährt nur „entsperrt“ oder nicht.
 - **Apps installieren**: um eine heruntergeladene APK zu öffnen.
 - **Andere Apps sehen**: um Links in der App zu öffnen, die dafür zuständig ist.

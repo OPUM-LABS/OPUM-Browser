@@ -12,7 +12,7 @@
     <string name="add_home_2">휴대전화의 홈 화면에 추가</string>
     <string name="add_icon">추가 버튼</string>
     <string name="add_page">현재 페이지 추가</string>
-    <string name="add_quick">OPUM 홈페이지에 추가</string>
+    <string name="add_quick">OPUM Browser 홈페이지에 추가</string>
     <string name="add_site">현재 사이트 추가</string>
     <string name="added">추가되었습니다.</string>
     <string name="addr_icon_info">2. 아이콘을 클릭해서 제거할 수 있습니다.</string>
@@ -335,7 +335,7 @@
     <string name="page_address">주소</string>
     <string name="recent_only_saved">최근 검색을 저장할 때만</string>
     <string name="hd_typing">주소창에 입력할 때</string>
-    <string name="default_is_opum">OPUM이 기본 브라우저입니다</string>
+    <string name="default_is_opum">OPUM Browser가 기본 브라우저입니다</string>
     <string name="default_open">Android 기본 앱을 엽니다</string>
     <string name="notifications">알림</string>
     <string name="notif_open">Android 알림 설정을 엽니다</string>
@@ -840,7 +840,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="sort_size">크기</string>
     <string name="sort_time">시간</string>
     <string name="sort_user">사용자 정렬</string>
-    <string name="soul_home">OPUM 홈페이지</string>
+    <string name="opum_home">OPUM Browser 홈페이지</string>
     <string name="space_title">공간</string>
     <string name="spage">스타트페이지</string>
     <string name="speak_page">소리내어 읽기</string>
@@ -1180,17 +1180,17 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="ob_privacy_text">내장 웹 필터가 광고와 추적기를 차단해 페이지가 더 빨리 열리고 추적은 줄어듭니다.</string>
     <string name="ob_data_title">데이터 가져오기</string>
     <string name="ob_data_text">다른 휴대전화나 브라우저에서 오셨나요? 북마크와 비밀번호를 가져오세요.</string>
-    <string name="ob_restore_backup">OPUM 백업 복원</string>
-    <string name="ob_restore_backup_sum">OPUM 백업 파일에서 설정, 북마크 등을 복원</string>
-    <string name="ob_default_title">OPUM을 기본 브라우저로 설정</string>
+    <string name="ob_restore_backup">OPUM Browser 백업 복원</string>
+    <string name="ob_restore_backup_sum">OPUM Browser 백업 파일에서 설정, 북마크 등을 복원</string>
+    <string name="ob_default_title">OPUM Browser를 기본 브라우저로 설정</string>
     <string name="ob_default_text">다른 앱에서 누른 링크가 여기에서 열립니다.</string>
-    <string name="ob_default_done">OPUM이 기본 브라우저입니다</string>
+    <string name="ob_default_done">OPUM Browser가 기본 브라우저입니다</string>
     <string name="ob_notify_title">최신 정보 받기</string>
     <string name="ob_notify_text">알림을 허용하면 다운로드 진행 상황과 완료 여부를 확인하고, 시크릿 탭이 열려 있는 동안 알림을 받을 수 있습니다.</string>
     <string name="ob_notify_allow">알림 허용</string>
     <string name="ob_notify_done">알림이 켜져 있습니다</string>
     <string name="ob_done_title">준비 완료</string>
-    <string name="ob_done_text">선택한 모든 항목은 설정에서 언제든지 바꿀 수 있으며, OPUM을 나만의 브라우저로 만들 옵션도 많습니다.</string>
+    <string name="ob_done_text">선택한 모든 항목은 설정에서 언제든지 바꿀 수 있으며, OPUM Browser를 나만의 브라우저로 만들 옵션도 많습니다.</string>
     <string name="ob_done_button">탐색 시작</string>
     <string name="ob_dark_pages">어두운 웹 페이지</string>
     <string name="ob_single_bar">미니멀: 아래쪽 바 하나</string>
@@ -1214,7 +1214,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tip_rate">평가하기</string>
     <string name="tip_recommend">추천하기</string>
     <string name="tips_show">팁 표시</string>
-    <string name="tips_show_sum">OPUM에 익숙해지는 동안 보여 주는 짧은 팁</string>
+    <string name="tips_show_sum">OPUM Browser에 익숙해지는 동안 보여 주는 짧은 팁</string>
     <string name="tips_reset">모든 팁 다시 표시</string>
     <string name="tips_reset_done">팁이 다시 표시됩니다</string>
     <string name="bar_group">그룹</string>
@@ -1283,7 +1283,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="backup_password_load_note">비밀번호로 저장한 백업에만 필요합니다.</string>
     <string name="group_none">그룹화 안 함</string>
     <string name="group_folder">폴더</string>
-    <string name="safe_start_note">OPUM이 예기치 않게 두 번 종료되어 마지막 페이지 대신 시작 페이지를 열었습니다.</string>
+    <string name="safe_start_note">OPUM Browser가 예기치 않게 두 번 종료되어 마지막 페이지 대신 시작 페이지를 열었습니다.</string>
     <string name="set_group_basics">기본</string>
     <string name="set_group_look">모양</string>
     <string name="set_group_privacy">개인정보 보호 및 보안</string>
@@ -1532,11 +1532,11 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="pass_check_weak">약함 (%1$d)</string>
     <string name="pass_check_note">이 휴대전화에서만 확인합니다. 아무것도 전송되지 않습니다.</string>
     <string name="pass_manager">비밀번호 관리자</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">다른 앱</string>
     <string name="pass_choose_app">자동 완성 앱 선택</string>
     <string name="pass_choose_app_sum">비밀번호 및 자동 완성 Android 설정을 엽니다</string>
-    <string name="pass_other_info">Bitwarden, 1Password 또는 다른 앱이 Android 자동 완성으로 로그인을 저장하고 채웁니다. OPUM의 비밀번호 관리자는 꺼집니다. 저장 안내, 채우기 막대, 버튼이 없습니다. OPUM에 저장된 로그인은 아래 목록에 남아 내보내기(CSV)나 삭제할 수 있습니다.</string>
+    <string name="pass_other_info">Bitwarden, 1Password 또는 다른 앱이 Android 자동 완성으로 로그인을 저장하고 채웁니다. OPUM Browser의 비밀번호 관리자는 꺼집니다. 저장 안내, 채우기 막대, 버튼이 없습니다. OPUM Browser에 저장된 로그인은 아래 목록에 남아 내보내기(CSV)나 삭제할 수 있습니다.</string>
     <string name="addresses">주소</string>
     <string name="addr_save">주소 저장 및 입력</string>
     <string name="addr_save_sum">양식으로 보낸 주소를 저장하도록 제안하고, 페이지에서 주소를 요청하면 저장된 주소를 입력합니다</string>
@@ -1778,7 +1778,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="daily_picture_source_info">위키백과 사진은 대부분 가로가 넓어서 세로로 든 휴대폰에서는 가운데 부분이 보입니다. Bing 사진은 세로 크기도 있습니다. Bing은 Microsoft 소유이며, 사진을 불러올 때 Microsoft가 IP 주소를 보게 됩니다.</string>
     <string name="glass_look">유리</string>
     <string name="glass_look_summary">반투명 막대와 메뉴, 막대 뒤의 페이지가 부드럽게 흐려집니다</string>
-    <string name="download_with_opum">OPUM으로 다운로드</string>
+    <string name="download_with_opum">OPUM Browser로 다운로드</string>
     <string name="tile_short">타일</string>
     <string name="tile_large">큰 타일</string>
     <string name="tile_convert_data">데이터 크기</string>
@@ -1804,7 +1804,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="read_later_is_read">읽음</string>
     <string name="read_later_options">옵션</string>
     <string name="read_later_failed">기사를 불러올 수 없습니다</string>
-    <string name="read_later_share_label">OPUM으로 나중에 읽기</string>
+    <string name="read_later_share_label">OPUM Browser로 나중에 읽기</string>
     <string name="tile_read_later">나중에 읽기</string>
     <string name="tile_read_later_desc">나중에 읽으려고 저장한 기사, 오프라인에서도</string>
     <string name="tile_no_read_later">읽을 항목 없음</string>
@@ -1910,5 +1910,5 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="secure_dns_auto">자동: 이 네트워크에서 사용 중</string>
     <string name="secure_dns_off">사용 안 함. 탭하여 비공개 DNS를 설정하세요.</string>
     <string name="secure_dns_unknown">네트워크 연결 없음</string>
-    <string name="secure_dns_note">보안 DNS는 Android에서 설정하며(네트워크 및 인터넷 › 비공개 DNS) OPUM의 페이지를 포함한 모든 앱을 보호합니다. dns.quad9.net, one.one.one.one, dns.mullvad.net 같은 제공업체는 어떤 사이트를 여는지 네트워크에 숨깁니다.</string>
+    <string name="secure_dns_note">보안 DNS는 Android에서 설정하며(네트워크 및 인터넷 › 비공개 DNS) OPUM Browser의 페이지를 포함한 모든 앱을 보호합니다. dns.quad9.net, one.one.one.one, dns.mullvad.net 같은 제공업체는 어떤 사이트를 여는지 네트워크에 숨깁니다.</string>
 </resources>

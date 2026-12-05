@@ -17379,8 +17379,8 @@ SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getNewsUse()Lch/opumlabs/op
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getPageMemory()Lch/opumlabs/opumbrowser/pref/store/Setting;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getQuickDown()Lch/opumlabs/opumbrowser/pref/store/Setting;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getSearchType()Lch/opumlabs/opumbrowser/pref/store/Setting;
-SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getSoulAgent()Lch/opumlabs/opumbrowser/pref/store/Setting;
-SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getSoulAgentName()Lch/opumlabs/opumbrowser/pref/store/Setting;
+SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getAppAgent()Lch/opumlabs/opumbrowser/pref/store/Setting;
+SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getAppAgentName()Lch/opumlabs/opumbrowser/pref/store/Setting;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getTabArchive()Lch/opumlabs/opumbrowser/pref/store/Setting;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getTabArchiveDelete()Lch/opumlabs/opumbrowser/pref/store/Setting;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->getTabArchiveSince()Lch/opumlabs/opumbrowser/pref/store/Setting;
@@ -17426,8 +17426,8 @@ SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->senseCenter$lambda$0()I
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->senseLeft$lambda$0()I
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->senseRight$lambda$0()I
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->senseTop$lambda$0()I
-SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->soulAgent$lambda$0()Ljava/lang/String;
-SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->soulAgentName$lambda$0()Ljava/lang/String;
+SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->appAgent$lambda$0()Ljava/lang/String;
+SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->appAgentName$lambda$0()Ljava/lang/String;
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->tabArchive$lambda$0()I
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->tabArchiveDelete$lambda$0()I
 SPLch/opumlabs/opumbrowser/pref/store/ZtwoSettings;->tabArchiveSince$lambda$0()J

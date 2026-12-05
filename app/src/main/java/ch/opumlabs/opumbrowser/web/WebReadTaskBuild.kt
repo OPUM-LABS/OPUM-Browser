@@ -226,11 +226,11 @@ fun WebReadTask.buildHtml(article: Article?, body: String?): String {
     if (ZoneSettings.userFont.value || ZoneSettings.fontBold.value) {
         sb.append("<style id='sb_font_style'>")
         if (ZoneSettings.userFont.value) {
-            sb.append("@font-face{font-family:soul_user_font;src:url(\"soul_user_font.ttf\")}")
+            sb.append("@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}")
         }
         sb.append("body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){")
         if (ZoneSettings.userFont.value) {
-            sb.append("font-family:soul_user_font !important;")
+            sb.append("font-family:opum_user_font !important;")
         }
         if (ZoneSettings.fontBold.value) {
             sb.append("font-weight:bold !important;")

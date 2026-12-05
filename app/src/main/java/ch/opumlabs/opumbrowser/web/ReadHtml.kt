@@ -170,7 +170,7 @@ object ReadHtml {
         if (dark) {
             sb.append("body{margin:0;padding:16px 16px 40px 16px;}")
         } else {
-            sb.append("@font-face{font-family:soul_user_font;src:url(\"soul_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:soul_user_font !important;}")
+            sb.append("@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:opum_user_font !important;}")
             if (firstLoad) {
                 if (ScreenUtil.isFullScreenOff()) {
                     sb.append("body{margin:0;padding:48px 16px 440px 16px;}")
@@ -289,7 +289,7 @@ object ReadHtml {
                 } else {
                     sb.append("::selection{background:#b3e5fc;color:black;}")
                 }
-                sb.append("font{background:transparent !important;box-shadow:none !important;}@font-face{font-family:soul_user_font;src:url(\"soul_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:soul_user_font !important;}")
+                sb.append("font{background:transparent !important;box-shadow:none !important;}@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:opum_user_font !important;}")
                 if (ScreenUtil.isFullScreenOff()) {
                     sb.append("body{margin:0;padding:48px 0 80px 0;}")
                 } else {
@@ -309,11 +309,11 @@ object ReadHtml {
                 if (ZoneSettings.userFont.value || ZoneSettings.fontBold.value) {
                     sb.append("<style id='sb_font_style'>")
                     if (ZoneSettings.userFont.value) {
-                        sb.append("@font-face{font-family:soul_user_font;src:url(\"soul_user_font.ttf\")}")
+                        sb.append("@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}")
                     }
                     sb.append("body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){")
                     if (ZoneSettings.userFont.value) {
-                        sb.append("font-family:soul_user_font !important;")
+                        sb.append("font-family:opum_user_font !important;")
                     }
                     if (ZoneSettings.fontBold.value) {
                         sb.append("font-weight:bold !important;")

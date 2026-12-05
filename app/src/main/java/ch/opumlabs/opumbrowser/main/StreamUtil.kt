@@ -577,7 +577,7 @@ object StreamUtil {
     @JvmStatic
     fun userFontResponse(context: Context?, url: String?): WebResourceResponse? {
         var inputStream: InputStream?
-        if (url.isNullOrEmpty() || !url.contains("soul_user_font.ttf")) {
+        if (url.isNullOrEmpty() || !url.contains("opum_user_font.ttf")) {
             return null
         }
         try {

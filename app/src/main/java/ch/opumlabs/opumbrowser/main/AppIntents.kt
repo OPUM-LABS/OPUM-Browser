@@ -252,7 +252,7 @@ object AppIntents {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(redirectTarget))
                 intent.addCategory(Intent.CATEGORY_BROWSABLE)
                 intent.flags = Intent.FLAG_ACTIVITY_REQUIRE_DEFAULT or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER or Intent.FLAG_ACTIVITY_NEW_TASK
-                startSoulActivity(activity, intent)
+                startInAppActivity(activity, intent)
                 return true
             } catch (_: Exception) {
                 return false
@@ -568,7 +568,7 @@ object AppIntents {
                 intent.putExtra(Intent.EXTRA_TITLE, name)
                 intent.putExtra(Intent.EXTRA_SUBJECT, name)
             }
-            intent.putExtra("EXTRA_SOUL", true)
+            intent.putExtra("EXTRA_IN_APP", true)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.share)))
             return true
@@ -825,7 +825,7 @@ object AppIntents {
                     uri.component = null
                     uri.selector = null
                     uri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startSoulActivity(activity, uri)
+                    startInAppActivity(activity, uri)
                     return true
                 } catch (_: Exception) {
                     val packageName = uri.getPackage()
@@ -842,11 +842,11 @@ object AppIntents {
     }
 
     @JvmStatic
-    fun startSoulActivity(activity: Activity?, intent: Intent) {
+    fun startInAppActivity(activity: Activity?, intent: Intent) {
         if (activity == null) {
             return
         }
-        intent.putExtra("EXTRA_SOUL", true)
+        intent.putExtra("EXTRA_IN_APP", true)
         if (activity !is WebViewActivity) {
             activity.startActivity(intent)
             return

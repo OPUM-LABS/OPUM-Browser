@@ -832,7 +832,7 @@ object FileNames {
                     intent.putExtra(Intent.EXTRA_TITLE, name)
                     intent.putExtra(Intent.EXTRA_SUBJECT, name)
                 }
-                intent.putExtra("EXTRA_SOUL", true)
+                intent.putExtra("EXTRA_IN_APP", true)
                 activity.startActivity(
                     Intent.createChooser(
                         intent,

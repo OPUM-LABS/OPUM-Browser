@@ -20,10 +20,10 @@ This page answers the questions that need more than one setting to explain.
 
 ## Getting started
 
-### How do I make OPUM my default browser, and what changes?
+### How do I make OPUM Browser my default browser, and what changes?
 
 **Settings › General › Set as default browser** opens Android's choice of browser. Pick OPUM Browser.
-After that, links you tap in other apps (mail, chat, notes) open in OPUM. Nothing else changes, and you can switch back
+After that, links you tap in other apps (mail, chat, notes) open in OPUM Browser. Nothing else changes, and you can switch back
 the same way at any time.
 
 ### Where is setting X?
@@ -81,7 +81,7 @@ hold and swipe-up action.
 
 ### What is the difference between a workspace and incognito?
 
-A **workspace** is a separate, permanent browser inside OPUM, for example "Work" and "Home". Each workspace has its own
+A **workspace** is a separate, permanent browser inside OPUM Browser, for example "Work" and "Home". Each workspace has its own
 tabs, history, bookmarks, favourites, saved passwords and addresses, cookies and site data. Settings are shared. A
 workspace stays until you delete it, and you can lock it.
 
@@ -119,7 +119,7 @@ fingerprint is set up any more.
 
 If you forget a PIN or pattern, tap **Reset password** on the lock screen. This deletes the data you chose under **Deleted when the
 lock is reset**. With "Locked workspaces only", just the data of the locked workspaces is deleted (tabs, history,
-bookmarks, passwords and more) and their lock is removed. There is no other way to recover it: OPUM has no account and
+bookmarks, passwords and more) and their lock is removed. There is no other way to recover it: OPUM Browser has no account and
 cannot reset it for you.
 
 ### What does the Web Filter block, and how do I allow a site that breaks?
@@ -136,11 +136,11 @@ If a site doesn't work right, open **This site** in the menu (or tap the lock in
 settings**, and turn off **Block ads** or **Block pop-ups** for that site only. All exceptions are listed under **Sites
 where ads are allowed** and **Sites where pop-ups are allowed**, and per site in **Settings › Privacy › Site settings**.
 
-### Can OPUM use secure DNS (DNS over HTTPS or TLS)?
+### Can OPUM Browser use secure DNS (DNS over HTTPS or TLS)?
 
 Yes, through Android: **Private DNS** in Android's settings (**Network & internet › Private DNS**) protects every app,
-the pages in OPUM included. With a provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net, your network no
-longer sees which sites you open. OPUM has no DNS setting of its own, because Android's web engine always uses the
+the pages in OPUM Browser included. With a provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net, your network no
+longer sees which sites you open. OPUM Browser has no DNS setting of its own, because Android's web engine always uses the
 phone's DNS.
 
 **Settings › Privacy › Secure DNS** shows whether it is in use on the network you are on; tap it to open Android's
@@ -154,32 +154,32 @@ provider by name to use it everywhere.
 ### How are my passwords and addresses protected if I never set a password?
 
 They are encrypted on the phone (AES-256-GCM) with a key that Android keeps in its secure key store (the Android
-Keystore). The key never leaves this phone and cannot be copied out of it, not even by OPUM. Someone who copies OPUM's
+Keystore). The key never leaves this phone and cannot be copied out of it, not even by OPUM Browser. Someone who copies OPUM Browser's
 files to another device sees only unreadable data.
 
-What this doesn't protect against: anyone who can unlock your phone and open OPUM. Turn on the **App lock**, or a lock
+What this doesn't protect against: anyone who can unlock your phone and open OPUM Browser. Turn on the **App lock**, or a lock
 for the password list, if other people use your phone.
 
 Because the key is bound to this phone, the only way to take passwords and addresses to a new phone is a backup (see
 [How do I move everything to a new phone?](#how-do-i-move-everything-to-a-new-phone)). The backup is encrypted with
 your backup password.
 
-### Should I use OPUM's password manager or another app (Bitwarden, 1Password, …)?
+### Should I use OPUM Browser's password manager or another app (Bitwarden, 1Password, …)?
 
 **Settings › Security & passwords › Password › Password manager**:
 
-- **OPUM** (default): OPUM offers to save logins, shows a fill bar on login pages and fills only when you tap.
+- **OPUM Browser** (default): OPUM Browser offers to save logins, shows a fill bar on login pages and fills only when you tap.
   Passwords stay on this phone and in your backups.
 - **Another app**: Bitwarden, 1Password or another password app saves and fills logins through Android's autofill.
-  OPUM's own manager is then off: no save prompts, no fill bar, no password button. Logins already saved in OPUM stay in
+  OPUM Browser's own manager is then off: no save prompts, no fill bar, no password button. Logins already saved in OPUM Browser stay in
   the list, so you can export them (CSV) for the other app or delete them. **Choose the autofill app** opens Android's
   setting for it.
 
 With another app, that app also fills addresses.
 
-### Why does OPUM offer to save a login or an address, and how do I stop it?
+### Why does OPUM Browser offer to save a login or an address, and how do I stop it?
 
-When you send a login form or an address form, OPUM asks whether to save what you typed. Nothing is saved without your
+When you send a login form or an address form, OPUM Browser asks whether to save what you typed. Nothing is saved without your
 tap, and nothing is filled until you tap a saved entry.
 
 - Logins: **Settings › Security & passwords › Password**. Turn off saving, turn off the **Fill bar on login pages**, or
@@ -200,10 +200,10 @@ tap, and nothing is filled until you tap a saved entry.
 
 You will have to sign in to websites again: cookies and site data are not part of a backup.
 
-With a lock on fingerprint or face: OPUM doesn't store your fingerprint, it asks Android, which accepts any fingerprint
-or face set up on the phone. So the new phone's fingerprint unlocks OPUM. Set it up in Android before restoring (the
+With a lock on fingerprint or face: OPUM Browser doesn't store your fingerprint, it asks Android, which accepts any fingerprint
+or face set up on the phone. So the new phone's fingerprint unlocks OPUM Browser. Set it up in Android before restoring (the
 Backup & restore page offers **Set up fingerprint** when none is there). Until then, the phone's screen lock (its PIN,
-pattern or password) opens OPUM instead. On a phone with neither, the restore turns the fingerprint lock off and says
+pattern or password) opens OPUM Browser instead. On a phone with neither, the restore turns the fingerprint lock off and says
 so.
 
 ### What is in a backup? Can I restore only part of it? What if I forget the password?
@@ -218,7 +218,7 @@ be opened, by you or by anyone else. Store it in your password manager.
 
 ### How do automatic backups work?
 
-**Settings › Backup & restore › Automatic backup**: turn it on, pick a folder and choose a password. From then on OPUM
+**Settings › Backup & restore › Automatic backup**: turn it on, pick a folder and choose a password. From then on OPUM Browser
 writes a full backup **Daily** or **Weekly** into that folder and keeps the last 3, 5 or 10 (**Backups to keep**); it
 only deletes its own older automatic backups. **Back up now** makes one straight away and shows how the last one went.
 
@@ -233,8 +233,8 @@ Restore an automatic backup like any other, with **Restore a backup**.
 
 ### Which bookmark sync should I choose?
 
-Bookmark sync keeps OPUM's bookmarks the same as Chrome, Firefox, Edge or Brave on your computer, through the free
-[floccus](https://floccus.org) extension and a server of your own. There is no OPUM server in between.
+Bookmark sync keeps OPUM Browser's bookmarks the same as Chrome, Firefox, Edge or Brave on your computer, through the free
+[floccus](https://floccus.org) extension and a server of your own. There is no server of OPUM Labs in between.
 
 Choose by what you already have:
 
@@ -255,12 +255,12 @@ For the first sync, **Use the server's bookmarks** or **Use this phone's bookmar
 
 A NAS or home server often uses a certificate it made itself, which Android doesn't know, so the connection is refused.
 **Trust this certificate** shows the certificate's SHA-256 fingerprint. If it matches the fingerprint shown on your
-server, confirm it. From then on OPUM accepts exactly this certificate for this server, and nothing else.
+server, confirm it. From then on OPUM Browser accepts exactly this certificate for this server, and nothing else.
 
 It's safe as long as you compare the fingerprint. If it doesn't match, someone may be between you and the server: don't
 confirm.
 
-For a server in your home network, OPUM may also need the **Local network** permission (same page).
+For a server in your home network, OPUM Browser may also need the **Local network** permission (same page).
 
 ---
 
@@ -268,7 +268,7 @@ For a server in your home network, OPUM may also need the **Local network** perm
 
 ### A page doesn't load. How do I find out why?
 
-OPUM's error page says what went wrong, as far as the phone can tell:
+OPUM Browser's error page says what went wrong, as far as the phone can tell:
 
 - no network at all;
 - a Wi-Fi that needs a sign-in first (hotel, train);
@@ -365,9 +365,9 @@ Helpful to include:
 ### What is the difference between read later, saved pages and bookmarks?
 
 - A **bookmark** keeps only the address. The page loads fresh each time, so you need a connection.
-- **Read later** (menu, the reader's ⋮ menu, a link's menu, or "Read later with OPUM" when you share a link from
+- **Read later** (menu, the reader's ⋮ menu, a link's menu, or "Read later with OPUM Browser" when you share a link from
   another app) keeps the article's text, so it opens in reader mode without a connection. Pictures load when you are
-  online. OPUM remembers where you stopped and marks the article as read when you reach the end. The list is under
+  online. OPUM Browser remembers where you stopped and marks the article as read when you reach the end. The list is under
   **Read-later list** in the menu, and on the **Read later** tile.
 - A **saved page** is a copy of the whole page as a file, pictures included, kept with your downloads. It opens as the
   page looked when you saved it.
@@ -412,8 +412,8 @@ whole page from top to bottom.
 By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand
 downloads to another app, get a notification when a download finishes, and set how many run at the same time.
 
-A file link in another app (GitHub, a chat) opens in your default browser. To download it with OPUM instead, share it
-and choose **Download with OPUM**.
+A file link in another app (GitHub, a chat) opens in your default browser. To download it with OPUM Browser instead, share it
+and choose **Download with OPUM Browser**.
 
 ---
 
@@ -444,7 +444,7 @@ it once you have imported it. To keep bookmarks the same in both browsers all th
 
 ## Privacy and permissions
 
-### Does OPUM collect data about me? What leaves the phone?
+### Does OPUM Browser collect data about me? What leaves the phone?
 
 No. There is no account, no analytics, no ads and no crash reporting, and OPUM Labs receives nothing from the app.
 
@@ -464,7 +464,7 @@ Apart from the sites you open, the app only connects when you use a feature that
 The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
 Policy**).
 
-### Why does OPUM ask for permissions?
+### Why does OPUM Browser ask for permissions?
 
 Only when a feature needs them:
 
@@ -472,6 +472,6 @@ Only when a feature needs them:
 - **Notifications**: for downloads, media controls, the incognito reminder, page changes, the timer tile and a failed
   automatic backup.
 - **Local network**: to open addresses in your home network.
-- **Biometrics**: to unlock the app lock. OPUM only learns "unlocked" or not.
+- **Biometrics**: to unlock the app lock. OPUM Browser only learns "unlocked" or not.
 - **Install apps**: to open an APK you downloaded.
 - **Seeing other apps**: to open links in the app that handles them.

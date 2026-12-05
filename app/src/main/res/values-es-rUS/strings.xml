@@ -146,7 +146,7 @@
     <string name="tile_translate_tap">Presiona para traducir un texto</string>
     <string name="tile_feed_choose">Presiona para elegir un sitio</string>
     <string name="tile_on_this_day_desc">Lo que pasó un día como hoy, de Wikipedia</string>
-    <string name="download_with_opum">Descargar con OPUM</string>
+    <string name="download_with_opum">Descargar con OPUM Browser</string>
     <string name="tile_short">Mosaico</string>
     <string name="tile_large">Mosaico grande</string>
     <string name="tile_convert_data">Tamaño de datos</string>
@@ -172,7 +172,7 @@
     <string name="read_later_is_read">Leído</string>
     <string name="read_later_options">Opciones</string>
     <string name="read_later_failed">No se pudo cargar el artículo</string>
-    <string name="read_later_share_label">Leer más tarde con OPUM</string>
+    <string name="read_later_share_label">Leer más tarde con OPUM Browser</string>
     <string name="tile_read_later">Leer más tarde</string>
     <string name="tile_read_later_desc">Artículos que guardaste para leer más tarde, también sin conexión</string>
     <string name="tile_no_read_later">Nada que leer</string>
@@ -278,5 +278,5 @@
     <string name="secure_dns_auto">Automático: en uso en esta red</string>
     <string name="secure_dns_off">No se usa. Toca para configurar el DNS privado.</string>
     <string name="secure_dns_unknown">Sin conexión de red</string>
-    <string name="secure_dns_note">El DNS seguro se configura en Android (Redes e Internet › DNS privado) y protege todas las apps, también las páginas en OPUM. Un proveedor como dns.quad9.net, one.one.one.one o dns.mullvad.net oculta a tu red qué sitios abres.</string>
+    <string name="secure_dns_note">El DNS seguro se configura en Android (Redes e Internet › DNS privado) y protege todas las apps, también las páginas en OPUM Browser. Un proveedor como dns.quad9.net, one.one.one.one o dns.mullvad.net oculta a tu red qué sitios abres.</string>
 </resources>

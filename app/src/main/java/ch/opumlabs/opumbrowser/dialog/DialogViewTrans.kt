@@ -256,7 +256,7 @@ class DialogViewTrans(mainActivity: MainActivity?, transPick: String?, pageLang:
             this.transItems = transItems
             sb.append("</body></html>")
             pageHtml = sb.toString()
-            baseUrl = httpsUrl("soul_trans_", null)
+            baseUrl = httpsUrl("opum_trans_", null)
             val page = this.page
             if (page == null) {
                 return@Runnable

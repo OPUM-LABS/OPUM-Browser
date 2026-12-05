@@ -12,7 +12,7 @@
     <string name="add_home_2">Telefonun ana ekranına ekleyin</string>
     <string name="add_icon">Ekle düğmesi</string>
     <string name="add_page">Geçerli sayfa ekle</string>
-    <string name="add_quick">OPUM ana sayfasına ekle</string>
+    <string name="add_quick">OPUM Browser ana sayfasına ekle</string>
     <string name="add_site">Mevcut siteyi ekle</string>
     <string name="added">Eklendi</string>
     <string name="addr_icon_info">2. Simgeye tıklayarak kaldırabilirsiniz.</string>
@@ -337,7 +337,7 @@ Verilerinizi düzenli aralıklarla temizlemek iyi bir fikirdir."</string>
     <string name="page_address">Adres</string>
     <string name="recent_only_saved">Yalnızca son aramalar kaydediliyorsa</string>
     <string name="hd_typing">Adres çubuğuna yazarken</string>
-    <string name="default_is_opum">OPUM varsayılan tarayıcınız</string>
+    <string name="default_is_opum">OPUM Browser varsayılan tarayıcınız</string>
     <string name="default_open">Android\'in varsayılan uygulamalarını açar</string>
     <string name="notifications">Bildirimler</string>
     <string name="notif_open">Android\'in bildirim ayarlarını açar</string>
@@ -841,7 +841,7 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="sort_size">Boyut</string>
     <string name="sort_time">Zaman</string>
     <string name="sort_user">Kullanıcı sıralaması</string>
-    <string name="soul_home">OPUM ana sayfası</string>
+    <string name="opum_home">OPUM Browser ana sayfası</string>
     <string name="space_title">Boşluk</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Yüksek sesle oku</string>
@@ -1186,17 +1186,17 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="ob_privacy_text">Yerleşik web filtresi reklamları ve izleyicileri engeller; sayfalar daha hızlı yüklenir ve sizi daha az izler.</string>
     <string name="ob_data_title">Verilerinizi getirin</string>
     <string name="ob_data_text">Başka bir telefondan veya tarayıcıdan mı geliyorsunuz? Yer işaretlerinizi ve şifrelerinizi getirin.</string>
-    <string name="ob_restore_backup">OPUM yedeğini geri yükle</string>
-    <string name="ob_restore_backup_sum">Bir OPUM yedek dosyasından ayarlar, yer işaretleri ve daha fazlası</string>
-    <string name="ob_default_title">OPUM\'u varsayılan tarayıcı yapın</string>
+    <string name="ob_restore_backup">OPUM Browser yedeğini geri yükle</string>
+    <string name="ob_restore_backup_sum">Bir OPUM Browser yedek dosyasından ayarlar, yer işaretleri ve daha fazlası</string>
+    <string name="ob_default_title">OPUM Browser\'ı varsayılan tarayıcı yapın</string>
     <string name="ob_default_text">Diğer uygulamalarda dokunduğunuz bağlantılar burada açılır.</string>
-    <string name="ob_default_done">OPUM varsayılan tarayıcınız</string>
+    <string name="ob_default_done">OPUM Browser varsayılan tarayıcınız</string>
     <string name="ob_notify_title">Haberdar olun</string>
     <string name="ob_notify_text">İndirmelerinizin durumunu ve ne zaman bittiğini görmek, gizli sekmeler açıkken hatırlatma almak için bildirimlere izin verin.</string>
     <string name="ob_notify_allow">Bildirimlere izin ver</string>
     <string name="ob_notify_done">Bildirimler açık</string>
     <string name="ob_done_title">Her şey hazır</string>
-    <string name="ob_done_text">Seçtiğiniz her şeyi istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz; OPUM\'u kendinize göre yapmak için çok daha fazlası da orada.</string>
+    <string name="ob_done_text">Seçtiğiniz her şeyi istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz; OPUM Browser\'ı kendinize göre yapmak için çok daha fazlası da orada.</string>
     <string name="ob_done_button">Gezinmeye başla</string>
     <string name="ob_dark_pages">Koyu web sayfaları</string>
     <string name="ob_single_bar">Minimal: altta tek çubuk</string>
@@ -1220,7 +1220,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tip_rate">Puanla</string>
     <string name="tip_recommend">Öner</string>
     <string name="tips_show">İpuçlarını göster</string>
-    <string name="tips_show_sum">OPUM\'u tanırken kısa ipuçları</string>
+    <string name="tips_show_sum">OPUM Browser\'ı tanırken kısa ipuçları</string>
     <string name="tips_reset">Tüm ipuçlarını yeniden göster</string>
     <string name="tips_reset_done">İpuçları yeniden gösterilecek</string>
     <string name="bar_group">Grup</string>
@@ -1291,7 +1291,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="backup_password_load_note">Yalnızca şifreyle kaydedilen yedekler için gereklidir.</string>
     <string name="group_none">Gruplama yok</string>
     <string name="group_folder">Klasör</string>
-    <string name="safe_start_note">OPUM iki kez beklenmedik şekilde kapandı, bu yüzden son sayfa yerine başlangıç sayfasını açtı.</string>
+    <string name="safe_start_note">OPUM Browser iki kez beklenmedik şekilde kapandı, bu yüzden son sayfa yerine başlangıç sayfasını açtı.</string>
     <string name="set_group_basics">Temel</string>
     <string name="set_group_look">Görünüm</string>
     <string name="set_group_privacy">Gizlilik ve güvenlik</string>
@@ -1543,11 +1543,11 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="pass_check_weak">Zayıf (%1$d)</string>
     <string name="pass_check_note">Yalnızca bu telefonda kontrol edildi. Hiçbir şey gönderilmez.</string>
     <string name="pass_manager">Şifre yöneticisi</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Başka bir uygulama</string>
     <string name="pass_choose_app">Otomatik doldurma uygulamasını seç</string>
     <string name="pass_choose_app_sum">Android\'in şifre ve otomatik doldurma ayarlarını açar</string>
-    <string name="pass_other_info">Bitwarden, 1Password veya başka bir uygulama girişleri Android otomatik doldurmasıyla kaydeder ve doldurur. OPUM\'un şifre yöneticisi kapalıdır: kaydetme sorusu, çubuk veya düğme yok. OPUM\'da kayıtlı girişler dışa aktarma (CSV) veya silme için aşağıdaki listede kalır.</string>
+    <string name="pass_other_info">Bitwarden, 1Password veya başka bir uygulama girişleri Android otomatik doldurmasıyla kaydeder ve doldurur. OPUM Browser\'ın şifre yöneticisi kapalıdır: kaydetme sorusu, çubuk veya düğme yok. OPUM Browser\'da kayıtlı girişler dışa aktarma (CSV) veya silme için aşağıdaki listede kalır.</string>
     <string name="addresses">Adresler</string>
     <string name="addr_save">Adresleri kaydet ve doldur</string>
     <string name="addr_save_sum">Bir formda gönderdiğiniz adresi kaydetmeyi önerir ve bir sayfa adres istediğinde kayıtlı olanı doldurur</string>
@@ -1789,7 +1789,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="daily_picture_source_info">Vikipedi\'nin resimleri çoğunlukla geniştir, bu yüzden dik tutulan bir telefon ortalarını gösterir. Bing\'in resimleri dikey boyutta da gelir. Bing, resim yüklenirken IP adresinizi gören Microsoft\'a aittir.</string>
     <string name="glass_look">Cam</string>
     <string name="glass_look_summary">Yarı saydam çubuklar ve menüler; çubukların arkasındaki sayfa hafifçe bulanıklaşır</string>
-    <string name="download_with_opum">OPUM ile indir</string>
+    <string name="download_with_opum">OPUM Browser ile indir</string>
     <string name="tile_short">Kutucuk</string>
     <string name="tile_large">Büyük kutucuk</string>
     <string name="tile_convert_data">Veri boyutu</string>
@@ -1815,7 +1815,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="read_later_is_read">Okundu</string>
     <string name="read_later_options">Seçenekler</string>
     <string name="read_later_failed">Makale yüklenemedi</string>
-    <string name="read_later_share_label">OPUM ile sonra oku</string>
+    <string name="read_later_share_label">OPUM Browser ile sonra oku</string>
     <string name="tile_read_later">Sonra oku</string>
     <string name="tile_read_later_desc">Sonra okumak için kaydettiğiniz makaleler, çevrimdışı da</string>
     <string name="tile_no_read_later">Okunacak bir şey yok</string>
@@ -1921,5 +1921,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="secure_dns_auto">Otomatik: bu ağda kullanılıyor</string>
     <string name="secure_dns_off">Kullanılmıyor. Özel DNS\'i ayarlamak için dokunun.</string>
     <string name="secure_dns_unknown">Ağ bağlantısı yok</string>
-    <string name="secure_dns_note">Güvenli DNS, Android\'de ayarlanır (Ağ ve internet › Özel DNS) ve OPUM\'daki sayfalar dahil her uygulamayı korur. dns.quad9.net, one.one.one.one veya dns.mullvad.net gibi bir sağlayıcı, hangi siteleri açtığınızı ağınızdan gizler.</string>
+    <string name="secure_dns_note">Güvenli DNS, Android\'de ayarlanır (Ağ ve internet › Özel DNS) ve OPUM Browser\'daki sayfalar dahil her uygulamayı korur. dns.quad9.net, one.one.one.one veya dns.mullvad.net gibi bir sağlayıcı, hangi siteleri açtığınızı ağınızdan gizler.</string>
 </resources>

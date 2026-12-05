@@ -12,7 +12,7 @@
     <string name="add_home_2">添加到手机的主屏幕</string>
     <string name="add_icon">添加按钮</string>
     <string name="add_page">添加当前页面</string>
-    <string name="add_quick">添加到 OPUM 主页</string>
+    <string name="add_quick">添加到 OPUM Browser 主页</string>
     <string name="add_site">添加当前站点</string>
     <string name="added">已添加</string>
     <string name="addr_icon_info">2. 您可以通过单击图标将其删除</string>
@@ -335,7 +335,7 @@
     <string name="page_address">地址</string>
     <string name="recent_only_saved">仅在保存最近搜索时</string>
     <string name="hd_typing">在地址栏中输入时</string>
-    <string name="default_is_opum">OPUM 是您的默认浏览器</string>
+    <string name="default_is_opum">OPUM Browser 是您的默认浏览器</string>
     <string name="default_open">打开 Android 的默认应用</string>
     <string name="notifications">通知</string>
     <string name="notif_open">打开 Android 的通知设置</string>
@@ -839,7 +839,7 @@
     <string name="sort_size">大小</string>
     <string name="sort_time">时间</string>
     <string name="sort_user">用户排序</string>
-    <string name="soul_home">OPUM 主页</string>
+    <string name="opum_home">OPUM Browser 主页</string>
     <string name="space_title">空间</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">大声朗读</string>
@@ -1179,17 +1179,17 @@
     <string name="ob_privacy_text">内置网页过滤器会拦截广告和跟踪器，让网页加载更快，也更少跟踪您。</string>
     <string name="ob_data_title">带上您的数据</string>
     <string name="ob_data_text">从其他手机或浏览器迁移？把书签和密码一起带过来。</string>
-    <string name="ob_restore_backup">恢复 OPUM 备份</string>
-    <string name="ob_restore_backup_sum">从 OPUM 备份文件恢复设置、书签等</string>
-    <string name="ob_default_title">将 OPUM 设为默认浏览器</string>
+    <string name="ob_restore_backup">恢复 OPUM Browser 备份</string>
+    <string name="ob_restore_backup_sum">从 OPUM Browser 备份文件恢复设置、书签等</string>
+    <string name="ob_default_title">将 OPUM Browser 设为默认浏览器</string>
     <string name="ob_default_text">在其他应用中点按的链接将在这里打开。</string>
-    <string name="ob_default_done">OPUM 已是您的默认浏览器</string>
+    <string name="ob_default_done">OPUM Browser 已是您的默认浏览器</string>
     <string name="ob_notify_title">及时了解动态</string>
     <string name="ob_notify_text">允许通知，即可查看下载进度和完成情况，并在无痕标签页打开时收到提醒。</string>
     <string name="ob_notify_allow">允许通知</string>
     <string name="ob_notify_done">通知已开启</string>
     <string name="ob_done_title">一切就绪</string>
-    <string name="ob_done_text">您的所有选择都可以随时在设置中更改，那里还有更多选项让 OPUM 更适合您。</string>
+    <string name="ob_done_text">您的所有选择都可以随时在设置中更改，那里还有更多选项让 OPUM Browser 更适合您。</string>
     <string name="ob_done_button">开始浏览</string>
     <string name="ob_dark_pages">深色网页</string>
     <string name="ob_single_bar">极简：底部单个工具栏</string>
@@ -1213,7 +1213,7 @@
     <string name="tip_rate">评分</string>
     <string name="tip_recommend">推荐</string>
     <string name="tips_show">显示提示</string>
-    <string name="tips_show_sum">在您熟悉 OPUM 时显示的简短提示</string>
+    <string name="tips_show_sum">在您熟悉 OPUM Browser 时显示的简短提示</string>
     <string name="tips_reset">重新显示所有提示</string>
     <string name="tips_reset_done">提示将再次显示</string>
     <string name="bar_group">分组</string>
@@ -1282,7 +1282,7 @@
     <string name="backup_password_load_note">仅适用于设置了密码的备份。</string>
     <string name="group_none">不分组</string>
     <string name="group_folder">文件夹</string>
-    <string name="safe_start_note">OPUM 意外关闭了两次，因此打开了起始页，而不是上次的页面。</string>
+    <string name="safe_start_note">OPUM Browser 意外关闭了两次，因此打开了起始页，而不是上次的页面。</string>
     <string name="set_group_basics">基本</string>
     <string name="set_group_look">外观</string>
     <string name="set_group_privacy">隐私与安全</string>
@@ -1531,11 +1531,11 @@
     <string name="pass_check_weak">较弱 (%1$d)</string>
     <string name="pass_check_note">仅在此手机上检查，不会发送任何内容。</string>
     <string name="pass_manager">密码管理器</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">其他应用</string>
     <string name="pass_choose_app">选择自动填充应用</string>
     <string name="pass_choose_app_sum">打开 Android 的密码和自动填充设置</string>
-    <string name="pass_other_info">Bitwarden、1Password 或其他应用通过 Android 自动填充保存和填写登录信息。OPUM 自带的密码管理器关闭：没有保存提示、填写栏或密码按钮。OPUM 中已保存的登录信息仍在下方列表中，可导出 (CSV) 或删除。</string>
+    <string name="pass_other_info">Bitwarden、1Password 或其他应用通过 Android 自动填充保存和填写登录信息。OPUM Browser 自带的密码管理器关闭：没有保存提示、填写栏或密码按钮。OPUM Browser 中已保存的登录信息仍在下方列表中，可导出 (CSV) 或删除。</string>
     <string name="addresses">地址</string>
     <string name="addr_save">保存并填写地址</string>
     <string name="addr_save_sum">在你通过表单发送地址时提供保存，并在网页需要地址时填写已保存的地址</string>
@@ -1777,7 +1777,7 @@
     <string name="daily_picture_source_info">维基百科的图片大多是横向的，竖握手机时显示图片的中间部分。Bing 的图片也有竖向尺寸。Bing 属于 Microsoft，加载图片时它会看到你的 IP 地址。</string>
     <string name="glass_look">玻璃</string>
     <string name="glass_look_summary">半透明的栏和菜单，栏后面的页面会轻微模糊</string>
-    <string name="download_with_opum">使用 OPUM 下载</string>
+    <string name="download_with_opum">使用 OPUM Browser 下载</string>
     <string name="tile_short">卡片</string>
     <string name="tile_large">大卡片</string>
     <string name="tile_convert_data">数据大小</string>
@@ -1803,7 +1803,7 @@
     <string name="read_later_is_read">已读</string>
     <string name="read_later_options">选项</string>
     <string name="read_later_failed">无法加载文章</string>
-    <string name="read_later_share_label">用 OPUM 稍后阅读</string>
+    <string name="read_later_share_label">用 OPUM Browser 稍后阅读</string>
     <string name="tile_read_later">稍后阅读</string>
     <string name="tile_read_later_desc">保存以便稍后阅读的文章，离线也能看</string>
     <string name="tile_no_read_later">没有要读的内容</string>
@@ -1909,5 +1909,5 @@
     <string name="secure_dns_auto">自动：此网络正在使用</string>
     <string name="secure_dns_off">未使用。点按即可设置私人 DNS。</string>
     <string name="secure_dns_unknown">没有网络连接</string>
-    <string name="secure_dns_note">安全 DNS 在 Android 中设置（网络和互联网 › 私人 DNS），可保护所有应用，包括 OPUM 中的网页。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服务商，可让你的网络无法得知你打开了哪些网站。</string>
+    <string name="secure_dns_note">安全 DNS 在 Android 中设置（网络和互联网 › 私人 DNS），可保护所有应用，包括 OPUM Browser 中的网页。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服务商，可让你的网络无法得知你打开了哪些网站。</string>
 </resources>

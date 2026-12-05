@@ -133,7 +133,7 @@
     <string name="lock_with">Verrouiller avec</string>
     <string name="lock_with_app">Le verrouillage de l\'appli</string>
     <string name="lock_with_own">Un verrouillage à part</string>
-    <string name="download_with_opum">Télécharger avec OPUM</string>
+    <string name="download_with_opum">Télécharger avec OPUM Browser</string>
     <string name="tile_short">Tuile</string>
     <string name="tile_large">Grande tuile</string>
     <string name="tile_convert_data">Taille des données</string>
@@ -159,7 +159,7 @@
     <string name="read_later_is_read">Lu</string>
     <string name="read_later_options">Options</string>
     <string name="read_later_failed">Impossible de charger l\'article</string>
-    <string name="read_later_share_label">Lire plus tard avec OPUM</string>
+    <string name="read_later_share_label">Lire plus tard avec OPUM Browser</string>
     <string name="tile_read_later">Lire plus tard</string>
     <string name="tile_read_later_desc">Articles enregistrés pour plus tard, même hors ligne</string>
     <string name="tile_no_read_later">Rien à lire</string>
@@ -265,5 +265,5 @@
     <string name="secure_dns_auto">Automatique : utilisé sur ce réseau</string>
     <string name="secure_dns_off">Non utilisé. Touchez pour configurer le DNS privé.</string>
     <string name="secure_dns_unknown">Aucune connexion réseau</string>
-    <string name="secure_dns_note">Le DNS sécurisé se règle dans Android (Réseau et Internet › DNS privé) et protège toutes les applis, y compris les pages dans OPUM. Un fournisseur comme dns.quad9.net, one.one.one.one ou dns.mullvad.net cache à votre réseau les sites que vous ouvrez.</string>
+    <string name="secure_dns_note">Le DNS sécurisé se règle dans Android (Réseau et Internet › DNS privé) et protège toutes les applis, y compris les pages dans OPUM Browser. Un fournisseur comme dns.quad9.net, one.one.one.one ou dns.mullvad.net cache à votre réseau les sites que vous ouvrez.</string>
 </resources>

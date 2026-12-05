@@ -17,8 +17,10 @@ object ZtwoSettings : SettingStore() {
     /** Custom search address has a %s. */
     val searchForm = bool("mSearchForm2") { false }
     val searchColor = int("mSearchColor") { 0 }
-    val soulAgent = string("mSoulAgent") { "" }
-    val soulAgentName = string("mSoulAgName") { "" }
+    /** The app's own user agent, worked out once from the web engine's ([ch.opumlabs.opumbrowser.main.WebData]). */
+    val appAgent = string("mAppAgent") { "" }
+    /** The browser name and version put into [appAgent]. */
+    val appAgentName = string("mAppAgName") { "" }
     /** User agent type. */
     val agentType = int("mAgentType") { 0 }
     /** Custom user agent. */
@@ -99,6 +101,8 @@ object ZtwoSettings : SettingStore() {
      */
     val scrollUnlock = string("mScrollUnlock") { "" }
     val ibexBest = int("mIbexBest") { 0 } // best score of the ibex game (not a setting shown anywhere)
+
+    override val dropUnknownKeys = true
 
     override fun afterLoad() {
         // PrefZtwo.r reloads the file while this marker is empty

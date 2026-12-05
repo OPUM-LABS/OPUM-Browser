@@ -491,7 +491,7 @@ public class Zip4jUtil {
 	}
 	
 	/**
-	 * Returns an absoulte path for the given file path 
+	 * Returns an absolute path for the given file path 
 	 * @param filePath
 	 * @return String
 	 */

@@ -695,7 +695,7 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
-        <!-- "Download with OPUM" in other apps' share sheets: a shared file link goes to the download dialog -->
+        <!-- "Download with OPUM Browser" in other apps' share sheets: a shared file link goes to the download dialog -->
         <activity
             android:theme="@style/TranslucentTheme"
             android:name="ch.opumlabs.opumbrowser.web.WebDownloadShare"

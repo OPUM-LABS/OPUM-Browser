@@ -19,6 +19,12 @@ abstract class SettingStore {
     /** The group's preference file (the legacy `Pref*.r(context)` singleton). */
     protected abstract fun open(context: Context): PrefCore?
 
+    /**
+     * The group's file holds only this store's keys, so keys no setting declares (renamed or retired ones, also from
+     * restored backups) are dropped on [load].
+     */
+    protected open val dropUnknownKeys: Boolean = false
+
     /** Fixes up loaded values (e.g. a "-1 = compute" default); runs after every [load]. */
     protected open fun afterLoad() {}
 
@@ -26,6 +32,7 @@ abstract class SettingStore {
     fun load(context: Context) {
         val core = open(context) ?: return
         for (s in settings) s.load(core)
+        if (dropUnknownKeys && core.dropKeysExcept(settings.mapTo(HashSet()) { it.key })) core.saveAsync()
         pinUnset(context, core)
         afterLoad()
     }

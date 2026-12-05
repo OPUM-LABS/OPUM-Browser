@@ -6,5 +6,5 @@ What's new
 • Reader mode: more room to read, the site name on top
 • Start page, address bar panel and tips in your theme colour
 • Tablets: bigger tab cards, groups as a stack of cards
-• "Download with OPUM" and "Read later" in the share menu
+• "Download with OPUM Browser" and "Read later" in the share menu
 • Many bug fixes

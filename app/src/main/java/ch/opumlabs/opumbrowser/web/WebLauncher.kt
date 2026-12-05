@@ -19,19 +19,19 @@ class WebLauncher : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MainApp.loadSettingsOnce(applicationContext, resources)
-        val soul = intent.getBooleanExtra("EXTRA_SOUL", false)
+        val inApp = intent.getBooleanExtra("EXTRA_IN_APP", false)
         try {
             when (intent.action) {
                 Intent.ACTION_WEB_SEARCH -> {
-                    open(UrlExtract.searchUrlFor(intent.getStringExtra("query")) ?: WebViewActivity.homePageUrl(), false, soul)
+                    open(UrlExtract.searchUrlFor(intent.getStringExtra("query")) ?: WebViewActivity.homePageUrl(), false, inApp)
                 }
                 Intent.ACTION_SEND -> {
                     val shared = if ("text/plain" == intent.type) intent.getStringExtra(Intent.EXTRA_TEXT) else null
-                    open(UrlExtract.normalizeUrl(null, sharedLink(shared)), false, soul)
+                    open(UrlExtract.normalizeUrl(null, sharedLink(shared)), false, inApp)
                 }
                 else -> {
                     val data = intent.data
-                    open(data?.toString() ?: WebViewActivity.homePageUrl(), true, soul)
+                    open(data?.toString() ?: WebViewActivity.homePageUrl(), true, inApp)
                 }
             }
         } catch (_: Exception) {
@@ -39,11 +39,11 @@ class WebLauncher : ComponentActivity() {
         }
     }
 
-    private fun open(address: String?, external: Boolean, soul: Boolean) {
+    private fun open(address: String?, external: Boolean, inApp: Boolean) {
         val browser = AppIntents.browserIntent(applicationContext)
         browser.putExtra("EXTRA_PATH", address)
         if (external) browser.putExtra("EXTRA_EXT", true)
-        launchBrowser(this, browser, soul)
+        launchBrowser(this, browser, inApp)
         finish()
     }
 
@@ -63,9 +63,9 @@ class WebLauncher : ComponentActivity() {
         }
 
         /** Starts the browser with [browser] from another app (the app lock is asked for once, as for any outside start). */
-        internal fun launchBrowser(from: ComponentActivity, browser: Intent, soul: Boolean) {
+        internal fun launchBrowser(from: ComponentActivity, browser: Intent, inApp: Boolean) {
             val context = from.applicationContext
-            if (!soul && MainUtil.isLockEnabled()) {
+            if (!inApp && MainUtil.isLockEnabled()) {
                 MainApp.from(context)?.skipLockOnce = true
                 browser.putExtra("EXTRA_LAUNCH_LOCK", true)
             }

@@ -129,7 +129,7 @@
     <string name="lock_with">鎖定方式</string>
     <string name="lock_with_app">應用程式鎖</string>
     <string name="lock_with_own">獨立鎖</string>
-    <string name="download_with_opum">使用 OPUM 下載</string>
+    <string name="download_with_opum">使用 OPUM Browser 下載</string>
     <string name="tile_short">卡片</string>
     <string name="tile_large">大卡片</string>
     <string name="tile_convert_data">資料大小</string>
@@ -155,7 +155,7 @@
     <string name="read_later_is_read">已讀</string>
     <string name="read_later_options">選項</string>
     <string name="read_later_failed">無法載入文章</string>
-    <string name="read_later_share_label">用 OPUM 稍後閱讀</string>
+    <string name="read_later_share_label">用 OPUM Browser 稍後閱讀</string>
     <string name="tile_read_later">稍後閱讀</string>
     <string name="tile_read_later_desc">儲存以便稍後閱讀的文章，離線也能看</string>
     <string name="tile_no_read_later">沒有要讀的內容</string>
@@ -261,5 +261,5 @@
     <string name="secure_dns_auto">自動：此網路正在使用</string>
     <string name="secure_dns_off">未使用。輕觸即可設定私人 DNS。</string>
     <string name="secure_dns_unknown">沒有網路連線</string>
-    <string name="secure_dns_note">安全 DNS 在 Android 中設定（網路和網際網路 › 私人 DNS），可保護所有應用程式，包括 OPUM 中的網頁。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服務供應商，可讓你的網路無法得知你開啟了哪些網站。</string>
+    <string name="secure_dns_note">安全 DNS 在 Android 中設定（網路和網際網路 › 私人 DNS），可保護所有應用程式，包括 OPUM Browser 中的網頁。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服務供應商，可讓你的網路無法得知你開啟了哪些網站。</string>
 </resources>

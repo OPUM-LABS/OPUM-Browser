@@ -46,7 +46,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Screenshots in one tap, with share, edit and long screenshots of whole pages
 • QR code scanner in the address bar
 • Desktop sites with one switch, for one tab or all of them
-• Download manager with pause, resume and notifications; share a file link to "Download with OPUM"
+• Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 • Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 • Save pages, print to PDF, viewers for images, PDF and text
 • Start page with your shortcuts, tiles and optional news

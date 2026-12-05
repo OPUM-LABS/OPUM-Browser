@@ -133,7 +133,7 @@
     <string name="lock_with">Bloquear com</string>
     <string name="lock_with_app">O bloqueio da app</string>
     <string name="lock_with_own">Um bloqueio próprio</string>
-    <string name="download_with_opum">Transferir com o OPUM</string>
+    <string name="download_with_opum">Transferir com o OPUM Browser</string>
     <string name="tile_short">Mosaico</string>
     <string name="tile_large">Mosaico grande</string>
     <string name="tile_convert_data">Tamanho dos dados</string>
@@ -159,7 +159,7 @@
     <string name="read_later_is_read">Lido</string>
     <string name="read_later_options">Opções</string>
     <string name="read_later_failed">Não foi possível carregar o artigo</string>
-    <string name="read_later_share_label">Ler mais tarde com o OPUM</string>
+    <string name="read_later_share_label">Ler mais tarde com o OPUM Browser</string>
     <string name="tile_read_later">Ler mais tarde</string>
     <string name="tile_read_later_desc">Artigos que guardou para ler mais tarde, também offline</string>
     <string name="tile_no_read_later">Nada para ler</string>
@@ -265,5 +265,5 @@
     <string name="secure_dns_auto">Automático: em utilização nesta rede</string>
     <string name="secure_dns_off">Não está em utilização. Toque para configurar o DNS privado.</string>
     <string name="secure_dns_unknown">Sem ligação à rede</string>
-    <string name="secure_dns_note">O DNS seguro define-se no Android (Rede e Internet › DNS privado) e protege todas as apps, incluindo as páginas no OPUM. Um fornecedor como dns.quad9.net, one.one.one.one ou dns.mullvad.net esconde da sua rede os sites que abre.</string>
+    <string name="secure_dns_note">O DNS seguro define-se no Android (Rede e Internet › DNS privado) e protege todas as apps, incluindo as páginas no OPUM Browser. Um fornecedor como dns.quad9.net, one.one.one.one ou dns.mullvad.net esconde da sua rede os sites que abre.</string>
 </resources>

@@ -11,7 +11,7 @@ import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.readlater.ReadLaterFetch
 
 /**
- * "Read later with OPUM" in other apps' share sheets: the shared link goes on the read-later list (its article is
+ * "Read later with OPUM Browser" in other apps' share sheets: the shared link goes on the read-later list (its article is
  * fetched in the background) without opening the browser. Shows a toast and closes.
  */
 class ReadLaterShare : ComponentActivity() {

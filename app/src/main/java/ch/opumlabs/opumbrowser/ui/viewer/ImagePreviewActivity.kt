@@ -373,7 +373,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                         Box {
                             IconButton(onClick = { wallpaperMenu = true }) { Icon(painterResource(R.drawable.outline_wallpaper_white_24), null, tint = Color.White) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = wallpaperMenu, onDismiss = { wallpaperMenu = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.soul_home)) }, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.opum_home)) }, onClick = {
                                     wallpaperMenu = false
                                     background.launch(
                                         Intent(this@ImagePreviewActivity, BackgroundImageActivity::class.java)

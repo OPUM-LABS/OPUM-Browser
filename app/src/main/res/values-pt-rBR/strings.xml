@@ -12,7 +12,7 @@
     <string name="add_home_2">Adicionar à tela inicial do telefone</string>
     <string name="add_icon">Botão adicionar</string>
     <string name="add_page">Adicionar a página atual</string>
-    <string name="add_quick">Adicionar à página inicial do OPUM</string>
+    <string name="add_quick">Adicionar à página inicial do OPUM Browser</string>
     <string name="add_site">Adicionar site atual</string>
     <string name="added">Adicionado</string>
     <string name="addr_icon_info">2. Você pode removê-lo clicando no ícone.</string>
@@ -338,7 +338,7 @@
     <string name="recent_only_saved">Só se as pesquisas recentes forem salvas</string>
     <string name="hd_typing">Ao digitar na barra de endereço</string>
     <string name="set_sum_general">Navegador padrão, idioma, notificações, dicas</string>
-    <string name="default_is_opum">O OPUM é seu navegador padrão</string>
+    <string name="default_is_opum">O OPUM Browser é seu navegador padrão</string>
     <string name="default_open">Abre os apps padrão do Android</string>
     <string name="notifications">Notificações</string>
     <string name="notif_open">Abre as configurações de notificação do Android</string>
@@ -849,7 +849,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="sort_size">Tamanho</string>
     <string name="sort_time">Tempo</string>
     <string name="sort_user">Classificação do usuário</string>
-    <string name="soul_home">Página inicial do OPUM</string>
+    <string name="opum_home">Página inicial do OPUM Browser</string>
     <string name="space_title">Espaço</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Leia em voz alta</string>
@@ -1227,17 +1227,17 @@ Por favor, tente novamente mais tarde."</string>
     <string name="ob_privacy_text">O filtro web integrado bloqueia anúncios e rastreadores, para as páginas carregarem mais rápido e seguirem menos você.</string>
     <string name="ob_data_title">Traga seus dados</string>
     <string name="ob_data_text">Vindo de outro celular ou navegador? Traga seus favoritos e senhas.</string>
-    <string name="ob_restore_backup">Restaurar um backup do OPUM</string>
-    <string name="ob_restore_backup_sum">Configurações, favoritos e mais de um arquivo de backup do OPUM</string>
-    <string name="ob_default_title">Deixe o OPUM como navegador padrão</string>
+    <string name="ob_restore_backup">Restaurar um backup do OPUM Browser</string>
+    <string name="ob_restore_backup_sum">Configurações, favoritos e mais de um arquivo de backup do OPUM Browser</string>
+    <string name="ob_default_title">Deixe o OPUM Browser como navegador padrão</string>
     <string name="ob_default_text">Os links que você tocar em outros apps vão abrir aqui.</string>
-    <string name="ob_default_done">O OPUM é seu navegador padrão</string>
+    <string name="ob_default_done">O OPUM Browser é seu navegador padrão</string>
     <string name="ob_notify_title">Fique por dentro</string>
     <string name="ob_notify_text">Permita as notificações para acompanhar seus downloads, saber quando terminam e receber um lembrete enquanto houver guias anônimas abertas.</string>
     <string name="ob_notify_allow">Permitir notificações</string>
     <string name="ob_notify_done">As notificações estão ativadas</string>
     <string name="ob_done_title">Tudo pronto</string>
-    <string name="ob_done_text">Tudo o que você escolheu pode ser alterado nas Configurações a qualquer momento, com muito mais para deixar o OPUM do seu jeito.</string>
+    <string name="ob_done_text">Tudo o que você escolheu pode ser alterado nas Configurações a qualquer momento, com muito mais para deixar o OPUM Browser do seu jeito.</string>
     <string name="ob_done_button">Começar a navegar</string>
     <string name="ob_dark_pages">Páginas da web escuras</string>
     <string name="ob_single_bar">Mínimo: uma barra embaixo</string>
@@ -1261,7 +1261,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tip_rate">Avaliar</string>
     <string name="tip_recommend">Indicar</string>
     <string name="tips_show">Mostrar dicas</string>
-    <string name="tips_show_sum">Dicas rápidas enquanto você conhece o OPUM</string>
+    <string name="tips_show_sum">Dicas rápidas enquanto você conhece o OPUM Browser</string>
     <string name="tips_reset">Mostrar todas as dicas de novo</string>
     <string name="tips_reset_done">As dicas vão aparecer de novo</string>
     <string name="bar_group">Grupo</string>
@@ -1470,7 +1470,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="daily_picture_source_info">As imagens da Wikipédia são em geral largas, então um celular na vertical mostra o centro delas. As imagens do Bing também vêm em formato vertical. O Bing pertence à Microsoft, que vê seu endereço IP quando a imagem é carregada.</string>
     <string name="glass_look">Vidro</string>
     <string name="glass_look_summary">Barras e menus translúcidos, com a página levemente desfocada atrás das barras</string>
-    <string name="download_with_opum">Baixar com o OPUM</string>
+    <string name="download_with_opum">Baixar com o OPUM Browser</string>
     <string name="tile_short">Bloco</string>
     <string name="tile_large">Bloco grande</string>
     <string name="tile_convert_data">Tamanho dos dados</string>
@@ -1496,7 +1496,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="read_later_is_read">Lido</string>
     <string name="read_later_options">Opções</string>
     <string name="read_later_failed">Não foi possível carregar o artigo</string>
-    <string name="read_later_share_label">Ler mais tarde com OPUM</string>
+    <string name="read_later_share_label">Ler mais tarde com OPUM Browser</string>
     <string name="tile_read_later">Ler mais tarde</string>
     <string name="tile_read_later_desc">Artigos que você salvou para ler mais tarde, também offline</string>
     <string name="tile_no_read_later">Nada para ler</string>
@@ -1602,5 +1602,5 @@ Por favor, tente novamente mais tarde."</string>
     <string name="secure_dns_auto">Automático: em uso nesta rede</string>
     <string name="secure_dns_off">Não está em uso. Toque para configurar o DNS privado.</string>
     <string name="secure_dns_unknown">Sem conexão de rede</string>
-    <string name="secure_dns_note">O DNS seguro é configurado no Android (Rede e Internet › DNS privado) e protege todos os apps, inclusive as páginas no OPUM. Um provedor como dns.quad9.net, one.one.one.one ou dns.mullvad.net esconde da sua rede quais sites você abre.</string>
+    <string name="secure_dns_note">O DNS seguro é configurado no Android (Rede e Internet › DNS privado) e protege todos os apps, inclusive as páginas no OPUM Browser. Um provedor como dns.quad9.net, one.one.one.one ou dns.mullvad.net esconde da sua rede quais sites você abre.</string>
 </resources>

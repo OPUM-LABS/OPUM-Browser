@@ -252,7 +252,7 @@ class MainTransNews(
                 pendingHtml = sb.toString()
             }
             this.pendingHtml = pendingHtml
-            baseUrl = UrlUtil.httpsUrl("soul_title_", null)
+            baseUrl = UrlUtil.httpsUrl("opum_title_", null)
             val webSafe = this.webSafe
             if (webSafe == null) {
                 return@Runnable

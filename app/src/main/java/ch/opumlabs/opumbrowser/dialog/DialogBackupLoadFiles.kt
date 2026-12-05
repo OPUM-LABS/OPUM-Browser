@@ -592,7 +592,7 @@ fun DialogBackupLoad.copyBackupFiles(context: Context?, fileArr: Array<File>, se
                         } else if ("PrefZtwo" == nameText) {
                             PrefZtwo.load(context, true)
                             val prefZtwo = PrefZtwo.get(context, false)
-                            prefZtwo.putString("mSoulAgent", "")
+                            prefZtwo.putString("mAppAgent", "")
                             prefZtwo.save()
                         
                         }

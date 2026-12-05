@@ -12,7 +12,7 @@
     <string name="add_home_2">إضافة إلى الشاشة الرئيسية للهاتف</string>
     <string name="add_icon">إضافة زر</string>
     <string name="add_page">إضافة الصفحة الحالية</string>
-    <string name="add_quick">إضافة إلى صفحة سول الرئيسية</string>
+    <string name="add_quick">إضافة إلى صفحة OPUM Browser الرئيسية</string>
     <string name="add_site">إضافة الموقع الحالي</string>
     <string name="added">تمت إضافته</string>
     <string name="addr_icon_info">٢. يمكنك إزالته بالضغط على الأيقونة.</string>
@@ -281,7 +281,7 @@
     <string name="filter_guide_2">تؤدي إضافة الفلاتر إلى زيادة استخدام الذاكرة.</string>
     <string name="filter_guide_3">نوصي بإضافة الفلاتر المناسبة لك فقط.</string>
     <string name="filter_link_1">تبقى حقوق نشر الفلتر مع منشئ الفلتر أو مورد الفلتر.</string>
-    <string name="filter_link_2">لا يمتلك متصفح سول أي حقوق في ملفات الفلترة.</string>
+    <string name="filter_link_2">لا يمتلك OPUM Browser أي حقوق في ملفات الفلترة.</string>
     <string name="filter_link_3">شكرًا لمنشئي الفلتر.</string>
     <string name="filter_link_4">قد لا يتم تحديث الفلاتر إذا تغير عنوان الفلتر.</string>
     <string name="filter_link_5">في هذه الحالة، يرجى إبلاغ المطور.</string>
@@ -345,7 +345,7 @@
     <string name="page_address">العنوان</string>
     <string name="recent_only_saved">فقط عند حفظ عمليات البحث الأخيرة</string>
     <string name="hd_typing">الكتابة في شريط العناوين</string>
-    <string name="default_is_opum">OPUM هو متصفحك الافتراضي</string>
+    <string name="default_is_opum">OPUM Browser هو متصفحك الافتراضي</string>
     <string name="default_open">يفتح التطبيقات الافتراضية في Android</string>
     <string name="notifications">الإشعارات</string>
     <string name="notif_open">يفتح إعدادات الإشعارات في Android</string>
@@ -627,7 +627,7 @@
     <string name="not_supported_page">صفحة غير مدعومة</string>
     <string name="not_used">غير مستخدم</string>
     <string name="noti_invalid">غير صالح</string>
-    <string name="notice">بالضغط على زر البدء، فإنك توافق على %1$s و %2$s الخاصة بمتصفح سول.</string>
+    <string name="notice">بالضغط على زر البدء، فإنك توافق على %1$s و %2$s الخاصة بـ OPUM Browser.</string>
     <string name="notice_privacy">سياسة الخصوصية</string>
     <string name="notice_tos">شروط الخدمة</string>
     <string name="now_delete">حدد العناصر المراد حذفها</string>
@@ -849,7 +849,7 @@
     <string name="sort_size">الحجم</string>
     <string name="sort_time">الوقت</string>
     <string name="sort_user">فرز المستخدم</string>
-    <string name="soul_home">صفحة سول الرئيسية</string>
+    <string name="opum_home">صفحة OPUM Browser الرئيسية</string>
     <string name="space_title">مساحة</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">القراءة بصوت عالٍ</string>
@@ -1214,17 +1214,17 @@
     <string name="ob_privacy_text">يحظر فلتر الويب المدمج الإعلانات وأدوات التتبع، فتُحمَّل الصفحات أسرع وتتتبعك أقل.</string>
     <string name="ob_data_title">أحضر بياناتك</string>
     <string name="ob_data_text">قادم من هاتف أو متصفح آخر؟ أحضر إشاراتك المرجعية وكلمات المرور.</string>
-    <string name="ob_restore_backup">استعادة نسخة احتياطية من OPUM</string>
-    <string name="ob_restore_backup_sum">الإعدادات والإشارات المرجعية والمزيد من ملف نسخة OPUM الاحتياطية</string>
-    <string name="ob_default_title">اجعل OPUM متصفحك الافتراضي</string>
+    <string name="ob_restore_backup">استعادة نسخة احتياطية من OPUM Browser</string>
+    <string name="ob_restore_backup_sum">الإعدادات والإشارات المرجعية والمزيد من ملف نسخة OPUM Browser الاحتياطية</string>
+    <string name="ob_default_title">اجعل OPUM Browser متصفحك الافتراضي</string>
     <string name="ob_default_text">الروابط التي تنقر عليها في التطبيقات الأخرى ستُفتح هنا.</string>
-    <string name="ob_default_done">OPUM هو متصفحك الافتراضي</string>
+    <string name="ob_default_done">OPUM Browser هو متصفحك الافتراضي</string>
     <string name="ob_notify_title">ابقَ على اطلاع</string>
     <string name="ob_notify_text">اسمح بالإشعارات لمتابعة تقدّم التنزيلات ومعرفة وقت اكتمالها، وللتذكير أثناء فتح علامات تبويب التصفح المتخفي.</string>
     <string name="ob_notify_allow">السماح بالإشعارات</string>
     <string name="ob_notify_done">الإشعارات مفعّلة</string>
     <string name="ob_done_title">كل شيء جاهز</string>
-    <string name="ob_done_text">يمكنك تغيير كل ما اخترته في الإعدادات في أي وقت، إلى جانب الكثير غيره لتجعل OPUM خاصًا بك.</string>
+    <string name="ob_done_text">يمكنك تغيير كل ما اخترته في الإعدادات في أي وقت، إلى جانب الكثير غيره لتجعل OPUM Browser خاصًا بك.</string>
     <string name="ob_done_button">ابدأ التصفح</string>
     <string name="ob_dark_pages">صفحات ويب داكنة</string>
     <string name="ob_single_bar">بسيط: شريط واحد في الأسفل</string>
@@ -1248,7 +1248,7 @@
     <string name="tip_rate">تقييم</string>
     <string name="tip_recommend">أوصِ به</string>
     <string name="tips_show">إظهار النصائح</string>
-    <string name="tips_show_sum">تلميحات قصيرة أثناء تعرّفك على OPUM</string>
+    <string name="tips_show_sum">تلميحات قصيرة أثناء تعرّفك على OPUM Browser</string>
     <string name="tips_reset">إظهار كل النصائح مجددًا</string>
     <string name="tips_reset_done">ستظهر النصائح مجددًا</string>
     <string name="bar_group">مجموعة</string>
@@ -1327,7 +1327,7 @@
     <string name="backup_password_load_note">مطلوبة فقط للنسخ الاحتياطية المحفوظة بكلمة مرور.</string>
     <string name="group_none">بدون تجميع</string>
     <string name="group_folder">مجلد</string>
-    <string name="safe_start_note">أُغلق OPUM بشكل غير متوقع مرتين، لذا فتح صفحة البدء بدلاً من الصفحة الأخيرة.</string>
+    <string name="safe_start_note">أُغلق OPUM Browser بشكل غير متوقع مرتين، لذا فتح صفحة البدء بدلاً من الصفحة الأخيرة.</string>
     <string name="set_group_basics">الأساسيات</string>
     <string name="set_group_look">المظهر</string>
     <string name="set_group_privacy">الخصوصية والأمان</string>
@@ -1591,11 +1591,11 @@
     <string name="pass_check_weak">ضعيفة (%1$d)</string>
     <string name="pass_check_note">يتم الفحص على هذا الهاتف فقط. لا يُرسل أي شيء.</string>
     <string name="pass_manager">مدير كلمات المرور</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">تطبيق آخر</string>
     <string name="pass_choose_app">اختيار تطبيق الملء التلقائي</string>
     <string name="pass_choose_app_sum">يفتح إعدادات Android لكلمات المرور والملء التلقائي</string>
-    <string name="pass_other_info">يحفظ Bitwarden أو 1Password أو تطبيق آخر بيانات الدخول ويملؤها عبر الملء التلقائي في Android. مدير OPUM متوقف: لا طلبات حفظ ولا شريط ولا زر. تبقى بيانات الدخول المحفوظة في OPUM في القائمة أدناه للتصدير (CSV) أو الحذف.</string>
+    <string name="pass_other_info">يحفظ Bitwarden أو 1Password أو تطبيق آخر بيانات الدخول ويملؤها عبر الملء التلقائي في Android. مدير OPUM Browser متوقف: لا طلبات حفظ ولا شريط ولا زر. تبقى بيانات الدخول المحفوظة في OPUM Browser في القائمة أدناه للتصدير (CSV) أو الحذف.</string>
     <string name="addresses">العناوين</string>
     <string name="addr_save">حفظ العناوين وتعبئتها</string>
     <string name="addr_save_sum">يعرض حفظ عنوان ترسله في نموذج، ويعبّئ عنوانًا محفوظًا عندما تطلب صفحة عنوانًا</string>
@@ -1837,7 +1837,7 @@
     <string name="daily_picture_source_info">صور ويكيبيديا عريضة في الغالب، لذا يعرض الهاتف المحمول رأسيًا وسطها. تتوفر صور Bing بحجم رأسي أيضًا. تتبع Bing لشركة Microsoft التي ترى عنوان IP الخاص بك عند تحميل الصورة.</string>
     <string name="glass_look">زجاج</string>
     <string name="glass_look_summary">أشرطة وقوائم شفافة، مع تمويه الصفحة برفق خلف الأشرطة</string>
-    <string name="download_with_opum">التنزيل باستخدام OPUM</string>
+    <string name="download_with_opum">التنزيل باستخدام OPUM Browser</string>
     <string name="tile_short">مربع</string>
     <string name="tile_large">مربع كبير</string>
     <string name="tile_convert_data">حجم البيانات</string>
@@ -1863,7 +1863,7 @@
     <string name="read_later_is_read">مقروء</string>
     <string name="read_later_options">خيارات</string>
     <string name="read_later_failed">تعذّر تحميل المقال</string>
-    <string name="read_later_share_label">القراءة لاحقًا مع OPUM</string>
+    <string name="read_later_share_label">القراءة لاحقًا مع OPUM Browser</string>
     <string name="tile_read_later">القراءة لاحقًا</string>
     <string name="tile_read_later_desc">مقالات حفظتها لقراءتها لاحقًا، حتى دون اتصال</string>
     <string name="tile_no_read_later">لا شيء للقراءة</string>
@@ -1969,5 +1969,5 @@
     <string name="secure_dns_auto">تلقائي: مستخدم على هذه الشبكة</string>
     <string name="secure_dns_off">غير مستخدم. انقر لإعداد DNS الخاص.</string>
     <string name="secure_dns_unknown">لا يوجد اتصال بالشبكة</string>
-    <string name="secure_dns_note">يُضبط DNS الآمن في Android (الشبكة والإنترنت › DNS الخاص) ويحمي كل التطبيقات، ومنها الصفحات في OPUM. يُخفي مزوّد مثل dns.quad9.net أو one.one.one.one أو dns.mullvad.net عن شبكتك المواقع التي تفتحها.</string>
+    <string name="secure_dns_note">يُضبط DNS الآمن في Android (الشبكة والإنترنت › DNS الخاص) ويحمي كل التطبيقات، ومنها الصفحات في OPUM Browser. يُخفي مزوّد مثل dns.quad9.net أو one.one.one.one أو dns.mullvad.net عن شبكتك المواقع التي تفتحها.</string>
 </resources>

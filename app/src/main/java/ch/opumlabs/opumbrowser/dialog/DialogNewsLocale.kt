@@ -668,7 +668,7 @@ class DialogNewsLocale(
             ensureLocale()
             this.pendingHtml =
                 "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/><meta name='viewport' content='width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=5.0,user-scalable=yes'/></head><body><p>test</p></body></html>"
-            baseUrl = httpsUrl("soul_lang_", localeTag)
+            baseUrl = httpsUrl("opum_lang_", localeTag)
             val webSafe = this.webSafe
             if (webSafe == null) {
                 return@Runnable

@@ -10,7 +10,7 @@ import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.UrlExtract
 
 /**
- * "Download with OPUM" in other apps' share sheets (owner, 2026-12-04: the GitHub app hands release files only to the
+ * "Download with OPUM Browser" in other apps' share sheets (owner, 2026-12-04: the GitHub app hands release files only to the
  * default browser). A shared link to a file goes straight to the browser's download dialog; a link to a page (no file
  * ending, or .html) opens as a page instead, where the file can be tapped. Shows nothing itself and closes.
  */
@@ -59,7 +59,7 @@ internal object SharedDownload {
     var pending: String? = null
 }
 
-/** Opens the download dialog for a link shared with "Download with OPUM", once the browser has a page to show it on. */
+/** Opens the download dialog for a link shared with "Download with OPUM Browser", once the browser has a page to show it on. */
 fun WebViewActivity.takeSharedDownload(tries: Int = 0) {
     val url = SharedDownload.pending ?: return
     val handler = mainHandler ?: return

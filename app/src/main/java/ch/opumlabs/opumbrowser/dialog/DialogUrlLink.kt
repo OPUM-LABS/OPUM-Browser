@@ -348,7 +348,7 @@ class DialogUrlLink(
         popupOptions = when (newPopupId) {
             4 -> listOf(AppR.string.image, AppR.string.video)
             6 -> listOf(AppR.string.google, AppR.string.bing, AppR.string.yandex)
-            10 -> listOf(AppR.string.soul_home, AppR.string.phone_home)
+            10 -> listOf(AppR.string.opum_home, AppR.string.phone_home)
             else -> return
         }
         popupId = newPopupId

@@ -240,7 +240,7 @@ class MainTransLocale(
             if (this.localeTag.isNullOrEmpty()) {
                 this.localeTag = MainUtil.appLocaleTag()
             }
-            baseUrl = UrlUtil.httpsUrl("soul_loc_", this.localeTag)
+            baseUrl = UrlUtil.httpsUrl("opum_loc_", this.localeTag)
             val localeTag = this.localeTag
             if (!localeTag.isNullOrEmpty()) {
                 val lowerCase = localeTag.lowercase()

@@ -12,7 +12,7 @@
     <string name="add_home_2">電話のホーム画面に追加</string>
     <string name="add_icon">追加ボタン</string>
     <string name="add_page">現在のページを追加</string>
-    <string name="add_quick">OPUMホームページに追加</string>
+    <string name="add_quick">OPUM Browser ホームページに追加</string>
     <string name="add_site">現在のサイトを追加</string>
     <string name="added">追加された</string>
     <string name="addr_icon_info">2.アイコンをクリックして削除することができます。</string>
@@ -335,7 +335,7 @@
     <string name="page_address">アドレス</string>
     <string name="recent_only_saved">最近の検索を保存する場合のみ</string>
     <string name="hd_typing">アドレスバーでの入力</string>
-    <string name="default_is_opum">OPUM がデフォルトのブラウザです</string>
+    <string name="default_is_opum">OPUM Browser がデフォルトのブラウザです</string>
     <string name="default_open">Android のデフォルトアプリを開きます</string>
     <string name="notifications">通知</string>
     <string name="notif_open">Android の通知設定を開きます</string>
@@ -839,7 +839,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="sort_size">サイズ</string>
     <string name="sort_time">時間</string>
     <string name="sort_user">ユーザーの並べ替え</string>
-    <string name="soul_home">OPUMホームページ</string>
+    <string name="opum_home">OPUM Browser ホームページ</string>
     <string name="space_title">スペース</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">声を出して読む</string>
@@ -1179,17 +1179,17 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ob_privacy_text">内蔵のウェブフィルターが広告とトラッカーをブロックし、ページの読み込みが速くなり追跡も減ります。</string>
     <string name="ob_data_title">データを引き継ぐ</string>
     <string name="ob_data_text">別のスマホやブラウザから移行しますか？ブックマークとパスワードを持ってきましょう。</string>
-    <string name="ob_restore_backup">OPUM のバックアップを復元</string>
-    <string name="ob_restore_backup_sum">OPUM のバックアップファイルから設定、ブックマークなどを復元</string>
-    <string name="ob_default_title">OPUM を既定のブラウザにする</string>
+    <string name="ob_restore_backup">OPUM Browser のバックアップを復元</string>
+    <string name="ob_restore_backup_sum">OPUM Browser のバックアップファイルから設定、ブックマークなどを復元</string>
+    <string name="ob_default_title">OPUM Browser を既定のブラウザにする</string>
     <string name="ob_default_text">他のアプリでタップしたリンクがここで開きます。</string>
-    <string name="ob_default_done">OPUM が既定のブラウザです</string>
+    <string name="ob_default_done">OPUM Browser が既定のブラウザです</string>
     <string name="ob_notify_title">最新情報を受け取る</string>
     <string name="ob_notify_text">通知を許可すると、ダウンロードの進行状況や完了がわかり、シークレットタブが開いている間はお知らせが表示されます。</string>
     <string name="ob_notify_allow">通知を許可</string>
     <string name="ob_notify_done">通知はオンです</string>
     <string name="ob_done_title">準備完了</string>
-    <string name="ob_done_text">選んだ内容は設定からいつでも変更できます。OPUM を自分仕様にする項目もたくさんあります。</string>
+    <string name="ob_done_text">選んだ内容は設定からいつでも変更できます。OPUM Browser を自分仕様にする項目もたくさんあります。</string>
     <string name="ob_done_button">ブラウジングを開始</string>
     <string name="ob_dark_pages">ウェブページをダークに</string>
     <string name="ob_single_bar">ミニマル：下部にバー1本</string>
@@ -1213,7 +1213,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tip_rate">評価する</string>
     <string name="tip_recommend">すすめる</string>
     <string name="tips_show">ヒントを表示</string>
-    <string name="tips_show_sum">OPUM に慣れるまでの短いヒント</string>
+    <string name="tips_show_sum">OPUM Browser に慣れるまでの短いヒント</string>
     <string name="tips_reset">すべてのヒントを再表示</string>
     <string name="tips_reset_done">ヒントが再び表示されます</string>
     <string name="bar_group">グループ</string>
@@ -1282,7 +1282,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="backup_password_load_note">パスワード付きで保存したバックアップの場合のみ必要です。</string>
     <string name="group_none">グループ化しない</string>
     <string name="group_folder">フォルダ</string>
-    <string name="safe_start_note">OPUM が 2 回予期せず終了したため、最後のページではなく開始ページを開きました。</string>
+    <string name="safe_start_note">OPUM Browser が 2 回予期せず終了したため、最後のページではなく開始ページを開きました。</string>
     <string name="set_group_basics">基本</string>
     <string name="set_group_look">外観</string>
     <string name="set_group_privacy">プライバシーとセキュリティ</string>
@@ -1531,11 +1531,11 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="pass_check_weak">弱い (%1$d)</string>
     <string name="pass_check_note">このスマートフォンだけでチェックします。何も送信されません。</string>
     <string name="pass_manager">パスワードマネージャー</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">別のアプリ</string>
     <string name="pass_choose_app">自動入力アプリを選ぶ</string>
     <string name="pass_choose_app_sum">パスワードと自動入力の Android 設定を開きます</string>
-    <string name="pass_other_info">Bitwarden、1Password などのアプリが Android の自動入力でログインを保存・入力します。OPUM のパスワードマネージャーはオフになり、保存の確認、入力バー、パスワードボタンは表示されません。OPUM に保存したログインは下のリストに残り、エクスポート (CSV) や削除ができます。</string>
+    <string name="pass_other_info">Bitwarden、1Password などのアプリが Android の自動入力でログインを保存・入力します。OPUM Browser のパスワードマネージャーはオフになり、保存の確認、入力バー、パスワードボタンは表示されません。OPUM Browser に保存したログインは下のリストに残り、エクスポート (CSV) や削除ができます。</string>
     <string name="addresses">住所</string>
     <string name="addr_save">住所を保存して入力</string>
     <string name="addr_save_sum">フォームで送信した住所の保存を提案し、ページが住所を求めると保存した住所を入力します</string>
@@ -1777,7 +1777,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="daily_picture_source_info">Wikipediaの画像はほとんどが横長なので、縦向きのスマホでは中央部分が表示されます。Bingの画像は縦長サイズもあります。BingはMicrosoftのサービスで、画像を読み込むときにIPアドレスがMicrosoftに見えます。</string>
     <string name="glass_look">ガラス</string>
     <string name="glass_look_summary">半透明のバーとメニュー。バーの背後のページがやわらかくぼかされます</string>
-    <string name="download_with_opum">OPUM でダウンロード</string>
+    <string name="download_with_opum">OPUM Browser でダウンロード</string>
     <string name="tile_short">タイル</string>
     <string name="tile_large">大きいタイル</string>
     <string name="tile_convert_data">データ量</string>
@@ -1803,7 +1803,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="read_later_is_read">既読</string>
     <string name="read_later_options">オプション</string>
     <string name="read_later_failed">記事を読み込めませんでした</string>
-    <string name="read_later_share_label">OPUM で後で読む</string>
+    <string name="read_later_share_label">OPUM Browser で後で読む</string>
     <string name="tile_read_later">後で読む</string>
     <string name="tile_read_later_desc">後で読むために保存した記事（オフラインでも）</string>
     <string name="tile_no_read_later">読むものはありません</string>
@@ -1909,5 +1909,5 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="secure_dns_auto">自動: このネットワークで使用中</string>
     <string name="secure_dns_off">使用されていません。タップしてプライベート DNS を設定します。</string>
     <string name="secure_dns_unknown">ネットワークに接続されていません</string>
-    <string name="secure_dns_note">セキュア DNS は Android で設定します（ネットワークとインターネット › プライベート DNS）。OPUM のページを含むすべてのアプリを保護します。dns.quad9.net、one.one.one.one、dns.mullvad.net などのプロバイダを使うと、開いたサイトがネットワークに知られません。</string>
+    <string name="secure_dns_note">セキュア DNS は Android で設定します（ネットワークとインターネット › プライベート DNS）。OPUM Browser のページを含むすべてのアプリを保護します。dns.quad9.net、one.one.one.one、dns.mullvad.net などのプロバイダを使うと、開いたサイトがネットワークに知られません。</string>
 </resources>

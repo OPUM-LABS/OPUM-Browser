@@ -38,6 +38,30 @@ class SettingStoreTest {
 
     private fun stored(key: String) = core.json?.get(key)
 
+    private class OwnFileStore(private val core: PrefCore) : SettingStore() {
+        override fun open(context: Context): PrefCore = core
+        override val dropUnknownKeys = true
+        val count = int("mCount") { 7 }
+    }
+
+    @Test
+    fun aStoreThatOwnsItsFileDropsUndeclaredKeysOnLoad() {
+        core.putInt(5, "mCount")
+        core.putString("mOldName", "x")
+        val own = OwnFileStore(core)
+        own.load(context)
+        assertEquals(5, own.count.value)
+        assertEquals(5, stored("mCount")!!.asInt)
+        assertNull(stored("mOldName"))
+    }
+
+    @Test
+    fun otherStoresKeepUndeclaredKeys() {
+        core.putString("mOldName", "x")
+        store.load(context)
+        assertEquals("x", stored("mOldName")!!.asString)
+    }
+
     @Test
     fun startsWithDefaults() {
         assertTrue(store.flag.value)

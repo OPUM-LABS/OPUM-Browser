@@ -233,7 +233,7 @@ class MainTransText(
             }
             this.pendingHtml = pendingHtml
             if (baseUrl.isNullOrEmpty()) {
-                baseUrl = UrlUtil.httpsUrl("soul_trans_", null)
+                baseUrl = UrlUtil.httpsUrl("opum_trans_", null)
             }
             val webSafe = this.webSafe
             if (webSafe == null) {

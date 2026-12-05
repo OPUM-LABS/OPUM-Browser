@@ -15,7 +15,7 @@
     <string name="add_home_2">Add to phone\'s home screen</string>
     <string name="add_icon">Add button</string>
     <string name="add_page">Add current page</string>
-    <string name="add_quick">Add to OPUM homepage</string>
+    <string name="add_quick">Add to OPUM Browser homepage</string>
     <string name="add_site">Add current site</string>
     <string name="added">Added</string>
     <string name="addr_icon_info">2. You can remove it by clicking the icon.</string>
@@ -355,7 +355,7 @@
     <string name="page_address">Address</string>
     <string name="recent_only_saved">Only when recent searches are saved</string>
     <string name="hd_typing">Typing in the address bar</string>
-    <string name="default_is_opum">OPUM is your default browser</string>
+    <string name="default_is_opum">OPUM Browser is your default browser</string>
     <string name="default_open">Opens Android\'s default apps</string>
     <string name="notifications">Notifications</string>
     <string name="notif_open">Opens Android\'s notification settings</string>
@@ -859,7 +859,7 @@
     <string name="sort_size">Size</string>
     <string name="sort_time">Time</string>
     <string name="sort_user">User sort</string>
-    <string name="soul_home">OPUM homepage</string>
+    <string name="opum_home">OPUM Browser homepage</string>
     <string name="space_title">Space</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Read aloud</string>
@@ -1011,7 +1011,7 @@
     <string name="zoom_icon">Zoom in button</string>
     <string name="zoom_size">Enlarged size</string>
     <string name="zoom_title">Magnification</string>
-    <string name="safe_start_note">OPUM closed unexpectedly twice, so it opened the start page instead of the last page.</string>
+    <string name="safe_start_note">OPUM Browser closed unexpectedly twice, so it opened the start page instead of the last page.</string>
     <string name="set_group_basics">Basics</string>
     <string name="set_group_look">Look &amp; feel</string>
     <string name="set_group_privacy">Privacy &amp; security</string>
@@ -1366,17 +1366,17 @@
     <string name="ob_privacy_text">The built-in web filter blocks ads and trackers, so pages load faster and follow you less.</string>
     <string name="ob_data_title">Bring your data</string>
     <string name="ob_data_text">Coming from another phone or browser? Bring your bookmarks and passwords along.</string>
-    <string name="ob_restore_backup">Restore an OPUM backup</string>
-    <string name="ob_restore_backup_sum">Settings, bookmarks and more from an OPUM backup file</string>
-    <string name="ob_default_title">Make OPUM your default browser</string>
+    <string name="ob_restore_backup">Restore an OPUM Browser backup</string>
+    <string name="ob_restore_backup_sum">Settings, bookmarks and more from an OPUM Browser backup file</string>
+    <string name="ob_default_title">Make OPUM Browser your default browser</string>
     <string name="ob_default_text">Links you tap in other apps will open here.</string>
-    <string name="ob_default_done">OPUM is your default browser</string>
+    <string name="ob_default_done">OPUM Browser is your default browser</string>
     <string name="ob_notify_title">Stay up to date</string>
     <string name="ob_notify_text">Allow notifications to see how your downloads are doing and when they are done, and to be reminded while incognito tabs are open.</string>
     <string name="ob_notify_allow">Allow notifications</string>
     <string name="ob_notify_done">Notifications are on</string>
     <string name="ob_done_title">You\'re all set</string>
-    <string name="ob_done_text">Everything you chose can be changed in Settings at any time, along with much more to make OPUM yours.</string>
+    <string name="ob_done_text">Everything you chose can be changed in Settings at any time, along with much more to make OPUM Browser yours.</string>
     <string name="ob_done_button">Start browsing</string>
     <string name="ob_dark_pages">Dark web pages</string>
     <string name="ob_single_bar">Minimal: one bar at the bottom</string>
@@ -1400,7 +1400,7 @@
     <string name="tip_rate">Rate</string>
     <string name="tip_recommend">Recommend</string>
     <string name="tips_show">Show tips</string>
-    <string name="tips_show_sum">Short hints while you get to know OPUM</string>
+    <string name="tips_show_sum">Short hints while you get to know OPUM Browser</string>
     <string name="tips_reset">Show all tips again</string>
     <string name="tips_reset_done">Tips will show again</string>
     <string name="bar_group">Group</string>
@@ -1541,11 +1541,11 @@
     <string name="pass_check_weak">Weak (%1$d)</string>
     <string name="pass_check_note">Checked on this phone only. Nothing is sent anywhere.</string>
     <string name="pass_manager">Password manager</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Another app</string>
     <string name="pass_choose_app">Choose the autofill app</string>
     <string name="pass_choose_app_sum">Opens Android\'s settings for passwords and autofill</string>
-    <string name="pass_other_info">Bitwarden, 1Password or another password app saves and fills logins through Android\'s autofill. OPUM\'s own password manager is off: no save prompts, fill bar or password button. Your logins saved in OPUM stay in the list below for export (CSV) or deleting.</string>
+    <string name="pass_other_info">Bitwarden, 1Password or another password app saves and fills logins through Android\'s autofill. OPUM Browser\'s own password manager is off: no save prompts, fill bar or password button. Your logins saved in OPUM Browser stay in the list below for export (CSV) or deleting.</string>
     <string name="addresses">Addresses</string>
     <string name="addr_save">Save and fill addresses</string>
     <string name="addr_save_sum">Offers to save an address you send in a form, and to fill in a saved one when a page asks for an address</string>
@@ -1792,7 +1792,7 @@
     <string name="daily_picture_source_info">Wikipedia\'s pictures are mostly wide, so a phone held upright shows their middle. Bing\'s pictures also come in an upright size. Bing belongs to Microsoft, which sees your IP address when the picture is loaded.</string>
     <string name="glass_look">Glass</string>
     <string name="glass_look_summary">See-through bars and menus, with the page softly blurred behind the bars</string>
-    <string name="download_with_opum">Download with OPUM</string>
+    <string name="download_with_opum">Download with OPUM Browser</string>
     <string name="tile_short">Tile</string>
     <string name="tile_large">Large tile</string>
     <string name="tile_convert_data">Data size</string>
@@ -1818,7 +1818,7 @@
     <string name="read_later_is_read">Finished</string>
     <string name="read_later_options">Options</string>
     <string name="read_later_failed">The article could not be loaded</string>
-    <string name="read_later_share_label">Read later with OPUM</string>
+    <string name="read_later_share_label">Read later with OPUM Browser</string>
     <string name="page_watch">Watch this page</string>
     <string name="page_watch_list">Watched pages</string>
     <string name="page_watch_channel">Page changes</string>
@@ -1924,5 +1924,5 @@
     <string name="secure_dns_auto">Automatic: in use on this network</string>
     <string name="secure_dns_off">Not in use. Tap to set up Private DNS.</string>
     <string name="secure_dns_unknown">No network connection</string>
-    <string name="secure_dns_note">Secure DNS is set in Android (Network &amp; internet › Private DNS) and protects every app, the pages in OPUM included. A provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net hides from your network which sites you open.</string>
+    <string name="secure_dns_note">Secure DNS is set in Android (Network &amp; internet › Private DNS) and protects every app, the pages in OPUM Browser included. A provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net hides from your network which sites you open.</string>
 </resources>

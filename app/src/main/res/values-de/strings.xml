@@ -12,7 +12,7 @@
     <string name="add_home_2">Zum Startbildschirm des Telefons hinzufügen</string>
     <string name="add_icon">Schaltfläche Hinzufügen</string>
     <string name="add_page">Aktuelle Seite hinzufügen</string>
-    <string name="add_quick">Zur OPUM-Startseite hinzufügen</string>
+    <string name="add_quick">Zur Startseite von OPUM Browser hinzufügen</string>
     <string name="add_site">Aktuelle Domain hinzufügen</string>
     <string name="added">Hinzugefügt</string>
     <string name="addr_icon_info">2. Sie können es entfernen, indem Sie auf das Symbol klicken.</string>
@@ -345,7 +345,7 @@ Es ist eine gute Idee, Ihre Daten regelmäßig zu bereinigen."</string>
     <string name="page_address">Adresse</string>
     <string name="recent_only_saved">Nur wenn letzte Suchen gespeichert werden</string>
     <string name="hd_typing">Tippen in der Adressleiste</string>
-    <string name="default_is_opum">OPUM ist dein Standardbrowser</string>
+    <string name="default_is_opum">OPUM Browser ist dein Standardbrowser</string>
     <string name="default_open">Öffnet die Standard-Apps von Android</string>
     <string name="notifications">Benachrichtigungen</string>
     <string name="notif_open">Öffnet die Benachrichtigungseinstellungen von Android</string>
@@ -849,7 +849,7 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="sort_size">Größe</string>
     <string name="sort_time">Zeit</string>
     <string name="sort_user">Benutzersortierung</string>
-    <string name="soul_home">OPUM-Startseite</string>
+    <string name="opum_home">Startseite von OPUM Browser</string>
     <string name="space_title">Platz</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Vorlesen</string>
@@ -1363,17 +1363,17 @@ Bitte versuche es später noch einmal."</string>
     <string name="ob_privacy_text">Der eingebaute Webfilter blockiert Werbung und Tracker, damit Seiten schneller laden und dir weniger folgen.</string>
     <string name="ob_data_title">Bring deine Daten mit</string>
     <string name="ob_data_text">Kommst du von einem anderen Telefon oder Browser? Nimm deine Lesezeichen und Passwörter mit.</string>
-    <string name="ob_restore_backup">OPUM-Sicherung wiederherstellen</string>
-    <string name="ob_restore_backup_sum">Einstellungen, Lesezeichen und mehr aus einer OPUM-Sicherungsdatei</string>
-    <string name="ob_default_title">OPUM als Standardbrowser festlegen</string>
+    <string name="ob_restore_backup">Sicherung von OPUM Browser wiederherstellen</string>
+    <string name="ob_restore_backup_sum">Einstellungen, Lesezeichen und mehr aus einer Sicherungsdatei von OPUM Browser</string>
+    <string name="ob_default_title">OPUM Browser als Standardbrowser festlegen</string>
     <string name="ob_default_text">Links, die du in anderen Apps antippst, öffnen sich dann hier.</string>
-    <string name="ob_default_done">OPUM ist dein Standardbrowser</string>
+    <string name="ob_default_done">OPUM Browser ist dein Standardbrowser</string>
     <string name="ob_notify_title">Auf dem Laufenden bleiben</string>
     <string name="ob_notify_text">Erlaube Benachrichtigungen, damit du den Fortschritt deiner Downloads siehst, erfährst, wann sie fertig sind, und an offene Inkognito-Tabs erinnert wirst.</string>
     <string name="ob_notify_allow">Benachrichtigungen erlauben</string>
     <string name="ob_notify_done">Benachrichtigungen sind an</string>
     <string name="ob_done_title">Alles bereit</string>
-    <string name="ob_done_text">Alles, was du gewählt hast, kannst du jederzeit in den Einstellungen ändern, zusammen mit vielem mehr, um OPUM zu deinem Browser zu machen.</string>
+    <string name="ob_done_text">Alles, was du gewählt hast, kannst du jederzeit in den Einstellungen ändern, zusammen mit vielem mehr, um OPUM Browser zu deinem Browser zu machen.</string>
     <string name="ob_done_button">Lossurfen</string>
     <string name="ob_dark_pages">Dunkle Webseiten</string>
     <string name="ob_single_bar">Minimal: eine Leiste unten</string>
@@ -1397,7 +1397,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="tip_rate">Bewerten</string>
     <string name="tip_recommend">Empfehlen</string>
     <string name="tips_show">Tipps anzeigen</string>
-    <string name="tips_show_sum">Kurze Hinweise, während du OPUM kennenlernst</string>
+    <string name="tips_show_sum">Kurze Hinweise, während du OPUM Browser kennenlernst</string>
     <string name="tips_reset">Alle Tipps erneut anzeigen</string>
     <string name="tips_reset_done">Tipps werden wieder angezeigt</string>
     <string name="bar_group">Gruppe</string>
@@ -1459,7 +1459,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="tab_select">Auswählen</string>
     <string name="group_none">Keine Gruppierung</string>
     <string name="group_folder">Ordner</string>
-    <string name="safe_start_note">OPUM wurde zweimal unerwartet beendet und hat deshalb die Startseite statt der letzten Seite geöffnet.</string>
+    <string name="safe_start_note">OPUM Browser wurde zweimal unerwartet beendet und hat deshalb die Startseite statt der letzten Seite geöffnet.</string>
     <string name="seek_rewind">Zurückspulen</string>
     <string name="seek_forward">Vorspulen</string>
     <string name="theme_mode">Modus</string>
@@ -1543,11 +1543,11 @@ Bitte versuche es später noch einmal."</string>
     <string name="pass_check_weak">Schwach (%1$d)</string>
     <string name="pass_check_note">Nur auf diesem Telefon geprüft. Nichts wird gesendet.</string>
     <string name="pass_manager">Passwortmanager</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Andere App</string>
     <string name="pass_choose_app">Autofill-App wählen</string>
     <string name="pass_choose_app_sum">Öffnet die Android-Einstellungen für Passwörter und Autofill</string>
-    <string name="pass_other_info">Bitwarden, 1Password oder eine andere Passwort-App speichert und füllt Logins über Android-Autofill. Der Passwortmanager von OPUM ist aus: keine Speicherabfrage, keine Ausfüllleiste, keine Passwort-Schaltfläche. In OPUM gespeicherte Logins bleiben in der Liste unten zum Exportieren (CSV) oder Löschen.</string>
+    <string name="pass_other_info">Bitwarden, 1Password oder eine andere Passwort-App speichert und füllt Logins über Android-Autofill. Der Passwortmanager von OPUM Browser ist aus: keine Speicherabfrage, keine Ausfüllleiste, keine Passwort-Schaltfläche. In OPUM Browser gespeicherte Logins bleiben in der Liste unten zum Exportieren (CSV) oder Löschen.</string>
     <string name="addresses">Adressen</string>
     <string name="addr_save">Adressen speichern und ausfüllen</string>
     <string name="addr_save_sum">Bietet an, eine in einem Formular gesendete Adresse zu speichern, und füllt eine gespeicherte aus, wenn eine Seite nach einer Adresse fragt</string>
@@ -1789,7 +1789,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="daily_picture_source_info">Die Bilder von Wikipedia sind meist breit, ein hochkant gehaltenes Handy zeigt deshalb ihre Mitte. Die Bilder von Bing gibt es auch im Hochformat. Bing gehört zu Microsoft, das beim Laden des Bildes Ihre IP-Adresse sieht.</string>
     <string name="glass_look">Glas</string>
     <string name="glass_look_summary">Durchscheinende Leisten und Menüs, die Seite hinter den Leisten wird sanft verschwommen</string>
-    <string name="download_with_opum">Mit OPUM herunterladen</string>
+    <string name="download_with_opum">Mit OPUM Browser herunterladen</string>
     <string name="tile_short">Kachel</string>
     <string name="tile_large">Große Kachel</string>
     <string name="tile_convert_data">Datenmenge</string>
@@ -1815,7 +1815,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="read_later_is_read">Gelesen</string>
     <string name="read_later_options">Optionen</string>
     <string name="read_later_failed">Der Artikel konnte nicht geladen werden</string>
-    <string name="read_later_share_label">Später lesen mit OPUM</string>
+    <string name="read_later_share_label">Später lesen mit OPUM Browser</string>
     <string name="tile_read_later">Später lesen</string>
     <string name="tile_read_later_desc">Artikel, die Sie für später gespeichert haben, auch offline</string>
     <string name="tile_no_read_later">Nichts zu lesen</string>
@@ -1921,5 +1921,5 @@ Bitte versuche es später noch einmal."</string>
     <string name="secure_dns_auto">Automatisch: in diesem Netz aktiv</string>
     <string name="secure_dns_off">Nicht aktiv. Tippen, um privates DNS einzurichten.</string>
     <string name="secure_dns_unknown">Keine Netzverbindung</string>
-    <string name="secure_dns_note">Sicheres DNS wird in Android eingestellt (Netzwerk &amp; Internet › Privates DNS) und schützt jede App, auch die Seiten in OPUM. Ein Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net verbirgt vor Ihrem Netz, welche Seiten Sie öffnen.</string>
+    <string name="secure_dns_note">Sicheres DNS wird in Android eingestellt (Netzwerk &amp; Internet › Privates DNS) und schützt jede App, auch die Seiten in OPUM Browser. Ein Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net verbirgt vor Ihrem Netz, welche Seiten Sie öffnen.</string>
 </resources>

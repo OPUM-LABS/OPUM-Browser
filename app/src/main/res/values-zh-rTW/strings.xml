@@ -12,7 +12,7 @@
     <string name="add_home_2">添加到手機的主屏幕</string>
     <string name="add_icon">新增按鈕</string>
     <string name="add_page">新增目前頁面</string>
-    <string name="add_quick">添加到 OPUM 主頁</string>
+    <string name="add_quick">添加到 OPUM Browser 主頁</string>
     <string name="add_site">新增目前網站</string>
     <string name="added">已新增</string>
     <string name="addr_icon_info">2. 您可以透過單擊圖示將其刪除</string>
@@ -335,7 +335,7 @@
     <string name="page_address">網址</string>
     <string name="recent_only_saved">僅在儲存最近搜尋時</string>
     <string name="hd_typing">在網址列中輸入時</string>
-    <string name="default_is_opum">OPUM 是您的預設瀏覽器</string>
+    <string name="default_is_opum">OPUM Browser 是您的預設瀏覽器</string>
     <string name="default_open">開啟 Android 的預設應用程式</string>
     <string name="notifications">通知</string>
     <string name="notif_open">開啟 Android 的通知設定</string>
@@ -839,7 +839,7 @@
     <string name="sort_size">大小</string>
     <string name="sort_time">時間</string>
     <string name="sort_user">用戶排序</string>
-    <string name="soul_home">OPUM 主頁</string>
+    <string name="opum_home">OPUM Browser 主頁</string>
     <string name="space_title">空格</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">語音朗讀</string>
@@ -1179,17 +1179,17 @@
     <string name="ob_privacy_text">內建網頁過濾器會封鎖廣告與追蹤器，讓網頁載入更快，也更少追蹤您。</string>
     <string name="ob_data_title">帶上您的資料</string>
     <string name="ob_data_text">從其他手機或瀏覽器轉換過來？把書籤和密碼一起帶來。</string>
-    <string name="ob_restore_backup">還原 OPUM 備份</string>
-    <string name="ob_restore_backup_sum">從 OPUM 備份檔還原設定、書籤等</string>
-    <string name="ob_default_title">將 OPUM 設為預設瀏覽器</string>
+    <string name="ob_restore_backup">還原 OPUM Browser 備份</string>
+    <string name="ob_restore_backup_sum">從 OPUM Browser 備份檔還原設定、書籤等</string>
+    <string name="ob_default_title">將 OPUM Browser 設為預設瀏覽器</string>
     <string name="ob_default_text">在其他應用程式中輕觸的連結會在這裡開啟。</string>
-    <string name="ob_default_done">OPUM 已是您的預設瀏覽器</string>
+    <string name="ob_default_done">OPUM Browser 已是您的預設瀏覽器</string>
     <string name="ob_notify_title">掌握最新動態</string>
     <string name="ob_notify_text">允許通知，即可查看下載進度和完成情況，並在無痕分頁開啟時收到提醒。</string>
     <string name="ob_notify_allow">允許通知</string>
     <string name="ob_notify_done">通知已開啟</string>
     <string name="ob_done_title">一切就緒</string>
-    <string name="ob_done_text">您的所有選擇都能隨時在設定中變更，那裡還有更多選項讓 OPUM 更適合您。</string>
+    <string name="ob_done_text">您的所有選擇都能隨時在設定中變更，那裡還有更多選項讓 OPUM Browser 更適合您。</string>
     <string name="ob_done_button">開始瀏覽</string>
     <string name="ob_dark_pages">深色網頁</string>
     <string name="ob_single_bar">極簡：底部單一工具列</string>
@@ -1213,7 +1213,7 @@
     <string name="tip_rate">評分</string>
     <string name="tip_recommend">推薦</string>
     <string name="tips_show">顯示提示</string>
-    <string name="tips_show_sum">在您熟悉 OPUM 時顯示的簡短提示</string>
+    <string name="tips_show_sum">在您熟悉 OPUM Browser 時顯示的簡短提示</string>
     <string name="tips_reset">重新顯示所有提示</string>
     <string name="tips_reset_done">提示將再次顯示</string>
     <string name="bar_group">群組</string>
@@ -1282,7 +1282,7 @@
     <string name="backup_password_load_note">僅適用於設有密碼的備份。</string>
     <string name="group_none">不分組</string>
     <string name="group_folder">資料夾</string>
-    <string name="safe_start_note">OPUM 意外關閉了兩次，因此開啟了起始頁，而不是上次的頁面。</string>
+    <string name="safe_start_note">OPUM Browser 意外關閉了兩次，因此開啟了起始頁，而不是上次的頁面。</string>
     <string name="set_group_basics">基本</string>
     <string name="set_group_look">外觀</string>
     <string name="set_group_privacy">隱私權與安全性</string>
@@ -1531,11 +1531,11 @@
     <string name="pass_check_weak">強度不足 (%1$d)</string>
     <string name="pass_check_note">僅在此手機上檢查，不會傳送任何內容。</string>
     <string name="pass_manager">密碼管理工具</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">其他應用程式</string>
     <string name="pass_choose_app">選擇自動填入應用程式</string>
     <string name="pass_choose_app_sum">開啟 Android 的密碼和自動填入設定</string>
-    <string name="pass_other_info">Bitwarden、1Password 或其他應用程式會透過 Android 自動填入儲存並填入登入資訊。OPUM 內建的密碼管理工具會關閉：沒有儲存提示、填入列或密碼按鈕。OPUM 中已儲存的登入資訊仍在下方清單中，可匯出 (CSV) 或刪除。</string>
+    <string name="pass_other_info">Bitwarden、1Password 或其他應用程式會透過 Android 自動填入儲存並填入登入資訊。OPUM Browser 內建的密碼管理工具會關閉：沒有儲存提示、填入列或密碼按鈕。OPUM Browser 中已儲存的登入資訊仍在下方清單中，可匯出 (CSV) 或刪除。</string>
     <string name="addresses">地址</string>
     <string name="addr_save">儲存並填寫地址</string>
     <string name="addr_save_sum">在你透過表單送出地址時提供儲存，並在網頁需要地址時填寫已儲存的地址</string>
@@ -1777,7 +1777,7 @@
     <string name="daily_picture_source_info">維基百科的圖片大多是橫向的，直握手機時會顯示圖片的中間部分。Bing 的圖片也有直向尺寸。Bing 屬於 Microsoft，載入圖片時它會看到你的 IP 位址。</string>
     <string name="glass_look">玻璃</string>
     <string name="glass_look_summary">半透明的列和選單，列後面的頁面會輕微模糊</string>
-    <string name="download_with_opum">使用 OPUM 下載</string>
+    <string name="download_with_opum">使用 OPUM Browser 下載</string>
     <string name="tile_short">卡片</string>
     <string name="tile_large">大卡片</string>
     <string name="tile_convert_data">資料大小</string>
@@ -1803,7 +1803,7 @@
     <string name="read_later_is_read">已讀</string>
     <string name="read_later_options">選項</string>
     <string name="read_later_failed">無法載入文章</string>
-    <string name="read_later_share_label">用 OPUM 稍後閱讀</string>
+    <string name="read_later_share_label">用 OPUM Browser 稍後閱讀</string>
     <string name="tile_read_later">稍後閱讀</string>
     <string name="tile_read_later_desc">儲存以便稍後閱讀的文章，離線也能看</string>
     <string name="tile_no_read_later">沒有要讀的內容</string>
@@ -1909,5 +1909,5 @@
     <string name="secure_dns_auto">自動：此網路正在使用</string>
     <string name="secure_dns_off">未使用。輕觸即可設定私人 DNS。</string>
     <string name="secure_dns_unknown">沒有網路連線</string>
-    <string name="secure_dns_note">安全 DNS 在 Android 中設定（網路和網際網路 › 私人 DNS），可保護所有應用程式，包括 OPUM 中的網頁。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服務供應商，可讓你的網路無法得知你開啟了哪些網站。</string>
+    <string name="secure_dns_note">安全 DNS 在 Android 中設定（網路和網際網路 › 私人 DNS），可保護所有應用程式，包括 OPUM Browser 中的網頁。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服務供應商，可讓你的網路無法得知你開啟了哪些網站。</string>
 </resources>

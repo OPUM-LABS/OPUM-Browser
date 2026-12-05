@@ -12,7 +12,7 @@
     <string name="add_home_2">Tambahkan ke layar beranda ponsel</string>
     <string name="add_icon">Tambahkan tombol</string>
     <string name="add_page">Tambahkan halaman saat ini</string>
-    <string name="add_quick">Tambahkan ke beranda OPUM</string>
+    <string name="add_quick">Tambahkan ke beranda OPUM Browser</string>
     <string name="add_site">Tambahkan situs saat ini</string>
     <string name="added">Ditambahkan</string>
     <string name="addr_icon_info">2. Anda dapat menghapusnya dengan mengklik ikon.</string>
@@ -335,7 +335,7 @@ Sebaiknya bersihkan data Anda secara berkala."</string>
     <string name="page_address">Alamat</string>
     <string name="recent_only_saved">Hanya jika penelusuran terbaru disimpan</string>
     <string name="hd_typing">Mengetik di bilah alamat</string>
-    <string name="default_is_opum">OPUM adalah browser default Anda</string>
+    <string name="default_is_opum">OPUM Browser adalah browser default Anda</string>
     <string name="default_open">Membuka aplikasi default Android</string>
     <string name="notifications">Notifikasi</string>
     <string name="notif_open">Membuka setelan notifikasi Android</string>
@@ -840,7 +840,7 @@ Silakan coba lagi nanti."</string>
     <string name="sort_size">Ukuran</string>
     <string name="sort_time">Waktu</string>
     <string name="sort_user">Jenis pengguna</string>
-    <string name="soul_home">Halaman beranda OPUM</string>
+    <string name="opum_home">Halaman beranda OPUM Browser</string>
     <string name="space_title">Ruang angkasa</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Bacalah dengan keras</string>
@@ -1180,17 +1180,17 @@ Silakan coba lagi nanti."</string>
     <string name="ob_privacy_text">Filter web bawaan memblokir iklan dan pelacak, sehingga halaman lebih cepat dimuat dan lebih sedikit melacak Anda.</string>
     <string name="ob_data_title">Bawa data Anda</string>
     <string name="ob_data_text">Pindah dari ponsel atau browser lain? Bawa bookmark dan kata sandi Anda.</string>
-    <string name="ob_restore_backup">Pulihkan cadangan OPUM</string>
-    <string name="ob_restore_backup_sum">Setelan, bookmark, dan lainnya dari file cadangan OPUM</string>
-    <string name="ob_default_title">Jadikan OPUM browser default</string>
+    <string name="ob_restore_backup">Pulihkan cadangan OPUM Browser</string>
+    <string name="ob_restore_backup_sum">Setelan, bookmark, dan lainnya dari file cadangan OPUM Browser</string>
+    <string name="ob_default_title">Jadikan OPUM Browser browser default</string>
     <string name="ob_default_text">Link yang Anda ketuk di aplikasi lain akan terbuka di sini.</string>
-    <string name="ob_default_done">OPUM adalah browser default Anda</string>
+    <string name="ob_default_done">OPUM Browser adalah browser default Anda</string>
     <string name="ob_notify_title">Tetap terkini</string>
     <string name="ob_notify_text">Izinkan notifikasi untuk melihat progres unduhan, mengetahui kapan selesai, dan mendapat pengingat saat tab samaran masih terbuka.</string>
     <string name="ob_notify_allow">Izinkan notifikasi</string>
     <string name="ob_notify_done">Notifikasi aktif</string>
     <string name="ob_done_title">Semua siap</string>
-    <string name="ob_done_text">Semua pilihan Anda bisa diubah kapan saja di Setelan, bersama banyak hal lain untuk menjadikan OPUM milik Anda.</string>
+    <string name="ob_done_text">Semua pilihan Anda bisa diubah kapan saja di Setelan, bersama banyak hal lain untuk menjadikan OPUM Browser milik Anda.</string>
     <string name="ob_done_button">Mulai menjelajah</string>
     <string name="ob_dark_pages">Halaman web gelap</string>
     <string name="ob_single_bar">Minimal: satu bilah di bawah</string>
@@ -1214,7 +1214,7 @@ Silakan coba lagi nanti."</string>
     <string name="tip_rate">Beri nilai</string>
     <string name="tip_recommend">Rekomendasikan</string>
     <string name="tips_show">Tampilkan tips</string>
-    <string name="tips_show_sum">Petunjuk singkat selama Anda mengenal OPUM</string>
+    <string name="tips_show_sum">Petunjuk singkat selama Anda mengenal OPUM Browser</string>
     <string name="tips_reset">Tampilkan semua tips lagi</string>
     <string name="tips_reset_done">Tips akan ditampilkan lagi</string>
     <string name="bar_group">Grup</string>
@@ -1283,7 +1283,7 @@ Silakan coba lagi nanti."</string>
     <string name="backup_password_load_note">Hanya diperlukan untuk cadangan yang disimpan dengan sandi.</string>
     <string name="group_none">Tanpa pengelompokan</string>
     <string name="group_folder">Folder</string>
-    <string name="safe_start_note">OPUM tertutup secara tak terduga dua kali, jadi halaman awal yang dibuka, bukan halaman terakhir.</string>
+    <string name="safe_start_note">OPUM Browser tertutup secara tak terduga dua kali, jadi halaman awal yang dibuka, bukan halaman terakhir.</string>
     <string name="set_group_basics">Dasar</string>
     <string name="set_group_look">Tampilan</string>
     <string name="set_group_privacy">Privasi &amp; keamanan</string>
@@ -1532,11 +1532,11 @@ Silakan coba lagi nanti."</string>
     <string name="pass_check_weak">Lemah (%1$d)</string>
     <string name="pass_check_note">Diperiksa hanya di ponsel ini. Tidak ada yang dikirim.</string>
     <string name="pass_manager">Pengelola sandi</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Aplikasi lain</string>
     <string name="pass_choose_app">Pilih aplikasi isi otomatis</string>
     <string name="pass_choose_app_sum">Membuka setelan Android untuk sandi dan isi otomatis</string>
-    <string name="pass_other_info">Bitwarden, 1Password, atau aplikasi lain menyimpan dan mengisi login melalui isi otomatis Android. Pengelola sandi OPUM nonaktif: tidak ada permintaan simpan, bilah, atau tombol. Login yang tersimpan di OPUM tetap di daftar bawah untuk diekspor (CSV) atau dihapus.</string>
+    <string name="pass_other_info">Bitwarden, 1Password, atau aplikasi lain menyimpan dan mengisi login melalui isi otomatis Android. Pengelola sandi OPUM Browser nonaktif: tidak ada permintaan simpan, bilah, atau tombol. Login yang tersimpan di OPUM Browser tetap di daftar bawah untuk diekspor (CSV) atau dihapus.</string>
     <string name="addresses">Alamat</string>
     <string name="addr_save">Simpan dan isi alamat</string>
     <string name="addr_save_sum">Menawarkan untuk menyimpan alamat yang Anda kirim di formulir, dan mengisi alamat tersimpan saat halaman meminta alamat</string>
@@ -1778,7 +1778,7 @@ Silakan coba lagi nanti."</string>
     <string name="daily_picture_source_info">Gambar Wikipedia kebanyakan lebar, jadi ponsel yang dipegang tegak menampilkan bagian tengahnya. Gambar Bing juga tersedia dalam ukuran tegak. Bing milik Microsoft, yang melihat alamat IP Anda saat gambar dimuat.</string>
     <string name="glass_look">Kaca</string>
     <string name="glass_look_summary">Bilah dan menu tembus pandang, halaman di balik bilah sedikit diburamkan</string>
-    <string name="download_with_opum">Unduh dengan OPUM</string>
+    <string name="download_with_opum">Unduh dengan OPUM Browser</string>
     <string name="tile_short">Petak</string>
     <string name="tile_large">Petak besar</string>
     <string name="tile_convert_data">Ukuran data</string>
@@ -1804,7 +1804,7 @@ Silakan coba lagi nanti."</string>
     <string name="read_later_is_read">Selesai dibaca</string>
     <string name="read_later_options">Opsi</string>
     <string name="read_later_failed">Artikel tidak dapat dimuat</string>
-    <string name="read_later_share_label">Baca nanti dengan OPUM</string>
+    <string name="read_later_share_label">Baca nanti dengan OPUM Browser</string>
     <string name="tile_read_later">Baca nanti</string>
     <string name="tile_read_later_desc">Artikel yang Anda simpan untuk dibaca nanti, juga offline</string>
     <string name="tile_no_read_later">Tidak ada bacaan</string>
@@ -1910,5 +1910,5 @@ Silakan coba lagi nanti."</string>
     <string name="secure_dns_auto">Otomatis: digunakan di jaringan ini</string>
     <string name="secure_dns_off">Tidak digunakan. Ketuk untuk menyiapkan DNS pribadi.</string>
     <string name="secure_dns_unknown">Tidak ada koneksi jaringan</string>
-    <string name="secure_dns_note">DNS aman diatur di Android (Jaringan &amp; internet › DNS pribadi) dan melindungi setiap aplikasi, termasuk halaman di OPUM. Penyedia seperti dns.quad9.net, one.one.one.one, atau dns.mullvad.net menyembunyikan situs yang Anda buka dari jaringan Anda.</string>
+    <string name="secure_dns_note">DNS aman diatur di Android (Jaringan &amp; internet › DNS pribadi) dan melindungi setiap aplikasi, termasuk halaman di OPUM Browser. Penyedia seperti dns.quad9.net, one.one.one.one, atau dns.mullvad.net menyembunyikan situs yang Anda buka dari jaringan Anda.</string>
 </resources>

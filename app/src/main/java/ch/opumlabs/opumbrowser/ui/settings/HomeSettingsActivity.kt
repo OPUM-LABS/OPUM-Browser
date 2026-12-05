@@ -133,7 +133,7 @@ class HomeSettingsActivity : OpumComposeActivity() {
                         },
                     )
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(onClick = { url = START_URL }, label = { Text(stringResource(R.string.soul_home)) })
+                        AssistChip(onClick = { url = START_URL }, label = { Text(stringResource(R.string.opum_home)) })
                         AssistChip(onClick = { url = current ?: "" }, label = { Text(stringResource(R.string.current_page)) })
                         AssistChip(onClick = { url = "about:blank" }, label = { Text(stringResource(R.string.blank_page)) })
                     }

@@ -131,7 +131,7 @@ internal fun WebNestView.applyStyleTask(): Runnable {
                     if (userFont || bold) {
                         viewportJs.append("if(document.head&&!document.getElementById('sb_font_style')){var ele=document.createElement('style');ele.id='sb_font_style';ele.innerText='")
                         if (userFont) {
-                            viewportJs.append("@font-face{font-family:soul_user_font;src:url(\"soul_user_font.ttf\")}")
+                            viewportJs.append("@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}")
                         }
                         if (host.isNullOrEmpty() || !host.endsWith("facebook.com")) {
                             viewportJs.append("*:not([class*=\"icon\"],[class^=\"fa\"],ion-icon){")
@@ -139,7 +139,7 @@ internal fun WebNestView.applyStyleTask(): Runnable {
                             viewportJs.append("*:not([class*=\"icon\"],[class^=\"fa\"],ion-icon,span[class=\"f3\"],span[class=\"f5\"]){")
                         }
                         if (userFont) {
-                            viewportJs.append("font-family:soul_user_font !important;")
+                            viewportJs.append("font-family:opum_user_font !important;")
                         }
                         if (bold) {
                             viewportJs.append("font-weight:bold !important;")

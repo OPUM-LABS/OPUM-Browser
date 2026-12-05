@@ -12,7 +12,7 @@
     <string name="add_home_2">Додати на головний екран телефону</string>
     <string name="add_icon">Кнопка додавання</string>
     <string name="add_page">Додати поточну сторінку</string>
-    <string name="add_quick">Додати на домашню сторінку OPUM</string>
+    <string name="add_quick">Додати на домашню сторінку OPUM Browser</string>
     <string name="add_site">Додати поточний сайт</string>
     <string name="added">Додано</string>
     <string name="addr_icon_info">2. Натисніть на значок, щоб видалити його.</string>
@@ -341,7 +341,7 @@
     <string name="page_address">Адреса</string>
     <string name="recent_only_saved">Лише якщо нещодавні запити зберігаються</string>
     <string name="hd_typing">Введення в адресному рядку</string>
-    <string name="default_is_opum">OPUM — ваш браузер за замовчуванням</string>
+    <string name="default_is_opum">OPUM Browser — ваш браузер за замовчуванням</string>
     <string name="default_open">Відкриває застосунки за замовчуванням Android</string>
     <string name="notifications">Сповіщення</string>
     <string name="notif_open">Відкриває налаштування сповіщень Android</string>
@@ -623,7 +623,7 @@
     <string name="not_supported_page">Непідтримувана сторінка</string>
     <string name="not_used">Не використовується</string>
     <string name="noti_invalid">Недійсно</string>
-    <string name="notice">Натиснувши кнопку «Почати роботу», ви погоджуєтесь із %1$s і %2$s браузера OPUM.</string>
+    <string name="notice">Натиснувши кнопку «Почати роботу», ви погоджуєтесь із %1$s і %2$s OPUM Browser.</string>
     <string name="notice_privacy">Політика конфіденційності</string>
     <string name="notice_tos">Умови використання</string>
     <string name="now_delete">Вибрати елементи та видалити їх прямо зараз</string>
@@ -845,7 +845,7 @@
     <string name="sort_size">Розмір</string>
     <string name="sort_time">Час</string>
     <string name="sort_user">Користувацьке</string>
-    <string name="soul_home">Домашня сторінка OPUM</string>
+    <string name="opum_home">Домашня сторінка OPUM Browser</string>
     <string name="space_title">Пробіл</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">Озвучити сторінку</string>
@@ -1200,17 +1200,17 @@
     <string name="ob_privacy_text">Вбудований веб-фільтр блокує рекламу й трекери: сторінки завантажуються швидше й менше стежать за вами.</string>
     <string name="ob_data_title">Перенесіть свої дані</string>
     <string name="ob_data_text">Переходите з іншого телефона чи браузера? Візьміть із собою закладки й паролі.</string>
-    <string name="ob_restore_backup">Відновити резервну копію OPUM</string>
-    <string name="ob_restore_backup_sum">Налаштування, закладки й інше з файлу резервної копії OPUM</string>
-    <string name="ob_default_title">Зробіть OPUM браузером за замовчуванням</string>
+    <string name="ob_restore_backup">Відновити резервну копію OPUM Browser</string>
+    <string name="ob_restore_backup_sum">Налаштування, закладки й інше з файлу резервної копії OPUM Browser</string>
+    <string name="ob_default_title">Зробіть OPUM Browser браузером за замовчуванням</string>
     <string name="ob_default_text">Посилання з інших застосунків відкриватимуться тут.</string>
-    <string name="ob_default_done">OPUM — ваш браузер за замовчуванням</string>
+    <string name="ob_default_done">OPUM Browser — ваш браузер за замовчуванням</string>
     <string name="ob_notify_title">Будьте в курсі</string>
     <string name="ob_notify_text">Дозвольте сповіщення, щоб бачити хід завантажень, дізнаватися про їх завершення й отримувати нагадування, поки відкрито вкладки в режимі інкогніто.</string>
     <string name="ob_notify_allow">Дозволити сповіщення</string>
     <string name="ob_notify_done">Сповіщення увімкнено</string>
     <string name="ob_done_title">Усе готово</string>
-    <string name="ob_done_text">Усе вибране можна змінити в налаштуваннях будь-коли — там же багато іншого, щоб зробити OPUM своїм.</string>
+    <string name="ob_done_text">Усе вибране можна змінити в налаштуваннях будь-коли — там же багато іншого, щоб зробити OPUM Browser своїм.</string>
     <string name="ob_done_button">Почати</string>
     <string name="ob_dark_pages">Темні вебсторінки</string>
     <string name="ob_single_bar">Мінімум: одна панель унизу</string>
@@ -1234,7 +1234,7 @@
     <string name="tip_rate">Оцінити</string>
     <string name="tip_recommend">Порадити</string>
     <string name="tips_show">Показувати поради</string>
-    <string name="tips_show_sum">Короткі підказки, поки ви знайомитеся з OPUM</string>
+    <string name="tips_show_sum">Короткі підказки, поки ви знайомитеся з OPUM Browser</string>
     <string name="tips_reset">Знову показати всі поради</string>
     <string name="tips_reset_done">Поради знову з\'являтимуться</string>
     <string name="bar_group">Група</string>
@@ -1309,7 +1309,7 @@
     <string name="backup_password_load_note">Потрібен лише для резервних копій, збережених із паролем.</string>
     <string name="group_none">Без групування</string>
     <string name="group_folder">Папка</string>
-    <string name="safe_start_note">OPUM двічі неочікувано закрився, тому замість останньої сторінки відкрив стартову.</string>
+    <string name="safe_start_note">OPUM Browser двічі неочікувано закрився, тому замість останньої сторінки відкрив стартову.</string>
     <string name="set_group_basics">Основні</string>
     <string name="set_group_look">Зовнішній вигляд</string>
     <string name="set_group_privacy">Конфіденційність і безпека</string>
@@ -1567,11 +1567,11 @@
     <string name="pass_check_weak">Слабкі (%1$d)</string>
     <string name="pass_check_note">Перевірка лише на цьому телефоні. Нічого не надсилається.</string>
     <string name="pass_manager">Менеджер паролів</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">Інший застосунок</string>
     <string name="pass_choose_app">Вибрати застосунок автозаповнення</string>
     <string name="pass_choose_app_sum">Відкриває налаштування Android для паролів і автозаповнення</string>
-    <string name="pass_other_info">Bitwarden, 1Password або інший застосунок зберігає та заповнює входи через автозаповнення Android. Менеджер OPUM вимкнено: без запитів на збереження, панелі та кнопки. Збережені в OPUM входи лишаються у списку нижче для експорту (CSV) або видалення.</string>
+    <string name="pass_other_info">Bitwarden, 1Password або інший застосунок зберігає та заповнює входи через автозаповнення Android. Менеджер OPUM Browser вимкнено: без запитів на збереження, панелі та кнопки. Збережені в OPUM Browser входи лишаються у списку нижче для експорту (CSV) або видалення.</string>
     <string name="addresses">Адреси</string>
     <string name="addr_save">Зберігати й заповнювати адреси</string>
     <string name="addr_save_sum">Пропонує зберегти адресу, надіслану у формі, і заповнює збережену, коли сторінка просить адресу</string>
@@ -1813,7 +1813,7 @@
     <string name="daily_picture_source_info">Зображення Вікіпедії здебільшого широкі, тому телефон у вертикальному положенні показує їхню середину. Зображення Bing є й у вертикальному форматі. Bing належить Microsoft, яка бачить вашу IP-адресу під час завантаження зображення.</string>
     <string name="glass_look">Скло</string>
     <string name="glass_look_summary">Напівпрозорі панелі та меню, сторінка за панелями злегка розмивається</string>
-    <string name="download_with_opum">Завантажити в OPUM</string>
+    <string name="download_with_opum">Завантажити в OPUM Browser</string>
     <string name="tile_short">Плитка</string>
     <string name="tile_large">Велика плитка</string>
     <string name="tile_convert_data">Обсяг даних</string>
@@ -1839,7 +1839,7 @@
     <string name="read_later_is_read">Прочитано</string>
     <string name="read_later_options">Параметри</string>
     <string name="read_later_failed">Не вдалося завантажити статтю</string>
-    <string name="read_later_share_label">Прочитати пізніше в OPUM</string>
+    <string name="read_later_share_label">Прочитати пізніше в OPUM Browser</string>
     <string name="tile_read_later">Прочитати пізніше</string>
     <string name="tile_read_later_desc">Статті, збережені на потім, зокрема офлайн</string>
     <string name="tile_no_read_later">Нічого читати</string>
@@ -1945,5 +1945,5 @@
     <string name="secure_dns_auto">Автоматично: використовується в цій мережі</string>
     <string name="secure_dns_off">Не використовується. Торкніться, щоб налаштувати приватний DNS.</string>
     <string name="secure_dns_unknown">Немає з\'єднання з мережею</string>
-    <string name="secure_dns_note">Захищений DNS налаштовується в Android (Мережа й інтернет › Приватний DNS) і захищає всі застосунки, зокрема сторінки в OPUM. Провайдер, як-от dns.quad9.net, one.one.one.one чи dns.mullvad.net, приховує від вашої мережі, які сайти ви відкриваєте.</string>
+    <string name="secure_dns_note">Захищений DNS налаштовується в Android (Мережа й інтернет › Приватний DNS) і захищає всі застосунки, зокрема сторінки в OPUM Browser. Провайдер, як-от dns.quad9.net, one.one.one.one чи dns.mullvad.net, приховує від вашої мережі, які сайти ви відкриваєте.</string>
 </resources>

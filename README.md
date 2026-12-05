@@ -84,7 +84,7 @@ archive themselves when you stop using them.
 - Screenshots in one tap, also of whole pages
 - QR code scanner in the address bar
 - Desktop sites with one switch
-- Download manager with pause, resume and notifications; share a file link to "Download with OPUM"
+- Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Save pages, print to PDF, viewers for images, PDF and text
 

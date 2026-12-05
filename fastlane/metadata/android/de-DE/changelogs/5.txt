@@ -6,5 +6,5 @@ Neu
 • Lesemodus: mehr Platz zum Lesen, der Seitenname oben
 • Startseite, Adressleisten-Bereich und Tipps in deiner Themenfarbe
 • Tablets: größere Tab-Karten, Gruppen als Kartenstapel
-• „Mit OPUM herunterladen“ und „Später lesen“ im Teilen-Menü
+• „Mit OPUM Browser herunterladen“ und „Später lesen“ im Teilen-Menü
 • Viele Fehlerbehebungen

@@ -1997,7 +1997,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
             val url = request.url.toString()
             view.loadPage(url)
             // The reader page asks for the user's own font file when one is chosen.
-            if (!url.isNullOrEmpty() && ReadSettings.userFont.value && url.contains("soul_user_font.ttf")) {
+            if (!url.isNullOrEmpty() && ReadSettings.userFont.value && url.contains("opum_user_font.ttf")) {
                 try {
                     return WebResourceResponse("application/x-font-ttf", "UTF-8", openFileInput(FileNames.readerFontPath(view.ctx)))
                 } catch (e: Exception) {

@@ -12,7 +12,7 @@
     <string name="add_home_2">เพิ่มไปยังหน้าจอหลักของโทรศัพท์</string>
     <string name="add_icon">ปุ่มเพิ่ม</string>
     <string name="add_page">เพิ่มหน้าปัจจุบัน</string>
-    <string name="add_quick">เพิ่มไปยังหน้าแรกของ OPUM</string>
+    <string name="add_quick">เพิ่มไปยังหน้าแรกของ OPUM Browser</string>
     <string name="add_site">เพิ่มไซต์ปัจจุบัน</string>
     <string name="added">ที่เพิ่ม</string>
     <string name="addr_icon_info">2. คุณสามารถลบออกได้โดยคลิกที่ไอคอน</string>
@@ -335,7 +335,7 @@
     <string name="page_address">ที่อยู่</string>
     <string name="recent_only_saved">เฉพาะเมื่อบันทึกการค้นหาล่าสุด</string>
     <string name="hd_typing">การพิมพ์ในแถบที่อยู่</string>
-    <string name="default_is_opum">OPUM เป็นเบราว์เซอร์เริ่มต้นของคุณ</string>
+    <string name="default_is_opum">OPUM Browser เป็นเบราว์เซอร์เริ่มต้นของคุณ</string>
     <string name="default_open">เปิดแอปเริ่มต้นของ Android</string>
     <string name="notifications">การแจ้งเตือน</string>
     <string name="notif_open">เปิดการตั้งค่าการแจ้งเตือนของ Android</string>
@@ -838,7 +838,7 @@
     <string name="sort_size">ขนาด</string>
     <string name="sort_time">เวลา</string>
     <string name="sort_user">การจัดเรียงของผู้ใช้</string>
-    <string name="soul_home">หน้าแรกของ OPUM</string>
+    <string name="opum_home">หน้าแรกของ OPUM Browser</string>
     <string name="space_title">ช่องว่าง</string>
     <string name="spage">Startpage</string>
     <string name="speak_page">อ่านออกเสียง</string>
@@ -1178,17 +1178,17 @@
     <string name="ob_privacy_text">ตัวกรองเว็บในตัวจะบล็อกโฆษณาและตัวติดตาม หน้าเว็บจึงโหลดเร็วขึ้นและติดตามคุณน้อยลง</string>
     <string name="ob_data_title">นำข้อมูลของคุณมาด้วย</string>
     <string name="ob_data_text">ย้ายมาจากโทรศัพท์หรือเบราว์เซอร์อื่นใช่ไหม นำที่คั่นหน้าและรหัสผ่านมาด้วย</string>
-    <string name="ob_restore_backup">กู้คืนข้อมูลสำรอง OPUM</string>
-    <string name="ob_restore_backup_sum">การตั้งค่า ที่คั่นหน้า และอื่นๆ จากไฟล์สำรองของ OPUM</string>
-    <string name="ob_default_title">ตั้ง OPUM เป็นเบราว์เซอร์เริ่มต้น</string>
+    <string name="ob_restore_backup">กู้คืนข้อมูลสำรอง OPUM Browser</string>
+    <string name="ob_restore_backup_sum">การตั้งค่า ที่คั่นหน้า และอื่นๆ จากไฟล์สำรองของ OPUM Browser</string>
+    <string name="ob_default_title">ตั้ง OPUM Browser เป็นเบราว์เซอร์เริ่มต้น</string>
     <string name="ob_default_text">ลิงก์ที่คุณแตะในแอปอื่นจะเปิดที่นี่</string>
-    <string name="ob_default_done">OPUM เป็นเบราว์เซอร์เริ่มต้นของคุณแล้ว</string>
+    <string name="ob_default_done">OPUM Browser เป็นเบราว์เซอร์เริ่มต้นของคุณแล้ว</string>
     <string name="ob_notify_title">ติดตามข่าวสาร</string>
     <string name="ob_notify_text">อนุญาตการแจ้งเตือนเพื่อดูความคืบหน้าของการดาวน์โหลด รู้เมื่อดาวน์โหลดเสร็จ และรับการเตือนขณะที่แท็บไม่ระบุตัวตนยังเปิดอยู่</string>
     <string name="ob_notify_allow">อนุญาตการแจ้งเตือน</string>
     <string name="ob_notify_done">เปิดการแจ้งเตือนแล้ว</string>
     <string name="ob_done_title">พร้อมแล้ว</string>
-    <string name="ob_done_text">ทุกอย่างที่คุณเลือกเปลี่ยนได้ทุกเมื่อในการตั้งค่า พร้อมตัวเลือกอีกมากที่ทำให้ OPUM เป็นของคุณ</string>
+    <string name="ob_done_text">ทุกอย่างที่คุณเลือกเปลี่ยนได้ทุกเมื่อในการตั้งค่า พร้อมตัวเลือกอีกมากที่ทำให้ OPUM Browser เป็นของคุณ</string>
     <string name="ob_done_button">เริ่มท่องเว็บ</string>
     <string name="ob_dark_pages">หน้าเว็บโหมดมืด</string>
     <string name="ob_single_bar">แบบเรียบง่าย: แถบเดียวด้านล่าง</string>
@@ -1212,7 +1212,7 @@
     <string name="tip_rate">ให้คะแนน</string>
     <string name="tip_recommend">แนะนำ</string>
     <string name="tips_show">แสดงเคล็ดลับ</string>
-    <string name="tips_show_sum">คำแนะนำสั้นๆ ระหว่างที่คุณทำความรู้จัก OPUM</string>
+    <string name="tips_show_sum">คำแนะนำสั้นๆ ระหว่างที่คุณทำความรู้จัก OPUM Browser</string>
     <string name="tips_reset">แสดงเคล็ดลับทั้งหมดอีกครั้ง</string>
     <string name="tips_reset_done">เคล็ดลับจะแสดงอีกครั้ง</string>
     <string name="bar_group">กลุ่ม</string>
@@ -1281,7 +1281,7 @@
     <string name="backup_password_load_note">จำเป็นเฉพาะข้อมูลสำรองที่บันทึกพร้อมรหัสผ่าน</string>
     <string name="group_none">ไม่จัดกลุ่ม</string>
     <string name="group_folder">โฟลเดอร์</string>
-    <string name="safe_start_note">OPUM ปิดไปโดยไม่คาดคิดสองครั้ง จึงเปิดหน้าเริ่มต้นแทนหน้าล่าสุด</string>
+    <string name="safe_start_note">OPUM Browser ปิดไปโดยไม่คาดคิดสองครั้ง จึงเปิดหน้าเริ่มต้นแทนหน้าล่าสุด</string>
     <string name="set_group_basics">พื้นฐาน</string>
     <string name="set_group_look">รูปลักษณ์</string>
     <string name="set_group_privacy">ความเป็นส่วนตัวและความปลอดภัย</string>
@@ -1530,11 +1530,11 @@
     <string name="pass_check_weak">อ่อน (%1$d)</string>
     <string name="pass_check_note">ตรวจบนโทรศัพท์เครื่องนี้เท่านั้น ไม่มีการส่งข้อมูล</string>
     <string name="pass_manager">ตัวจัดการรหัสผ่าน</string>
-    <string name="pass_manager_opum">OPUM</string>
+    <string name="pass_manager_opum">OPUM Browser</string>
     <string name="pass_manager_other">แอปอื่น</string>
     <string name="pass_choose_app">เลือกแอปป้อนอัตโนมัติ</string>
     <string name="pass_choose_app_sum">เปิดการตั้งค่า Android สำหรับรหัสผ่านและการป้อนอัตโนมัติ</string>
-    <string name="pass_other_info">Bitwarden, 1Password หรือแอปอื่นจะบันทึกและกรอกข้อมูลเข้าสู่ระบบผ่านการป้อนอัตโนมัติของ Android ตัวจัดการของ OPUM ปิดอยู่ ไม่มีคำถามให้บันทึก แถบ หรือปุ่ม ข้อมูลที่บันทึกใน OPUM ยังอยู่ในรายการด้านล่างเพื่อส่งออก (CSV) หรือลบ</string>
+    <string name="pass_other_info">Bitwarden, 1Password หรือแอปอื่นจะบันทึกและกรอกข้อมูลเข้าสู่ระบบผ่านการป้อนอัตโนมัติของ Android ตัวจัดการของ OPUM Browser ปิดอยู่ ไม่มีคำถามให้บันทึก แถบ หรือปุ่ม ข้อมูลที่บันทึกใน OPUM Browser ยังอยู่ในรายการด้านล่างเพื่อส่งออก (CSV) หรือลบ</string>
     <string name="addresses">ที่อยู่</string>
     <string name="addr_save">บันทึกและกรอกที่อยู่</string>
     <string name="addr_save_sum">เสนอให้บันทึกที่อยู่ที่คุณส่งในแบบฟอร์ม และกรอกที่อยู่ที่บันทึกไว้เมื่อหน้าเว็บขอที่อยู่</string>
@@ -1776,7 +1776,7 @@
     <string name="daily_picture_source_info">ภาพจาก Wikipedia ส่วนใหญ่เป็นแนวนอน โทรศัพท์ที่ถือแนวตั้งจึงแสดงส่วนกลางของภาพ ภาพจาก Bing มีขนาดแนวตั้งด้วย Bing เป็นของ Microsoft ซึ่งเห็นที่อยู่ IP ของคุณเมื่อโหลดภาพ</string>
     <string name="glass_look">กระจก</string>
     <string name="glass_look_summary">แถบและเมนูแบบโปร่งแสง หน้าเว็บด้านหลังแถบจะเบลออย่างนุ่มนวล</string>
-    <string name="download_with_opum">ดาวน์โหลดด้วย OPUM</string>
+    <string name="download_with_opum">ดาวน์โหลดด้วย OPUM Browser</string>
     <string name="tile_short">ไทล์</string>
     <string name="tile_large">ไทล์ขนาดใหญ่</string>
     <string name="tile_convert_data">ขนาดข้อมูล</string>
@@ -1802,7 +1802,7 @@
     <string name="read_later_is_read">อ่านแล้ว</string>
     <string name="read_later_options">ตัวเลือก</string>
     <string name="read_later_failed">โหลดบทความไม่ได้</string>
-    <string name="read_later_share_label">อ่านภายหลังด้วย OPUM</string>
+    <string name="read_later_share_label">อ่านภายหลังด้วย OPUM Browser</string>
     <string name="tile_read_later">อ่านภายหลัง</string>
     <string name="tile_read_later_desc">บทความที่บันทึกไว้อ่านภายหลัง ใช้ได้แม้ออฟไลน์</string>
     <string name="tile_no_read_later">ไม่มีอะไรให้อ่าน</string>
@@ -1908,5 +1908,5 @@
     <string name="secure_dns_auto">อัตโนมัติ: ใช้อยู่ในเครือข่ายนี้</string>
     <string name="secure_dns_off">ไม่ได้ใช้ แตะเพื่อตั้งค่า DNS ส่วนตัว</string>
     <string name="secure_dns_unknown">ไม่มีการเชื่อมต่อเครือข่าย</string>
-    <string name="secure_dns_note">DNS ที่ปลอดภัยตั้งค่าใน Android (เครือข่ายและอินเทอร์เน็ต › DNS ส่วนตัว) และปกป้องทุกแอป รวมถึงหน้าเว็บใน OPUM ผู้ให้บริการอย่าง dns.quad9.net, one.one.one.one หรือ dns.mullvad.net จะซ่อนจากเครือข่ายของคุณว่าคุณเปิดเว็บไซต์ใด</string>
+    <string name="secure_dns_note">DNS ที่ปลอดภัยตั้งค่าใน Android (เครือข่ายและอินเทอร์เน็ต › DNS ส่วนตัว) และปกป้องทุกแอป รวมถึงหน้าเว็บใน OPUM Browser ผู้ให้บริการอย่าง dns.quad9.net, one.one.one.one หรือ dns.mullvad.net จะซ่อนจากเครือข่ายของคุณว่าคุณเปิดเว็บไซต์ใด</string>
 </resources>
