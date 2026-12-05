@@ -29,12 +29,14 @@ object Glass {
     private const val BLURRED_MOST = 65
 
     /**
-     * A bar in a colour (the colour theme on the bars): only a little see-through, over a web page and over the start
-     * page's picture alike. With the light / dark range a red bar was pale pink over a white page and deep red over the
-     * picture, and its white icons were hard to read on the pink (owner, 2026-12-03).
+     * A bar in a colour (the colour theme on the bars): the same over a web page and over the start page's picture.
+     * With the light / dark range a red bar was pale pink over a white page and deep red over the picture, and its
+     * white icons were hard to read on the pink (owner, 2026-12-03), so it starts nearly solid (the slider's default, 0);
+     * the slider's top end lets it go up to half see-through for those who want it (owner, 2026-12-05: 20 % at most was
+     * too little).
      */
     private const val COLOURED_LEAST = 8
-    private const val COLOURED_MOST = 20
+    private const val COLOURED_MOST = 50
 
     /**
      * The see-through percentage a bar uses for its slider value [alpha] (0–90): as set while glass is off; with glass
