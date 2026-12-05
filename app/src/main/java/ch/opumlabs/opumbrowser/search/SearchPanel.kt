@@ -43,11 +43,11 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.FileNames
-import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.UrlExtract.hasKnownScheme
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.start.SearchShortcuts
+import ch.opumlabs.opumbrowser.ui.theme.appColorScheme
 import ch.opumlabs.opumbrowser.start.ShortcutFavourites
 import ch.opumlabs.opumbrowser.start.ShortcutRecent
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
@@ -140,11 +140,10 @@ class SearchPanel(
             TypeButton(darkPage)
             return
         }
-        val holder = when {
-            type == SearchPanelModel.TYPE_FAVOURITES -> if (darkPage) Color.Black else Color(MainConst.ICON_LIGHT)
-            darkPage -> Color(0xFF212121)
-            else -> Color.White
-        }
+        // the theme's colours (Own, System, Neutral), not fixed greys and black (owner, 2026-12-05): the copied text sits on
+        // the holder, the favourites on a lighter card inside it
+        val scheme = appColorScheme(darkPage)
+        val holder = scheme.surfaceContainer
         val side = if (type == SearchPanelModel.TYPE_RECENT || !darkBars) 0.dp else 4.dp
         val scroll = rememberScrollState()
         // the newest content sits next to the bar: a bottom panel starts scrolled to its end
@@ -157,7 +156,7 @@ class SearchPanel(
                     Box(
                         Modifier.fillMaxWidth()
                             .padding(top = if (clip && !reversed) 8.dp else 0.dp, bottom = if (clip && reversed) 8.dp else 0.dp)
-                            .clip(RoundedCornerShape(16.dp)).background(if (darkPage) Color(0xFF212121) else Color.White)
+                            .clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh)
                             .padding(horizontal = if (darkBars) 4.dp else 8.dp),
                     ) {
                         ShortcutFavourites(model.favourites, model.plus, model.columns, darkPage, actions)
@@ -184,7 +183,7 @@ class SearchPanel(
                     menuAnchor.translationY = at.y - own[1]
                 },
             ) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(if (darkPage) Color.Black else Color.White), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(appColorScheme(darkPage).surfaceContainer), contentAlignment = Alignment.Center) {
                     Icon(
                         painterResource(if (darkPage) R.drawable.outline_arrow_drop_down_dark_24 else R.drawable.outline_arrow_drop_down_black_24),
                         stringResource(R.string.quick_access),
