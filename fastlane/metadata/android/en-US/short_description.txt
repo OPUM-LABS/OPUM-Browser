@@ -1,1 +1,1 @@
-Private browser you can shape: ad and tracker filter, tabs, gestures, workspaces
+Private browser with ad blocker: no tracking, no account, tabs and gestures
