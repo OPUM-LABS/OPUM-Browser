@@ -175,6 +175,7 @@ object PageWatchCheck {
                 return@post
             }
             holder.set(web)
+            WebData.useChromeAgent(web)
             WebProfiles.applyFor(web, number)
             UboFilter.ensure(app)
             web.settings.javaScriptEnabled = true

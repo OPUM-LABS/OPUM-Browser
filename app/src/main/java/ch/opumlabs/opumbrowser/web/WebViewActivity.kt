@@ -876,7 +876,7 @@ class WebViewActivity : MainActivity() {
                 return context.getString(AppR.string.no_title)
             }
             if (START_URL == webTabItem.tabUrl) {
-                return "OPUM"
+                return "OPUM Browser"
             }
             if (!webTabItem.tabTitle.isNullOrEmpty()) {
                 val siteName = siteNameOf(webTabItem.tabTitle, false)

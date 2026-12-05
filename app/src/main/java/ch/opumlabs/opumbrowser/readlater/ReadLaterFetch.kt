@@ -67,6 +67,7 @@ object ReadLaterFetch {
                 main.post { done?.invoke(true) }
             }
         }
+        WebData.useChromeAgent(web)
         UboFilter.ensure(app)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true

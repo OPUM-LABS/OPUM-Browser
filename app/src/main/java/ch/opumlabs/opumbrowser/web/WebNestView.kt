@@ -1265,7 +1265,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     override fun getTitle(): String? {
         if (START_URL == getUrl()) {
-            return "OPUM"
+            return "OPUM Browser"
         }
         val title = super.getTitle()
         if ("shortcut.html" == title) {

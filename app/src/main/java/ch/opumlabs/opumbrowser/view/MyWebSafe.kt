@@ -11,6 +11,8 @@ open class MyWebSafe(context: Context?) : WebView(context!!) {
     init {
         // the space's cookies and site data, before anything is loaded
         ch.opumlabs.opumbrowser.web.WebProfiles.apply(this)
+        // pages loaded in the background look like Chrome too; callers that need another agent set it afterwards
+        ch.opumlabs.opumbrowser.main.WebData.useChromeAgent(this)
         try {
             setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS)
         } catch (e: Throwable) {

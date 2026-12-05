@@ -348,7 +348,7 @@ class PageTabs(val wa: WebViewActivity) {
             }
             if (tabTitle.isNullOrEmpty()) {
                 tabTitle =
-                    if (START_URL == fileTitle) "OPUM" else UrlUtil.hostNameOf(
+                    if (START_URL == fileTitle) "OPUM Browser" else UrlUtil.hostNameOf(
                         fileTitle,
                         false
                     )

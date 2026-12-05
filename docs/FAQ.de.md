@@ -496,6 +496,11 @@ Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
 Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/assets/notice/privacy_de.txt)
 (**Einstellungen › Über die App › Datenschutzbestimmungen**).
 
+Seiten sehen dieselbe Browserkennung (User Agent) wie bei Chrome auf Android: kein Telefonmodell, kein App-Name und
+nichts, woran man eine Installation von einer anderen unterscheiden könnte. Nur die Web-Engine von Android hängt an
+Seitenanfragen noch eine Kopfzeile mit dem Namen der App an; die aktuelle Version lässt das nicht abschalten. Eine andere
+Kennung lässt sich unter **Einstellungen › Webseiten › Links und Kennung › User agent** wählen.
+
 ### Warum fragt OPUM Browser nach Berechtigungen?
 
 Nur, wenn eine Funktion sie braucht:

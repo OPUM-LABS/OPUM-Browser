@@ -17,10 +17,8 @@ object ZtwoSettings : SettingStore() {
     /** Custom search address has a %s. */
     val searchForm = bool("mSearchForm2") { false }
     val searchColor = int("mSearchColor") { 0 }
-    /** The app's own user agent, worked out once from the web engine's ([ch.opumlabs.opumbrowser.main.WebData]). */
+    /** The default user agent, Chrome's ([ch.opumlabs.opumbrowser.main.ChromeAgent]), worked out at each start. */
     val appAgent = string("mAppAgent") { "" }
-    /** The browser name and version put into [appAgent]. */
-    val appAgentName = string("mAppAgName") { "" }
     /** User agent type. */
     val agentType = int("mAgentType") { 0 }
     /** Custom user agent. */

@@ -519,7 +519,7 @@ object MainConst {
             "https://www.yandex.com/search/?text=",
             "https://www.youtube.com/results?search_query="
         )
-        agentNames = arrayOf<String?>("OPUM", "Android", "iPhone", "iPad")
+        agentNames = arrayOf<String?>("OPUM Browser", "Android", "iPhone", "iPad")
         knownSites = arrayOf<String?>(
             "afreecatv",
             "baidu",

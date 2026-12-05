@@ -10,6 +10,7 @@ import android.view.ViewParent
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebSettings
+import androidx.webkit.UserAgentMetadata
 import android.webkit.WebView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.webkit.WebSettingsCompat
@@ -28,7 +29,6 @@ import ch.opumlabs.opumbrowser.main.MainUtil.quietWebClient
 import ch.opumlabs.opumbrowser.main.PageScripts.evalJs
 import ch.opumlabs.opumbrowser.main.PageScripts.injectWindowOpenJs
 import ch.opumlabs.opumbrowser.main.ScreenUtil.detachFromParent
-import ch.opumlabs.opumbrowser.main.TextFormat.randomBetween
 import ch.opumlabs.opumbrowser.main.UrlUtil.hostOf
 import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb
@@ -203,7 +203,7 @@ object WebData {
     @JvmStatic
     fun userAgentPref(): String {
         val agent = ZtwoSettings.appAgent.value
-        return (if (!agent.isNullOrEmpty()) agent else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) OPUM/4.0 Chrome/131.0.0.0 Mobile Safari/537.36")
+        return (if (!agent.isNullOrEmpty()) agent else ChromeAgent.FALLBACK)
     }
 
     @JvmStatic
@@ -277,7 +277,40 @@ object WebData {
         } catch (e: Exception) {
             AppLog.skipped("WebData.setUserAgent", e)
         }
+        hideWebViewMarks(webSettings)
     }
+
+    /** Chrome's agent ([ChromeAgent]) for a page the app loads by itself (reader, read later, page watch …). */
+    @JvmStatic
+    fun useChromeAgent(webView: WebView?) {
+        val settings = try { webView?.settings } catch (_: Exception) { null } ?: return
+        setUserAgent(settings, defaultUserAgent(webView?.context))
+    }
+
+    /**
+     * Takes "Android WebView" out of the brands in the Sec-CH-UA client hints, as Chrome doesn't send it (Chromium and
+     * its version stay). The X-Requested-With header with the app's package name can't be removed: its switch is
+     * deprecated and WebView 158 (2026-12) no longer offers it.
+     */
+    private fun hideWebViewMarks(settings: WebSettings) {
+        try {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
+                val metadata = WebSettingsCompat.getUserAgentMetadata(settings)
+                val brands = metadata.brandVersionList
+                val kept = brands.filterNot { it.brand == WEBVIEW_BRAND }
+                if (kept.size != brands.size) {
+                    WebSettingsCompat.setUserAgentMetadata(
+                        settings,
+                        UserAgentMetadata.Builder(metadata).setBrandVersionList(kept).build(),
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("WebData.hideWebViewMarks", e)
+        }
+    }
+
+    private const val WEBVIEW_BRAND = "Android WebView"
 
     @JvmStatic
     fun clearHandler(handler: Handler?) {
@@ -380,24 +413,11 @@ object WebData {
                     MainApp.defaultUserAgent = userAgent
                 }
             }
-            if (userAgent.isNotEmpty()) {
-                if (ZtwoSettings.appAgentName.value.isNullOrEmpty()) {
-                    val sb = StringBuilder()
-                    sb.append(randomBetween(65, 90).toChar())
-                    val minorVersion = randomBetween(3, 9)
-                    for (index in 0..<minorVersion) {
-                        sb.append(randomBetween(97, 122).toChar())
-                    }
-                    sb.append("/")
-                    val agentName = sb.toString()
-                    ZtwoSettings.edit(context) { set(ZtwoSettings.appAgentName, agentName) }
-                }
-                userAgent = userAgent.replace("; wv", "").replace("Version/", ZtwoSettings.appAgentName.value.orEmpty())
-            }
-            if (userAgent.isNullOrEmpty() || userAgent == ZtwoSettings.appAgent.value) {
+            val agent = ChromeAgent.from(userAgent)
+            if (agent == ZtwoSettings.appAgent.value) {
                 return
             }
-            ZtwoSettings.edit(context) { set(ZtwoSettings.appAgent, userAgent) }
+            ZtwoSettings.edit(context) { set(ZtwoSettings.appAgent, agent) }
         }
     }
 
@@ -525,7 +545,7 @@ object WebData {
     fun defaultUserAgent(context: Context?): String {
         initUserAgent(context)
         val agent = ZtwoSettings.appAgent.value
-        return (if (!agent.isNullOrEmpty()) agent else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) OPUM/4.0 Chrome/131.0.0.0 Mobile Safari/537.36")
+        return (if (!agent.isNullOrEmpty()) agent else ChromeAgent.FALLBACK)
     }
 
     @JvmStatic

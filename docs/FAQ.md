@@ -464,6 +464,10 @@ Apart from the sites you open, the app only connects when you use a feature that
 The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
 Policy**).
 
+Sites see the same user agent as Chrome on Android: no phone model, no app name and nothing that tells one install from
+another. Only Android's web engine still adds a header with the app's name to page requests; the current version offers
+no way to turn it off. Another user agent can be picked under **Settings › Web pages › Links and identity › User agent**.
+
 ### Why does OPUM Browser ask for permissions?
 
 Only when a feature needs them:

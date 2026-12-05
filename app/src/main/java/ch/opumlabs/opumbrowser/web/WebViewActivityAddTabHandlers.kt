@@ -184,7 +184,7 @@ fun WebViewActivity.insertTabItem(insertAt: Int, tabUrl: String?, webNestFrame: 
         var tabTitle = webTabItem.tabTitle
         if (tabTitle.isNullOrEmpty()) {
             if (START_URL == tabUrl) {
-                tabTitle = "OPUM"
+                tabTitle = "OPUM Browser"
             } else {
                 tabTitle = hostNameOf(tabUrl, true)
             }
