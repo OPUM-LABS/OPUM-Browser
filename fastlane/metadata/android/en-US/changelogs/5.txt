@@ -1,10 +1,10 @@
 What's new
 • Read later: save articles to read offline
 • Highlights and notes in pages and in reader mode
-• Watch a page for changes, with notifications and a price chart
-• Automatic backups, daily or weekly, to a folder you choose
-• Tablets: bigger tab cards, groups as a stack of cards, large tiles two columns wide
-• New tiles: read later, page changes, download time
+• Watch pages for changes, with alerts and a price chart
+• Automatic backups, daily or weekly
+• Reader mode: more room to read, the site name on top
+• Start page, address bar panel and tips in your theme colour
+• Tablets: bigger tab cards, groups as a stack of cards
 • "Download with OPUM" and "Read later" in the share menu
-• Secure DNS status in Privacy settings
 • Many bug fixes
