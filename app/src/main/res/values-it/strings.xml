@@ -1223,6 +1223,10 @@ Riprova tra poco."</string>
     <string name="tip_search_text">Tocca la lente in alto per trovare un\'impostazione per nome.</string>
     <string name="tip_open">Apri</string>
     <string name="tip_got_it">Ho capito</string>
+    <string name="tip_rate_title">Ti piace OPUM Browser?</string>
+    <string name="tip_rate_text">Una valutazione o un consiglio a un amico aiuta altri a trovarlo.</string>
+    <string name="tip_rate">Valuta</string>
+    <string name="tip_recommend">Consiglia</string>
     <string name="tips_show">Mostra suggerimenti</string>
     <string name="tips_show_sum">Brevi consigli mentre conosci OPUM</string>
     <string name="tips_reset">Mostra di nuovo tutti i suggerimenti</string>
@@ -1354,7 +1358,7 @@ Riprova tra poco."</string>
     <string name="set_sum_trans_tts">Traduttore, sintesi vocale</string>
     <string name="set_sum_downloads">Posizione, app di download, velocità, download contemporanei</string>
     <string name="set_sum_backup">Backup e ripristino, segnalibri e password da altri browser</string>
-    <string name="set_sum_about">Versione, codice sorgente, feedback, note legali</string>
+    <string name="set_sum_about">Versione, valuta e condividi, feedback, codice sorgente, note legali</string>
     <string name="set_tabs">Schede</string>
     <string name="set_downloads">Download</string>
     <string name="set_reset_defaults">Ripristina predefiniti</string>

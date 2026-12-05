@@ -1208,6 +1208,10 @@
     <string name="tip_search_text">輕觸頂端的放大鏡，按名稱尋找設定。</string>
     <string name="tip_open">開啟</string>
     <string name="tip_got_it">我知道了</string>
+    <string name="tip_rate_title">喜歡 OPUM Browser 嗎？</string>
+    <string name="tip_rate_text">評分或推薦給朋友，能幫助更多人發現它。</string>
+    <string name="tip_rate">評分</string>
+    <string name="tip_recommend">推薦</string>
     <string name="tips_show">顯示提示</string>
     <string name="tips_show_sum">在您熟悉 OPUM 時顯示的簡短提示</string>
     <string name="tips_reset">重新顯示所有提示</string>
@@ -1335,7 +1339,7 @@
     <string name="set_sum_trans_tts">翻譯工具、文字轉語音</string>
     <string name="set_sum_downloads">位置、下載應用程式、速度、同時下載數</string>
     <string name="set_sum_backup">備份與還原，其他瀏覽器的書籤和密碼</string>
-    <string name="set_sum_about">版本、原始碼、意見回饋、法律資訊</string>
+    <string name="set_sum_about">版本、評分與分享、意見回饋、原始碼、法律資訊</string>
     <string name="set_tabs">分頁</string>
     <string name="set_downloads">下載</string>
     <string name="set_reset_defaults">還原為預設值</string>

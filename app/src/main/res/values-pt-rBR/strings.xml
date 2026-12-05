@@ -346,7 +346,7 @@
     <string name="keypad_start">Abrir o teclado ao iniciar o app</string>
     <string name="back_twice">Tocar em voltar duas vezes para sair</string>
     <string name="hd_tips">Dicas</string>
-    <string name="set_sum_about">Versão, código-fonte, feedback, legal</string>
+    <string name="set_sum_about">Versão, avaliar e compartilhar, feedback, código-fonte, legal</string>
     <string name="hd_support">Apoiar</string>
     <string name="hd_open_source">Código aberto</string>
     <string name="source_code">Código-fonte</string>
@@ -1256,6 +1256,10 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tip_search_text">Toque na lupa no topo para encontrar uma configuração pelo nome.</string>
     <string name="tip_open">Abrir</string>
     <string name="tip_got_it">Entendi</string>
+    <string name="tip_rate_title">Está gostando do OPUM Browser?</string>
+    <string name="tip_rate_text">Uma avaliação ou uma indicação para um amigo ajuda outras pessoas a encontrá-lo.</string>
+    <string name="tip_rate">Avaliar</string>
+    <string name="tip_recommend">Indicar</string>
     <string name="tips_show">Mostrar dicas</string>
     <string name="tips_show_sum">Dicas rápidas enquanto você conhece o OPUM</string>
     <string name="tips_reset">Mostrar todas as dicas de novo</string>

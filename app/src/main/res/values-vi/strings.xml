@@ -1208,6 +1208,10 @@ Vui lòng thử lại sau."</string>
     <string name="tip_search_text">Chạm vào kính lúp ở trên cùng để tìm cài đặt theo tên.</string>
     <string name="tip_open">Mở</string>
     <string name="tip_got_it">Đã hiểu</string>
+    <string name="tip_rate_title">Bạn thích OPUM Browser?</string>
+    <string name="tip_rate_text">Một lượt đánh giá hoặc lời giới thiệu cho bạn bè giúp người khác tìm thấy ứng dụng.</string>
+    <string name="tip_rate">Đánh giá</string>
+    <string name="tip_recommend">Giới thiệu</string>
     <string name="tips_show">Hiển thị mẹo</string>
     <string name="tips_show_sum">Gợi ý ngắn khi bạn làm quen với OPUM</string>
     <string name="tips_reset">Hiển thị lại tất cả mẹo</string>
@@ -1335,7 +1339,7 @@ Vui lòng thử lại sau."</string>
     <string name="set_sum_trans_tts">Trình dịch, chuyển văn bản thành giọng nói</string>
     <string name="set_sum_downloads">Vị trí, ứng dụng tải, tốc độ, số lượt tải cùng lúc</string>
     <string name="set_sum_backup">Sao lưu và khôi phục, dấu trang và mật khẩu từ trình duyệt khác</string>
-    <string name="set_sum_about">Phiên bản, mã nguồn, phản hồi, pháp lý</string>
+    <string name="set_sum_about">Phiên bản, đánh giá &amp; chia sẻ, phản hồi, mã nguồn, pháp lý</string>
     <string name="set_tabs">Thẻ</string>
     <string name="set_downloads">Tệp tải xuống</string>
     <string name="set_reset_defaults">Đặt lại về mặc định</string>

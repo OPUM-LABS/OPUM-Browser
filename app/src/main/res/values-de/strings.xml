@@ -1059,7 +1059,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="set_sum_downloads">Speicherort, Download-App, Geschwindigkeit, gleichzeitige Downloads</string>
     <string name="set_sum_performance">Speichernutzung, sofort zurück, flüssiges Scrollen</string>
     <string name="set_sum_backup">Sichern und wiederherstellen, Lesezeichen und Passwörter aus anderen Browsern</string>
-    <string name="set_sum_about">Version, Quellcode, Feedback, Rechtliches</string>
+    <string name="set_sum_about">Version, bewerten &amp; teilen, Feedback, Quellcode, Rechtliches</string>
     <string name="set_tabs">Tabs</string>
     <string name="set_downloads">Downloads</string>
     <string name="set_reset_defaults">Auf Standard zurücksetzen</string>
@@ -1392,6 +1392,10 @@ Bitte versuche es später noch einmal."</string>
     <string name="tip_search_text">Tippe oben auf die Lupe, um eine Einstellung nach ihrem Namen zu finden.</string>
     <string name="tip_open">Öffnen</string>
     <string name="tip_got_it">Verstanden</string>
+    <string name="tip_rate_title">Gefällt dir OPUM Browser?</string>
+    <string name="tip_rate_text">Eine Bewertung oder eine Empfehlung an Freunde hilft anderen, ihn zu finden.</string>
+    <string name="tip_rate">Bewerten</string>
+    <string name="tip_recommend">Empfehlen</string>
     <string name="tips_show">Tipps anzeigen</string>
     <string name="tips_show_sum">Kurze Hinweise, während du OPUM kennenlernst</string>
     <string name="tips_reset">Alle Tipps erneut anzeigen</string>

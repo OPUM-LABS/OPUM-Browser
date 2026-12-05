@@ -1215,6 +1215,10 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tip_search_text">Bir ayarı adıyla bulmak için üstteki büyütece dokunun.</string>
     <string name="tip_open">Aç</string>
     <string name="tip_got_it">Anladım</string>
+    <string name="tip_rate_title">OPUM Browser\'ı beğendiniz mi?</string>
+    <string name="tip_rate_text">Bir puan ya da bir arkadaşa öneri, başkalarının onu bulmasına yardımcı olur.</string>
+    <string name="tip_rate">Puanla</string>
+    <string name="tip_recommend">Öner</string>
     <string name="tips_show">İpuçlarını göster</string>
     <string name="tips_show_sum">OPUM\'u tanırken kısa ipuçları</string>
     <string name="tips_reset">Tüm ipuçlarını yeniden göster</string>
@@ -1344,7 +1348,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="set_sum_trans_tts">Çevirmen, metin okuma</string>
     <string name="set_sum_downloads">Konum, indirme uygulaması, hız, aynı anda indirmeler</string>
     <string name="set_sum_backup">Yedekleme ve geri yükleme, diğer tarayıcılardan yer işaretleri ve parolalar</string>
-    <string name="set_sum_about">Sürüm, kaynak kodu, geri bildirim, yasal</string>
+    <string name="set_sum_about">Sürüm, puanla ve paylaş, geri bildirim, kaynak kodu, yasal</string>
     <string name="set_tabs">Sekmeler</string>
     <string name="set_downloads">İndirilenler</string>
     <string name="set_reset_defaults">Varsayılanlara sıfırla</string>

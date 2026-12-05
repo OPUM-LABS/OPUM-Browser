@@ -1209,6 +1209,10 @@ Silakan coba lagi nanti."</string>
     <string name="tip_search_text">Ketuk kaca pembesar di atas untuk mencari setelan berdasarkan namanya.</string>
     <string name="tip_open">Buka</string>
     <string name="tip_got_it">Mengerti</string>
+    <string name="tip_rate_title">Suka OPUM Browser?</string>
+    <string name="tip_rate_text">Penilaian atau rekomendasi ke teman membantu orang lain menemukannya.</string>
+    <string name="tip_rate">Beri nilai</string>
+    <string name="tip_recommend">Rekomendasikan</string>
     <string name="tips_show">Tampilkan tips</string>
     <string name="tips_show_sum">Petunjuk singkat selama Anda mengenal OPUM</string>
     <string name="tips_reset">Tampilkan semua tips lagi</string>
@@ -1336,7 +1340,7 @@ Silakan coba lagi nanti."</string>
     <string name="set_sum_trans_tts">Penerjemah, text-to-speech</string>
     <string name="set_sum_downloads">Lokasi, aplikasi unduhan, kecepatan, unduhan bersamaan</string>
     <string name="set_sum_backup">Cadangkan dan pulihkan, bookmark dan sandi dari browser lain</string>
-    <string name="set_sum_about">Versi, kode sumber, masukan, legal</string>
+    <string name="set_sum_about">Versi, beri nilai &amp; bagikan, masukan, kode sumber, legal</string>
     <string name="set_tabs">Tab</string>
     <string name="set_downloads">Download</string>
     <string name="set_reset_defaults">Setel ulang ke default</string>

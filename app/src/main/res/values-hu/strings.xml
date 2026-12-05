@@ -1216,6 +1216,10 @@ Kérlek, próbáld újra később."</string>
     <string name="tip_search_text">Koppints fent a nagyítóra, hogy név szerint keress beállítást.</string>
     <string name="tip_open">Megnyitás</string>
     <string name="tip_got_it">Értem</string>
+    <string name="tip_rate_title">Tetszik az OPUM Browser?</string>
+    <string name="tip_rate_text">Egy értékelés vagy egy ajánlás egy barátnak segít másoknak megtalálni.</string>
+    <string name="tip_rate">Értékelés</string>
+    <string name="tip_recommend">Ajánlás</string>
     <string name="tips_show">Tippek megjelenítése</string>
     <string name="tips_show_sum">Rövid tanácsok, amíg megismered az OPUM-ot</string>
     <string name="tips_reset">Az összes tipp újbóli megjelenítése</string>
@@ -1345,7 +1349,7 @@ Kérlek, próbáld újra később."</string>
     <string name="set_sum_trans_tts">Fordító, szövegfelolvasás</string>
     <string name="set_sum_downloads">Hely, letöltő alkalmazás, sebesség, egyszerre futó letöltések</string>
     <string name="set_sum_backup">Mentés és visszaállítás, könyvjelzők és jelszavak más böngészőkből</string>
-    <string name="set_sum_about">Verzió, forráskód, visszajelzés, jogi információk</string>
+    <string name="set_sum_about">Verzió, értékelés és megosztás, visszajelzés, forráskód, jogi információk</string>
     <string name="set_tabs">Lapok</string>
     <string name="set_downloads">Letöltések</string>
     <string name="set_reset_defaults">Alapértelmezések visszaállítása</string>

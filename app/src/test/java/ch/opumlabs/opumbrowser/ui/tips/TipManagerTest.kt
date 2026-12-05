@@ -84,4 +84,24 @@ class TipManagerTest {
         TipManager.shown(null, Tip.EDGE_SWIPE)
         assertEquals(Tip.HOLD_BUTTONS, load(1))
     }
+
+    @Test
+    fun rateTipWaitsForTwoWeeksAndFiveStarts() {
+        for (t in listOf(Tip.HOLD_BUTTONS, Tip.TABS, Tip.CUSTOMIZE, Tip.INCOGNITO)) TipManager.shown(null, t)
+        repeat(3) { TipManager.newProcessForTest(); TipManager.sessionStarted(null) } // 4th start
+        assertNull(rateLoad(3, days = 30))
+        TipManager.newProcessForTest(); TipManager.sessionStarted(null) // 5th start
+        assertNull(rateLoad(3, days = TipManager.RATE_DAYS - 1L))
+        TipManager.newProcessForTest(); TipManager.sessionStarted(null)
+        assertEquals(Tip.RATE, rateLoad(3, days = TipManager.RATE_DAYS.toLong()))
+        TipManager.shown(null, Tip.RATE)
+        TipManager.newProcessForTest(); TipManager.sessionStarted(null)
+        assertNull(rateLoad(5, days = 100))
+    }
+
+    private fun rateLoad(n: Int, days: Long): Tip? {
+        var tip: Tip? = null
+        repeat(n) { tip = TipManager.onPageLoaded("https://example.com/r$it/${System.nanoTime()}", 1, days) }
+        return tip
+    }
 }

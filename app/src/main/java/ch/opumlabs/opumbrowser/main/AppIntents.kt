@@ -464,6 +464,29 @@ object AppIntents {
         }
     }
 
+    /** The released app's id: qa and debug builds rate and recommend the store listing, not their own id. */
+    const val RELEASE_ID = "ch.opumlabs.opumbrowser"
+
+    /** OPUM's Play Store page, to rate it (Settings > About, the rate tip). */
+    @JvmStatic
+    fun rateApp(activity: Activity?): Boolean = openPlayStore(activity, RELEASE_ID)
+
+    /** Shares OPUM's store link (Settings > About "Recommend to a friend", the rate tip). */
+    @JvmStatic
+    fun shareApp(activity: Activity?): Boolean =
+        FileNames.shareText(activity, "https://play.google.com/store/apps/details?id=$RELEASE_ID", activity?.getString(R.string.app_name))
+
+    /**
+     * The Play Store installed this copy: only then the rate tip offers "Rate" (copies from F-Droid or elsewhere have
+     * no rating there, and the store app may be missing).
+     */
+    @JvmStatic
+    fun installedFromPlay(context: Context): Boolean = try {
+        context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName == "com.android.vending"
+    } catch (_: Exception) {
+        false
+    }
+
     @JvmStatic
     fun fileProviderUri(context: Context?, path: String?): Uri? {
         if (path.isNullOrEmpty() || context == null) {

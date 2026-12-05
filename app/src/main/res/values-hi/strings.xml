@@ -1215,6 +1215,10 @@
     <string name="tip_search_text">किसी सेटिंग को नाम से खोजने के लिए ऊपर आवर्धक पर टैप करें।</string>
     <string name="tip_open">खोलें</string>
     <string name="tip_got_it">समझ गया</string>
+    <string name="tip_rate_title">OPUM Browser पसंद आ रहा है?</string>
+    <string name="tip_rate_text">रेटिंग या किसी दोस्त को सुझाव देने से दूसरों को इसे ढूँढने में मदद मिलती है।</string>
+    <string name="tip_rate">रेटिंग दें</string>
+    <string name="tip_recommend">सुझाएँ</string>
     <string name="tips_show">सुझाव दिखाएँ</string>
     <string name="tips_show_sum">OPUM को जानते समय छोटे सुझाव</string>
     <string name="tips_reset">सभी सुझाव फिर से दिखाएँ</string>
@@ -1344,7 +1348,7 @@
     <string name="set_sum_trans_tts">अनुवादक, टेक्स्ट-टू-स्पीच</string>
     <string name="set_sum_downloads">स्थान, डाउनलोड ऐप, गति, एक साथ डाउनलोड</string>
     <string name="set_sum_backup">बैकअप और बहाली, दूसरे ब्राउज़र से बुकमार्क और पासवर्ड</string>
-    <string name="set_sum_about">संस्करण, सोर्स कोड, फ़ीडबैक, कानूनी</string>
+    <string name="set_sum_about">संस्करण, रेटिंग और शेयर, फ़ीडबैक, सोर्स कोड, कानूनी</string>
     <string name="set_tabs">टैब</string>
     <string name="set_downloads">डाउनलोड</string>
     <string name="set_reset_defaults">डिफ़ॉल्ट पर रीसेट करें</string>

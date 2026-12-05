@@ -1229,6 +1229,10 @@
     <string name="tip_search_text">Натисніть лупу вгорі, щоб знайти налаштування за назвою.</string>
     <string name="tip_open">Відкрити</string>
     <string name="tip_got_it">Зрозуміло</string>
+    <string name="tip_rate_title">Подобається OPUM Browser?</string>
+    <string name="tip_rate_text">Оцінка або рекомендація другові допомагає іншим його знайти.</string>
+    <string name="tip_rate">Оцінити</string>
+    <string name="tip_recommend">Порадити</string>
     <string name="tips_show">Показувати поради</string>
     <string name="tips_show_sum">Короткі підказки, поки ви знайомитеся з OPUM</string>
     <string name="tips_reset">Знову показати всі поради</string>
@@ -1362,7 +1366,7 @@
     <string name="set_sum_trans_tts">Перекладач, синтез мовлення</string>
     <string name="set_sum_downloads">Папка, застосунок для завантаження, швидкість, завантажень одночасно</string>
     <string name="set_sum_backup">Резервна копія та відновлення, закладки й паролі з інших браузерів</string>
-    <string name="set_sum_about">Версія, вихідний код, відгук, правова інформація</string>
+    <string name="set_sum_about">Версія, оцінити й поділитися, відгук, вихідний код, правова інформація</string>
     <string name="set_tabs">Вкладки</string>
     <string name="set_downloads">Завантаження</string>
     <string name="set_reset_defaults">Скинути до типових</string>

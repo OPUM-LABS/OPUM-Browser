@@ -1208,6 +1208,10 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="tip_search_text">上部の虫眼鏡をタップすると、名前で設定を探せます。</string>
     <string name="tip_open">開く</string>
     <string name="tip_got_it">OK</string>
+    <string name="tip_rate_title">OPUM Browser を気に入っていただけましたか？</string>
+    <string name="tip_rate_text">評価や友だちへのおすすめが、ほかの人がこのアプリを見つける助けになります。</string>
+    <string name="tip_rate">評価する</string>
+    <string name="tip_recommend">すすめる</string>
     <string name="tips_show">ヒントを表示</string>
     <string name="tips_show_sum">OPUM に慣れるまでの短いヒント</string>
     <string name="tips_reset">すべてのヒントを再表示</string>
@@ -1335,7 +1339,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="set_sum_trans_tts">翻訳ツール、テキスト読み上げ</string>
     <string name="set_sum_downloads">保存先、ダウンロードアプリ、速度、同時ダウンロード数</string>
     <string name="set_sum_backup">バックアップと復元、他のブラウザのブックマークとパスワード</string>
-    <string name="set_sum_about">バージョン、ソースコード、フィードバック、法的情報</string>
+    <string name="set_sum_about">バージョン、評価と共有、フィードバック、ソースコード、法的情報</string>
     <string name="set_tabs">タブ</string>
     <string name="set_downloads">ダウンロード</string>
     <string name="set_reset_defaults">初期設定に戻す</string>

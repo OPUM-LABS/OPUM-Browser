@@ -1243,6 +1243,10 @@
     <string name="tip_search_text">انقر على العدسة في الأعلى للبحث عن إعداد باسمه.</string>
     <string name="tip_open">فتح</string>
     <string name="tip_got_it">حسنًا</string>
+    <string name="tip_rate_title">هل يعجبك OPUM Browser؟</string>
+    <string name="tip_rate_text">تقييم أو توصية لصديق يساعد الآخرين على اكتشافه.</string>
+    <string name="tip_rate">تقييم</string>
+    <string name="tip_recommend">أوصِ به</string>
     <string name="tips_show">إظهار النصائح</string>
     <string name="tips_show_sum">تلميحات قصيرة أثناء تعرّفك على OPUM</string>
     <string name="tips_reset">إظهار كل النصائح مجددًا</string>
@@ -1380,7 +1384,7 @@
     <string name="set_sum_trans_tts">المترجم، تحويل النص إلى كلام</string>
     <string name="set_sum_downloads">الموقع، تطبيق التنزيل، السرعة، التنزيلات في الوقت نفسه</string>
     <string name="set_sum_backup">النسخ الاحتياطي والاستعادة، والإشارات المرجعية وكلمات المرور من متصفحات أخرى</string>
-    <string name="set_sum_about">الإصدار، الشيفرة المصدرية، الملاحظات، المعلومات القانونية</string>
+    <string name="set_sum_about">الإصدار، التقييم والمشاركة، الملاحظات، الشيفرة المصدرية، المعلومات القانونية</string>
     <string name="set_tabs">علامات التبويب</string>
     <string name="set_downloads">التنزيلات</string>
     <string name="set_reset_defaults">إعادة الضبط على الإعدادات التلقائية</string>

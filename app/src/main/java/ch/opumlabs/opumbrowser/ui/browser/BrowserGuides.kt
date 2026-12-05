@@ -31,8 +31,9 @@ import ch.opumlabs.opumbrowser.main.MainApp
 class TipOverlay(
     context: Context,
     private val tip: ch.opumlabs.opumbrowser.ui.tips.Tip,
-    private val onAction: () -> Unit,
+    private val onAction: (() -> Unit)?,
     private val onGone: (TipOverlay) -> Unit,
+    private val onAction2: (() -> Unit)? = null,
 ) : ComposeOverlay(context) {
     private var visible by mutableStateOf(false)
     private var closing = false
@@ -51,7 +52,7 @@ class TipOverlay(
             ) {
                 ch.opumlabs.opumbrowser.ui.tips.TipCard(
                     tip, onDismiss = { close() }, onAction = onAction,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onAction2 = onAction2,
                 )
             }
         }

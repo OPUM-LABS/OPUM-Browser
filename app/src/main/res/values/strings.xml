@@ -1069,7 +1069,7 @@
     <string name="set_sum_downloads">Location, download app, speed, downloads at once</string>
     <string name="set_sum_performance">Memory use, instant back, smoother scrolling</string>
     <string name="set_sum_backup">Back up and restore, bookmarks and passwords from other browsers</string>
-    <string name="set_sum_about">Version, source code, feedback, legal</string>
+    <string name="set_sum_about">Version, rate &amp; share, feedback, source code, legal</string>
     <string name="set_tabs">Tabs</string>
     <string name="set_downloads">Downloads</string>
     <string name="set_reset_defaults">Reset to defaults</string>
@@ -1395,6 +1395,10 @@
     <string name="tip_search_text">Tap the magnifier at the top to find a setting by its name.</string>
     <string name="tip_open">Open</string>
     <string name="tip_got_it">Got it</string>
+    <string name="tip_rate_title">Enjoying OPUM Browser?</string>
+    <string name="tip_rate_text">A rating or a recommendation to a friend helps others find it.</string>
+    <string name="tip_rate">Rate</string>
+    <string name="tip_recommend">Recommend</string>
     <string name="tips_show">Show tips</string>
     <string name="tips_show_sum">Short hints while you get to know OPUM</string>
     <string name="tips_reset">Show all tips again</string>

@@ -1207,6 +1207,10 @@
     <string name="tip_search_text">แตะแว่นขยายด้านบนเพื่อค้นหาการตั้งค่าตามชื่อ</string>
     <string name="tip_open">เปิด</string>
     <string name="tip_got_it">เข้าใจแล้ว</string>
+    <string name="tip_rate_title">ชอบ OPUM Browser ไหม</string>
+    <string name="tip_rate_text">การให้คะแนนหรือแนะนำให้เพื่อนช่วยให้คนอื่นค้นพบแอปนี้</string>
+    <string name="tip_rate">ให้คะแนน</string>
+    <string name="tip_recommend">แนะนำ</string>
     <string name="tips_show">แสดงเคล็ดลับ</string>
     <string name="tips_show_sum">คำแนะนำสั้นๆ ระหว่างที่คุณทำความรู้จัก OPUM</string>
     <string name="tips_reset">แสดงเคล็ดลับทั้งหมดอีกครั้ง</string>
@@ -1334,7 +1338,7 @@
     <string name="set_sum_trans_tts">เครื่องมือแปล การอ่านออกเสียงข้อความ</string>
     <string name="set_sum_downloads">ตำแหน่ง แอปดาวน์โหลด ความเร็ว ดาวน์โหลดพร้อมกัน</string>
     <string name="set_sum_backup">สำรองและกู้คืน บุ๊กมาร์กและรหัสผ่านจากเบราว์เซอร์อื่น</string>
-    <string name="set_sum_about">เวอร์ชัน ซอร์สโค้ด ความคิดเห็น ข้อกฎหมาย</string>
+    <string name="set_sum_about">เวอร์ชัน ให้คะแนนและแชร์ ความคิดเห็น ซอร์สโค้ด ข้อกฎหมาย</string>
     <string name="set_tabs">แท็บ</string>
     <string name="set_downloads">ดาวน์โหลด</string>
     <string name="set_reset_defaults">รีเซ็ตเป็นค่าเริ่มต้น</string>

@@ -25,11 +25,11 @@ import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 
 /**
- * One tip: a short title and sentence, optionally with an action button ([action] its label).
+ * One tip: a short title and sentence, optionally with one or two action buttons ([action], [action2] their labels).
  * [ambient] tips come on their own while browsing (at most one per app start); the others answer something the user
  * just did (the first edge swipe) and may come any time.
  */
-enum class Tip(val id: String, val title: Int, val text: Int, val action: Int = 0, val ambient: Boolean = true) {
+enum class Tip(val id: String, val title: Int, val text: Int, val action: Int = 0, val ambient: Boolean = true, val action2: Int = 0) {
     EDGE_SWIPE("edge", R.string.tip_edge_title, R.string.tip_edge_text, R.string.setting, ambient = false),
     HOLD_BUTTONS("hold", R.string.tip_hold_title, R.string.tip_hold_text),
     TABS("tabs", R.string.tip_tabs_title, R.string.tip_tabs_text),
@@ -40,13 +40,19 @@ enum class Tip(val id: String, val title: Int, val text: Int, val action: Int = 
     TRANSLATE("translate", R.string.tip_translate_title, R.string.tip_translate_text, ambient = false),
     /** After the menu was first closed: hold a button to change it (2026-11-26; an "Edit menu" button sat in its top row). */
     MENU("menu", R.string.tip_menu_title, R.string.tip_menu_text, ambient = false),
+    /**
+     * Rate or recommend OPUM (2026-12-05, after the closed test): once, after two weeks and a few starts; "Rate" only
+     * in copies the Play Store installed.
+     */
+    RATE("rate", R.string.tip_rate_title, R.string.tip_rate_text, R.string.tip_rate, action2 = R.string.tip_recommend),
 }
 
 /**
  * When tips show (2026-11-20, replaces the green one-time guides): each tip once, never during the setup wizard,
  * ambient tips at most one per app start and only after a few pages, spread over the first sessions:
  * [Tip.HOLD_BUTTONS] from the first start, [Tip.TABS] once two tabs are open, [Tip.CUSTOMIZE] from the second start,
- * [Tip.INCOGNITO] from the third. Everything can be turned off (Settings > General > Show tips) and shown again.
+ * [Tip.INCOGNITO] from the third, [Tip.RATE] from the fifth once the app is [RATE_DAYS] days installed. Everything can
+ * be turned off (Settings > General > Show tips) and shown again.
  */
 object TipManager {
     /** For tests: forget this app start's state (a new process). */
@@ -60,6 +66,10 @@ object TipManager {
 
     /** Pages finished before an ambient tip may come in a session. */
     private const val PAGES_BEFORE_TIP = 3
+
+    /** Days since installing, and app starts, before the rate tip may come. */
+    const val RATE_DAYS = 14
+    private const val RATE_SESSIONS = 5
 
     private var sessionCounted = false
     private var shownThisSession = false
@@ -111,10 +121,10 @@ object TipManager {
     }
 
     /**
-     * A page finished loading ([url], [tabCount] tabs open): the ambient tip that fits now, or null (call [shown]
-     * once it is on screen).
+     * A page finished loading ([url], [tabCount] tabs open, the app installed [daysInstalled] days ago): the ambient tip
+     * that fits now, or null (call [shown] once it is on screen).
      */
-    fun onPageLoaded(url: String?, tabCount: Int): Tip? {
+    fun onPageLoaded(url: String?, tabCount: Int, daysInstalled: Long = 0): Tip? {
         if (url.isNullOrEmpty() || url == lastPage) return null
         lastPage = url
         pagesThisSession++
@@ -125,6 +135,7 @@ object TipManager {
             !seen(Tip.HOLD_BUTTONS) -> Tip.HOLD_BUTTONS
             !seen(Tip.CUSTOMIZE) && session >= 2 -> Tip.CUSTOMIZE
             !seen(Tip.INCOGNITO) && session >= 3 -> Tip.INCOGNITO
+            !seen(Tip.RATE) && session >= RATE_SESSIONS && daysInstalled >= RATE_DAYS -> Tip.RATE
             else -> null
         }
         return tip
@@ -144,10 +155,18 @@ object TipManager {
 
 /**
  * The tip card: Material 3 "rich tooltip" look in the theme's inverse colours (dark on light themes, light on dark
- * ones, tinted by the colour theme), a bulb, title, text, an optional action and "Got it".
+ * ones, tinted by the colour theme), a bulb, title, text, up to two actions and "Got it". The buttons wrap to a second
+ * line when they do not fit (large text, long words).
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun TipCard(tip: Tip, onDismiss: () -> Unit, onAction: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+fun TipCard(
+    tip: Tip,
+    onDismiss: () -> Unit,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    onAction2: (() -> Unit)? = null,
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -164,10 +183,15 @@ fun TipCard(tip: Tip, onDismiss: () -> Unit, onAction: (() -> Unit)? = null, mod
                     Text(stringResource(tip.text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (tip.action != 0 && onAction != null) {
                     TextButton(onClick = { onAction(); onDismiss() }) {
                         Text(stringResource(tip.action), color = MaterialTheme.colorScheme.inversePrimary)
+                    }
+                }
+                if (tip.action2 != 0 && onAction2 != null) {
+                    TextButton(onClick = { onAction2(); onDismiss() }) {
+                        Text(stringResource(tip.action2), color = MaterialTheme.colorScheme.inversePrimary)
                     }
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.tip_got_it), color = MaterialTheme.colorScheme.inversePrimary) }

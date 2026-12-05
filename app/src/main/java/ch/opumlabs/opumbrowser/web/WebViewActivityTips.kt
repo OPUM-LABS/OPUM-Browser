@@ -94,13 +94,19 @@ fun WebViewActivity.showTip(tip: ch.opumlabs.opumbrowser.ui.tips.Tip, attempt: I
         return
     }
     if (!ch.opumlabs.opumbrowser.ui.tips.TipManager.enabled()) return
+    val rate = tip == ch.opumlabs.opumbrowser.ui.tips.Tip.RATE
     val view = ch.opumlabs.opumbrowser.ui.browser.TipOverlay(
         this, tip,
-        onAction = { openTipAction(tip) },
+        onAction = when {
+            !rate -> { { openTipAction(tip) } }
+            ch.opumlabs.opumbrowser.main.AppIntents.installedFromPlay(context) -> { { ch.opumlabs.opumbrowser.main.AppIntents.rateApp(this) } }
+            else -> null
+        },
         onGone = { v ->
             overlays.removeView(v)
             if (miscState.tipView === v) miscState.tipView = null
         },
+        onAction2 = if (rate) { { ch.opumlabs.opumbrowser.main.AppIntents.shareApp(this) } } else null,
     )
     val params = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, WRAP_CONTENT)
     params.anchor = ch.opumlabs.opumbrowser.ui.browser.OverlayParams.BOTTOM_BAR
@@ -122,10 +128,25 @@ fun WebViewActivity.openTipAction(tip: ch.opumlabs.opumbrowser.ui.tips.Tip) {
     try { startActivity(target) } catch (e: Exception) { AppLog.skipped("WebViewActivityTips.openTipAction", e) }
 }
 
+/** When the app was first installed (read once per app start; the rate tip waits two weeks). */
+private var installedAt = 0L
+
+private fun WebViewActivity.daysInstalled(): Long {
+    if (installedAt == 0L) {
+        installedAt = try {
+            packageManager.getPackageInfo(packageName, 0).firstInstallTime
+        } catch (e: Exception) {
+            AppLog.skipped("WebViewActivityTips.daysInstalled", e)
+            System.currentTimeMillis()
+        }
+    }
+    return (System.currentTimeMillis() - installedAt) / 86_400_000L
+}
+
 /** A page finished loading: maybe an ambient tip (ui/tips), a moment later. */
 fun WebViewActivity.maybeShowPageTip() {
     if (onStartPage) return
-    val tip = ch.opumlabs.opumbrowser.ui.tips.TipManager.onPageLoaded(pageState.pageUrl, tabsState.tabItems?.size ?: 0) ?: return
+    val tip = ch.opumlabs.opumbrowser.ui.tips.TipManager.onPageLoaded(pageState.pageUrl, tabsState.tabItems?.size ?: 0, daysInstalled()) ?: return
     mainHandler?.postDelayed({ showTip(tip) }, 1500)
 }
 

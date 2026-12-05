@@ -125,7 +125,7 @@ class InfoSettingsActivity : OpumComposeActivity() {
             item {
                 SettingRow(
                     title = stringResource(R.string.rate_app),
-                    onClick = { AppIntents.openPlayStore(this@InfoSettingsActivity, packageName) },
+                    onClick = { AppIntents.rateApp(this@InfoSettingsActivity) },
                 )
             }
             item {
@@ -138,13 +138,7 @@ class InfoSettingsActivity : OpumComposeActivity() {
             item {
                 SettingRow(
                     title = stringResource(R.string.share_app),
-                    onClick = {
-                        FileNames.shareText(
-                            this@InfoSettingsActivity,
-                            "https://play.google.com/store/apps/details?id=$packageName",
-                            getString(R.string.app_name),
-                        )
-                    },
+                    onClick = { AppIntents.shareApp(this@InfoSettingsActivity) },
                 )
             }
             // questions and answers on GitHub (2026-11-28): German for a German app, English otherwise

@@ -1209,6 +1209,10 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="tip_search_text">위쪽의 돋보기를 눌러 이름으로 설정을 찾으세요.</string>
     <string name="tip_open">열기</string>
     <string name="tip_got_it">확인</string>
+    <string name="tip_rate_title">OPUM Browser가 마음에 드시나요?</string>
+    <string name="tip_rate_text">평가나 친구에게 추천하면 다른 사람들이 이 앱을 찾는 데 도움이 됩니다.</string>
+    <string name="tip_rate">평가하기</string>
+    <string name="tip_recommend">추천하기</string>
     <string name="tips_show">팁 표시</string>
     <string name="tips_show_sum">OPUM에 익숙해지는 동안 보여 주는 짧은 팁</string>
     <string name="tips_reset">모든 팁 다시 표시</string>
@@ -1336,7 +1340,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="set_sum_trans_tts">번역기, 텍스트 음성 변환</string>
     <string name="set_sum_downloads">위치, 다운로드 앱, 속도, 동시 다운로드 수</string>
     <string name="set_sum_backup">백업 및 복원, 다른 브라우저의 북마크와 비밀번호</string>
-    <string name="set_sum_about">버전, 소스 코드, 피드백, 법적 고지</string>
+    <string name="set_sum_about">버전, 평가 및 공유, 피드백, 소스 코드, 법적 고지</string>
     <string name="set_tabs">탭</string>
     <string name="set_downloads">다운로드</string>
     <string name="set_reset_defaults">기본값으로 재설정</string>
