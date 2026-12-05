@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -154,9 +155,11 @@ object TipManager {
 }
 
 /**
- * The tip card: Material 3 "rich tooltip" look in the theme's inverse colours (dark on light themes, light on dark
- * ones, tinted by the colour theme), a bulb, title, text, up to two actions and "Got it". The buttons wrap to a second
- * line when they do not fit (large text, long words).
+ * The tip card: a bulb, title, text, up to two actions and "Got it". The buttons wrap to a second line when they do not
+ * fit (large text, long words). It takes the theme's accent (owner, 2026-12-05; was the inverse colours, a near-black
+ * card on light themes whatever the colour): the container colour of Own, System or Neutral, so it stands apart from the
+ * page and from menus. With Glass it is a little see-through with a light edge and a softer shadow, like the menus; the
+ * bar transparency slider stays with the bars (a tip is text to read over any page).
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -167,16 +170,23 @@ fun TipCard(
     modifier: Modifier = Modifier,
     onAction2: (() -> Unit)? = null,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val glass = ch.opumlabs.opumbrowser.main.Glass.on()
+    val tone = scheme.primaryContainer
+    // the card's own text colour for the bulb and buttons: the accent on its container is too faint with vivid colours
+    val accent = scheme.onPrimaryContainer
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        shadowElevation = 6.dp,
+        color = if (glass) tone.copy(alpha = GLASS_TIP) else tone,
+        // a see-through colour is not a theme colour, so the text colour is not found by itself
+        contentColor = scheme.onPrimaryContainer,
+        shadowElevation = if (glass) 2.dp else 6.dp,
+        border = if (glass) androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(ch.opumlabs.opumbrowser.main.Glass.edgeFor(tone.toArgb()))) else null,
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                Icon(painterResource(R.drawable.outline_lightbulb_24), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.inversePrimary)
+                Icon(painterResource(R.drawable.outline_lightbulb_24), null, Modifier.size(22.dp), tint = accent)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(stringResource(tip.title), style = MaterialTheme.typography.titleSmall)
@@ -186,16 +196,19 @@ fun TipCard(
             androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (tip.action != 0 && onAction != null) {
                     TextButton(onClick = { onAction(); onDismiss() }) {
-                        Text(stringResource(tip.action), color = MaterialTheme.colorScheme.inversePrimary)
+                        Text(stringResource(tip.action), color = accent)
                     }
                 }
                 if (tip.action2 != 0 && onAction2 != null) {
                     TextButton(onClick = { onAction2(); onDismiss() }) {
-                        Text(stringResource(tip.action2), color = MaterialTheme.colorScheme.inversePrimary)
+                        Text(stringResource(tip.action2), color = accent)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.tip_got_it), color = MaterialTheme.colorScheme.inversePrimary) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.tip_got_it), color = accent) }
             }
         }
     }
 }
+
+/** The glass look: the tip card's opacity, like the menus (no blur behind a card over the page). */
+private const val GLASS_TIP = 0.92f
