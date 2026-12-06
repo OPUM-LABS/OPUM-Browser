@@ -277,4 +277,8 @@
     <string name="gesture_swipe_down">Balayer vers le bas</string>
     <string name="swipe_marks">Marquer les boutons qui ont un balayage</string>
     <string name="swipe_marks_sum">Un petit trait côté page indique que balayer le bouton vers la page lance une action</string>
+    <string name="favourites_look">Apparence des favoris</string>
+    <string name="look_icons">Icônes</string>
+    <string name="look_cards">Cartes</string>
+    <string name="look_large">Grand</string>
 </resources>

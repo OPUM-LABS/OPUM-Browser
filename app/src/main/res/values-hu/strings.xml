@@ -106,7 +106,6 @@
     <string name="below_top">Felső sáv alatt</string>
     <string name="best_info">A jelenlegi típushoz legjobb méret</string>
     <string name="best_size">Legjobb méret</string>
-    <string name="big_icon">Nagy ikon</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Üres oldal</string>
     <string name="block_a_image">Kép blokkolása (Hirdetés blokkolás)</string>
@@ -1934,4 +1933,8 @@ Kérlek, próbáld újra később."</string>
     <string name="gesture_swipe_down">Húzás lefelé</string>
     <string name="swipe_marks">Húzással rendelkező gombok jelölése</string>
     <string name="swipe_marks_sum">Egy rövid vonal a gomb oldal felőli szélén jelzi, hogy az oldal felé húzva műveletet futtat</string>
+    <string name="favourites_look">Kedvencek megjelenése</string>
+    <string name="look_icons">Ikonok</string>
+    <string name="look_cards">Kártyák</string>
+    <string name="look_large">Nagy</string>
 </resources>

@@ -106,7 +106,6 @@
     <string name="below_top">Sous la barre supérieure</string>
     <string name="best_info">La meilleure taille pour le type actuel</string>
     <string name="best_size">Meilleure taille</string>
-    <string name="big_icon">Grande icône</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Page vierge</string>
     <string name="block_a_image">"Bloquer l'image"</string>
@@ -1945,4 +1944,8 @@ Veuillez réessayer plus tard."</string>
     <string name="gesture_swipe_down">Balayer vers le bas</string>
     <string name="swipe_marks">Marquer les boutons qui ont un balayage</string>
     <string name="swipe_marks_sum">Un petit trait côté page indique que balayer le bouton vers la page lance une action</string>
+    <string name="favourites_look">Apparence des favoris</string>
+    <string name="look_icons">Icônes</string>
+    <string name="look_cards">Cartes</string>
+    <string name="look_large">Grand</string>
 </resources>

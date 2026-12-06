@@ -67,19 +67,16 @@ import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import ch.opumlabs.opumbrowser.view.FolderCells
 import kotlinx.coroutines.withContext
 
-/** Height of a favourite's cell (dp), as before. */
-const val TILE_DP = 90
-
 /**
- * One favourite (or the "add" tile when [favourite] is null) in the start page's grid: icon, name, the frosted card
- * of the glass look and the selection check while editing. [compact] puts a small icon on a disc. Taps are handled by
- * the grid around it.
+ * One favourite (or the "add" tile when [favourite] is null) in the start page's grid: the icon on a disc, the name,
+ * the card (frosted with the glass look) and the selection check while editing. [look] ([FavouriteLook]) sets the
+ * sizes and whether there is a card. Taps are handled by the grid around it.
  */
 @Composable
 fun FavouriteTile(
     favourite: Favourite?,
     style: StartStyle,
-    compact: Boolean,
+    look: Int,
     editing: Boolean,
     checked: Boolean,
     modifier: Modifier = Modifier,
@@ -90,38 +87,39 @@ fun FavouriteTile(
         else -> favourite.label
     }
     val labelShown = favourite != null
-    Box(modifier.fillMaxWidth().height(TILE_DP.dp)) {
-        if (labelShown) FrostedCard(style)
-        // the add button on a picture: a frosted disc like the cards (owner, 2026-12-03)
-        val frostedAdd = favourite == null && style.glass && style.picture
-        if (compact) {
-            val disc = Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(40.dp)
-            if (frostedAdd) FrostedDisc(style, disc) else Canvas(disc) { drawCircle(Color(style.tileBack)) }
-        }
-        // on a compact tile the icon sits on the disc, so it has no ground of its own
-        val back = if (compact) 0 else style.tileBack
+    val discDp = FavouriteLook.discDp(look)
+    val iconDp = FavouriteLook.iconDp(look)
+    val discTop = FavouriteLook.discTopDp(look)
+    Box(modifier.fillMaxWidth().height(FavouriteLook.cellDp(look).dp)) {
+        if (labelShown && FavouriteLook.card(look)) FrostedCard(style, FavouriteLook.cardDp(look))
+        // the add button on a picture, and every icon of the Icons look there (no card behind it): a frosted disc
+        // like the cards (owner, 2026-12-03)
+        val frostedDisc = style.glass && style.picture && (favourite == null || !FavouriteLook.card(look))
+        val disc = Modifier.align(Alignment.TopCenter).padding(top = discTop.dp).size(discDp.dp)
+        if (frostedDisc) FrostedDisc(style, disc) else Canvas(disc) { drawCircle(Color(style.tileBack)) }
+        // the icon sits on the disc, so it has no ground of its own
         Box(
-            Modifier.align(Alignment.TopCenter).padding(top = if (compact) 18.dp else 11.dp).size(if (compact) 24.dp else 38.dp)
+            Modifier.align(Alignment.TopCenter).padding(top = (discTop + (discDp - iconDp) / 2).dp).size(iconDp.dp)
                 .clip(RoundedCornerShape(4.dp)),
         ) {
             if (favourite == null) {
-                AddIcon(if (frostedAdd) 0 else back, style, frosted = frostedAdd && !compact)
+                AddIcon(style)
             } else {
-                TileIcon(favourite, back, style)
+                TileIcon(favourite, 0, style)
             }
         }
         Text(
             label,
             style = TextStyle(
                 color = Color(style.labelColor),
-                fontSize = 12.sp,
+                fontSize = FavouriteLook.labelSp(look).sp,
                 // on a picture a soft glow of the opposite colour keeps the name readable
                 shadow = if (!style.picture) null else if (style.dark) Shadow(Color(0xE6000000), Offset(0f, 1f), 6f) else Shadow(Color(0xCCFFFFFF), Offset(0f, 0f), 6f),
             ),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Clip,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 54.dp).padding(horizontal = 6.dp)
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = FavouriteLook.labelTopDp(look).dp).padding(horizontal = 6.dp)
                 .alpha(if (labelShown) 1f else 0f),
         )
         if (editing && favourite != null) {
@@ -137,13 +135,13 @@ fun FavouriteTile(
  * or a plain page, the favourites had no card).
  */
 @Composable
-private fun BoxScope.FrostedCard(style: StartStyle) {
+private fun BoxScope.FrostedCard(style: StartStyle, heightDp: Int) {
     val dark = lightLabels(style)
     val frosted = style.picture && style.glass
     val card = if (frosted) FrostedGlass.card(dark) else FrostedGlass.solid(dark)
     val shape = RoundedCornerShape(16.dp)
     Box(
-        Modifier.align(Alignment.TopCenter).padding(top = 3.dp).fillMaxWidth().height(76.dp).padding(horizontal = 4.dp)
+        Modifier.align(Alignment.TopCenter).padding(top = 3.dp).fillMaxWidth().height(heightDp.dp).padding(horizontal = 4.dp)
             .clip(shape).glassBackdrop(frosted, frost = FrostedGlass.FROST).background(card)
             .then(if (frosted) Modifier.border(1.dp, FrostedGlass.edge(dark), shape) else Modifier),
     )
@@ -163,9 +161,7 @@ private fun FrostedDisc(style: StartStyle, modifier: Modifier) {
 }
 
 @Composable
-private fun BoxScope.AddIcon(back: Int, style: StartStyle, frosted: Boolean) {
-    if (frosted) FrostedDisc(style, Modifier.fillMaxSize())
-    else if (back != 0) Canvas(Modifier.fillMaxSize()) { drawCircle(Color(back)) }
+private fun BoxScope.AddIcon(style: StartStyle) {
     Image(
         painterResource(if (style.darkIcons) R.drawable.outline_add_dark_24 else R.drawable.outline_add_black_24),
         null, Modifier.align(Alignment.Center),

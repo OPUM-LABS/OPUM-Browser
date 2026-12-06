@@ -106,7 +106,6 @@
     <string name="below_top">상단바 아래</string>
     <string name="best_info">현재 방식에 가장 적합한 크기</string>
     <string name="best_size">가장 적합한 크기</string>
-    <string name="big_icon">큰 아이콘</string>
     <string name="bing">빙</string>
     <string name="blank_page">빈 페이지</string>
     <string name="block_a_image">이미지 차단</string>
@@ -1922,4 +1921,8 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="gesture_swipe_down">아래로 스와이프</string>
     <string name="swipe_marks">스와이프가 있는 버튼 표시</string>
     <string name="swipe_marks_sum">버튼의 페이지 쪽 짧은 선은 페이지 방향으로 스와이프하면 동작이 실행됨을 알려 줍니다</string>
+    <string name="favourites_look">즐겨찾기 모양</string>
+    <string name="look_icons">아이콘</string>
+    <string name="look_cards">카드</string>
+    <string name="look_large">크게</string>
 </resources>

@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.Glass
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.search.SearchItem
 
 /**
@@ -77,7 +76,7 @@ object SearchShortcuts {
 @Composable
 internal fun ShortcutFavourites(list: List<Favourite>, plus: Boolean, columns: Int, dark: Boolean, listener: SearchShortcuts.Listener?) {
     val style = StartStyle(picture = false, dark = dark, darkUi = dark, glass = Glass.on())
-    val compact = PdfSettings.quickSmall.value
+    val look = FavouriteLook.current()
     val cells: List<Favourite?> = if (plus) list + listOf(null) else list
     val bounds = remember { HashMap<String, Rect>() }
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
@@ -86,10 +85,10 @@ internal fun ShortcutFavourites(list: List<Favourite>, plus: Boolean, columns: I
                 for (cell in row) {
                     val tile = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
                     if (cell == null) {
-                        FavouriteTile(null, style, compact, false, false, tile.combinedClickable { listener?.addFavourite() })
+                        FavouriteTile(null, style, look, false, false, tile.combinedClickable { listener?.addFavourite() })
                     } else {
                         FavouriteTile(
-                            cell, style, compact, false, false,
+                            cell, style, look, false, false,
                             tile.onGloballyPositioned { bounds[cell.path] = it.boundsInWindow() }.combinedClickable(
                                 onLongClick = { listener?.edit(cell.path) },
                             ) {

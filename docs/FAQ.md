@@ -60,6 +60,9 @@ trackers blocked and more.
 - Large tiles are two columns wide (the whole width on an upright phone) and show more: more days of weather, more
   rates, two columns of lines.
 - **Home tiles** in the start page's settings turns tiles off. Search Settings for "tiles" to get there.
+- **Favourites look** in the start page's settings changes the favourites: **Icons** (round icons with the name
+  under them, more in a row), **Cards** (the standard look) or **Large** (bigger cards, three in a row, easy to hit).
+  Picking a look sets its number of columns; **Columns count** below changes it afterwards.
 
 ### What gestures are there, and how do I change them?
 

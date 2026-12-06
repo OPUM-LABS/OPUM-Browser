@@ -106,7 +106,6 @@
     <string name="below_top">Debajo barra superior</string>
     <string name="best_info">El mejor tamaño para el tipo actual</string>
     <string name="best_size">Mejor tamaño</string>
-    <string name="big_icon">Gran icono</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Página en blanco</string>
     <string name="block_a_image">Bloquear imagen</string>
@@ -1945,4 +1944,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="gesture_swipe_down">Deslizar hacia abajo</string>
     <string name="swipe_marks">Marcar los botones con deslizamiento</string>
     <string name="swipe_marks_sum">Una línea corta del lado de la página indica que deslizar el botón hacia la página ejecuta una acción</string>
+    <string name="favourites_look">Aspecto de los favoritos</string>
+    <string name="look_icons">Iconos</string>
+    <string name="look_cards">Tarjetas</string>
+    <string name="look_large">Grande</string>
 </resources>

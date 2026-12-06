@@ -64,6 +64,9 @@ Seitenänderungen, Downloads, blockierte Tracker und mehr.
   mehr Kurse, zwei Spalten mit Zeilen.
 - **Startseiten-Kacheln** in den Einstellungen der Startseite schaltet die Kacheln aus. Suche in den Einstellungen nach
   „Kacheln“, um dorthin zu kommen.
+- **Aussehen der Favoriten** in den Einstellungen der Startseite ändert die Favoriten: **Symbole** (runde Symbole
+  mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Groß** (größere Karten, drei pro
+  Reihe, leicht zu treffen). Ein Aussehen setzt seine Spaltenzahl; **Spaltenanzahl** darunter ändert sie danach.
 
 ### Welche Gesten gibt es, und wie ändere ich sie?
 

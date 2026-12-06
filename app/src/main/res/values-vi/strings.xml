@@ -106,7 +106,6 @@
     <string name="below_top">Dưới thanh trên cùng</string>
     <string name="best_info">Kích thước tốt nhất cho loại hiện tại</string>
     <string name="best_size">Kích thước tốt nhất</string>
-    <string name="big_icon">Biểu tượng lớn</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Trang trống</string>
     <string name="block_a_image">Chặn hình ảnh</string>
@@ -1921,4 +1920,8 @@ Vui lòng thử lại sau."</string>
     <string name="gesture_swipe_down">Vuốt xuống</string>
     <string name="swipe_marks">Đánh dấu nút có thao tác vuốt</string>
     <string name="swipe_marks_sum">Một vạch ngắn ở phía trang của nút cho biết vuốt nút về phía trang sẽ chạy một thao tác</string>
+    <string name="favourites_look">Giao diện mục yêu thích</string>
+    <string name="look_icons">Biểu tượng</string>
+    <string name="look_cards">Thẻ</string>
+    <string name="look_large">Lớn</string>
 </resources>

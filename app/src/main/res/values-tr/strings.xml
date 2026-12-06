@@ -106,7 +106,6 @@
     <string name="below_top">Üst çubuğun altında</string>
     <string name="best_info">Geçerli tür için en iyi boyut</string>
     <string name="best_size">En iyi boyut</string>
-    <string name="big_icon">Büyük simge</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Boş sayfa</string>
     <string name="block_a_image">Resmi engelle</string>
@@ -1933,4 +1932,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="gesture_swipe_down">Aşağı kaydır</string>
     <string name="swipe_marks">Kaydırması olan düğmeleri işaretle</string>
     <string name="swipe_marks_sum">Düğmenin sayfa tarafındaki kısa çizgi, onu sayfaya doğru kaydırmanın bir işlem çalıştırdığını gösterir</string>
+    <string name="favourites_look">Sık kullanılanların görünümü</string>
+    <string name="look_icons">Simgeler</string>
+    <string name="look_cards">Kartlar</string>
+    <string name="look_large">Büyük</string>
 </resources>

@@ -106,7 +106,6 @@
     <string name="below_top">शीर्ष पट्टी के नीचे</string>
     <string name="best_info">वर्तमान प्रकार के लिए सबसे अच्छा आकार</string>
     <string name="best_size">सबसे अच्छा आकार</string>
-    <string name="big_icon">बड़ा आइकन</string>
     <string name="bing">बिंग</string>
     <string name="blank_page">खाली पेज</string>
     <string name="block_a_image">छवि को ब्लॉक करें</string>
@@ -1933,4 +1932,8 @@
     <string name="gesture_swipe_down">नीचे स्वाइप करें</string>
     <string name="swipe_marks">स्वाइप वाले बटन चिह्नित करें</string>
     <string name="swipe_marks_sum">बटन के पेज वाले किनारे पर छोटी रेखा बताती है कि उसे पेज की ओर स्वाइप करने से एक क्रिया चलती है</string>
+    <string name="favourites_look">पसंदीदा का रूप</string>
+    <string name="look_icons">आइकन</string>
+    <string name="look_cards">कार्ड</string>
+    <string name="look_large">बड़ा</string>
 </resources>

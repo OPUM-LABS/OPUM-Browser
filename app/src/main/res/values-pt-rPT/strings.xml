@@ -277,4 +277,8 @@
     <string name="gesture_swipe_down">Deslizar para baixo</string>
     <string name="swipe_marks">Marcar botões com deslize</string>
     <string name="swipe_marks_sum">Uma linha curta do lado da página indica que deslizar o botão em direção à página executa uma ação</string>
+    <string name="favourites_look">Aparência dos favoritos</string>
+    <string name="look_icons">Ícones</string>
+    <string name="look_cards">Cartões</string>
+    <string name="look_large">Grande</string>
 </resources>

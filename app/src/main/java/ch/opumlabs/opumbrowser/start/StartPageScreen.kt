@@ -75,7 +75,6 @@ import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.quick.tiles.AddTileSheet
@@ -138,7 +137,7 @@ fun StartPageScreen(
         if (!model.editing && !model.newsOpen && !plain) MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
         if (model.editing) EditBars(model, actions)
         val folder = model.openFolder
-        if (folder != null) FolderPopup(model, actions, style, bounds[folder], PdfSettings.quickSmall.value)
+        if (folder != null) FolderPopup(model, actions, style, bounds[folder], FavouriteLook.current())
     }
 }
 
@@ -222,10 +221,10 @@ private fun Home(
     val context = LocalContext.current
     val density = LocalDensity.current
     val landscape = ScreenUtil.isLandscape(context)
-    val columns = (if (landscape) ZtriSettings.quickLand.value else ZtriSettings.quickPort.value).takeIf { it > 0 } ?: 5
+    val columns = (if (landscape) ZtriSettings.quickLand.value else ZtriSettings.quickPort.value).takeIf { it > 0 } ?: FavouriteLook.columns(FavouriteLook.current(), landscape)
     val atBottom = !plain && ZtwoSettings.quickDown.value
     val showFavourites = plain || ZtriSettings.quickUse.value
-    val compact = PdfSettings.quickSmall.value
+    val look = FavouriteLook.current()
     val plus = ZtriSettings.quickPlus.value
     val favourites = if (showFavourites) model.favourites else emptyList()
     @Suppress("UNUSED_VARIABLE") val tilesNow = tilesVersion
@@ -297,7 +296,7 @@ private fun Home(
         val head: Dp = if (atBottom) {
             // the free space above the favourites holds the tiles and the strip at its bottom; when they need more,
             // the page scrolls
-            val free = maxHeight - topBars - bottomBars - (TILE_DP * rows).dp
+            val free = maxHeight - topBars - bottomBars - (FavouriteLook.cellDp(look) * rows).dp
             val needed = with(density) { (if (tiles.isEmpty()) 0 else HomeTiles.heightPx(context)).toDp() } + (if (stripShown) STRIP_DP.dp else 0.dp)
             maxOf(free, needed, 1.dp)
         } else if (stripShown) {
@@ -327,7 +326,7 @@ private fun Home(
                 item(key = favourite.path) {
                     Cell(favourite.path, drag) { press ->
                         FavouriteTile(
-                            favourite, style, compact, model.editing, favourite.path in model.checked,
+                            favourite, style, look, model.editing, favourite.path in model.checked,
                             Modifier.onGloballyPositioned { bounds[favourite.path] = it.boundsInRoot() }.clip(RoundedCornerShape(8.dp)).indication(press, ripple())
                                 .pointerInput(favourite.path) { tileGestures(press, drag, favourite.path, { tap(model, actions, favourite) }) }
                                 .semantics(mergeDescendants = true) {
@@ -343,7 +342,7 @@ private fun Home(
                 item(key = KEY_ADD) {
                     val press = remember { MutableInteractionSource() }
                     FavouriteTile(
-                        null, style, compact, model.editing, false,
+                        null, style, look, model.editing, false,
                         Modifier.graphicsLayer { alpha = if (model.editing) 0.4f else 1f }.clip(RoundedCornerShape(8.dp))
                             .indication(press, ripple())
                             .pointerInput(Unit) { tileGestures(press, null, null) { if (!model.editing) actions.addFavourite() } }

@@ -106,7 +106,6 @@
     <string name="below_top">Di bawah bilah atas</string>
     <string name="best_info">Ukuran terbaik untuk tipe saat ini</string>
     <string name="best_size">Ukuran terbaik</string>
-    <string name="big_icon">ikon besar</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Halaman kosong</string>
     <string name="block_a_image">Blokir gambar</string>
@@ -1922,4 +1921,8 @@ Silakan coba lagi nanti."</string>
     <string name="gesture_swipe_down">Geser ke bawah</string>
     <string name="swipe_marks">Tandai tombol yang punya geser</string>
     <string name="swipe_marks_sum">Garis pendek di sisi halaman tombol menunjukkan bahwa menggesernya ke arah halaman menjalankan tindakan</string>
+    <string name="favourites_look">Tampilan favorit</string>
+    <string name="look_icons">Ikon</string>
+    <string name="look_cards">Kartu</string>
+    <string name="look_large">Besar</string>
 </resources>

@@ -106,7 +106,6 @@
     <string name="below_top">上部バーの下</string>
     <string name="best_info">現在のタイプに最適なサイズ</string>
     <string name="best_size">ベストサイズ</string>
-    <string name="big_icon">大きなアイコン</string>
     <string name="bing">Bing</string>
     <string name="blank_page">空白のページ</string>
     <string name="block_a_image">画像をブロック</string>
@@ -1921,4 +1920,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="gesture_swipe_down">下にスワイプ</string>
     <string name="swipe_marks">スワイプのあるボタンに印を付ける</string>
     <string name="swipe_marks_sum">ボタンのページ側の短い線は、ページ方向へスワイプすると操作が実行されることを示します</string>
+    <string name="favourites_look">お気に入りの表示</string>
+    <string name="look_icons">アイコン</string>
+    <string name="look_cards">カード</string>
+    <string name="look_large">大</string>
 </resources>

@@ -127,7 +127,6 @@
     <string name="below_top">Below top bar</string>
     <string name="best_info">The best size for the current type</string>
     <string name="best_size">Best size</string>
-    <string name="big_icon">Big icon</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Blank page</string>
     <string name="block_a_image">Block image</string>
@@ -1936,4 +1935,8 @@
     <string name="gesture_swipe_down">Swipe down</string>
     <string name="swipe_marks">Mark buttons that have a swipe</string>
     <string name="swipe_marks_sum">A short line on the page side of a button shows that swiping it toward the page runs an action</string>
+    <string name="favourites_look">Favourites look</string>
+    <string name="look_icons">Icons</string>
+    <string name="look_cards">Cards</string>
+    <string name="look_large">Large</string>
 </resources>

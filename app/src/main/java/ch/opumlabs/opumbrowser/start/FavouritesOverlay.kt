@@ -13,7 +13,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,7 +50,7 @@ class FavouritesOverlay(
                     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
                         val anchor = folderAnchor?.translate(-origin)
-                        if (model.openFolder != null) FolderPopup(model, now, StartStyle.plain(), anchor, PdfSettings.quickSmall.value)
+                        if (model.openFolder != null) FolderPopup(model, now, StartStyle.plain(), anchor, FavouriteLook.current())
                     }
                 } else {
                     LaunchedEffect(Unit) { snapshotFlow { model.editing }.collect { if (!it && opened) close() } }

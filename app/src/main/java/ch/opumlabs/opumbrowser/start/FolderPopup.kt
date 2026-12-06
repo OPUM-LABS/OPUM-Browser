@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
  * leaves the folder. A tap beside the pop-up closes it.
  */
 @Composable
-fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle, anchor: Rect?, compact: Boolean) {
+fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle, anchor: Rect?, look: Int) {
     val density = LocalDensity.current
     val dark = ColorUtil.isDarkPage(true)
     val panel = if (dark) Color(0xFF212121) else Color.White
@@ -92,7 +92,7 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
         val rows = ((sites.size + columns - 1) / columns).coerceIn(1, 4)
         val cell = minOf(maxWidth / 5, 80.dp)
         val width = minOf(cell * columns + 16.dp, maxWidth)
-        val height = (TILE_DP * rows).dp + 8.dp
+        val height = (FavouriteLook.cellDp(look) * rows).dp + 8.dp
         val head = if (model.folderEditing) 48.dp else 0.dp
         // next to the folder: centred on it, its bottom at the folder's top, kept inside the page
         val (left, top) = with(density) {
@@ -136,7 +136,7 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
                         Cell(site.path, drag) { press ->
                             val dragged = drag.key == site.path && drag.out
                             FavouriteTile(
-                                site, style, compact, model.folderEditing, site.path in model.folderChecked,
+                                site, style, look, model.folderEditing, site.path in model.folderChecked,
                                 Modifier.alpha(if (dragged) 0f else 1f).clip(RoundedCornerShape(8.dp)).indication(press, ripple())
                                     .pointerInput(site.path) { tileGestures(press, drag, site.path) { tapInFolder(model, actions, site) } }
                                     .semantics(mergeDescendants = true) {
@@ -156,7 +156,7 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
         if (ghost != null && drag.out) {
             val at = gridAt + drag.start + drag.delta
             Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.width(cell)) {
-                FavouriteTile(ghost, style, compact, editing = false, checked = false)
+                FavouriteTile(ghost, style, look, editing = false, checked = false)
             }
         }
         if (model.folderEditing) {

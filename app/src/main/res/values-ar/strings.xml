@@ -106,7 +106,6 @@
     <string name="below_top">أسفل الشريط العلوي</string>
     <string name="best_info">أفضل حجم للنوع الحالي</string>
     <string name="best_size">أفضل حجم</string>
-    <string name="big_icon">أيقونة كبيرة</string>
     <string name="bing">Bing</string>
     <string name="blank_page">صفحة فارغة</string>
     <string name="block_a_image">حظر الصورة</string>
@@ -1981,4 +1980,8 @@
     <string name="gesture_swipe_down">السحب للأسفل</string>
     <string name="swipe_marks">تمييز الأزرار التي لها سحب</string>
     <string name="swipe_marks_sum">خط قصير على جانب الصفحة من الزر يبيّن أن سحبه نحو الصفحة ينفّذ إجراءً</string>
+    <string name="favourites_look">مظهر المفضلة</string>
+    <string name="look_icons">أيقونات</string>
+    <string name="look_cards">بطاقات</string>
+    <string name="look_large">كبير</string>
 </resources>

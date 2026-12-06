@@ -61,6 +61,8 @@ object ZtriSettings : SettingStore() {
     val quickPlus = bool("mQuickPlus") { true }
     val quickPort = int("mQuickPort") { 5 }
     val quickLand = int("mQuickLand") { 5 }
+    /** How the start page's favourites look: 0 icons, 1 cards, 2 large ([ch.opumlabs.opumbrowser.start.FavouriteLook], 2026-12-06). */
+    val quickLook = int("mQuickLook") { 1 }
     val lastSwipe = bool("mLastSwipe") { true }
     val notiZoom = bool("mNotiZoom") { true }
     val guideDark = bool("mGuideDark") { true }

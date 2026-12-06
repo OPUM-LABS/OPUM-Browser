@@ -106,7 +106,6 @@
     <string name="below_top">ด้านล่างแถบด้านบน</string>
     <string name="best_info">ขนาดที่ดีที่สุดสำหรับประเภทปัจจุบัน</string>
     <string name="best_size">ขนาดที่ดีที่สุด</string>
-    <string name="big_icon">ไอคอนขนาดใหญ่</string>
     <string name="bing">Bing</string>
     <string name="blank_page">หน้าว่าง</string>
     <string name="block_a_image">บล็อกรูปภาพ</string>
@@ -1920,4 +1919,8 @@
     <string name="gesture_swipe_down">ปัดลง</string>
     <string name="swipe_marks">ทำเครื่องหมายปุ่มที่มีการปัด</string>
     <string name="swipe_marks_sum">เส้นสั้นด้านหน้าเว็บของปุ่มบอกว่าการปัดปุ่มไปทางหน้าเว็บจะเรียกใช้การทำงาน</string>
+    <string name="favourites_look">รูปแบบรายการโปรด</string>
+    <string name="look_icons">ไอคอน</string>
+    <string name="look_cards">การ์ด</string>
+    <string name="look_large">ใหญ่</string>
 </resources>

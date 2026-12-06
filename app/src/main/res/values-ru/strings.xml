@@ -106,7 +106,6 @@
     <string name="below_top">Под верхней панелью</string>
     <string name="best_info">Оптимальный размер для текущего типа</string>
     <string name="best_size">Оптимальный размер</string>
-    <string name="big_icon">Большая иконка</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Пустая страница</string>
     <string name="block_a_image">Заблокировать изображение</string>
@@ -1957,4 +1956,8 @@
     <string name="gesture_swipe_down">Свайп вниз</string>
     <string name="swipe_marks">Отмечать кнопки со свайпом</string>
     <string name="swipe_marks_sum">Короткая черта со стороны страницы показывает, что свайп кнопки к странице запускает действие</string>
+    <string name="favourites_look">Вид избранного</string>
+    <string name="look_icons">Значки</string>
+    <string name="look_cards">Карточки</string>
+    <string name="look_large">Крупно</string>
 </resources>

@@ -47,7 +47,8 @@ object PdfSettings : SettingStore() {
     val tabClose = bool("mTabClose") { true }
     val tabWidth = int("mTabWidth") { MainApp.dp144 }
     val tabHeight = int("mTabHeight") { MainApp.dp40 }
-    val quickSmall = bool("mQuickSmall") { true }
+    /** The old "Big icon" switch (off = big), replaced by `ZtriSettings.quickLook` on 2026-12-06; dropped by [dropOldQuickSmall]. */
+    private val oldQuickSmall = bool("mQuickSmall") { true }
     /** Address bar type. */
     val addrType = int("mAddrType2") { 0 }
     /** Ad filter not set up yet. */
@@ -67,6 +68,11 @@ object PdfSettings : SettingStore() {
     /** User script update interval. */
     val scriptDay = int("mScriptDay") { 7 }
     val payConfirm = bool("mPayConfirm") { false }
+
+    /** Removes the old "Big icon" choice (everyone gets the Cards look, which is what most had). */
+    fun dropOldQuickSmall(context: Context?) {
+        if (!oldQuickSmall.value) reset(context, listOf(oldQuickSmall))
+    }
 
     override fun afterLoad() {
         // PrefPdf.r reloads the file while this marker is empty

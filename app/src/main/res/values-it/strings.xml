@@ -106,7 +106,6 @@
     <string name="below_top">Sotto la barra superiore</string>
     <string name="best_info">"'Ideale' in base al tipo di file"</string>
     <string name="best_size">Dimensione ottimale</string>
-    <string name="big_icon">Icone grandi</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Pagina vuota</string>
     <string name="block_a_image">Blocca immagine</string>
@@ -1946,4 +1945,8 @@ Riprova tra poco."</string>
     <string name="gesture_swipe_down">Scorri verso il basso</string>
     <string name="swipe_marks">Segna i pulsanti con uno scorrimento</string>
     <string name="swipe_marks_sum">Una breve linea sul lato della pagina indica che scorrere il pulsante verso la pagina esegue un\'azione</string>
+    <string name="favourites_look">Aspetto dei preferiti</string>
+    <string name="look_icons">Icone</string>
+    <string name="look_cards">Schede</string>
+    <string name="look_large">Grande</string>
 </resources>

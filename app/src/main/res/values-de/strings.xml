@@ -114,7 +114,6 @@
     <string name="below_top">Unterhalb oberer Leiste</string>
     <string name="best_info">Die beste Größe für den aktuellen Typ</string>
     <string name="best_size">Beste Größe</string>
-    <string name="big_icon">Großes Symbol</string>
     <string name="bing">Bing</string>
     <string name="blank_page">Leere Seite</string>
     <string name="block_a_image">Bild blockieren</string>
@@ -1933,4 +1932,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="gesture_swipe_down">Nach unten wischen</string>
     <string name="swipe_marks">Tasten mit Wischaktion markieren</string>
     <string name="swipe_marks_sum">Ein kurzer Strich auf der Seitenseite einer Taste zeigt, dass Wischen zur Seite hin eine Aktion ausführt</string>
+    <string name="favourites_look">Aussehen der Favoriten</string>
+    <string name="look_icons">Symbole</string>
+    <string name="look_cards">Karten</string>
+    <string name="look_large">Groß</string>
 </resources>

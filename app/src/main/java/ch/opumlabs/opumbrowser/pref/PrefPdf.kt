@@ -42,6 +42,7 @@ class PrefPdf(context: Context?) : PrefCore(context, "PrefPdf") {
             if (context == null) return
             if (reload) get(context, true)
             ch.opumlabs.opumbrowser.pref.store.PdfSettings.load(context)
+            ch.opumlabs.opumbrowser.pref.store.PdfSettings.dropOldQuickSmall(context)
         }
     }
 }

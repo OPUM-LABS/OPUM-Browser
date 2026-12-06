@@ -106,7 +106,6 @@
     <string name="below_top">頂欄下方</string>
     <string name="best_info">目前類型的最佳大小</string>
     <string name="best_size">最佳尺寸</string>
-    <string name="big_icon">大圖標</string>
     <string name="bing">Bing</string>
     <string name="blank_page">空白頁</string>
     <string name="block_a_image">阻止圖片</string>
@@ -1921,4 +1920,8 @@
     <string name="gesture_swipe_down">向下滑動</string>
     <string name="swipe_marks">標示有滑動動作的按鈕</string>
     <string name="swipe_marks_sum">按鈕朝向頁面一側的短線表示朝頁面滑動該按鈕會執行動作</string>
+    <string name="favourites_look">我的最愛外觀</string>
+    <string name="look_icons">圖示</string>
+    <string name="look_cards">卡片</string>
+    <string name="look_large">大</string>
 </resources>
