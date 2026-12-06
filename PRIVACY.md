@@ -1,6 +1,6 @@
 # OPUM Browser Privacy Policy
 
-Last updated: 4 December 2026
+Last updated: 6 December 2026
 
 OPUM Browser is made by OPUM-Labs ("we", "us"), Switzerland. Contact: app@opum.ch
 
@@ -15,6 +15,7 @@ The app keeps the following on your device only, so that the browser works:
 - open tabs, history, bookmarks, favourites and downloads you made;
 - passwords and addresses, only if you choose to save them;
 - articles you save to read later, your highlights and notes, the pages you watch (with the text of their last check and the numbers they track), and what you put in start-page tiles (such as notes, to-do lists, cities and currencies);
+- if you turn on the SSH client: the servers you save, your SSH keys and saved server passwords (encrypted with a key in Android's key store), and the keys of the servers you trusted;
 - cookies and site data of the websites you visit, as every browser does;
 - your settings.
 
@@ -40,6 +41,8 @@ Apart from the websites you open, the app connects to the following services, an
 - Picture of the day, only if you turn it on: the picture and its description are loaded from Wikipedia (Wikimedia) or from Bing, as you choose; Bing receives your language and region.
 - Watched pages, only for the pages you watch: each page is loaded from its website on the schedule you choose, also while the app is closed. With "Stay signed in", the cookies of the workspace are sent to that website, as when you open it yourself.
 - Read later: a link you save without opening it is loaded from its website in the background, so that the article can be kept.
+- Search on this site, unless you turn it off: when you start typing in the address bar on a site that describes its own search in a small file, that file is loaded once from the address the site names, so that the search can be offered. Nothing is stored.
+- SSH client, only if you turn it on: the app connects to the servers you add or type, and signs in with the user name and the password or key you choose. It connects to nothing else for it.
 
 Site icons for bookmarks, favourites and news are asked from the site itself. In reader mode, preview pictures of embedded YouTube videos are loaded from YouTube.
 
@@ -51,12 +54,13 @@ The app asks for permissions only when a feature needs them:
 
 - Location, camera and microphone: only when a website asks for them and you allow it.
 - Camera: also when you take a photo for a favourite or a background image.
-- Notifications: for download progress, media playback controls, the reminder while incognito tabs are open, changes on pages you watch, the timer tile and a failed automatic backup.
+- Notifications: for download progress, media playback controls, the reminder while incognito tabs are open, changes on pages you watch, the timer tile, a failed automatic backup and open SSH sessions.
 - Local network: to open addresses in your home network (a router, a NAS, a server of your own), and for bookmark sync with a server there. Android asks for it since Android 17.
 - Install apps: to open app files (APK) you downloaded, if you choose to install them.
 - Seeing other installed apps: to open links in the app that handles them (for example a video or map app) and to offer installed fonts.
 - Biometrics: to unlock the app lock, if you turn it on. Your fingerprint or face data never leaves the system; the app only gets "unlocked" or "not unlocked".
 - Storage and wallpaper: to save downloads and images and to set an image as wallpaper when you ask for it. For automatic backups, the app gets access only to the folder you pick.
+- Run in the foreground: to keep SSH sessions open while you use other apps, with a notification as long as they are open.
 - Start after a restart: so that checks of watched pages and automatic backups go on after your device restarts.
 - Home screen shortcuts: to add a website to your home screen when you ask for it.
 

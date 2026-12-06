@@ -443,6 +443,30 @@ downloads to another app, get a notification when a download finishes, and set h
 A file link in another app (GitHub, a chat) opens in your default browser. To download it with OPUM Browser instead, share it
 and choose **Download with OPUM Browser**.
 
+### How does the SSH client work, and how are my keys protected?
+
+Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (and can go on a bar button), and typing
+`ssh://user@host` in the address bar opens it.
+
+- **Add server** saves a server with its address, user and port, and how to sign in: a password (saved, or asked each
+  time) or a key. Or type `user@host` at the top to connect at once.
+- Each connection opens in a tab at the top; **+** opens another. A row of keys above the keyboard has Esc, Ctrl, Alt,
+  Tab, the arrows and more. Pinch to change the text size, and long-press to select and copy.
+- **Web** at the top, or **SSH** in the tab overview's workspace menu and in **Workspaces**, switches between the
+  browser and your sessions. They stay open in the background while a notification shows how many are open, with
+  **Disconnect all**.
+- **⋮ › Keys** makes a new Ed25519 key or imports yours (OpenSSH or PEM, with its passphrase) from a file or the
+  clipboard. **Copy public key** gives the line for the server's `authorized_keys`.
+
+The first time you connect to a server, its fingerprint is shown, as `ssh` shows it, and you decide whether to trust it.
+If a server's key changes later, a red warning shows the old and the new fingerprint, and the connection only goes on
+when you confirm twice.
+
+Private keys, passphrases and saved passwords are encrypted with a key in Android's key store, like saved passwords.
+In a backup, **SSH servers and keys** is its own part, protected by the backup's password; after a restore, they are
+encrypted again with the new phone's key. The app connects only to the servers you enter, over your normal network
+(a VPN on the phone works as usual). There is no port forwarding or jump host.
+
 ---
 
 ## Tabs
@@ -489,6 +513,7 @@ Apart from the sites you open, the app only connects when you use a feature that
 - Wikipedia or Bing, for the picture of the day, if you turn it on;
 - the pages you watch, when they are checked;
 - the open site, for the description of its own search, when you start typing in the address bar.
+- the SSH servers you add, when you connect to them.
 
 The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
 Policy**).
@@ -502,8 +527,8 @@ no way to turn it off. Another user agent can be picked under **Settings › Web
 Only when a feature needs them:
 
 - **Location, camera, microphone**: when a website asks and you allow it.
-- **Notifications**: for downloads, media controls, the incognito reminder, page changes, the timer tile and a failed
-  automatic backup.
+- **Notifications**: for downloads, media controls, the incognito reminder, page changes, the timer tile, a failed
+  automatic backup and open SSH sessions.
 - **Local network**: to open addresses in your home network.
 - **Biometrics**: to unlock the app lock. OPUM Browser only learns "unlocked" or not.
 - **Install apps**: to open an APK you downloaded.

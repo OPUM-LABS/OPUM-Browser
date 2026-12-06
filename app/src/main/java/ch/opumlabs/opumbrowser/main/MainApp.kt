@@ -509,6 +509,8 @@ class MainApp : Application() {
         Background.run(applicationContext, Runnable {
             ch.opumlabs.opumbrowser.db.book.DbBookPass.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.db.book.DbBookAddr.sealPlain(applicationContext)
+            // SSH passwords and keys from a restored backup (only when the SSH client has data at all)
+            if (getDatabasePath(ch.opumlabs.opumbrowser.ssh.DbSsh.NAME).exists()) ch.opumlabs.opumbrowser.ssh.DbSsh.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.sync.BookmarkSyncStore.sealPlain(applicationContext)
             ch.opumlabs.opumbrowser.sync.BookmarkSync.schedule(applicationContext)
             ch.opumlabs.opumbrowser.watch.PageWatch.schedule(applicationContext)

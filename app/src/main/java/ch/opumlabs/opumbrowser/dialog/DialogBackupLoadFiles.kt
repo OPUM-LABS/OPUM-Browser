@@ -419,6 +419,7 @@ fun DialogBackupLoad.wanted(db: String?): Boolean = when (db) {
     ch.opumlabs.opumbrowser.readlater.DbReadLater.NAME -> checkReadLater.checked == true
     ch.opumlabs.opumbrowser.watch.DbPageWatch.NAME -> checkPageWatch.checked == true
     ch.opumlabs.opumbrowser.highlight.DbHighlight.NAME -> checkHighlight.checked == true
+    ch.opumlabs.opumbrowser.ssh.DbSsh.NAME -> checkSsh.checked == true
     else -> checkSetting.checked == true
 }
 

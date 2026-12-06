@@ -109,6 +109,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import ch.opumlabs.opumbrowser.web.openSsh
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -406,6 +407,11 @@ class ComposeTabOverview(
                 }
                 item(stringResource(R.string.space_main), 0, false, Workspaces.MAIN)
                 for (space in spaces) item(space.name, space.color, space.locked, space.number)
+                // the SSH client sits with the workspaces: one tap from the web to the terminal (2026-12-06)
+                val sshOn by ch.opumlabs.opumbrowser.pref.store.MainSettings.sshOn.flow.collectAsState()
+                if (sshOn) {
+                    SshMenuRow { spaceMenu = false; dismiss(); activity.openSsh(null) }
+                }
                 HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.space_new)) },

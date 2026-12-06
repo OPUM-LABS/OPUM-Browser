@@ -557,6 +557,7 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
             }
             // backups carry the passwords opened (any phone can restore them): seal them with this phone's key
             if ("DbBookPass.db" == db) DbBookPass.sealPlain(context)
+            if (ch.opumlabs.opumbrowser.ssh.DbSsh.NAME == db) ch.opumlabs.opumbrowser.ssh.DbSsh.sealPlain(context)
         }
 
         private fun insertRow(

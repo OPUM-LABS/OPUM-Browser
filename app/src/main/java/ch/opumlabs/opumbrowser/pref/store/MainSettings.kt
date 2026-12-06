@@ -69,6 +69,13 @@ object MainSettings : SettingStore() {
     /** The bookmark widget's data. */
     val widgetBook = string("mWidgetBook") { "" }
 
+    /** The SSH client (2026-12-06; Settings › General): the menu action, `ssh://` addresses and the SSH row. Off until turned on. */
+    val sshOn = bool("mSshOn") { false }
+    /** The SSH terminal's text size in sp (pinch to change). */
+    val sshFont = int("mSshFont") { 13 }
+    /** Keep the screen on while an SSH session is in front. */
+    val sshKeepAwake = bool("mSshAwake") { true }
+
     override fun afterLoad() {
         // menu clean-up (2026-11-19): the old default layout becomes the new one; retired "Not used" ids are dropped
         val catalog = ch.opumlabs.opumbrowser.ui.browser.MenuCatalog

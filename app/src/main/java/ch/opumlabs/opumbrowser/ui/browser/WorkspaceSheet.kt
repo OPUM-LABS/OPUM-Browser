@@ -21,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import ch.opumlabs.opumbrowser.web.openSsh
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -168,6 +171,20 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
                     WorkspaceSwitch.open(wa, space.number)
                 }
             }
+            // the SSH client sits with the workspaces (2026-12-06)
+            if (ch.opumlabs.opumbrowser.pref.store.MainSettings.sshOn.value) {
+                val open by ch.opumlabs.opumbrowser.ssh.SshSessions.tick.collectAsState()
+                val count = remember(open) { ch.opumlabs.opumbrowser.ssh.SshSessions.liveCount() }
+                AppListItem(
+                    headlineContent = { Text(stringResource(R.string.ssh_title)) },
+                    leadingContent = { Icon(ch.opumlabs.opumbrowser.ui.ssh.SshIcons.Terminal, null) },
+                    trailingContent = {
+                        if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.fillMaxWidth().clickable { dismiss(); wa.openSsh(null) },
+                )
+            }
             ActionRow(stringResource(R.string.space_new), { Icon(Sym.Add, null) }) { adding = true }
             ActionRow(stringResource(R.string.space_manage), { Icon(Sym.Settings, null) }) {
                 dismiss()
@@ -210,4 +227,19 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
             WorkspaceSheet(wa, adding)
         }
     }
+}
+
+/** The SSH row of the workspace menus: the terminal icon, "SSH" and how many sessions are open. */
+@Composable
+fun SshMenuRow(onClick: () -> Unit) {
+    val open by ch.opumlabs.opumbrowser.ssh.SshSessions.tick.collectAsState()
+    val count = remember(open) { ch.opumlabs.opumbrowser.ssh.SshSessions.liveCount() }
+    androidx.compose.material3.DropdownMenuItem(
+        text = { Text(stringResource(R.string.ssh_title)) },
+        leadingIcon = { Icon(ch.opumlabs.opumbrowser.ui.ssh.SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        trailingIcon = {
+            if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+        },
+        onClick = onClick,
+    )
 }

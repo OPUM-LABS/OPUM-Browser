@@ -29,6 +29,7 @@ object LicenseData {
         "Unicode" to "Unicode License v3",
         "Glide" to "Glide license",
         "EDL" to "Eclipse Distribution License 1.0",
+        "JSch" to "JSch license (BSD-style)",
     )
 
     fun licenseName(id: String): String = licenseNames[id] ?: id
@@ -37,6 +38,7 @@ object LicenseData {
         // App libraries
         LicenseEntry("AndroidX libraries", "https://developer.android.com/jetpack/androidx", "Google", "Apache2"),
         LicenseEntry("AndroidSVG", "https://github.com/BigBadaboom/androidsvg", "Paul LeBeau", "Apache2"),
+        LicenseEntry("Bouncy Castle (SSH keys and ciphers)", "https://www.bouncycastle.org", "The Legion of the Bouncy Castle Inc.", "MIT"),
         LicenseEntry("Apache Commons (Codec, Compress, IO, Lang, Text)", "https://commons.apache.org", "Apache Software Foundation", "Apache2"),
         LicenseEntry("Glide", "https://github.com/bumptech/glide", "Bump Technologies", "Glide"),
         LicenseEntry("GlideWebpDecoder", "https://github.com/zjupure/GlideWebpDecoder", "Gray Liu", "Apache2"),
@@ -47,6 +49,7 @@ object LicenseData {
         LicenseEntry("JGit", "https://www.eclipse.org/jgit", "Eclipse Foundation and the JGit contributors", "EDL"),
         LicenseEntry("JetBrains Java Annotations", "https://github.com/JetBrains/java-annotations", "JetBrains", "Apache2"),
         LicenseEntry("Jetpack Compose (UI, Foundation, Material 3, Material Icons)", "https://developer.android.com/jetpack/compose", "Google", "Apache2"),
+        LicenseEntry("JSch (SSH client)", "https://github.com/mwiede/jsch", "Atsuhiko Yamanaka, JCraft, Inc., Matthias Wiedemann", "JSch"),
         LicenseEntry("JSpecify", "https://jspecify.dev", "The JSpecify Authors", "Apache2"),
         LicenseEntry("jsoup", "https://jsoup.org", "Jonathan Hedley", "MIT"),
         LicenseEntry("juniversalchardet", "https://github.com/albfernandez/juniversalchardet", "Alberto Fernández", "MPL"),
@@ -61,6 +64,7 @@ object LicenseData {
         LicenseEntry("Readability4J", "https://github.com/dankito/Readability4J", "dankito", "Apache2"),
         LicenseEntry("SLF4J API", "https://www.slf4j.org", "QOS.ch", "MIT"),
         LicenseEntry("ZXing and ZXing Android Embedded", "https://github.com/journeyapps/zxing-android-embedded", "ZXing authors, JourneyApps", "Apache2"),
+        LicenseEntry("Termux terminal-emulator and terminal-view", "https://github.com/termux/termux-app", "Termux developers, Jack Palevich", "Apache2"),
         LicenseEntry("Zip4j", "https://github.com/srikanth-lingala/zip4j", "Srikanth Reddy Lingala", "Apache2"),
         // Ad blocker
         LicenseEntry("adblock-rust", "https://github.com/brave/adblock-rust", "Brave Software", "MPL2", adBlock = true),

@@ -20,7 +20,6 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 <b>Tabs that stay tidy</b>
 • Tab overview as carousel, grid, list or stack, with tab groups
 • Workspaces: separate sets of tabs and logins, for example for work and home
-• Pages zoom smoothly into their card and back
 • Throw a tab away with a flick, undo when you close one by mistake
 • Close duplicates and old tabs in one go, or let unused tabs archive themselves
 • Bigger cards on tablets, and closed groups shown as a stack of cards
@@ -51,7 +50,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 • Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 • Save pages, print to PDF, viewers for images, PDF and text
-• Start page with your shortcuts, tiles and optional news
+• SSH client: saved servers, sessions in tabs, keys, fingerprint check; switch to it like to a workspace
 
 <b>For everyone</b>
 • Works on phones and tablets, in portrait and landscape

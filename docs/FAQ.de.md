@@ -476,6 +476,34 @@ und legst fest, wie viele gleichzeitig laufen.
 Ein Link auf eine Datei in einer anderen App (GitHub, ein Chat) öffnet sich in deinem Standardbrowser. Um ihn
 stattdessen mit OPUM Browser herunterzuladen, teile ihn und wähle **Mit OPUM Browser herunterladen**.
 
+### Wie funktioniert der SSH-Client, und wie sind meine Schlüssel geschützt?
+
+Schalte **Einstellungen › Allgemein › SSH-Client** ein. Dann steht **SSH** im Menü (und kann auf eine Schaltfläche der
+Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
+
+- **Server hinzufügen** speichert einen Server mit Adresse, Benutzer und Port und wie du dich anmeldest: mit einem
+  Passwort (gespeichert oder jedes Mal gefragt) oder mit einem Schlüssel. Oder gib oben `user@host` ein, um sofort zu
+  verbinden.
+- Jede Verbindung öffnet sich in einem Tab oben; **+** öffnet eine weitere. Eine Tastenreihe über der Tastatur hat
+  Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die Schriftgröße, lange drücken markiert Text
+  zum Kopieren.
+- **Web** oben, oder **SSH** im Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen
+  Browser und deinen Sitzungen. Sie bleiben im Hintergrund offen, solange eine Benachrichtigung zeigt, wie viele offen
+  sind, mit **Alle trennen**.
+- **⋮ › Schlüssel** erstellt einen neuen Ed25519-Schlüssel oder importiert deinen (OpenSSH oder PEM, mit Passphrase)
+  aus einer Datei oder der Zwischenablage. **Öffentlichen Schlüssel kopieren** gibt dir die Zeile für
+  `authorized_keys` auf dem Server.
+
+Beim ersten Verbinden zeigt die App den Fingerabdruck des Servers, so wie `ssh` ihn zeigt, und du entscheidest, ob du
+ihm vertraust. Ändert sich der Schlüssel eines Servers später, zeigt eine rote Warnung den alten und den neuen
+Fingerabdruck, und die Verbindung geht nur weiter, wenn du zweimal bestätigst.
+
+Private Schlüssel, Passphrasen und gespeicherte Passwörter sind mit einem Schlüssel im Schlüsselspeicher von Android
+verschlüsselt, wie gespeicherte Passwörter. In einer Sicherung ist **SSH-Server und Schlüssel** ein eigener Teil,
+geschützt durch das Passwort der Sicherung; nach dem Wiederherstellen werden sie mit dem Schlüssel des neuen Telefons
+wieder verschlüsselt. Die App verbindet sich nur mit den Servern, die du eingibst, über dein normales Netz (ein VPN auf
+dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es nicht.
+
 ---
 
 ## Tabs
@@ -526,6 +554,7 @@ Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
 - Wikipedia oder Bing für das Bild des Tages, wenn du es einschaltest;
 - die Seiten, die du beobachtest, wenn sie geprüft werden;
 - die offene Seite, für die Beschreibung ihrer eigenen Suche, wenn du in der Adressleiste zu tippen beginnst.
+- die SSH-Server, die du hinzufügst, wenn du dich mit ihnen verbindest.
 
 Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/assets/notice/privacy_de.txt)
 (**Einstellungen › Über die App › Datenschutzbestimmungen**).
@@ -541,7 +570,7 @@ Nur, wenn eine Funktion sie braucht:
 
 - **Standort, Kamera, Mikrofon**: wenn eine Website danach fragt und du es erlaubst.
 - **Benachrichtigungen**: für Downloads, Mediensteuerung, die Inkognito-Erinnerung, Seitenänderungen, die
-  Timer-Kachel und eine fehlgeschlagene automatische Sicherung.
+  Timer-Kachel, eine fehlgeschlagene automatische Sicherung und offene SSH-Sitzungen.
 - **Lokales Netzwerk**: um Adressen in deinem Heimnetz zu öffnen.
 - **Biometrie**: zum Entsperren der App-Sperre. OPUM Browser erfährt nur „entsperrt“ oder nicht.
 - **Apps installieren**: um eine heruntergeladene APK zu öffnen.

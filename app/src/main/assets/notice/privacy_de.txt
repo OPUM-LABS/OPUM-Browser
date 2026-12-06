@@ -1,7 +1,7 @@
 
 OPUM Browser Datenschutzerklärung
 
-Stand: 4. Dezember 2026
+Stand: 6. Dezember 2026
 
 OPUM Browser wird von OPUM-Labs („wir“, „uns“), Schweiz, entwickelt. Kontakt: app@opum.ch
 
@@ -19,6 +19,7 @@ Damit der Browser funktioniert, speichert die App Folgendes nur auf deinem Gerä
 - offene Tabs, Verlauf, Lesezeichen, Favoriten und deine Downloads;
 - Passwörter und Adressen, nur wenn du sie speichern lässt;
 - Artikel, die du für später speicherst, deine Markierungen und Notizen, die Seiten, die du beobachtest (mit dem Text der letzten Prüfung und den verfolgten Zahlen), und was du in Startseiten-Kacheln einträgst (etwa Notizen, To-do-Listen, Städte und Währungen);
+- wenn du den SSH-Client einschaltest: die Server, die du speicherst, deine SSH-Schlüssel und gespeicherten Server-Passwörter (verschlüsselt mit einem Schlüssel im Schlüsselspeicher von Android) und die Schlüssel der Server, denen du vertraut hast;
 - Cookies und Websitedaten der besuchten Websites, wie jeder Browser;
 - deine Einstellungen.
 
@@ -45,6 +46,7 @@ Außer mit den Websites, die du öffnest, verbindet sich die App mit folgenden D
 - Beobachtete Seiten, nur für die Seiten, die du beobachtest: Jede Seite wird in dem Abstand, den du wählst, von ihrer Website geladen, auch wenn die App geschlossen ist. Mit „Angemeldet bleiben“ werden die Cookies des Arbeitsbereichs an diese Website gesendet, so wie wenn du sie selbst öffnest.
 - Später lesen: Ein Link, den du speicherst, ohne ihn zu öffnen, wird im Hintergrund von seiner Website geladen, damit der Artikel gespeichert werden kann.
 - Auf dieser Seite suchen, außer du schaltest es aus: Wenn du auf einer Seite, die ihre eigene Suche in einer kleinen Datei beschreibt, in der Adressleiste zu tippen beginnst, wird diese Datei einmal von der Adresse geladen, die die Seite angibt, damit die Suche angeboten werden kann. Es wird nichts gespeichert.
+- SSH-Client, nur wenn du ihn einschaltest: Die App verbindet sich mit den Servern, die du hinzufügst oder eingibst, und meldet sich mit dem Benutzernamen und dem Passwort oder Schlüssel an, die du wählst. Dafür verbindet sie sich mit nichts anderem.
 
 Website-Symbole für Lesezeichen, Favoriten und News werden bei der Website selbst abgefragt. Im Lesemodus werden Vorschaubilder eingebetteter YouTube-Videos von YouTube geladen.
 
@@ -56,12 +58,13 @@ Diese Dienste erhalten die üblichen technischen Daten jeder Internetanfrage, et
 Die App fragt nur nach Berechtigungen, wenn eine Funktion sie braucht:
 - Standort, Kamera und Mikrofon: nur wenn eine Website danach fragt und du es erlaubst.
 - Kamera: außerdem, wenn du ein Foto für einen Favoriten oder ein Hintergrundbild aufnimmst.
-- Benachrichtigungen: für den Fortschritt von Downloads, die Mediensteuerung, die Erinnerung, solange Inkognito-Tabs offen sind, Änderungen an beobachteten Seiten, die Timer-Kachel und eine fehlgeschlagene automatische Sicherung.
+- Benachrichtigungen: für den Fortschritt von Downloads, die Mediensteuerung, die Erinnerung, solange Inkognito-Tabs offen sind, Änderungen an beobachteten Seiten, die Timer-Kachel, eine fehlgeschlagene automatische Sicherung und offene SSH-Sitzungen.
 - Lokales Netzwerk: um Adressen in deinem Heimnetz zu öffnen (Router, NAS, eigener Server) und für den Lesezeichen-Sync mit einem Server dort. Android fragt seit Android 17 danach.
 - Apps installieren: um heruntergeladene App-Dateien (APK) zu öffnen, wenn du sie installieren willst.
 - Andere installierte Apps sehen: um Links in der zuständigen App zu öffnen (zum Beispiel einer Video- oder Karten-App) und installierte Schriften anzubieten.
 - Biometrie: zum Entsperren der App-Sperre, wenn du sie einschaltest. Deine Fingerabdruck- oder Gesichtsdaten verlassen das System nie; die App erfährt nur „entsperrt“ oder „nicht entsperrt“.
 - Speicher und Hintergrundbild: um Downloads und Bilder zu speichern und auf deinen Wunsch ein Bild als Hintergrund festzulegen. Für automatische Sicherungen erhält die App nur Zugriff auf den Ordner, den du wählst.
+- Im Vordergrund laufen: damit SSH-Sitzungen offen bleiben, während du andere Apps nutzt, mit einer Benachrichtigung, solange sie offen sind.
 - Start nach einem Neustart: damit Prüfungen beobachteter Seiten und automatische Sicherungen nach einem Neustart des Geräts weiterlaufen.
 - Verknüpfungen auf dem Startbildschirm: um auf deinen Wunsch eine Website auf den Startbildschirm zu legen.
 

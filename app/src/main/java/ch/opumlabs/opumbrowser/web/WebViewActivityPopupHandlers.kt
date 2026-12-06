@@ -698,6 +698,8 @@ internal fun urlOverrideTask(webViewActivity: WebViewActivity, url: String?) {
         return
     }
     webViewActivity.finishProgress()
+    // an ssh:// link opens the SSH client while it is on (2026-12-06)
+    if (webViewActivity.takeSshAddress(url)) return
     if (url.startsWith("tel:") || url.startsWith("mailto:") || url.startsWith("sms:")) {
         val opened = openIntentUri(webViewActivity, url)
         if (opened && webViewActivity.isFreshPage()) {

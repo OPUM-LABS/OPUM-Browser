@@ -20,7 +20,6 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 <b>Tabs, die aufgeräumt bleiben</b>
 • Tab-Übersicht als Karussell, Raster, Liste oder Stapel, mit Tab-Gruppen
 • Arbeitsbereiche: getrennte Tabs und Anmeldungen, zum Beispiel für Arbeit und Zuhause
-• Seiten zoomen flüssig in ihre Karte und wieder zurück
 • Einen Tab mit einem Wisch wegwerfen, aus Versehen geschlossene Tabs wiederherstellen
 • Doppelte und alte Tabs auf einmal schließen, oder ungenutzte Tabs automatisch archivieren
 • Größere Karten auf Tablets, geschlossene Gruppen als Kartenstapel
@@ -51,7 +50,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Download-Manager mit Pause, Fortsetzen und Benachrichtigungen; Datei-Links per Teilen an „Mit OPUM Browser herunterladen“
 • Eine Seite oder einen Teil davon beobachten und bei Änderungen benachrichtigt werden; Preise im Diagramm verfolgen
 • Seiten speichern, als PDF drucken, Betrachter für Bilder, PDF und Text
-• Startseite mit deinen Verknüpfungen, Kacheln und optionalen News
+• SSH-Client: Server, Sitzungen in Tabs, Schlüssel, Prüfung des Fingerabdrucks; Wechsel wie zwischen Arbeitsbereichen
 
 <b>Für alle</b>
 • Für Handys und Tablets, im Hoch- und Querformat

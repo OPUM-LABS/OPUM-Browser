@@ -94,14 +94,22 @@ object MenuCatalog {
      * entries instead of 77; the members are found by the search and stay pickable in the editor). The last group,
      * [LINKS], is folded: actions that only open a settings page.
      */
-    val groups: List<Pair<Int, IntArray>> = listOf(
+    val groups: List<Pair<Int, IntArray>> get() = allGroups.map { (title, ids) -> title to ids.filter { !isHidden(it) }.toIntArray() }
+
+    /** Actions of features that are turned off: 83 SSH until Settings › General › SSH client is on (2026-12-06). */
+    fun isHidden(id: Int): Boolean = id == SSH && !ch.opumlabs.opumbrowser.pref.store.MainSettings.sshOn.value
+
+    /** The SSH client (2026-12-06). */
+    const val SSH = 83
+
+    private val allGroups: List<Pair<Int, IntArray>> = listOf(
         R.string.mg_page to intArrayOf(75, 14, 11, 69, 77, 79, 31, 17, 3001, 3002, 3003, 35, 32),
         R.string.mg_tabs to intArrayOf(5, 30, 70, 21, 74, 71, 3004, 3005),
         R.string.mg_nav to intArrayOf(26, 27, 28, 44, 53, 52, 51, 3006),
         R.string.mg_library to intArrayOf(78, 80, 81, 3, 4, 29, 33, 3007),
         R.string.mg_view to intArrayOf(22, 19, 47, 20, 18, 54, 46, 6),
         R.string.mg_privacy to intArrayOf(62, 73, 40),
-        R.string.mg_app to intArrayOf(65, 25, 76),
+        R.string.mg_app to intArrayOf(65, 25, 76, SSH),
         R.string.mg_links to intArrayOf(42, 66, 60, 61, 48, 49),
     )
 
@@ -163,7 +171,7 @@ object MenuCatalog {
 
     /** The ids the menu shows now: retired ones dropped, page-only ones left out on the start page. */
     fun shown(ids: IntArray?, onStartPage: Boolean): IntArray? =
-        ids?.filter { it !in retired && !(onStartPage && it in pageOnly) }?.toIntArray()
+        ids?.filter { it !in retired && !(onStartPage && it in pageOnly) && !isHidden(it) }?.toIntArray()
 
     fun isPageOnly(id: Int) = id in pageOnly
 

@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <!-- downloads as user-initiated data transfer jobs on Android 14+ (down/DownTransferJob, 2026-11-20) -->
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -252,6 +253,24 @@
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing"/>
+        <!-- the SSH client (ssh/, ui/ssh/, 2026-12-06) -->
+        <activity
+            android:name="ch.opumlabs.opumbrowser.ui.ssh.SshActivity"
+            android:launchMode="singleTop"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name="ch.opumlabs.opumbrowser.ui.ssh.SshKeysActivity"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustResize"/>
+        <service
+            android:name="ch.opumlabs.opumbrowser.ssh.SshService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user's open SSH terminal sessions connected while the app is in the background; ends when the last session is closed."/>
+        </service>
         <activity
             android:name="ch.opumlabs.opumbrowser.ui.lists.ReadLaterActivity"
             android:launchMode="singleTop"

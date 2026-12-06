@@ -148,6 +148,8 @@ internal fun addressSubmit(wa: WebViewActivity, input: String? = null) {
         webViewActivity.runInBackground { runJavascriptUrl(webViewActivity, bookListListenerText = input) }
         return
     }
+    // ssh://user@host opens the SSH client while it is on (2026-12-06)
+    if (webViewActivity.takeSshAddress(trimmedInput)) return
     val normalizedUrl = normalizeUrl(webViewActivity.appContext, input)
     if (hasZtwoFlag(4)) {
         webViewActivity.addTabPlain(null, normalizedUrl, true, null)

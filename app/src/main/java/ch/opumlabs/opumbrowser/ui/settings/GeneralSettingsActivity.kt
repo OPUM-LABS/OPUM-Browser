@@ -41,6 +41,8 @@ class GeneralSettingsActivity : OpumComposeActivity() {
         val tipsOn = rememberPref({ ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn.value }) {
             ch.opumlabs.opumbrowser.pref.store.ReadSettings.edit(context) { set(ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn, it) }
         }
+        val sshOn = rememberPref({ MainSettings.sshOn.value }) { MainSettings.edit(context) { set(MainSettings.sshOn, it) } }
+        val sshAwake = rememberPref({ MainSettings.sshKeepAwake.value }) { MainSettings.edit(context) { set(MainSettings.sshKeepAwake, it) } }
         var locale by remember { mutableIntStateOf(currentLocaleIndex()) }
         var choosingLocale by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
@@ -101,6 +103,24 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                     onCheckedChange = doubleBack::set,
                 )
             }
+            // the SSH client (ssh/, 2026-12-06): off until turned on
+            settingsHeader(getString(R.string.ssh_title))
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.ssh_setting),
+                    summary = stringResource(R.string.ssh_setting_summary),
+                    checked = sshOn.value,
+                    onCheckedChange = sshOn::set,
+                )
+            }
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.ssh_keep_awake),
+                    checked = sshAwake.value,
+                    onCheckedChange = sshAwake::set,
+                    enabled = sshOn.value,
+                )
+            }
             // tips while browsing (ui/tips)
             settingsHeader(getString(R.string.hd_tips))
             item {
@@ -144,12 +164,15 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                 onConfirm = {
                     if (TtsSettings.appKeypad.value) TtsSettings.reset(context, listOf(TtsSettings.appKeypad))
                     if (!MainSettings.doubleBack.isDefault) MainSettings.reset(context, listOf(MainSettings.doubleBack))
+                    MainSettings.reset(context, listOf(MainSettings.sshOn, MainSettings.sshKeepAwake, MainSettings.sshFont))
                     if (!ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn.isDefault) {
                         ch.opumlabs.opumbrowser.pref.store.ReadSettings.reset(context, listOf(ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn))
                     }
                     keypad.reload(TtsSettings.appKeypad.value)
                     doubleBack.reload(MainSettings.doubleBack.value)
                     tipsOn.reload(ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn.value)
+                    sshOn.reload(MainSettings.sshOn.value)
+                    sshAwake.reload(MainSettings.sshKeepAwake.value)
                 },
                 onDismiss = { resetting = false },
             )

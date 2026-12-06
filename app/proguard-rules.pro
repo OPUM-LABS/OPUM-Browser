@@ -43,3 +43,8 @@
 -dontwarn javax.management.**
 -dontwarn org.ietf.jgss.**
 -dontwarn com.jcraft.jsch.**
+
+# The SSH client (ssh/, 2026-12-06): JSch creates its ciphers, key exchanges, signatures and keys by class name from
+# its config (also the Bouncy Castle ones named in SshJsch), so R8 must keep them all
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn org.bouncycastle.**

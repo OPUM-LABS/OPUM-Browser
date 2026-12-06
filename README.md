@@ -91,6 +91,8 @@ archive themselves when you stop using them.
 - Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Save pages, print to PDF, viewers for images, PDF and text
+- SSH client (turn it on in Settings › General): saved servers, several sessions in tabs, Ed25519 keys, a key row
+  with Ctrl and arrows, and a fingerprint check; switch between web and SSH like between workspaces
 
 </td>
 </tr>
@@ -196,8 +198,8 @@ Rust and `cargo-ndk`).
 <details>
 <summary><b>Third-party licences</b></summary>
 
-The app uses AndroidX, Jetpack Compose, Media3, Glide, jsoup, Gson, OkHttp, JGit, Readability, zip4j, ZXing, adblock-rust and
-others.
+The app uses AndroidX, Jetpack Compose, Media3, Glide, jsoup, Gson, OkHttp, JGit, Readability, zip4j, ZXing, adblock-rust, JSch,
+Bouncy Castle, Termux's terminal-emulator and terminal-view (in `ssh/term`, Apache 2.0) and others.
 Their licence texts are shipped in `app/src/main/assets/license/` and shown in the app under Settings > About > Open
 source licenses.
 

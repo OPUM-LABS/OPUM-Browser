@@ -33,11 +33,13 @@ class BackupParts(
     val readLater: Boolean,
     val pageWatch: Boolean,
     val highlight: Boolean,
+    /** SSH servers, keys and known server keys (ssh/DbSsh, 2026-12-06). */
+    val ssh: Boolean = false,
 ) {
-    fun any(): Boolean = setting || quick || bookmark || history || tabs || password || address || readLater || pageWatch || highlight
+    fun any(): Boolean = setting || quick || bookmark || history || tabs || password || address || readLater || pageWatch || highlight || ssh
 
     /** The boxes other than settings (each one can be "nothing to save"). */
-    fun dataCount(): Int = listOf(quick, bookmark, history, tabs, password, address, readLater, pageWatch, highlight).count { it }
+    fun dataCount(): Int = listOf(quick, bookmark, history, tabs, password, address, readLater, pageWatch, highlight, ssh).count { it }
 
     /** The progress steps of a backup with these parts. */
     fun steps(): Int {
@@ -52,13 +54,14 @@ class BackupParts(
         if (readLater) steps++
         if (pageWatch) steps++
         if (highlight) steps++
+        if (ssh) steps++
         return steps + 5
     }
 
     companion object {
         val ALL = BackupParts(
             setting = true, quick = true, bookmark = true, history = true, tabs = true, password = true, address = true,
-            readLater = true, pageWatch = true, highlight = true,
+            readLater = true, pageWatch = true, highlight = true, ssh = true,
         )
     }
 }
@@ -155,6 +158,7 @@ class BackupWriter(
         if (parts.readLater && !addCounted(dir, DbReadLater.NAME, list)) return false
         if (parts.pageWatch && !addCounted(dir, DbPageWatch.NAME, list)) return false
         if (parts.highlight && !addCounted(dir, ch.opumlabs.opumbrowser.highlight.DbHighlight.NAME, list)) return false
+        if (parts.ssh && !addCounted(dir, ch.opumlabs.opumbrowser.ssh.DbSsh.NAME, list)) return false
         if (list.isEmpty()) return false
         // the settings files only with "Settings" (2026-11-25: they were always saved); the workspace list always,
         // it belongs to the data (which rows are which workspace's)
@@ -226,6 +230,8 @@ class BackupWriter(
             try {
                 if (name == "DbBookPass.db") DbBookPass.openAllIn(copy)
                 if (name == DbBookAddr.NAME) DbBookAddr.openAllIn(copy)
+                // SSH passwords, private keys and passphrases likewise (ssh/DbSsh)
+                if (name == ch.opumlabs.opumbrowser.ssh.DbSsh.NAME) ch.opumlabs.opumbrowser.ssh.DbSsh.openAllIn(copy)
             } catch (_: Exception) {
                 copy.delete()
                 return null

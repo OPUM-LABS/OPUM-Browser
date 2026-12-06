@@ -1428,6 +1428,13 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                83 -> {
+                    // the SSH client (ui/ssh/SshActivity); off until turned on in Settings › General
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.openSsh(null)
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

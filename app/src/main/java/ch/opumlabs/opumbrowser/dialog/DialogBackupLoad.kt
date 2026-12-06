@@ -107,6 +107,7 @@ class DialogBackupLoad(
     val checkReadLater: Check = Check()
     val checkPageWatch: Check = Check()
     val checkHighlight: Check = Check()
+    val checkSsh: Check = Check()
     var progressMax: Int = 0
     var progressCount: Int = 0
     var lastProgressTime: Long = 0
@@ -164,6 +165,7 @@ class DialogBackupLoad(
                 CheckRow(AppR.string.read_later_list, checkReadLater)
                 CheckRow(AppR.string.page_watch_list, checkPageWatch)
                 CheckRow(AppR.string.highlights, checkHighlight)
+                CheckRow(AppR.string.ssh_backup_part, checkSsh)
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it; passError = 0 },
@@ -237,7 +239,7 @@ class DialogBackupLoad(
                     return@step
                 }
                 val c = checkSetting
-                if (!c.checked && !checkQuick.checked && !checkBookmark.checked && !checkHistory.checked && !checkTabs.checked && !checkPassword.checked && !checkAddress.checked && !checkReadLater.checked && !checkPageWatch.checked && !checkHighlight.checked) {
+                if (!c.checked && !checkQuick.checked && !checkBookmark.checked && !checkHistory.checked && !checkTabs.checked && !checkPassword.checked && !checkAddress.checked && !checkReadLater.checked && !checkPageWatch.checked && !checkHighlight.checked && !checkSsh.checked) {
                     targetError = true
                     showToast(appContext, AppR.string.backup_target)
                     return@step

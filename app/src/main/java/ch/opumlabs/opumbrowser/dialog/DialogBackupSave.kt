@@ -102,6 +102,11 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
     val checkReadLater: Check = Check()
     val checkPageWatch: Check = Check()
     val checkHighlight: Check = Check()
+    val checkSsh: Check = Check()
+
+    /** The SSH box shows while the SSH client is on or has saved anything. */
+    private fun sshShown(): Boolean =
+        ch.opumlabs.opumbrowser.pref.store.MainSettings.sshOn.value || appContext?.getDatabasePath(ch.opumlabs.opumbrowser.ssh.DbSsh.NAME)?.exists() == true
 
     /** 0 = choices, 1 = saving (progress), 2 = message. */
     private var stage by mutableIntStateOf(0)
@@ -196,6 +201,8 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             CheckRow(AppR.string.read_later_list, checkReadLater)
             CheckRow(AppR.string.page_watch_list, checkPageWatch)
             CheckRow(AppR.string.highlights, checkHighlight)
+            // only once the SSH client is on or has data (ssh/DbSsh)
+            if (sshShown()) CheckRow(AppR.string.ssh_backup_part, checkSsh)
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; nameError = false },
@@ -387,7 +394,7 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
         val parts = BackupParts(
             checkSetting.checked, checkQuick.checked, checkBookmark.checked, checkHistory.checked, checkTabs.checked,
             checkPassword.checked, checkAddress.checked, checkReadLater.checked, checkPageWatch.checked,
-            checkHighlight.checked,
+            checkHighlight.checked, checkSsh.checked && sshShown(),
         )
         if (!parts.any()) {
             targetError = true
@@ -545,6 +552,7 @@ class DialogBackupSave(settingBackup: android.app.Activity?) : ComposeBottomDial
             "DbReadLater.db",
             "DbPageWatch.db",
             "DbHighlight.db",
+            "DbSsh.db",
             "DbBookQuick.db",
             "DbBookTab3.db",
             "DbBookWeb.db",
