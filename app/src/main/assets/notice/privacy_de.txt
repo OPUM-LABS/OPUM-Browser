@@ -44,6 +44,7 @@ Außer mit den Websites, die du öffnest, verbindet sich die App mit folgenden D
 - Bild des Tages, nur wenn du es einschaltest: Bild und Beschreibung werden von Wikipedia (Wikimedia) oder von Bing geladen, wie du es wählst; Bing erhält deine Sprache und Region.
 - Beobachtete Seiten, nur für die Seiten, die du beobachtest: Jede Seite wird in dem Abstand, den du wählst, von ihrer Website geladen, auch wenn die App geschlossen ist. Mit „Angemeldet bleiben“ werden die Cookies des Arbeitsbereichs an diese Website gesendet, so wie wenn du sie selbst öffnest.
 - Später lesen: Ein Link, den du speicherst, ohne ihn zu öffnen, wird im Hintergrund von seiner Website geladen, damit der Artikel gespeichert werden kann.
+- Auf dieser Seite suchen, außer du schaltest es aus: Wenn du auf einer Seite, die ihre eigene Suche in einer kleinen Datei beschreibt, in der Adressleiste zu tippen beginnst, wird diese Datei einmal von der Adresse geladen, die die Seite angibt, damit die Suche angeboten werden kann. Es wird nichts gespeichert.
 
 Website-Symbole für Lesezeichen, Favoriten und News werden bei der Website selbst abgefragt. Im Lesemodus werden Vorschaubilder eingebetteter YouTube-Videos von YouTube geladen.
 

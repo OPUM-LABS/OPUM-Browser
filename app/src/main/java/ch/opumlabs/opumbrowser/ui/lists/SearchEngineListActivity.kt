@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,8 +83,16 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * closes the screen; selection is stored as before (`ZtwoSettings.searchType.value`: 0-9 built-in, 100 + id custom, with the address and
  * colour for custom ones). The "shown" switches are stored in `ZoneSettings.searchUse.value` when the screen closes. Replaces
  * `MainListSearch`; adding and editing a custom engine still uses the old dialog (it also picks and crops the icon).
+ * Opened with [EXTRA_NAME] and [EXTRA_URL] (the "+" of "search on this site"), it starts adding that engine at once,
+ * with the site's favicon ([EXTRA_ICON_HOST]: the host its icon is cached under) as its icon.
  */
 class SearchEngineListActivity : OpumComposeActivity() {
+    companion object {
+        /** A new engine to add: its name and its address with `%s` (or ending where the words go). */
+        const val EXTRA_NAME = "EXTRA_ENGINE_NAME"
+        const val EXTRA_URL = "EXTRA_ENGINE_URL"
+        const val EXTRA_ICON_HOST = "EXTRA_ENGINE_ICON_HOST"
+    }
 
     private lateinit var enabled: BooleanArray
 
@@ -150,7 +159,7 @@ class SearchEngineListActivity : OpumComposeActivity() {
             icons = result.second
         }
 
-        fun editEngine(engine: WebSchItem?) {
+        fun editEngine(engine: WebSchItem?, newName: String? = null, newUrl: String? = null, newIcon: Bitmap? = null) {
             var dialog: DialogEditSearch? = null
             val color = if (engine != null) engine.color else {
                 val colors = MainConst.iconColors
@@ -166,7 +175,7 @@ class SearchEngineListActivity : OpumComposeActivity() {
                 onDismiss = { reload++ },
             ) { host ->
                 DialogEditSearch(
-                    host, engine?.id ?: 0L, engine?.name, engine?.engineUrl, color,
+                    host, engine?.id ?: 0L, engine?.name ?: newName, engine?.engineUrl ?: newUrl, color,
                     object : EditUrlListener {
                         override fun onSaved(id: Long, path: String?, extra: String?) {
                             // the dialog stays open after saving until its owner closes it
@@ -175,7 +184,19 @@ class SearchEngineListActivity : OpumComposeActivity() {
                             tab = 1
                         }
                     },
-                ).also { dialog = it }
+                ).also { dialog = it; it.useIcon(newIcon) }
+            }
+        }
+
+        // a site's search to add (from the search panel): the add dialog opens once, filled in
+        var offered by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            val url = intent?.getStringExtra(EXTRA_URL)
+            if (!offered && !url.isNullOrEmpty()) {
+                offered = true
+                tab = 1
+                val icon = ch.opumlabs.opumbrowser.main.ImageUtil.cachedIcon(intent?.getStringExtra(EXTRA_ICON_HOST))
+                editEngine(null, intent?.getStringExtra(EXTRA_NAME), url, icon)
             }
         }
 

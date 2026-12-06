@@ -1970,4 +1970,8 @@
     <string name="secure_dns_off">غير مستخدم. انقر لإعداد DNS الخاص.</string>
     <string name="secure_dns_unknown">لا يوجد اتصال بالشبكة</string>
     <string name="secure_dns_note">يُضبط DNS الآمن في Android (الشبكة والإنترنت › DNS الخاص) ويحمي كل التطبيقات، ومنها الصفحات في OPUM Browser. يُخفي مزوّد مثل dns.quad9.net أو one.one.one.one أو dns.mullvad.net عن شبكتك المواقع التي تفتحها.</string>
+    <string name="search_on_site">البحث في %1$s</string>
+    <string name="add_as_engine">إضافة كمحرك بحث</string>
+    <string name="site_search">البحث في هذا الموقع</string>
+    <string name="site_search_sum">عرض بحث الموقع المفتوح أثناء الكتابة</string>
 </resources>

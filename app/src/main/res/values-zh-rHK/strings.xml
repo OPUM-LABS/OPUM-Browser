@@ -262,4 +262,8 @@
     <string name="secure_dns_off">未使用。輕觸即可設定私人 DNS。</string>
     <string name="secure_dns_unknown">沒有網路連線</string>
     <string name="secure_dns_note">安全 DNS 在 Android 中設定（網路和網際網路 › 私人 DNS），可保護所有應用程式，包括 OPUM Browser 中的網頁。使用 dns.quad9.net、one.one.one.one 或 dns.mullvad.net 等服務供應商，可讓你的網路無法得知你開啟了哪些網站。</string>
+    <string name="search_on_site">在 %1$s 上搜尋</string>
+    <string name="add_as_engine">新增為搜尋引擎</string>
+    <string name="site_search">在此網站中搜尋</string>
+    <string name="site_search_sum">輸入時提供目前網站自帶的搜尋</string>
 </resources>

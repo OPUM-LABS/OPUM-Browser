@@ -37,6 +37,7 @@ class SearchSuggestionsTest {
         when (it.itemKind) {
             SearchSuggestions.LABEL -> "#${it.title}"
             SearchSuggestions.FIND -> "find"
+            SearchSuggestions.SITE -> "site"
             else -> "r:${it.title}"
         }
     }
@@ -92,6 +93,22 @@ class SearchSuggestionsTest {
         val rows = SearchSuggestions.build("zzz", null, SearchSuggestions.Lists(), emptyList(), settings(findInPage = true))
         assertEquals(listOf("find"), rows.text())
         assertEquals("zzz", rows[0].title)
+    }
+
+    @Test
+    fun siteSearchSitsNextToFindInPageWithTheTypedWords() {
+        val found = SiteSearch.Found("https://ex.com/s?q=%s", "ex.com")
+        val top = settings(findInPage = true).also { it.siteSearch = found }
+        val rows = SearchSuggestions.build("Grüne Äpfel", null, SearchSuggestions.Lists(), emptyList(), top)
+        assertEquals(listOf("find", "site"), rows.text())
+        assertEquals("ex.com", rows[1].title)
+        assertEquals("https://ex.com/s?q=Gr%C3%BCne+%C3%84pfel", rows[1].path)
+        assertEquals(1, rows[1].type)
+        val bottom = settings(reversed = true, findInPage = true).also { it.siteSearch = SiteSearch.Found("https://ex.com/s?q=%s&x=%20", "ex.com") }
+        val reversedRows = SearchSuggestions.build("a", null, SearchSuggestions.Lists(), emptyList(), bottom)
+        assertEquals(listOf("site", "find"), reversedRows.text())
+        // a search the engines can't store has no "+"
+        assertEquals(0, reversedRows[0].type)
     }
 
     @Test

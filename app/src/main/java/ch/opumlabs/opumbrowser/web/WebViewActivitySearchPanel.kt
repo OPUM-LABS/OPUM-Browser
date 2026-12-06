@@ -25,9 +25,11 @@ import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.search.SearchPanel
 import ch.opumlabs.opumbrowser.search.SearchPanelModel
 import ch.opumlabs.opumbrowser.search.SearchSuggestions
+import ch.opumlabs.opumbrowser.search.SiteSearch
 import ch.opumlabs.opumbrowser.search.SuggestSettings
 import ch.opumlabs.opumbrowser.ui.browser.OverlayParams
 import ch.opumlabs.opumbrowser.ui.lists.QuickAddActivity
+import ch.opumlabs.opumbrowser.ui.lists.SearchEngineListActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -67,6 +69,7 @@ internal fun WebViewActivity.showSearchPanel(on: Boolean) {
     if (panel.visibility != View.VISIBLE) {
         model.begin(ZtriSettings.qckSchType.value, suggestSettings(reversed))
         panel.visibility = View.VISIBLE
+        lookForSiteSearch()
     } else {
         // shown already (a second start of the same edit): the shortcuts are read again
         model.reversed = reversed
@@ -78,8 +81,8 @@ internal fun WebViewActivity.showSearchPanel(on: Boolean) {
 internal fun WebViewActivity.searchTyped(text: String?) {
     val panel = quickState.searchPanel ?: return
     if (!quickState.editingAddress) return
-    // no suggestions at all: the shortcuts stay
-    if (BrowserSettings.sugEngine.value == 0 && BrowserSettings.sugType.value == 0) return
+    // no suggestions at all: the shortcuts stay (a site's own search is still offered)
+    if (BrowserSettings.sugEngine.value == 0 && BrowserSettings.sugType.value == 0 && !BrowserSettings.siteSearch.value) return
     panel.model.search(text.orEmpty())
 }
 
@@ -108,6 +111,7 @@ private fun WebViewActivity.suggestSettings(reversed: Boolean) = SuggestSettings
     korean = MainUtil.isKoreanLocale(),
     findInPage = START_URL != pageState.pageUrl,
     engine = BrowserSettings.sugEngine.value != 0,
+    siteSearch = siteSearchUrl()?.let { SiteSearch.cached(it) },
     label = { source ->
         getString(
             when (source) {
@@ -133,6 +137,22 @@ internal fun searchColumns(landscape: Boolean): Int {
     }
     val columns = if (landscape) land else port
     return if (columns == 0) 5 else columns
+}
+
+/** The page whose own search is offered ("search on this site"), or null: on the start page, or when it is switched off. */
+private fun WebViewActivity.siteSearchUrl(): String? =
+    pageState.pageUrl?.takeIf { BrowserSettings.siteSearch.value && it != START_URL && !onStartPage }
+
+/** Looks for the open site's own search (once per site and app run); the panel offers it when it is found. */
+private fun WebViewActivity.lookForSiteSearch() {
+    val url = siteSearchUrl() ?: return
+    // the open site's icon for the row, kept by host (the web view hands it out on the main thread only)
+    val host = UrlUtil.shortHostOf(url)
+    if (ImageUtil.cachedIcon(host) == null) ImageUtil.cacheIcon(host, currentPage?.favicon)
+    SiteSearch.detect(appContext, currentPage, url) { found ->
+        // the edit may have ended, or another page opened, meanwhile
+        if (found != null && quickState.editingAddress && pageState.pageUrl == url) quickState.searchPanel?.model?.setSiteSearch(found)
+    }
 }
 
 /** What the panel's taps do. */
@@ -214,7 +234,23 @@ private class BrowserSearchActions(private val wa: WebViewActivity) : SearchPane
 
     override fun endEdit() = leaveEdit()
 
+    override fun addSiteEngine() {
+        val found = wa.pageState.pageUrl?.let { SiteSearch.cached(it) } ?: return
+        val template = SiteSearch.engineTemplate(found.template) ?: return
+        leaveEdit()
+        val intent = Intent(wa, SearchEngineListActivity::class.java)
+            .putExtra(SearchEngineListActivity.EXTRA_NAME, found.label)
+            .putExtra(SearchEngineListActivity.EXTRA_URL, template)
+            .putExtra(SearchEngineListActivity.EXTRA_ICON_HOST, wa.pageState.pageUrl?.let { UrlUtil.shortHostOf(it) })
+        wa.startActivity(intent)
+    }
+
     override fun icon(item: SearchItem): Bitmap? {
+        // "search on this site": the icon of the open site (the search itself may run on another host)
+        if (item.itemKind == SearchSuggestions.SITE) {
+            val page = wa.pageState.pageUrl ?: return null
+            return ImageUtil.cachedIcon(UrlUtil.shortHostOf(page))?.takeIf { ImageUtil.isBitmapOk(it) }
+        }
         val path = item.path
         val type = item.type
         if (path.isNullOrEmpty() || type == 37) return null

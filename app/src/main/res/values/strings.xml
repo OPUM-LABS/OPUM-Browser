@@ -1925,4 +1925,8 @@
     <string name="secure_dns_off">Not in use. Tap to set up Private DNS.</string>
     <string name="secure_dns_unknown">No network connection</string>
     <string name="secure_dns_note">Secure DNS is set in Android (Network &amp; internet › Private DNS) and protects every app, the pages in OPUM Browser included. A provider such as dns.quad9.net, one.one.one.one or dns.mullvad.net hides from your network which sites you open.</string>
+    <string name="search_on_site">Search on %1$s</string>
+    <string name="add_as_engine">Add as search engine</string>
+    <string name="site_search">Search on this site</string>
+    <string name="site_search_sum">While typing, offer the open site\'s own search</string>
 </resources>

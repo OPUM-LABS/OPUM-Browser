@@ -434,6 +434,18 @@ ohne sie erscheinen Änderungen nur unter **Beobachtete Seiten**.
 Tippe im Menü auf **Screenshot**. Eine kleine Vorschau erscheint mit Teilen, Bearbeiten und **Langer Screenshot**, der
 die ganze Seite von oben bis unten aufnimmt.
 
+### Wie suche ich innerhalb einer Seite?
+
+Tippe in die Adressleiste, während die Seite offen ist. Hat die Seite eine eigene Suche, erscheint neben **Auf Seite
+finden** die Zeile **Auf example.com suchen**: Tippe darauf, und die Ergebnisse der Seite öffnen sich. Mit **+** in
+dieser Zeile behältst du die Suche der Seite als Suchmaschine, die du dann unter **Einstellungen › Suche ›
+Suchmaschine** wählen kannst.
+
+Um die Suche zu finden, schaut OPUM Browser auf die offene Seite und liest, wenn die Seite ihre Suche in einer kleinen
+Datei beschreibt, diese Datei einmal von der Adresse, die die Seite angibt. Das geschieht nur, wenn du zu tippen beginnst, höchstens einmal
+pro Seite, solange die App läuft, und es wird nichts gespeichert. **Einstellungen › Suche › Auf dieser Seite suchen**
+schaltet die Zeile aus.
+
 ### Wo landen Downloads, und kann ich das ändern?
 
 Standardmäßig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das
@@ -491,7 +503,8 @@ Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
   Stadt, die Kurse der Europäischen Zentralbank (über Frankfurter), CoinGecko, Wikipedia, DeepL und die Newsfeeds deiner
   Wahl;
 - Wikipedia oder Bing für das Bild des Tages, wenn du es einschaltest;
-- die Seiten, die du beobachtest, wenn sie geprüft werden.
+- die Seiten, die du beobachtest, wenn sie geprüft werden;
+- die offene Seite, für die Beschreibung ihrer eigenen Suche, wenn du in der Adressleiste zu tippen beginnst.
 
 Die vollständige Liste steht in der [Datenschutzerklärung](../app/src/main/assets/notice/privacy_de.txt)
 (**Einstellungen › Über die App › Datenschutzbestimmungen**).

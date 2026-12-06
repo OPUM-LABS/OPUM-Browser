@@ -1923,4 +1923,8 @@ Kérlek, próbáld újra később."</string>
     <string name="secure_dns_off">Nincs használatban. Koppintson a privát DNS beállításához.</string>
     <string name="secure_dns_unknown">Nincs hálózati kapcsolat</string>
     <string name="secure_dns_note">A biztonságos DNS az Androidban állítható be (Hálózat és internet › Privát DNS), és minden alkalmazást véd, az OPUM Browser oldalait is. Egy szolgáltató, például dns.quad9.net, one.one.one.one vagy dns.mullvad.net elrejti a hálózata elől, mely oldalakat nyitja meg.</string>
+    <string name="search_on_site">Keresés itt: %1$s</string>
+    <string name="add_as_engine">Hozzáadás keresőmotorként</string>
+    <string name="site_search">Keresés ezen a webhelyen</string>
+    <string name="site_search_sum">Gépelés közben a megnyitott webhely saját keresőjének felajánlása</string>
 </resources>

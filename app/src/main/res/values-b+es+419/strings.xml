@@ -284,4 +284,8 @@
     <string name="secure_dns_off">No se usa. Toca para configurar el DNS privado.</string>
     <string name="secure_dns_unknown">Sin conexión de red</string>
     <string name="secure_dns_note">El DNS seguro se configura en Android (Redes e Internet › DNS privado) y protege todas las apps, también las páginas en OPUM Browser. Un proveedor como dns.quad9.net, one.one.one.one o dns.mullvad.net oculta a tu red qué sitios abres.</string>
+    <string name="search_on_site">Buscar en %1$s</string>
+    <string name="add_as_engine">Agregar como buscador</string>
+    <string name="site_search">Buscar en este sitio</string>
+    <string name="site_search_sum">Al escribir, ofrecer la búsqueda propia del sitio abierto</string>
 </resources>

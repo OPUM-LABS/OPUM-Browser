@@ -108,6 +108,19 @@ class SearchPanelModelTest {
     }
 
     @Test
+    fun aSiteSearchFoundLaterIsOfferedForTheTextTypedAlready() = runTest {
+        val model = model(FakeSource())
+        model.begin(SearchPanelModel.TYPE_FAVOURITES, settings(findInPage = true))
+        model.search("ZZZ")
+        advanceUntilIdle()
+        assertFalse(model.showsSuggestions)
+        model.setSiteSearch(SiteSearch.Found("https://ex.com/s?q=%s", "ex.com"))
+        advanceUntilIdle()
+        assertTrue(model.showsSuggestions)
+        assertEquals("https://ex.com/s?q=ZZZ", model.rows.first { it.itemKind == SearchSuggestions.SITE }.path)
+    }
+
+    @Test
     fun newerTextDropsTheOlderSearch() = runTest {
         val source = FakeSource()
         source.answers["w"] = listOf("w old")

@@ -73,7 +73,7 @@ import ch.opumlabs.opumbrowser.ui.components.Sym
  * Settings › Start page & search › Search (2026-11-26, was part of Start page & search): the search engine (its own
  * list screen), the address-bar suggestions as a card on the page (was `DialogSetSuggest`: the engine's suggestions
  * and the local sources, each with a switch, dragged by the handle to change the order; every change is stored at
- * once), auto-complete and preloading, and the recent searches (how many are kept, and in incognito mode).
+ * once), auto-complete, preloading and "search on this site", and the recent searches (how many are kept, and in incognito mode).
  */
 class SearchSettingsActivity : OpumComposeActivity() {
 
@@ -83,6 +83,7 @@ class SearchSettingsActivity : OpumComposeActivity() {
         var tick by remember { mutableIntStateOf(0) } // bumped on resume: the engine list changes the engine
         val autoComp = rememberPref({ ZtwoSettings.autoComp.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.autoComp, it) } }
         val preload = rememberPref({ BrowserSettings.preload.value }) { BrowserSettings.edit(context) { set(BrowserSettings.preload, it) } }
+        val siteSearch = rememberPref({ BrowserSettings.siteSearch.value }) { BrowserSettings.edit(context) { set(BrowserSettings.siteSearch, it) } }
         val recentLimit = rememberPref({ ZtwoSettings.recentLimit.value }) {
             ZtwoSettings.edit(context) { set(ZtwoSettings.recentLimit, it) }
             DataBookRecent.instance(context).changed = true
@@ -126,6 +127,14 @@ class SearchSettingsActivity : OpumComposeActivity() {
             settingsHeader(getString(R.string.hd_typing))
             item {
                 SettingSwitchRow(title = stringResource(R.string.auto_comp), checked = autoComp.value, onCheckedChange = autoComp::set)
+            }
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.site_search),
+                    summary = stringResource(R.string.site_search_sum),
+                    checked = siteSearch.value,
+                    onCheckedChange = siteSearch::set,
+                )
             }
             item {
                 SettingSegmentedRow(
@@ -174,6 +183,7 @@ class SearchSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     autoComp.reload(ZtwoSettings.autoComp.value)
                     preload.reload(BrowserSettings.preload.value)
+                    siteSearch.reload(BrowserSettings.siteSearch.value)
                     recentLimit.reload(ZtwoSettings.recentLimit.value)
                     recentSecret.reload(ZtwoSettings.recentSecret.value)
                     tick++
@@ -342,6 +352,7 @@ class SearchSettingsActivity : OpumComposeActivity() {
             if (BrowserSettings.sugOrder.value != SuggestOrder.DEFAULT) BrowserSettings.reset(context, listOf(BrowserSettings.sugOrder))
             if (!ZtwoSettings.autoComp.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.autoComp))
             if (BrowserSettings.preload.value != ch.opumlabs.opumbrowser.web.Preload.WIFI) BrowserSettings.reset(context, listOf(BrowserSettings.preload))
+            if (!BrowserSettings.siteSearch.value) BrowserSettings.reset(context, listOf(BrowserSettings.siteSearch))
             if (ZtwoSettings.recentLimit.value != 20) {
                 ZtwoSettings.editLocal { set(ZtwoSettings.recentLimit, 20) }; PrefSet.removeNow(context, 16, "mRecentLimit"); DataBookRecent.instance(context).changed = true
             }

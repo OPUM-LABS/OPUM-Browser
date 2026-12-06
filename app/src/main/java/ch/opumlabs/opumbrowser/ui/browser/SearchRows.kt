@@ -129,6 +129,31 @@ fun SuggestionRow(
             ThemedIcon(R.drawable.outline_find_in_page_black_24, Modifier.size(24.dp))
             Text(stringResource(R.string.find_word), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = 16.dp))
         }
+        // "search on this site" (2026-12-06): the site's own search with the site's icon; "+" keeps it as a search engine
+        // (type 1 = it can be kept)
+        4 -> Row(
+            Modifier.fillMaxWidth().clip(shape).background(container).heightIn(min = rowHeight)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // the site's own icon, the search glyph until it is known
+            val icon = data.icon
+            if (icon != null) ch.opumlabs.opumbrowser.ui.components.SiteFavicon(icon, Modifier.size(24.dp), MaterialTheme.colorScheme.surfaceVariant)
+            else ThemedIcon(R.drawable.outline_search_black_24, Modifier.size(24.dp))
+            Text(
+                stringResource(R.string.search_on_site, data.title ?: ""), style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+            )
+            if (data.type == 1) {
+                IconButton(onClick = onFill, modifier = Modifier.size(width = px(MainApp.dp48), height = rowHeight)) {
+                    Icon(
+                        painterResource(R.drawable.outline_add_black_24), stringResource(R.string.add_as_engine),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
         else -> Row(
             Modifier.fillMaxWidth().clip(shape).background(container).heightIn(min = rowHeight)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)

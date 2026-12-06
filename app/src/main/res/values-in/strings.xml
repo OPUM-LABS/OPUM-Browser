@@ -1911,4 +1911,8 @@ Silakan coba lagi nanti."</string>
     <string name="secure_dns_off">Tidak digunakan. Ketuk untuk menyiapkan DNS pribadi.</string>
     <string name="secure_dns_unknown">Tidak ada koneksi jaringan</string>
     <string name="secure_dns_note">DNS aman diatur di Android (Jaringan &amp; internet › DNS pribadi) dan melindungi setiap aplikasi, termasuk halaman di OPUM Browser. Penyedia seperti dns.quad9.net, one.one.one.one, atau dns.mullvad.net menyembunyikan situs yang Anda buka dari jaringan Anda.</string>
+    <string name="search_on_site">Cari di %1$s</string>
+    <string name="add_as_engine">Tambahkan sebagai mesin pencari</string>
+    <string name="site_search">Cari di situs ini</string>
+    <string name="site_search_sum">Saat mengetik, tawarkan pencarian milik situs yang terbuka</string>
 </resources>

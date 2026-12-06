@@ -1910,4 +1910,8 @@ Vui lòng thử lại sau."</string>
     <string name="secure_dns_off">Không dùng. Chạm để thiết lập DNS riêng.</string>
     <string name="secure_dns_unknown">Không có kết nối mạng</string>
     <string name="secure_dns_note">DNS an toàn được đặt trong Android (Mạng và Internet › DNS riêng) và bảo vệ mọi ứng dụng, kể cả các trang trong OPUM Browser. Nhà cung cấp như dns.quad9.net, one.one.one.one hoặc dns.mullvad.net giấu với mạng của bạn những trang bạn mở.</string>
+    <string name="search_on_site">Tìm trên %1$s</string>
+    <string name="add_as_engine">Thêm làm công cụ tìm kiếm</string>
+    <string name="site_search">Tìm trên trang web này</string>
+    <string name="site_search_sum">Khi gõ, đề xuất công cụ tìm kiếm riêng của trang đang mở</string>
 </resources>

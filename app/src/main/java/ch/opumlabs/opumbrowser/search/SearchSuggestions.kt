@@ -18,10 +18,11 @@ object SearchSuggestions {
     const val BOOKMARKS = 8
     const val FAVOURITES = 16
 
-    /** Row kinds: a suggestion, a section label, the "find in page" row. */
+    /** Row kinds: a suggestion, a section label, the "find in page" row, the "search on this site" row (3 is the browser's own). */
     const val ROW = 0
     const val LABEL = 1
     const val FIND = 2
+    const val SITE = 4
 
     /** At most this many matches from each list (history, bookmarks, favourites). */
     const val LIST_MAX = 10
@@ -92,6 +93,17 @@ object SearchSuggestions {
         for (source in settings.order) {
             val items = groups[source] ?: continue
             if (reversed) rows.addAll(0, items) else rows.addAll(items)
+        }
+        // "search on this site" with the text, next to "find in page"; its type is 1 when it can be kept as a search engine
+        val site = settings.siteSearch
+        if (site != null) {
+            val row = SearchItem().also {
+                it.itemKind = SITE
+                it.title = site.label
+                it.path = SiteSearch.searchUrl(site.template, typed)
+                it.type = if (SiteSearch.engineTemplate(site.template) != null) 1 else 0
+            }
+            if (reversed) rows.add(row) else rows.add(0, row)
         }
         // "find in page" with the text, at the bar end (only on a site)
         if (settings.findInPage) {
@@ -172,6 +184,8 @@ class SuggestSettings(
     val engine: Boolean = false,
     /** The label above a list's rows ([SearchSuggestions.HISTORY], [SearchSuggestions.BOOKMARKS], [SearchSuggestions.FAVOURITES]). */
     val label: (Int) -> String = { "" },
+    /** The open site's own search ([SiteSearch]), offered as a row; set when it is found during the edit. */
+    var siteSearch: SiteSearch.Found? = null,
 )
 
 /** A copy of a row (the copy gets its own match data). */

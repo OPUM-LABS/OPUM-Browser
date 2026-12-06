@@ -89,6 +89,9 @@ class SearchPanel(
         /** A tap outside the panel's content: the edit ends. */
         fun endEdit()
 
+        /** The "+" of the "search on this site" row: the site's search is kept as a search engine. */
+        fun addSiteEngine()
+
         /** The site icon of a suggestion, or null (blocking: called off the main thread). */
         fun icon(item: SearchItem): Bitmap?
     }
@@ -282,7 +285,7 @@ class SearchPanel(
             itemsIndexed(shown, key = { index, item -> "${item.itemKind}:${item.type}:${item.id}:${item.title}:$index" }) { index, item ->
                 val outer = index == shown.lastIndex
                 val icon by produceState<Bitmap?>(null, item.path) {
-                    value = if (item.itemKind == SearchSuggestions.ROW && !item.path.isNullOrEmpty() && item.type != 37) {
+                    value = if ((item.itemKind == SearchSuggestions.ROW || item.itemKind == SearchSuggestions.SITE) && !item.path.isNullOrEmpty() && item.type != 37) {
                         withContext(Dispatchers.IO) { actions.icon(item) }
                     } else null
                 }
@@ -296,6 +299,10 @@ class SearchPanel(
                     onLongClick = { actions.copySuggestion(item) },
                     onDelete = { model.deleteRecent(item) },
                     onFill = {
+                        if (item.itemKind == SearchSuggestions.SITE) {
+                            actions.addSiteEngine()
+                            return@SuggestionRow
+                        }
                         val path = item.path
                         if (!path.isNullOrEmpty()) actions.fillText(path)
                         else if (!item.title.isNullOrEmpty()) actions.fillText("${item.title} ")

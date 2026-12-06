@@ -1909,4 +1909,8 @@
     <string name="secure_dns_off">ไม่ได้ใช้ แตะเพื่อตั้งค่า DNS ส่วนตัว</string>
     <string name="secure_dns_unknown">ไม่มีการเชื่อมต่อเครือข่าย</string>
     <string name="secure_dns_note">DNS ที่ปลอดภัยตั้งค่าใน Android (เครือข่ายและอินเทอร์เน็ต › DNS ส่วนตัว) และปกป้องทุกแอป รวมถึงหน้าเว็บใน OPUM Browser ผู้ให้บริการอย่าง dns.quad9.net, one.one.one.one หรือ dns.mullvad.net จะซ่อนจากเครือข่ายของคุณว่าคุณเปิดเว็บไซต์ใด</string>
+    <string name="search_on_site">ค้นหาใน %1$s</string>
+    <string name="add_as_engine">เพิ่มเป็นเครื่องมือค้นหา</string>
+    <string name="site_search">ค้นหาในเว็บไซต์นี้</string>
+    <string name="site_search_sum">ขณะพิมพ์ เสนอการค้นหาของเว็บไซต์ที่เปิดอยู่</string>
 </resources>

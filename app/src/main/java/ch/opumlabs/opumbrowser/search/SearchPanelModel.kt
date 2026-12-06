@@ -75,7 +75,7 @@ class SearchPanelModel(
         private set
 
     /** The suggestions show instead of the shortcuts: at least one real suggestion was found. */
-    val showsSuggestions: Boolean get() = rows.any { it.itemKind == SearchSuggestions.ROW }
+    val showsSuggestions: Boolean get() = rows.any { it.itemKind == SearchSuggestions.ROW || it.itemKind == SearchSuggestions.SITE }
 
     /** The start page is behind (the old panel's dark flag; the colours follow `ColorUtil.isDarkPage` / `isDarkBars`). */
     var dark by mutableStateOf(false)
@@ -98,6 +98,8 @@ class SearchPanelModel(
 
     private var settings = SuggestSettings(emptyList(), reversed = true)
     private var lists = SearchSuggestions.Lists()
+    /** The text last searched, as typed (trimmed): [query] is in lower case. */
+    private var typed = ""
     private var searchJob: Job? = null
     /** Searches run one after another: an older one can't drop the engine request of a newer one. */
     private val searchLock = Mutex()
@@ -116,7 +118,14 @@ class SearchPanelModel(
     /** The lists to search arrived (they are read in the background after the edit starts); the text is searched again. */
     fun setLists(lists: SearchSuggestions.Lists) {
         this.lists = lists
-        if (query.isNotEmpty()) search(query)
+        if (typed.isNotEmpty()) search(typed)
+    }
+
+    /** The open site's own search was found ([SiteSearch.detect]): offered from now on, also for the text typed already. */
+    fun setSiteSearch(found: SiteSearch.Found?) {
+        if (settings.siteSearch === found) return
+        settings.siteSearch = found
+        if (typed.isNotEmpty()) search(typed)
     }
 
     /** The user chose another panel type. */
@@ -143,6 +152,7 @@ class SearchPanelModel(
     fun search(text: String) {
         searchJob?.cancel()
         val typed = text.trim()
+        this.typed = typed
         if (typed.isEmpty()) {
             clearRows()
             return
@@ -184,6 +194,7 @@ class SearchPanelModel(
         scope.launch(io) { source.stopEngine() }
         rows = emptyList()
         query = ""
+        typed = ""
     }
 
     companion object {

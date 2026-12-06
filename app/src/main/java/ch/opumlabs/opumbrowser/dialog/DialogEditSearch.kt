@@ -226,6 +226,11 @@ class DialogEditSearch(
         }
     }
 
+    /** Starts with [bitmap] as the icon (a site's favicon for a new engine); the user can still change it. */
+    fun useIcon(bitmap: Bitmap?) {
+        if (ImageUtil.isBitmapOk(bitmap)) setIcon(bitmap)
+    }
+
     private fun setIcon(bitmap: Bitmap?) {
         iconBitmap = bitmap
         colorValue = 0

@@ -407,6 +407,16 @@ background, and the only permission needed is notifications; without it, changes
 Tap **Screenshot** in the menu. A small preview appears with Share, Edit and **Long screenshot**, which captures the
 whole page from top to bottom.
 
+### How do I search inside a site?
+
+Type in the address bar while the site is open. When the site has its own search, a row **Search on example.com** appears
+next to **Find in page**: tap it, and the site's own results open. With **+** in that row you keep the site's search as
+a search engine, which you can then pick under **Settings › Search › Search engine**.
+
+To find the search, OPUM Browser looks at the open page and, if the site describes its search in a small file, reads that
+file once from the address the site names. It does this only when you start typing, at most once per site while the app runs, and keeps
+nothing. **Settings › Search › Search on this site** turns the row off.
+
 ### Where do downloads go, and can I change it?
 
 By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand
@@ -459,7 +469,8 @@ Apart from the sites you open, the app only connects when you use a feature that
 - the services behind the start-page tiles you add: Open-Meteo for weather and finding a city, the European Central
   Bank's rates (through Frankfurter), CoinGecko, Wikipedia, DeepL, and the news feeds you choose;
 - Wikipedia or Bing, for the picture of the day, if you turn it on;
-- the pages you watch, when they are checked.
+- the pages you watch, when they are checked;
+- the open site, for the description of its own search, when you start typing in the address bar.
 
 The full list is in the [privacy policy](../app/src/main/assets/notice/privacy_en.txt) (**Settings › About › Privacy
 Policy**).

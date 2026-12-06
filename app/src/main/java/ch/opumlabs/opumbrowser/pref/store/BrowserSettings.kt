@@ -110,6 +110,8 @@ object BrowserSettings : SettingStore() {
     val sugOrder = string("mSugOrder") { SuggestOrder.DEFAULT }
     /** "Preload pages" while typing an address: 0 off, 1 on Wi-Fi only, 2 always ([ch.opumlabs.opumbrowser.web.Preload]). */
     val preload = int("mPreload") { 1 }
+    /** "Search on this site" in the search panel ([ch.opumlabs.opumbrowser.search.SiteSearch], 2026-12-06). */
+    val siteSearch = bool("mSiteSearch") { true }
     val downLimit = int("mDownLimit") { 2 }
     val downBack = int("mDownBack") { 2 }
     val checkDown = bool("mCheckDown") { false }

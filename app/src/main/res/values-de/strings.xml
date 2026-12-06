@@ -1922,4 +1922,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="secure_dns_off">Nicht aktiv. Tippen, um privates DNS einzurichten.</string>
     <string name="secure_dns_unknown">Keine Netzverbindung</string>
     <string name="secure_dns_note">Sicheres DNS wird in Android eingestellt (Netzwerk &amp; Internet › Privates DNS) und schützt jede App, auch die Seiten in OPUM Browser. Ein Anbieter wie dns.quad9.net, one.one.one.one oder dns.mullvad.net verbirgt vor Ihrem Netz, welche Seiten Sie öffnen.</string>
+    <string name="search_on_site">Auf %1$s suchen</string>
+    <string name="add_as_engine">Als Suchmaschine hinzufügen</string>
+    <string name="site_search">Auf dieser Seite suchen</string>
+    <string name="site_search_sum">Beim Tippen die eigene Suche der offenen Seite anbieten</string>
 </resources>

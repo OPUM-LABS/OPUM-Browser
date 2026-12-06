@@ -1922,4 +1922,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="secure_dns_off">Kullanılmıyor. Özel DNS\'i ayarlamak için dokunun.</string>
     <string name="secure_dns_unknown">Ağ bağlantısı yok</string>
     <string name="secure_dns_note">Güvenli DNS, Android\'de ayarlanır (Ağ ve internet › Özel DNS) ve OPUM Browser\'daki sayfalar dahil her uygulamayı korur. dns.quad9.net, one.one.one.one veya dns.mullvad.net gibi bir sağlayıcı, hangi siteleri açtığınızı ağınızdan gizler.</string>
+    <string name="search_on_site">%1$s üzerinde ara</string>
+    <string name="add_as_engine">Arama motoru olarak ekle</string>
+    <string name="site_search">Bu sitede ara</string>
+    <string name="site_search_sum">Yazarken açık sitenin kendi aramasını öner</string>
 </resources>

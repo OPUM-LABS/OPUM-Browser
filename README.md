@@ -83,6 +83,7 @@ archive themselves when you stop using them.
 **Handy tools**
 - Screenshots in one tap, also of whole pages
 - QR code scanner in the address bar
+- Search on the open site right from the address bar, or keep its search as a search engine
 - Desktop sites with one switch
 - Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart

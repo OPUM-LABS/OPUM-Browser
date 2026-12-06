@@ -1922,4 +1922,8 @@
     <string name="secure_dns_off">इस्तेमाल नहीं हो रहा। निजी DNS सेट करने के लिए टैप करें।</string>
     <string name="secure_dns_unknown">नेटवर्क कनेक्शन नहीं है</string>
     <string name="secure_dns_note">सुरक्षित DNS को Android में सेट किया जाता है (नेटवर्क और इंटरनेट › निजी DNS) और यह हर ऐप को सुरक्षित रखता है, OPUM Browser के पेज भी। dns.quad9.net, one.one.one.one या dns.mullvad.net जैसा प्रदाता आपके नेटवर्क से छिपाता है कि आप कौन-सी साइटें खोलते हैं।</string>
+    <string name="search_on_site">%1$s पर खोजें</string>
+    <string name="add_as_engine">खोज इंजन के रूप में जोड़ें</string>
+    <string name="site_search">इस साइट पर खोजें</string>
+    <string name="site_search_sum">टाइप करते समय खुली साइट की अपनी खोज दिखाएँ</string>
 </resources>

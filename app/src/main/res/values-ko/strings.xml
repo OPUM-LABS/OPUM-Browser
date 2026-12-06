@@ -1911,4 +1911,8 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="secure_dns_off">사용 안 함. 탭하여 비공개 DNS를 설정하세요.</string>
     <string name="secure_dns_unknown">네트워크 연결 없음</string>
     <string name="secure_dns_note">보안 DNS는 Android에서 설정하며(네트워크 및 인터넷 › 비공개 DNS) OPUM Browser의 페이지를 포함한 모든 앱을 보호합니다. dns.quad9.net, one.one.one.one, dns.mullvad.net 같은 제공업체는 어떤 사이트를 여는지 네트워크에 숨깁니다.</string>
+    <string name="search_on_site">%1$s에서 검색</string>
+    <string name="add_as_engine">검색 엔진으로 추가</string>
+    <string name="site_search">이 사이트에서 검색</string>
+    <string name="site_search_sum">입력하는 동안 열린 사이트의 자체 검색을 제안합니다</string>
 </resources>

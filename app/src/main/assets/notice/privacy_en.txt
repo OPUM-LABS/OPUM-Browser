@@ -42,6 +42,7 @@ Apart from the websites you open, the app connects to the following services, an
 - Picture of the day, only if you turn it on: the picture and its description are loaded from Wikipedia (Wikimedia) or from Bing, as you choose; Bing receives your language and region.
 - Watched pages, only for the pages you watch: each page is loaded from its website on the schedule you choose, also while the app is closed. With "Stay signed in", the cookies of the workspace are sent to that website, as when you open it yourself.
 - Read later: a link you save without opening it is loaded from its website in the background, so that the article can be kept.
+- Search on this site, unless you turn it off: when you start typing in the address bar on a site that describes its own search in a small file, that file is loaded once from the address the site names, so that the search can be offered. Nothing is stored.
 
 Site icons for bookmarks, favourites and news are asked from the site itself. In reader mode, preview pictures of embedded YouTube videos are loaded from YouTube.
 

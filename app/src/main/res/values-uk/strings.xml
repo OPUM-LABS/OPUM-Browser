@@ -1946,4 +1946,8 @@
     <string name="secure_dns_off">Не використовується. Торкніться, щоб налаштувати приватний DNS.</string>
     <string name="secure_dns_unknown">Немає з\'єднання з мережею</string>
     <string name="secure_dns_note">Захищений DNS налаштовується в Android (Мережа й інтернет › Приватний DNS) і захищає всі застосунки, зокрема сторінки в OPUM Browser. Провайдер, як-от dns.quad9.net, one.one.one.one чи dns.mullvad.net, приховує від вашої мережі, які сайти ви відкриваєте.</string>
+    <string name="search_on_site">Шукати на %1$s</string>
+    <string name="add_as_engine">Додати як пошукову систему</string>
+    <string name="site_search">Пошук на цьому сайті</string>
+    <string name="site_search_sum">Під час введення пропонувати власний пошук відкритого сайту</string>
 </resources>

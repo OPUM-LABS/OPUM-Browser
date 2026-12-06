@@ -1910,4 +1910,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="secure_dns_off">使用されていません。タップしてプライベート DNS を設定します。</string>
     <string name="secure_dns_unknown">ネットワークに接続されていません</string>
     <string name="secure_dns_note">セキュア DNS は Android で設定します（ネットワークとインターネット › プライベート DNS）。OPUM Browser のページを含むすべてのアプリを保護します。dns.quad9.net、one.one.one.one、dns.mullvad.net などのプロバイダを使うと、開いたサイトがネットワークに知られません。</string>
+    <string name="search_on_site">%1$s で検索</string>
+    <string name="add_as_engine">検索エンジンとして追加</string>
+    <string name="site_search">このサイト内を検索</string>
+    <string name="site_search_sum">入力中に、開いているサイト独自の検索を表示します</string>
 </resources>
