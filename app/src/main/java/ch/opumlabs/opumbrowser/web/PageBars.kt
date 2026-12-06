@@ -220,32 +220,6 @@ class PageBars(val wa: WebViewActivity) {
         }
     }
 
-    fun pickBarItem(pos: Int, y: Int) {
-        with(wa) {
-            val bottomBarView = barsState.bottomBarView ?: return
-            val ids = bottomBarView.shownIds
-            val length = if (ids != null) ids.size else 0
-            var barItem: MyBarView.BarItem? = null
-            if (length != 0) {
-                val index = bottomBarView.itemAt(pos, y)
-                if (index >= 0 && index < length) {
-                    val actionId = (ids ?: return)[index]
-                    if (actionId != 0 && actionId != 68 && actionId >= 0 && actionId < ch.opumlabs.opumbrowser.main.MainConst.mainMenuNames.size) {
-                        barItem = MyBarView.BarItem()
-                        barItem.myBarView = bottomBarView
-                        barItem.index = actionId
-                    }
-                }
-            }
-            if (barItem == null) {
-                return
-            }
-            tabsState.touchBarView = barItem.myBarView
-            tabsState.touchBarItem = barItem.index
-
-        }
-    }
-
     fun buildMainBars(hostText: String?, hostColor: Int, count: Int, title: String?, barWidth: Int) {
         with(wa) {
             val pageColor: Int

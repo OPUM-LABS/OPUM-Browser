@@ -41,8 +41,9 @@ Tippe oben auf der Seite **Einstellungen** auf die Lupe und gib einen Teil des N
   Gruppe zu bilden (bis zu 5 Schaltflächen hinter einer).
 - Halte die Lasche unter der oberen Leiste und zieh sie nach unten, um die ganze Leiste an den unteren Rand zu
   verschieben.
-- Tippe auf eine Schaltfläche, um festzulegen, was sie beim Gedrückthalten oder Hochwischen tut. Tippe auf eine
-  Leiste, um ihre Höhe und Transparenz zu ändern.
+- Tippe auf eine Schaltfläche, um festzulegen, was sie tut, wenn du von ihr zur Seite hin wischst (nach unten bei
+  einer Leiste oben, nach oben bei einer Leiste unten) und, in der unteren Leiste, wenn du sie gedrückt hältst. Tippe
+  auf eine Leiste, um ihre Höhe und Transparenz zu ändern.
 - **Eine Leiste** packt alles in eine Leiste unten.
 - Sind beide Leisten unten, stellt **Leisten im Querformat nebeneinander** sie in eine Zeile, wenn der Bildschirm
   breiter als hoch ist (Tablets, ein quer gehaltenes Telefon).
@@ -75,8 +76,15 @@ Seitenänderungen, Downloads, blockierte Tracker und mehr.
 - **Gesten mit zwei Fingern**: Wische mit zwei Fingern nebeneinander. Jede Richtung kann den Tab verschieben oder
   schließen, eine Aktion ausführen oder nichts tun.
 
-Halte eine Taste in der Leiste gedrückt, um weitere Optionen zu sehen. Im Layout-Editor kann jede Taste der unteren
-Leiste außerdem eine eigene Aktion fürs Gedrückthalten und fürs Hochwischen haben.
+Halte eine Taste in der Leiste gedrückt, um weitere Optionen zu sehen.
+
+**Wischen von Tasten**: Im Layout-Editor kann jede Taste in beiden Leisten eine eigene Wischaktion haben, zum Beispiel
+öffnet die Adressleiste die Tabs, oder der Stern speichert die Seite sofort als Lesezeichen (**Sofort als
+Lesezeichen**, danach mit **Rückgängig** und **Bearbeiten** im Hinweis). Wische von der Taste zur Seite hin: Eine
+leuchtende Linie folgt deinem Finger mit dem Namen der Aktion und leuchtet auf, sobald du weit genug gewischt hast.
+Lass los, um sie auszuführen, oder wische zurück, um abzubrechen. Ein kurzer Strich auf der Seitenseite einer Taste
+zeigt, dass sie eine Wischaktion hat; **Tasten mit Wischaktion markieren** auf der Seite „Gesten“ blendet diese
+Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 
 ---
 

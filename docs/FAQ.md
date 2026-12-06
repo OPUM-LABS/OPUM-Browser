@@ -39,8 +39,8 @@ The results show the page each setting is on; tap one to go there.
 - Drag a button up from the list below to add it. Drop a button onto another one to make a group (up to 5 buttons
   behind one).
 - Hold the tab under the top bar and drag it to move the whole bar to the bottom of the screen.
-- Tap a button to choose what it does when you hold it or swipe up on it. Tap a bar to change its height and
-  transparency.
+- Tap a button to choose what it does when you swipe from it toward the page (down from a bar at the top, up from a
+  bar at the bottom) and, on the bottom bar, when you hold it. Tap a bar to change its height and transparency.
 - **Single bar** puts everything into one bar at the bottom.
 - With both bars at the bottom, **Bars side by side in landscape** puts them next to each other in one row when the
   screen is wider than tall (tablets, a phone on its side).
@@ -72,8 +72,14 @@ trackers blocked and more.
 - **Two-finger gestures**: swipe with two fingers side by side. Each direction can move or close the tab, run an action
   or do nothing.
 
-Press and hold a button in a bar for more options. In the Layout editor each bottom-bar button can also have its own
-hold and swipe-up action.
+Press and hold a button in a bar for more options.
+
+**Button swipes**: in the Layout editor every button on either bar can have its own swipe action, for example the
+address bar opens the tabs, or the star bookmarks the page at once (**Bookmark at once**, with **Undo** and **Edit**
+in the note that follows). Swipe from the button toward the page: a glowing line follows your finger with the
+action's name, and it lights up once you have swiped far enough. Let go to run it, or slide back to cancel. A short
+line on the page side of a button shows that it has a swipe; **Mark buttons that have a swipe** on the Gesture page
+turns these lines off. With TalkBack, the swipe action is in the button's actions.
 
 ---
 

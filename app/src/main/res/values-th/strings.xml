@@ -1913,4 +1913,11 @@
     <string name="add_as_engine">เพิ่มเป็นเครื่องมือค้นหา</string>
     <string name="site_search">ค้นหาในเว็บไซต์นี้</string>
     <string name="site_search_sum">ขณะพิมพ์ เสนอการค้นหาของเว็บไซต์ที่เปิดอยู่</string>
+    <string name="bookmark_at_once">บุ๊กมาร์กทันที</string>
+    <string name="bookmark_added">เพิ่มในบุ๊กมาร์กแล้ว</string>
+    <string name="bookmark_already">อยู่ในบุ๊กมาร์กแล้ว</string>
+    <string name="undo_action">เลิกทำ</string>
+    <string name="gesture_swipe_down">ปัดลง</string>
+    <string name="swipe_marks">ทำเครื่องหมายปุ่มที่มีการปัด</string>
+    <string name="swipe_marks_sum">เส้นสั้นด้านหน้าเว็บของปุ่มบอกว่าการปัดปุ่มไปทางหน้าเว็บจะเรียกใช้การทำงาน</string>
 </resources>

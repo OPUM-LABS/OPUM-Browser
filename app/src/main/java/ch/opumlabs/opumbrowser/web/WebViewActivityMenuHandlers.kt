@@ -1421,6 +1421,13 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                82 -> {
+                    // Bookmark at once: no dialog, a snackbar with Edit and Undo (WebViewActivityBookmarkAtOnce)
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.bookmarkAtOnce()
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

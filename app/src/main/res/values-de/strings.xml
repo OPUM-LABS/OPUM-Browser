@@ -1926,4 +1926,11 @@ Bitte versuche es später noch einmal."</string>
     <string name="add_as_engine">Als Suchmaschine hinzufügen</string>
     <string name="site_search">Auf dieser Seite suchen</string>
     <string name="site_search_sum">Beim Tippen die eigene Suche der offenen Seite anbieten</string>
+    <string name="bookmark_at_once">Sofort als Lesezeichen</string>
+    <string name="bookmark_added">Zu den Lesezeichen hinzugefügt</string>
+    <string name="bookmark_already">Schon in den Lesezeichen</string>
+    <string name="undo_action">Rückgängig</string>
+    <string name="gesture_swipe_down">Nach unten wischen</string>
+    <string name="swipe_marks">Tasten mit Wischaktion markieren</string>
+    <string name="swipe_marks_sum">Ein kurzer Strich auf der Seitenseite einer Taste zeigt, dass Wischen zur Seite hin eine Aktion ausführt</string>
 </resources>

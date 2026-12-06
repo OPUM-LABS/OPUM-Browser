@@ -1927,4 +1927,11 @@ Kérlek, próbáld újra később."</string>
     <string name="add_as_engine">Hozzáadás keresőmotorként</string>
     <string name="site_search">Keresés ezen a webhelyen</string>
     <string name="site_search_sum">Gépelés közben a megnyitott webhely saját keresőjének felajánlása</string>
+    <string name="bookmark_at_once">Azonnali könyvjelző</string>
+    <string name="bookmark_added">Hozzáadva a könyvjelzőkhöz</string>
+    <string name="bookmark_already">Már a könyvjelzők között van</string>
+    <string name="undo_action">Visszavonás</string>
+    <string name="gesture_swipe_down">Húzás lefelé</string>
+    <string name="swipe_marks">Húzással rendelkező gombok jelölése</string>
+    <string name="swipe_marks_sum">Egy rövid vonal a gomb oldal felőli szélén jelzi, hogy az oldal felé húzva műveletet futtat</string>
 </resources>

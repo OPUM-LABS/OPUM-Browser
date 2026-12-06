@@ -1926,4 +1926,11 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="add_as_engine">Arama motoru olarak ekle</string>
     <string name="site_search">Bu sitede ara</string>
     <string name="site_search_sum">Yazarken açık sitenin kendi aramasını öner</string>
+    <string name="bookmark_at_once">Hemen yer imine ekle</string>
+    <string name="bookmark_added">Yer imlerine eklendi</string>
+    <string name="bookmark_already">Zaten yer imlerinde</string>
+    <string name="undo_action">Geri al</string>
+    <string name="gesture_swipe_down">Aşağı kaydır</string>
+    <string name="swipe_marks">Kaydırması olan düğmeleri işaretle</string>
+    <string name="swipe_marks_sum">Düğmenin sayfa tarafındaki kısa çizgi, onu sayfaya doğru kaydırmanın bir işlem çalıştırdığını gösterir</string>
 </resources>

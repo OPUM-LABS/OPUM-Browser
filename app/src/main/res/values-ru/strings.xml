@@ -1950,4 +1950,11 @@
     <string name="add_as_engine">Добавить как поисковую систему</string>
     <string name="site_search">Поиск по этому сайту</string>
     <string name="site_search_sum">При вводе предлагать собственный поиск открытого сайта</string>
+    <string name="bookmark_at_once">Сразу в закладки</string>
+    <string name="bookmark_added">Добавлено в закладки</string>
+    <string name="bookmark_already">Уже в закладках</string>
+    <string name="undo_action">Отменить</string>
+    <string name="gesture_swipe_down">Свайп вниз</string>
+    <string name="swipe_marks">Отмечать кнопки со свайпом</string>
+    <string name="swipe_marks_sum">Короткая черта со стороны страницы показывает, что свайп кнопки к странице запускает действие</string>
 </resources>

@@ -266,4 +266,11 @@
     <string name="add_as_engine">新增為搜尋引擎</string>
     <string name="site_search">在此網站中搜尋</string>
     <string name="site_search_sum">輸入時提供目前網站自帶的搜尋</string>
+    <string name="bookmark_at_once">直接加入書籤</string>
+    <string name="bookmark_added">已加入書籤</string>
+    <string name="bookmark_already">已在書籤中</string>
+    <string name="undo_action">復原</string>
+    <string name="gesture_swipe_down">向下滑動</string>
+    <string name="swipe_marks">標示有滑動動作的按鈕</string>
+    <string name="swipe_marks_sum">按鈕朝向頁面一側的短線表示朝頁面滑動該按鈕會執行動作</string>
 </resources>

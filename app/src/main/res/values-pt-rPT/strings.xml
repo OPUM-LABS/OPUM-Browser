@@ -270,4 +270,11 @@
     <string name="add_as_engine">Adicionar como motor de pesquisa</string>
     <string name="site_search">Pesquisar neste site</string>
     <string name="site_search_sum">Ao escrever, oferecer a pesquisa do próprio site aberto</string>
+    <string name="bookmark_at_once">Adicionar aos marcadores já</string>
+    <string name="bookmark_added">Adicionado aos marcadores</string>
+    <string name="bookmark_already">Já está nos marcadores</string>
+    <string name="undo_action">Anular</string>
+    <string name="gesture_swipe_down">Deslizar para baixo</string>
+    <string name="swipe_marks">Marcar botões com deslize</string>
+    <string name="swipe_marks_sum">Uma linha curta do lado da página indica que deslizar o botão em direção à página executa uma ação</string>
 </resources>

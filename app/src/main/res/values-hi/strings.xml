@@ -1926,4 +1926,11 @@
     <string name="add_as_engine">खोज इंजन के रूप में जोड़ें</string>
     <string name="site_search">इस साइट पर खोजें</string>
     <string name="site_search_sum">टाइप करते समय खुली साइट की अपनी खोज दिखाएँ</string>
+    <string name="bookmark_at_once">तुरंत बुकमार्क करें</string>
+    <string name="bookmark_added">बुकमार्क में जोड़ा गया</string>
+    <string name="bookmark_already">पहले से बुकमार्क में है</string>
+    <string name="undo_action">पूर्ववत करें</string>
+    <string name="gesture_swipe_down">नीचे स्वाइप करें</string>
+    <string name="swipe_marks">स्वाइप वाले बटन चिह्नित करें</string>
+    <string name="swipe_marks_sum">बटन के पेज वाले किनारे पर छोटी रेखा बताती है कि उसे पेज की ओर स्वाइप करने से एक क्रिया चलती है</string>
 </resources>

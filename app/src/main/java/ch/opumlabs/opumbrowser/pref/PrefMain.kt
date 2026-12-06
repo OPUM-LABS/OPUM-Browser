@@ -42,6 +42,7 @@ class PrefMain(context: Context?) : PrefCore(context, "PrefMain") {
             if (context == null) return
             if (reload) get(context, true)
             ch.opumlabs.opumbrowser.pref.store.MainSettings.load(context)
+            ch.opumlabs.opumbrowser.pref.store.MainSettings.moveOldSwipes(context)
         }
     }
 }

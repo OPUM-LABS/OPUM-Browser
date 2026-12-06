@@ -49,8 +49,12 @@ object MainSettings : SettingStore() {
     val botItems = string("mBotItems") { "26,27,28,29,30,2" }
     /** Bottom bar long-press actions. */
     val botLongs = string("mBotLongs") { "3,3,44,45,70,65" }
-    /** Bottom bar swipe actions. */
-    val botSwipe = string("mBotSwipe") { "0,0,0,0,0,0" }
+    /** Button swipes toward the page, by button id ([ch.opumlabs.opumbrowser.pref.BarSwipes], 2026-12-06). */
+    val barSwipes = string("mBarSwipes") { "" }
+    /** The bottom bar's swipe-up actions by place, before [barSwipes]: moved over once by [moveOldSwipes], then removed. */
+    private val oldBotSwipe = string("mBotSwipe") { "" }
+    /** A short line on the page side of each button that has a swipe (Settings › Gestures). */
+    val swipeMarks = bool("mSwipeMarks") { true }
     /** Button groups on the bars: `2000:3,44,45;2001:12,13` (see ui/browser/BarGroups, 2026-11-20). */
     val barGroups = string("mBarGroups") { "" }
     /** Address bar icons. */
@@ -75,5 +79,19 @@ object MainSettings : SettingStore() {
         if (menu != menuItems.value || quick != midItems.value) editLocal { set(menuItems, menu); set(midItems, quick) }
         // PrefMain.r reloads the file while this marker is empty
         PrefMain.loadedTag = "PrefMain"
+    }
+
+    /**
+     * The bottom bar's old swipe-up actions (by place) become button swipes (by id) once, also from a restored older
+     * backup; buttons that have a swipe already keep it. The old key is removed afterwards.
+     */
+    fun moveOldSwipes(context: Context?) {
+        val old = oldBotSwipe.value
+        if (old.isNullOrEmpty()) return
+        val moved = ch.opumlabs.opumbrowser.pref.BarSwipes.migrate(botItems.value, old)
+        val map = LinkedHashMap(moved)
+        map.putAll(ch.opumlabs.opumbrowser.pref.BarSwipes.parse(barSwipes.value))
+        edit(context) { set(barSwipes, ch.opumlabs.opumbrowser.pref.BarSwipes.format(map)) }
+        reset(context, listOf(oldBotSwipe))
     }
 }

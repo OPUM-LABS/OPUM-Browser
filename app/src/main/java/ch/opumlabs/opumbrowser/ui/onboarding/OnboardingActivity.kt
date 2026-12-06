@@ -492,12 +492,10 @@ class OnboardingActivity : OpumComposeActivity() {
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.topItems, "")
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botItems, ch.opumlabs.opumbrowser.ui.settings.SINGLE_BOT)
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botLongs, ch.opumlabs.opumbrowser.ui.settings.SINGLE_LONG)
-                    set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botSwipe, ch.opumlabs.opumbrowser.ui.settings.SINGLE_SWIPE)
                 } else {
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.topItems, ch.opumlabs.opumbrowser.ui.settings.DEFAULT_TOP)
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botItems, ch.opumlabs.opumbrowser.ui.settings.DEFAULT_BOT)
                     set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botLongs, ch.opumlabs.opumbrowser.ui.settings.DEFAULT_LONG)
-                    set(ch.opumlabs.opumbrowser.pref.store.MainSettings.botSwipe, ch.opumlabs.opumbrowser.ui.settings.DEFAULT_SWIPE)
                 }
             }
         }

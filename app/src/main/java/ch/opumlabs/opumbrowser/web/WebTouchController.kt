@@ -44,12 +44,29 @@ class WebTouchController(val wa: WebViewActivity) {
 
     /** True while a touch is being handled; a nested call (none known) gets its own instance, like the original's locals. */
     private var busy = false
+    /** Swipes from bar buttons toward the page (2026-12-06): they see each touch first. */
+    private val barSwipe = BarSwipe(wa)
 
     fun dispatch(event: MotionEvent?, superDispatch: (MotionEvent?) -> Boolean): Boolean {
         if (busy) return WebTouchController(wa).dispatch(event, superDispatch)
         if (event == null) {
             return superDispatch(null)
         }
+        when (barSwipe.onEvent(event)) {
+            BarSwipe.Result.PASS -> {}
+            BarSwipe.Result.OWN -> return true
+            BarSwipe.Result.TAKE -> {
+                // the swipe takes the touch: the button's tap and hold, the page and the other gestures get a cancel
+                val cancel = MotionEvent.obtain(event)
+                cancel.action = MotionEvent.ACTION_CANCEL
+                try { dispatchOwn(cancel, superDispatch) } finally { cancel.recycle() }
+                return true
+            }
+        }
+        return dispatchOwn(event, superDispatch)
+    }
+
+    private fun dispatchOwn(event: MotionEvent, superDispatch: (MotionEvent?) -> Boolean): Boolean {
         busy = true
         try {
             ev = event
@@ -1098,8 +1115,6 @@ class WebTouchController(val wa: WebViewActivity) {
         wa.tabsState.dragTabIndex = -1
         wa.tabsState.touchOnTabBar = false
         wa.tabsState.touchTabIndex = -1
-        wa.tabsState.touchBarView = null
-        wa.tabsState.touchBarItem = -1
         if (wa.pageButtons.dismissHints() == false) {
             wa.tabsState.touchDownX = touchX
             wa.gestureState.touchDownY = touchY
@@ -1180,7 +1195,6 @@ class WebTouchController(val wa: WebViewActivity) {
         }
         fun pickBottomBarItem(): Boolean? {
             if (onBottomBar == false) { return checkBottomZoneHit() }
-            wa.pageBars.pickBarItem(touchX.toInt(), touchY.toInt())
             return checkBottomZoneHit()
         }
         fun noBottomBarHit(): Boolean? {

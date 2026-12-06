@@ -1914,4 +1914,11 @@ Vui lòng thử lại sau."</string>
     <string name="add_as_engine">Thêm làm công cụ tìm kiếm</string>
     <string name="site_search">Tìm trên trang web này</string>
     <string name="site_search_sum">Khi gõ, đề xuất công cụ tìm kiếm riêng của trang đang mở</string>
+    <string name="bookmark_at_once">Đánh dấu ngay</string>
+    <string name="bookmark_added">Đã thêm vào dấu trang</string>
+    <string name="bookmark_already">Đã có trong dấu trang</string>
+    <string name="undo_action">Hoàn tác</string>
+    <string name="gesture_swipe_down">Vuốt xuống</string>
+    <string name="swipe_marks">Đánh dấu nút có thao tác vuốt</string>
+    <string name="swipe_marks_sum">Một vạch ngắn ở phía trang của nút cho biết vuốt nút về phía trang sẽ chạy một thao tác</string>
 </resources>

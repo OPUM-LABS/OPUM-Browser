@@ -1914,4 +1914,11 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="add_as_engine">検索エンジンとして追加</string>
     <string name="site_search">このサイト内を検索</string>
     <string name="site_search_sum">入力中に、開いているサイト独自の検索を表示します</string>
+    <string name="bookmark_at_once">すぐにブックマーク</string>
+    <string name="bookmark_added">ブックマークに追加しました</string>
+    <string name="bookmark_already">すでにブックマーク済み</string>
+    <string name="undo_action">元に戻す</string>
+    <string name="gesture_swipe_down">下にスワイプ</string>
+    <string name="swipe_marks">スワイプのあるボタンに印を付ける</string>
+    <string name="swipe_marks_sum">ボタンのページ側の短い線は、ページ方向へスワイプすると操作が実行されることを示します</string>
 </resources>

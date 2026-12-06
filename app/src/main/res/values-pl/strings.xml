@@ -1950,4 +1950,11 @@ Spróbuj ponownie później."</string>
     <string name="add_as_engine">Dodaj jako wyszukiwarkę</string>
     <string name="site_search">Szukaj w tej witrynie</string>
     <string name="site_search_sum">Podczas pisania proponuj wyszukiwarkę otwartej witryny</string>
+    <string name="bookmark_at_once">Dodaj zakładkę od razu</string>
+    <string name="bookmark_added">Dodano do zakładek</string>
+    <string name="bookmark_already">Już jest w zakładkach</string>
+    <string name="undo_action">Cofnij</string>
+    <string name="gesture_swipe_down">Przesuń w dół</string>
+    <string name="swipe_marks">Oznacz przyciski z przesunięciem</string>
+    <string name="swipe_marks_sum">Krótka kreska po stronie strony pokazuje, że przesunięcie przycisku w stronę strony uruchamia akcję</string>
 </resources>

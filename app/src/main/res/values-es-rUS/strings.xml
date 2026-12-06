@@ -283,4 +283,11 @@
     <string name="add_as_engine">Agregar como buscador</string>
     <string name="site_search">Buscar en este sitio</string>
     <string name="site_search_sum">Al escribir, ofrecer la búsqueda propia del sitio abierto</string>
+    <string name="bookmark_at_once">Añadir a marcadores al instante</string>
+    <string name="bookmark_added">Añadido a marcadores</string>
+    <string name="bookmark_already">Ya está en marcadores</string>
+    <string name="undo_action">Deshacer</string>
+    <string name="gesture_swipe_down">Deslizar hacia abajo</string>
+    <string name="swipe_marks">Marcar los botones con deslizamiento</string>
+    <string name="swipe_marks_sum">Una línea corta del lado de la página indica que deslizar el botón hacia la página ejecuta una acción</string>
 </resources>

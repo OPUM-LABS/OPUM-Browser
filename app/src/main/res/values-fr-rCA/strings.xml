@@ -270,4 +270,11 @@
     <string name="add_as_engine">Ajouter comme moteur de recherche</string>
     <string name="site_search">Rechercher sur ce site</string>
     <string name="site_search_sum">Pendant la saisie, proposer la recherche du site ouvert</string>
+    <string name="bookmark_at_once">Ajouter aux favoris directement</string>
+    <string name="bookmark_added">Ajouté aux favoris</string>
+    <string name="bookmark_already">Déjà dans les favoris</string>
+    <string name="undo_action">Annuler</string>
+    <string name="gesture_swipe_down">Balayer vers le bas</string>
+    <string name="swipe_marks">Marquer les boutons qui ont un balayage</string>
+    <string name="swipe_marks_sum">Un petit trait côté page indique que balayer le bouton vers la page lance une action</string>
 </resources>

@@ -75,6 +75,7 @@ import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyBarFrame
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.TextFormat
+import ch.opumlabs.opumbrowser.pref.BarSwipes
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
 
@@ -82,10 +83,8 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
 internal const val DEFAULT_TOP = "63,1,31"
 internal const val DEFAULT_BOT = "26,27,28,29,30,2"
 internal const val DEFAULT_LONG = "3,3,44,45,70,65"
-internal const val DEFAULT_SWIPE = "0,0,0,0,0,0"
 internal const val SINGLE_BOT = "26,27,1,30,2"
 internal const val SINGLE_LONG = "3,3,51,70,65"
-internal const val SINGLE_SWIPE = "0,0,0,0,0"
 internal const val ADDRESS_BAR = 1
 private const val MENU_BUTTON = 2
 private const val TAB_LIST = 30
@@ -99,20 +98,20 @@ private const val BAR_DRAG = -10
  * Layout of the browser's bars as a picture of the real screen (reworked 2026-11-19): a preview of the phone with the top
  * bar and the bottom bar where they really are. Hold a button and drag it to another place, onto the other bar, or down onto
  * the action list to remove it; drag new actions up from the list. Hold the top bar to drag the whole bar to the top or the
- * bottom. Tap a button for its hold / swipe-up actions, change, move or remove; tap a bar for its height (and the bottom
+ * bottom. Tap a button for its swipe (and on the bottom bar its hold) action, change, move or remove; tap a bar for its height (and the bottom
  * bar's transparency, the top bar's position) right under the preview. Ready-made layouts are in the ⋮ menu. The menu button
  * always stays on a bar. Everything is saved with the check; leaving asks.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 class LayoutSettingsActivity : OpumComposeActivity() {
 
-    /** A ready-made layout: top, bottom, hold and swipe lists, and whether the top bar sits at the bottom. */
-    private class Preset(val top: String, val bot: String, val longs: String, val swipes: String, val toBottom: Boolean)
+    /** A ready-made layout: top, bottom and hold lists, and whether the top bar sits at the bottom (swipes stay with their buttons). */
+    private class Preset(val top: String, val bot: String, val longs: String, val toBottom: Boolean)
 
     private val presets = listOf(
-        Preset(DEFAULT_TOP, DEFAULT_BOT, DEFAULT_LONG, DEFAULT_SWIPE, false) to R.string.layout_classic,
-        Preset(DEFAULT_TOP, DEFAULT_BOT, DEFAULT_LONG, DEFAULT_SWIPE, true) to R.string.layout_bottom,
-        Preset("", SINGLE_BOT, SINGLE_LONG, SINGLE_SWIPE, false) to R.string.layout_single,
+        Preset(DEFAULT_TOP, DEFAULT_BOT, DEFAULT_LONG, false) to R.string.layout_classic,
+        Preset(DEFAULT_TOP, DEFAULT_BOT, DEFAULT_LONG, true) to R.string.layout_bottom,
+        Preset("", SINGLE_BOT, SINGLE_LONG, false) to R.string.layout_single,
     )
 
     private fun pct(px: Int) = Math.round(px * 100f / MainApp.dp48).coerceIn(50, 200)
@@ -125,13 +124,13 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         // a reload button next to the address bar is not shown (the pill has its own), so it is left out here too
         val origTop = remember { ints(MainSettings.topItems.value).let { if (ADDRESS_BAR in it) it - RELOAD else it } }
         val loadedBot = remember { ints(MainSettings.botItems.value) }
-        // hold / swipe lists padded to the bottom bar's length (older settings may hold shorter ones)
+        // the hold list padded to the bottom bar's length (older settings may hold shorter ones)
         val loadedLong = remember { ints(MainSettings.botLongs.value).let { it + List((loadedBot.size - it.size).coerceAtLeast(0)) { 0 } } }
-        val loadedSwipe = remember { ints(MainSettings.botSwipe.value).let { it + List((loadedBot.size - it.size).coerceAtLeast(0)) { 0 } } }
         val keepBot = remember { loadedBot.indices.filter { !(ADDRESS_BAR in loadedBot && loadedBot[it] == RELOAD) } }
         val origBot = remember { keepBot.map { loadedBot[it] } }
         val origLong = remember { keepBot.map { loadedLong[it] } }
-        val origSwipe = remember { keepBot.map { loadedSwipe[it] } }
+        // button swipes, by button id (2026-12-06): a button keeps its swipe on either bar
+        val origSwipe = remember { BarSwipes.parse(MainSettings.barSwipes.value) }
         val origSizes = remember { listOf(pct(PdfSettings.topHeight.value), pct(PdfSettings.botHeight.value)) }
         // button groups on the bars (only those a bar holds)
         val origGroups = remember { BarGroups.parse(MainSettings.barGroups.value).filterKeys { it in origTop || it in origBot } }
@@ -140,7 +139,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         val top: SnapshotStateList<Int> = remember { mutableStateListOf<Int>().also { it.addAll(origTop) } }
         val bot: SnapshotStateList<Int> = remember { mutableStateListOf<Int>().also { it.addAll(origBot) } }
         val longs: SnapshotStateList<Int> = remember { mutableStateListOf<Int>().also { it.addAll(origLong) } }
-        val swipes: SnapshotStateList<Int> = remember { mutableStateListOf<Int>().also { it.addAll(origSwipe) } }
+        val swipeOf = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>().also { it.putAll(origSwipe) } }
         var topToBottom by remember { mutableStateOf(PdfSettings.topToBottom.value) }
         var barsSide by remember { mutableStateOf(PdfSettings.barsSide.value) }
         var topPct by remember { mutableIntStateOf(origSizes[0]) }
@@ -151,7 +150,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         var selectedBar by remember { mutableStateOf<String?>(null) }
         var resetting by remember { mutableStateOf(false) }
         var action by remember { mutableStateOf<Pair<String, Int>?>(null) } // (bar, index)
-        // what the picker fills: 0 top, 1 bottom, 2 hold, 3 swipe up; index of the button
+        // what the picker fills: 0 top, 1 bottom, 2 hold, 3 swipe up, 6 swipe down; index of the button (the button's id for 3 and 6)
         var picking by remember { mutableStateOf<Pair<Int, Int>?>(null) }
         val dnd = remember { DndState() }
         // the top bar snaps to the other end as soon as it is dragged past the middle of the phone (2026-11-27): before, the
@@ -168,11 +167,11 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 }
             }
         }
-        fun current() = LayoutSnapshot(top.toList(), bot.toList(), longs.toList(), swipes.toList(), topToBottom, listOf(topPct, botPct), groups.toMap(), barsSide)
+        fun current() = LayoutSnapshot(top.toList(), bot.toList(), longs.toList(), swipeOf.toMap(), topToBottom, listOf(topPct, botPct), groups.toMap(), barsSide)
         val changed = current() != saved
 
-        fun addBottom(at: Int, id: Int, long: Int, swipe: Int) { bot.add(at, id); longs.add(at, long); swipes.add(at, swipe) }
-        fun removeBottom(index: Int): Triple<Int, Int, Int> = Triple(bot.removeAt(index), longs.removeAt(index), swipes.removeAt(index))
+        fun addBottom(at: Int, id: Int, long: Int) { bot.add(at, id); longs.add(at, long) }
+        fun removeBottom(index: Int): Pair<Int, Int> = bot.removeAt(index) to longs.removeAt(index)
 
         /** Before saving: an empty group leaves its bar, a group of one becomes that button, unused groups are forgotten. */
         fun tidyGroups() {
@@ -188,7 +187,8 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 set(MainSettings.topItems, TextFormat.joinIntList(top.toIntArray()) ?: "")
                 set(MainSettings.botItems, TextFormat.joinIntList(bot.toIntArray()) ?: "")
                 set(MainSettings.botLongs, TextFormat.joinIntList(longs.toIntArray()) ?: "")
-                set(MainSettings.botSwipe, TextFormat.joinIntList(swipes.toIntArray()) ?: "")
+                // only buttons still on a bar keep a swipe
+                set(MainSettings.barSwipes, BarSwipes.format(swipeOf.filterKeys { it in top || it in bot }))
             }
             PdfSettings.edit(context) {
                 set(PdfSettings.topToBottom, topToBottom)
@@ -203,7 +203,6 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             top.clear(); top.addAll(ints(preset.top))
             bot.clear(); bot.addAll(ints(preset.bot))
             longs.clear(); longs.addAll(ints(preset.longs))
-            swipes.clear(); swipes.addAll(ints(preset.swipes))
             groups.clear()
             topToBottom = preset.toBottom
             barsSide = true
@@ -227,10 +226,10 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             return true
         }
 
-        /** Puts [id] (with its hold / swipe actions when it comes from the bottom bar) into [bar] at [at]; "Group" makes a new, empty group. */
-        fun insert(bar: String, at: Int, itemId: Int, long: Int = if (itemId == ADDRESS_BAR) 51 else 0, swipe: Int = 0) {
+        /** Puts [id] (with its hold action when it comes from the bottom bar) into [bar] at [at]; "Group" makes a new, empty group. */
+        fun insert(bar: String, at: Int, itemId: Int, long: Int = if (itemId == ADDRESS_BAR) 51 else 0) {
             val id = if (itemId == BarGroups.NEW) BarGroups.nextId(groups.keys + top + bot).also { groups[it] = emptyList() } else itemId
-            if (bar == TOP) top.add(at.coerceIn(0, top.size), id) else addBottom(at.coerceIn(0, bot.size), id, long, swipe)
+            if (bar == TOP) top.add(at.coerceIn(0, top.size), id) else addBottom(at.coerceIn(0, bot.size), id, long)
         }
 
         fun barList(bar: String): SnapshotStateList<Int> = if (bar == TOP) top else bot
@@ -303,11 +302,11 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                         val to = if (index > item.index) index - 1 else index
                         if (to == item.index) return@drop
                         if (target == TOP) top.add(to, top.removeAt(item.index))
-                        else { val (a, b, c) = removeBottom(item.index); addBottom(to, a, b, c) }
+                        else { val (a, b) = removeBottom(item.index); addBottom(to, a, b) }
                     } else {
                         if (full(target)) return@drop
                         if (item.zone == TOP) { val id = top.removeAt(item.index); insert(BOT, index, id) }
-                        else { val (a, b, c) = removeBottom(item.index); insert(TOP, index, a, b, c) }
+                        else { val (a, b) = removeBottom(item.index); insert(TOP, index, a, b) }
                     }
                 }
             }
@@ -410,7 +409,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
             ch.opumlabs.opumbrowser.ui.components.ConfirmDialog(
                 title = stringResource(R.string.reset),
                 message = stringResource(R.string.reset_setting),
-                onConfirm = { apply(presets[0].first); save() },
+                onConfirm = { apply(presets[0].first); swipeOf.clear(); save() },
                 onDismiss = { resetting = false },
             )
         }
@@ -445,16 +444,18 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                                 action = null
                             },
                         )
-                        if (bar == BOT) {
-                            GestureLine(stringResource(R.string.gesture_hold), longs.getOrElse(index) { 0 }) { action = null; picking = 2 to index }
-                            GestureLine(stringResource(R.string.gesture_swipe), swipes.getOrElse(index) { 0 }) { action = null; picking = 3 to index }
-                            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                        // the swipe goes toward the page: down from a bar at the top, up from one at the bottom
+                        val swipeDown = bar == TOP && !topToBottom
+                        GestureLine(stringResource(if (swipeDown) R.string.gesture_swipe_down else R.string.gesture_swipe), swipeOf[id] ?: 0) {
+                            action = null; picking = (if (swipeDown) 6 else 3) to id
                         }
+                        if (bar == BOT) GestureLine(stringResource(R.string.gesture_hold), longs.getOrElse(index) { 0 }) { action = null; picking = 2 to index }
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp))
                         if (id != ADDRESS_BAR && id != MENU_BUTTON && !BarGroups.isGroup(id)) ActionRow(stringResource(R.string.do_change)) { action = null; picking = (if (bar == TOP) 0 else 1) to index }
                         ActionRow(stringResource(if (bar == TOP) R.string.move_to_bottom_bar else R.string.move_to_top_bar)) {
                             val other = if (bar == TOP) BOT else TOP
                             if (!full(other)) {
-                                if (bar == TOP) insert(BOT, bot.size, top.removeAt(index)) else { val (a, b, c) = removeBottom(index); insert(TOP, top.size, a, b, c) }
+                                if (bar == TOP) insert(BOT, bot.size, top.removeAt(index)) else { val (a, b) = removeBottom(index); insert(TOP, top.size, a, b) }
                             }
                             action = null
                         }
@@ -473,7 +474,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                 androidx.compose.foundation.layout.Box {
                     Column(Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                         Text(
-                            stringResource(when (kind) { 2 -> R.string.gesture_hold; 3 -> R.string.gesture_swipe; 4, 5 -> R.string.group_add; else -> R.string.do_change }),
+                            stringResource(when (kind) { 2 -> R.string.gesture_hold; 3 -> R.string.gesture_swipe; 6 -> R.string.gesture_swipe_down; 4, 5 -> R.string.group_add; else -> R.string.do_change }),
                             style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp),
                         )
                         ActionCatalog(
@@ -482,7 +483,7 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                                     0 -> if (index < top.size) top[index] = id
                                     1 -> if (index < bot.size) bot[index] = id
                                     2 -> if (index < longs.size) longs[index] = id
-                                    3 -> if (index < swipes.size) swipes[index] = id
+                                    3, 6 -> if (id > 0) swipeOf[index] = id else swipeOf.remove(index)
                                     4, 5 -> {
                                         val gid = (if (kind == 4) top else bot).getOrNull(index)
                                         val members = gid?.let { groups[it] }
@@ -496,8 +497,8 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                                 }
                                 picking = null
                             },
-                            chosen = if (kind == 2 || kind == 3) emptySet() else (top + bot + groups.values.flatten()).toSet(), maxHeight = 460.dp,
-                            noneLabel = if (kind == 2 || kind == 3) R.string.gesture_none else null,
+                            chosen = if (kind == 2 || kind == 3 || kind == 6) emptySet() else (top + bot + groups.values.flatten()).toSet(), maxHeight = 460.dp,
+                            noneLabel = if (kind == 2 || kind == 3 || kind == 6) R.string.gesture_none else null,
                         )
                         TextButton(onClick = { picking = null }, modifier = Modifier.align(Alignment.End).padding(end = 12.dp)) {
                             Text(stringResource(R.string.cancel))
@@ -874,7 +875,7 @@ private data class LayoutSnapshot(
     val top: List<Int>,
     val bot: List<Int>,
     val longs: List<Int>,
-    val swipes: List<Int>,
+    val swipes: Map<Int, Int>,
     val topToBottom: Boolean,
     /** Top and bottom height in percent, then bottom and top transparency. */
     val sizes: List<Int>,

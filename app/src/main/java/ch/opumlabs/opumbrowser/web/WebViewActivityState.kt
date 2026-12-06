@@ -300,11 +300,9 @@ class WebTabsState {
     var createBackTabJob: kotlinx.coroutines.Job? = null
     val createBackTabBusy: Boolean get() = createBackTabJob.running
     var pageSwipeState: Int = 0
-    var touchBarView: View? = null
     /** Rebuilding the tab views (a second request waits for the running one). */
     var reloadTabViewsJob: kotlinx.coroutines.Job? = null
     val reloadTabViewsBusy: Boolean get() = reloadTabViewsJob.running
-    var touchBarItem: Int = 0
     /** The running tab switch from the tab bar ([switchToTab]). */
     var switchToTabJob: kotlinx.coroutines.Job? = null
     val switchToTabBusy: Boolean get() = switchToTabJob.running
@@ -949,7 +947,7 @@ class WebSavedSettings {
     var savedFlt3Argb: Int = 0
     var savedTabBarHeight: Int = 0
     var savedThemeHead: Int = 0
-    var savedBotSwipe: String? = null
+    var savedBarSwipes: String? = null
     var savedThemeColor: Int = 0
     var savedAddrItems: String? = null
     var savedNewsUse: Boolean = false

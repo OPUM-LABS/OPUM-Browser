@@ -104,7 +104,7 @@ fun WebViewActivity.snapshotPrefs() {
     var found = false
     savedSettings.savedTabHeight = if (tabBar == 1 || tabBar == 2) PdfSettings.tabHeight.value else 0
     savedSettings.savedTabBarHeight = if (ScreenUtil.hasTopTabBar()) PdfSettings.tabHeight.value else 0
-    savedSettings.savedBotSwipe = MainSettings.botSwipe.value
+    savedSettings.savedBarSwipes = MainSettings.barSwipes.value
     savedSettings.savedAddrItems = MainSettings.addrItems.value
     savedSettings.savedMenuItems = MainSettings.menuItems.value
     savedSettings.savedMidItems = MainSettings.midItems.value
@@ -249,11 +249,12 @@ fun WebViewActivity.applyChangedPrefs(themeColor: Int, themeLight: Int) {
         } else {
             barsChanged = false
         }
-        val barView: MyBarView? = if (!sameObject(webViewActivity.savedSettings.savedBotSwipe, MainSettings.botSwipe.value)) webViewActivity.barsState.bottomBarView else null
-        if (!sameObject(webViewActivity.savedSettings.savedBotSwipe, MainSettings.botSwipe.value) && barView != null) {
-            barView.shownIds = TextFormat.parseIntList(MainSettings.botSwipe.value)
+        // button swipes changed: the bars redraw their marks
+        if (!sameObject(webViewActivity.savedSettings.savedBarSwipes, MainSettings.barSwipes.value)) {
+            webViewActivity.barsState.topBarView?.refreshSwipes()
+            webViewActivity.barsState.bottomBarView?.refreshSwipes()
         }
-        webViewActivity.savedSettings.savedBotSwipe = null
+        webViewActivity.savedSettings.savedBarSwipes = null
         if (!sameObject(webViewActivity.savedSettings.savedAddrItems, MainSettings.addrItems.value) && webViewActivity.barsState.editorBar != null) {
             val barTint = ColorUtil.barTint(if (webViewActivity.isSingleBarMode()) themeColor else 0, webViewActivity.onStartPage)
             val iconColor = themeIconColor(barTint, themeLight)

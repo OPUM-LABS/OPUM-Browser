@@ -219,8 +219,6 @@ class GestureZoneListener(val wa: WebViewActivity) : SimpleOnGestureListener() {
 
         activity.tabsState.touchOnTabBar = false
         activity.tabsState.touchTabIndex = -1
-        activity.tabsState.touchBarView = null
-        activity.tabsState.touchBarItem = -1
         return super.onFling(down, move, velocityX, velocityY)
     }
 
@@ -265,16 +263,6 @@ class GestureZoneListener(val wa: WebViewActivity) : SimpleOnGestureListener() {
                         else -> null
                     }
                     if (setting != null) runTabSwipeAction(activity, setting.value, move)
-                }
-            } else {
-                // an upward fling from a bar button runs that button's long action
-                tabs.touchBarView?.let { touchBarView ->
-                    val item = tabs.touchBarItem
-                    tabs.touchBarView = null
-                    tabs.touchBarItem = -1
-                    if (velocityY < -400.0f) {
-                        activity.runMenuItem(touchBarView, item)
-                    }
                 }
             }
         }

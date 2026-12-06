@@ -1914,4 +1914,11 @@
     <string name="add_as_engine">添加为搜索引擎</string>
     <string name="site_search">在此网站中搜索</string>
     <string name="site_search_sum">输入时提供当前网站自带的搜索</string>
+    <string name="bookmark_at_once">直接加入书签</string>
+    <string name="bookmark_added">已加入书签</string>
+    <string name="bookmark_already">已在书签中</string>
+    <string name="undo_action">撤消</string>
+    <string name="gesture_swipe_down">向下滑动</string>
+    <string name="swipe_marks">标记有滑动操作的按钮</string>
+    <string name="swipe_marks_sum">按钮朝向页面一侧的短线表示朝页面滑动该按钮会执行操作</string>
 </resources>

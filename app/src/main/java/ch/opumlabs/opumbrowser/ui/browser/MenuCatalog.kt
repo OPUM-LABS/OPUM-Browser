@@ -78,7 +78,7 @@ object MenuCatalog {
     val families: List<Family> = listOf(
         Family(3001, R.string.share, R.drawable.outline_share_black_24, R.drawable.outline_share_dark_24, intArrayOf(12, 43, 67)),
         Family(3002, R.string.save, R.drawable.outline_file_save_black_24, R.drawable.outline_file_save_dark_24, intArrayOf(15, 16, 9, 8, 64)),
-        Family(3003, R.string.fam_add, R.drawable.outline_library_add_black_24, R.drawable.outline_library_add_dark_24, intArrayOf(63, 45, 13)),
+        Family(3003, R.string.fam_add, R.drawable.outline_library_add_black_24, R.drawable.outline_library_add_dark_24, intArrayOf(63, 82, 45, 13)),
         Family(3004, R.string.fam_close, R.drawable.outline_tab_close_black_24, R.drawable.outline_tab_close_dark_24, intArrayOf(38, 59, 39)),
         Family(3005, R.string.fam_switch, R.drawable.outline_tab_move_black_24, R.drawable.outline_tab_move_dark_24, intArrayOf(36, 37, 72)),
         Family(3006, R.string.fam_scroll, R.drawable.outline_swap_vert_black_24, R.drawable.outline_swap_vert_dark_24, intArrayOf(55, 56, 57, 58)),
@@ -138,7 +138,7 @@ object MenuCatalog {
         groups.flatMap { (_, ids) -> ids.toList() + ids.flatMap { family(it)?.members?.toList() ?: emptyList() } }.associateWith { label(context, it) }
 
     /** Actions that work on a web page only: left out of the menu while the start page is shown. */
-    private val pageOnly = setOf(7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 31, 32, 43, 45, 47, 63, 64, 67, 69, 73, 75, 77, 79, 3001, 3002, 3003)
+    private val pageOnly = setOf(7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 31, 32, 43, 45, 47, 63, 82, 64, 67, 69, 73, 75, 77, 79, 3001, 3002, 3003)
 
     /** The default layout (menu, quick bar), also what the menu settings' reset restores. */
     val STANDARD = intArrayOf(5, 3, 4, 29, 12, 14, 11, 31, 69, 15, 22, 19, 17, 9) to intArrayOf(21, 20, 62, 16, 25)

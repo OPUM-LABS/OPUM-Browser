@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.Canvas
@@ -95,7 +98,11 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
     var clickListener: BarListener? = null
     var itemIds: IntArray? = null
     var longIds: IntArray? = null
-    var shownIds: IntArray? = null
+    /** Button swipes (`MainSettings.barSwipes`, id → action) and whether their marks show; read by the slots. */
+    private var swipes by mutableStateOf<Map<Int, Int>>(emptyMap())
+    private var swipeMarks by mutableStateOf(true)
+    /** True when the page is below this bar (a swipe goes down), from where the bar sits on the screen. */
+    private var pageBelow by mutableStateOf(false)
     /** The URL pill (id 1) and the tab-count button (id 30), hosted `MyIconView`s. */
     var addrFace: BarFace? = null
     var tabFace: BarFace? = null
@@ -203,8 +210,8 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
         openGroup = -1
         if (x == 2) {
             longIds = parseIntList(MainSettings.botLongs.value)
-            shownIds = parseIntList(MainSettings.botSwipe.value)
         }
+        refreshSwipes()
         val idArray = ids ?: IntArray(0)
         val length = idArray.size
         hasAddress = false; hasMenu = false; tightFit = false
@@ -401,7 +408,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
 
     /** Releases the bar (the owner is going away). */
     fun release() {
-        clickListener = null; itemIds = null; longIds = null; shownIds = null
+        clickListener = null; itemIds = null; longIds = null
         addrFace = null; backIcon = null; forwardIcon = null; tabFace = null; starIcon = null; downIcon = null; loadIcon = null
         entries.clear()
         extras.clear()
@@ -422,6 +429,48 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
         return -1
     }
 
+    /** The screen centre of the button at [index] (from [itemAt]), or null. */
+    fun itemCenter(index: Int): android.graphics.PointF? {
+        val rect = rects[index] ?: return null
+        val where = IntArray(2)
+        getLocationOnScreen(where)
+        return android.graphics.PointF(where[0] + rect.center.x, where[1] + rect.center.y)
+    }
+
+    /** Reads the button swipes and the marks switch again (after a settings change). */
+    fun refreshSwipes() {
+        swipes = ch.opumlabs.opumbrowser.pref.BarSwipes.parse(MainSettings.barSwipes.value)
+        swipeMarks = MainSettings.swipeMarks.value
+    }
+
+    /**
+     * A button with a swipe: a short faint line at its page side (when the marks are on), and its swipe action as a
+     * TalkBack action, so it can be run without swiping.
+     */
+    private fun Modifier.swipeHint(id: Int, ink: Color): Modifier {
+        val swipe = swipes[id] ?: 0
+        if (swipe <= 0 || swipe >= ch.opumlabs.opumbrowser.main.MainConst.mainMenuNames.size) return this
+        val name = ch.opumlabs.opumbrowser.ui.browser.MenuCatalog.label(context, swipe)
+        val below = pageBelow
+        val marked = if (!swipeMarks) this else this.drawWithContent {
+            drawContent()
+            val w = 12.dp.toPx()
+            val h = 2.dp.toPx()
+            val y = if (below) size.height - h - 3.dp.toPx() else 3.dp.toPx()
+            drawRoundRect(
+                ink.copy(alpha = 0.35f),
+                topLeft = androidx.compose.ui.geometry.Offset((size.width - w) / 2f, y),
+                size = androidx.compose.ui.geometry.Size(w, h),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
+            )
+        }
+        return marked.semantics {
+            customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction(name) {
+                clickListener?.onItemClick(swipe, this@MyBarView, true); true
+            })
+        }
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent?): Boolean {
         val handled = super.dispatchTouchEvent(event)
         barTouched = handled
@@ -433,7 +482,11 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
     private fun RowScope.Slot(entry: Entry) {
         val (widthPx, weight) = layoutFor(entry.id)
         val sizeModifier = if (weight > 0) Modifier.weight(weight.toFloat()) else Modifier.width(with(LocalDensity.current) { widthPx.toDp() })
-        val tracked = sizeModifier.fillMaxHeight().onGloballyPositioned { rects[entry.index] = it.boundsInRoot() }
+        val tracked = sizeModifier.fillMaxHeight().onGloballyPositioned {
+            rects[entry.index] = it.boundsInRoot()
+            val root = rootView.height
+            if (root > 0) pageBelow = it.positionInWindow().y + it.size.height / 2f < root / 2f
+        }.swipeHint(entry.id, inkColor())
         val host = entry.host
         val icon = entry.icon
         if (host != null) {

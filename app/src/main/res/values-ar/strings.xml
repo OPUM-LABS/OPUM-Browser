@@ -1974,4 +1974,11 @@
     <string name="add_as_engine">إضافة كمحرك بحث</string>
     <string name="site_search">البحث في هذا الموقع</string>
     <string name="site_search_sum">عرض بحث الموقع المفتوح أثناء الكتابة</string>
+    <string name="bookmark_at_once">إضافة إلى الإشارات فورًا</string>
+    <string name="bookmark_added">أُضيفت إلى الإشارات المرجعية</string>
+    <string name="bookmark_already">موجودة في الإشارات المرجعية</string>
+    <string name="undo_action">تراجع</string>
+    <string name="gesture_swipe_down">السحب للأسفل</string>
+    <string name="swipe_marks">تمييز الأزرار التي لها سحب</string>
+    <string name="swipe_marks_sum">خط قصير على جانب الصفحة من الزر يبيّن أن سحبه نحو الصفحة ينفّذ إجراءً</string>
 </resources>

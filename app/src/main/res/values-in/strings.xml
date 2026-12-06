@@ -1915,4 +1915,11 @@ Silakan coba lagi nanti."</string>
     <string name="add_as_engine">Tambahkan sebagai mesin pencari</string>
     <string name="site_search">Cari di situs ini</string>
     <string name="site_search_sum">Saat mengetik, tawarkan pencarian milik situs yang terbuka</string>
+    <string name="bookmark_at_once">Bookmark langsung</string>
+    <string name="bookmark_added">Ditambahkan ke bookmark</string>
+    <string name="bookmark_already">Sudah ada di bookmark</string>
+    <string name="undo_action">Urungkan</string>
+    <string name="gesture_swipe_down">Geser ke bawah</string>
+    <string name="swipe_marks">Tandai tombol yang punya geser</string>
+    <string name="swipe_marks_sum">Garis pendek di sisi halaman tombol menunjukkan bahwa menggesernya ke arah halaman menjalankan tindakan</string>
 </resources>

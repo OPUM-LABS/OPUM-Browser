@@ -1929,4 +1929,11 @@
     <string name="add_as_engine">Add as search engine</string>
     <string name="site_search">Search on this site</string>
     <string name="site_search_sum">While typing, offer the open site\'s own search</string>
+    <string name="bookmark_at_once">Bookmark at once</string>
+    <string name="bookmark_added">Added to bookmarks</string>
+    <string name="bookmark_already">Already in bookmarks</string>
+    <string name="undo_action">Undo</string>
+    <string name="gesture_swipe_down">Swipe down</string>
+    <string name="swipe_marks">Mark buttons that have a swipe</string>
+    <string name="swipe_marks_sum">A short line on the page side of a button shows that swiping it toward the page runs an action</string>
 </resources>
