@@ -92,7 +92,9 @@ archive themselves when you stop using them.
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Save pages, print to PDF, viewers for images, PDF and text
 - SSH client (turn it on in Settings › General): looks like another workspace, with the browser's bars, the tab bar
-  (when on) for the sessions, a session overview and a start screen of saved servers; saved logins (user with password
+  (when on) for the sessions, a session overview in the tab overview's layouts and a start screen like the start page
+  (its menu and background; servers moved and put into folders like favourites, each with an icon: the system's logo,
+  found on connecting, or a device such as NAS, switch or router); saved logins (user with password
   and/or key), Ed25519 keys, a key row with Ctrl and arrows, and a fingerprint check
 
 </td>

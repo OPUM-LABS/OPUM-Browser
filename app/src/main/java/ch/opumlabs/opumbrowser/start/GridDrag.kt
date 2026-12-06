@@ -62,7 +62,9 @@ internal suspend fun PointerInputScope.tileGestures(press: MutableInteractionSou
         val long = awaitLongPressOrCancellation(down.id)
         if (long == null) {
             val up = currentEvent.changes.firstOrNull { it.id == down.id }
-            if (up != null && !up.pressed && !up.isConsumed) {
+            // the lift may already be consumed by a parent that swallows taps (the folder pop-up's panel): the long
+            // press wait reads it after everyone else, so it counts anyway; a scroll ended the wait while still down
+            if (up != null && !up.pressed) {
                 press.tryEmit(PressInteraction.Release(pressed))
                 onTap()
             } else {

@@ -30,6 +30,8 @@ object LicenseData {
         "Glide" to "Glide license",
         "EDL" to "Eclipse Distribution License 1.0",
         "JSch" to "JSch license (BSD-style)",
+        "CC0" to "Creative Commons CC0 1.0 Universal",
+        "CCBYSA3" to "Creative Commons Attribution-ShareAlike 3.0",
     )
 
     fun licenseName(id: String): String = licenseNames[id] ?: id
@@ -62,6 +64,8 @@ object LicenseData {
         LicenseEntry("Public Suffix List", "https://publicsuffix.org", "Mozilla Foundation", "MPL2"),
         LicenseEntry("Readability.js", "https://github.com/mozilla/readability", "Mozilla", "Apache2"),
         LicenseEntry("Readability4J", "https://github.com/dankito/Readability4J", "dankito", "Apache2"),
+        LicenseEntry("Simple Icons (logos of the systems for SSH servers)", "https://simpleicons.org", "Simple Icons contributors", "CC0"),
+        LicenseEntry("Debian logo (SSH server icon, from Simple Icons)", "https://www.debian.org/logos/", "Software in the Public Interest, Inc.", "CCBYSA3"),
         LicenseEntry("SLF4J API", "https://www.slf4j.org", "QOS.ch", "MIT"),
         LicenseEntry("ZXing and ZXing Android Embedded", "https://github.com/journeyapps/zxing-android-embedded", "ZXing authors, JourneyApps", "Apache2"),
         LicenseEntry("Termux terminal-emulator and terminal-view", "https://github.com/termux/termux-app", "Termux developers, Jack Palevich", "Apache2"),

@@ -53,7 +53,6 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.TextFormat
-import ch.opumlabs.opumbrowser.main.UrlExtract
 import kotlin.math.roundToInt
 
 /**
@@ -191,5 +190,5 @@ private fun tapInFolder(model: StartPageModel, actions: StartActions, site: Favo
         return
     }
     model.closeFolder()
-    actions.openUrl(UrlExtract.normalizeUrl(null, site.path) ?: site.path)
+    actions.openFavourite(site)
 }

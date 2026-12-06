@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.view.PopMenuItem
 
@@ -48,7 +47,7 @@ import ch.opumlabs.opumbrowser.view.PopMenuItem
  * - `view` is the window the menu belongs to and `dark` the dark flag.
  */
 class MyPopupMenu(
-    mainActivity: MainActivity?,
+    mainActivity: android.app.Activity?,
     view: View?,
     anchorAt: View?,
     menuItems: List<PopMenuItem>?,
@@ -72,7 +71,7 @@ class MyPopupMenu(
         fun set(dark: Boolean, content: @androidx.compose.runtime.Composable () -> Unit) = setPage({ dark }, content)
     }
 
-    private var activity: MainActivity? = mainActivity
+    private var activity: android.app.Activity? = mainActivity
     private var anchor: View? = anchorAt
     private val items: List<PopMenuItem> = menuItems ?: emptyList()
     private val dark = dark
@@ -91,7 +90,7 @@ class MyPopupMenu(
         }
     }
 
-    private fun show(host: MainActivity, anchorView: View) {
+    private fun show(host: android.app.Activity, anchorView: View) {
         if (activity == null) return
         try {
             val withIcons = items.any { it.iconRes != 0 }
@@ -183,7 +182,7 @@ class MyPopupMenu(
     }
 
     /** 196 dp, or wider (up to 300 dp) for long labels; each row counts its icon and switch (a label with both wrapped). */
-    private fun menuWidth(host: MainActivity): androidx.compose.ui.unit.Dp {
+    private fun menuWidth(host: android.app.Activity): androidx.compose.ui.unit.Dp {
         val withIcons = items.any { it.iconRes != 0 }
         var wanted = 0
         for (item in items) {

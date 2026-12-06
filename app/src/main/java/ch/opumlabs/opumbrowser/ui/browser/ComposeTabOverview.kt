@@ -176,7 +176,7 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
  * dialog is used unless the hidden flag is on ([enabled]).
  */
 /** The view types of the tab overview (`ZoneSettings.tabListType`): value, name, icon. */
-private val LAYOUTS = listOf(
+internal val TAB_LAYOUTS = listOf(
     Triple(0, R.string.thumb_mode, R.drawable.outline_grid_view_black_24),
     Triple(1, R.string.list_mode, R.drawable.outline_view_list_black_24),
     Triple(2, R.string.simple_mode, R.drawable.outline_view_headline_black_24),
@@ -1562,10 +1562,10 @@ class ComposeTabOverview(
                 var layoutMenu by remember { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { layoutMenu = true }) {
-                        Icon(painterResource(LAYOUTS.first { it.first == layout }.third), contentDescription = stringResource(R.string.type))
+                        Icon(painterResource(TAB_LAYOUTS.first { it.first == layout }.third), contentDescription = stringResource(R.string.type))
                     }
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = layoutMenu, onDismiss = { layoutMenu = false }) {
-                        for ((value, label, icon) in LAYOUTS) {
+                        for ((value, label, icon) in TAB_LAYOUTS) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(label)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(icon) },
                                 onClick = { layoutMenu = false; chooseLayout(value) },

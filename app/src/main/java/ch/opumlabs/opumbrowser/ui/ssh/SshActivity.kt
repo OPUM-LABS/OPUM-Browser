@@ -70,11 +70,14 @@ import ch.opumlabs.opumbrowser.ssh.DbSsh
 import ch.opumlabs.opumbrowser.ssh.SshBarActions
 import ch.opumlabs.opumbrowser.ssh.SshBarActions.Action
 import ch.opumlabs.opumbrowser.ssh.SshConnection
+import ch.opumlabs.opumbrowser.ssh.SshFavouriteStore
+import ch.opumlabs.opumbrowser.ssh.SshFolder
 import ch.opumlabs.opumbrowser.ssh.SshHost
 import ch.opumlabs.opumbrowser.ssh.SshKey
 import ch.opumlabs.opumbrowser.ssh.SshLogin
 import ch.opumlabs.opumbrowser.ssh.SshSessions
 import ch.opumlabs.opumbrowser.ssh.SshUri
+import ch.opumlabs.opumbrowser.start.StartPageModel
 import ch.opumlabs.opumbrowser.start.StartPicture
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.browser.SwipeTrail
@@ -110,6 +113,17 @@ class SshActivity : OpumComposeActivity() {
     /** What a bar button or swipe runs (set by the screen). */
     private var runAction: ((Int, View?) -> Unit)? = null
 
+    /** Kept over the start screen's ⋮ button: its menu opens next to it. */
+    private val menuAnchor by lazy { View(this) }
+
+    /** The start screen's actions (set by the screen). */
+    private var startActions: SshStartActions? = null
+
+    /** The own picture for the start page's background was picked and saved. */
+    private val pictureResult = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) startActions?.ownPictureSet()
+    }
+
     private val barSwipe = BarSwipe(object : BarSwipe.Host {
         override val context: Context get() = this@SshActivity
         override fun bars(): List<MyBarView?> = listOf(topBar, bottomBar)
@@ -126,6 +140,7 @@ class SshActivity : OpumComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) pendingUri = intent?.getStringExtra(EXTRA_URI)
+        (window?.decorView as? android.view.ViewGroup)?.addView(menuAnchor, android.view.ViewGroup.LayoutParams(0, 0))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -137,6 +152,8 @@ class SshActivity : OpumComposeActivity() {
         super.onResume()
         resumed++
         topBar?.refreshSwipes(); bottomBar?.refreshSwipes()
+        // the picture of the day, a new one when due (as the browser does when it comes back)
+        startActions?.refreshDaily()
         // posts the notification again, e.g. once it was allowed in the dialog of [askNotifications]
         if (SshSessions.liveCount() > 0) ch.opumlabs.opumbrowser.ssh.SshService.update(this)
     }
@@ -180,13 +197,18 @@ class SshActivity : OpumComposeActivity() {
         val fontSp by MainSettings.sshFont.flow.collectAsState()
         val keepAwake by MainSettings.sshKeepAwake.flow.collectAsState()
         val glassOn by ch.opumlabs.opumbrowser.pref.store.BrowserSettings.glass.flow.collectAsState()
+        // the start page's picture switched on or off (its ⋮ menu): the bars' colours follow
+        ch.opumlabs.opumbrowser.pref.store.BrowserSettings.quickBack.flow.collectAsState().value
+        ch.opumlabs.opumbrowser.pref.store.BrowserSettings.quickBackSecret.flow.collectAsState().value
         var hosts by remember { mutableStateOf<List<SshHost>>(emptyList()) }
         var keys by remember { mutableStateOf<List<SshKey>>(emptyList()) }
         var logins by remember { mutableStateOf<List<SshLogin>>(emptyList()) }
         var loaded by remember { mutableStateOf(false) }
         var editing by remember { mutableStateOf<SshHost?>(null) }
-        var menuFor by remember { mutableStateOf<SshHost?>(null) }
-        var deleting by remember { mutableStateOf<SshHost?>(null) }
+        var editSaved by remember { mutableStateOf<(() -> Unit)?>(null) }
+        var connectFirst by remember { mutableStateOf(false) }
+        var folderEditing by remember { mutableStateOf<SshFolder?>(null) }
+        var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
         var overview by remember { mutableStateOf(false) }
         var sshMenu by remember { mutableStateOf(false) }
         var focusQuick by remember { mutableIntStateOf(0) }
@@ -200,11 +222,14 @@ class SshActivity : OpumComposeActivity() {
         }
         val layout = remember(resumed) { SshBarLayout() }
 
+        // the servers as the start page's favourites (moved, put into folders) through the start page's own model
+        val startModel = remember { StartPageModel(SshFavouriteStore(context), scope, Dispatchers.IO) }
         LaunchedEffect(version) {
             withContext(Dispatchers.IO) {
                 hosts = DbSsh.hosts(context); keys = DbSsh.keys(context); logins = DbSsh.logins(context)
             }
             loaded = true
+            startModel.reload()
         }
 
         // the terminal takes the app theme's colours, now and on every theme change
@@ -241,6 +266,12 @@ class SshActivity : OpumComposeActivity() {
             SshSessions.open(context, host)
         }
 
+        fun newServer(t: ch.opumlabs.opumbrowser.ssh.SshTarget? = null, connectNow: Boolean = false) {
+            connectFirst = connectNow
+            editSaved = null
+            editing = SshHost(id = -1, name = "", host = t?.host ?: "", port = t?.port ?: 22, user = t?.user ?: "", color = WORKSPACE_COLORS[1])
+        }
+
         fun saveHost(host: SshHost, password: String?, thenConnect: Boolean) {
             scope.launch(Dispatchers.IO) {
                 val sealed = if (password != null) PassCrypt.seal(password) else host.sealedPass
@@ -249,6 +280,39 @@ class SshActivity : OpumComposeActivity() {
                 if (thenConnect) withContext(Dispatchers.Main) { connect(saved.copy(id = id)) }
             }
         }
+
+        val actions = remember {
+            SshStartActions(this@SshActivity, scope, object : SshStartActions.Host {
+                override fun connect(hostId: Long) {
+                    scope.launch {
+                        val h = withContext(Dispatchers.IO) { DbSsh.host(context, hostId) } ?: return@launch
+                        connect(h)
+                    }
+                }
+                override fun addServer() = newServer()
+                override fun editServer(hostId: Long, saved: () -> Unit) {
+                    scope.launch {
+                        val h = withContext(Dispatchers.IO) { DbSsh.host(context, hostId) } ?: return@launch
+                        connectFirst = false; editSaved = saved; editing = h
+                    }
+                }
+                override fun editFolder(folderId: Long, saved: () -> Unit) {
+                    scope.launch {
+                        val f = withContext(Dispatchers.IO) { DbSsh.folders(context).firstOrNull { it.id == folderId } } ?: return@launch
+                        editSaved = saved; folderEditing = f
+                    }
+                }
+                override fun confirmDelete(count: Int, single: ch.opumlabs.opumbrowser.start.Favourite?, yes: () -> Unit) {
+                    val message = if (single != null && !single.folder) getString(R.string.ssh_delete_host_confirm, single.label)
+                        else resources.getQuantityString(R.plurals.ssh_delete_items_confirm, count, count)
+                    confirm = message to yes
+                }
+                override fun pickPicture(intent: Intent) {
+                    try { pictureResult.launch(intent) } catch (e: Exception) { AppLog.skipped("SshActivity.pickPicture", e) }
+                }
+            })
+        }
+        startActions = actions
 
         fun close(c: SshConnection?) {
             if (c == null) {
@@ -320,13 +384,16 @@ class SshActivity : OpumComposeActivity() {
             val t = SshUri.parse(uri, plainToo = true) ?: return@LaunchedEffect
             val match = hosts.firstOrNull { it.host.equals(t.host, true) && it.port == t.port && (t.user == null || it.user == t.user) }
             if (match != null) connect(match)
-            else editing = SshHost(id = -1, name = "", host = t.host, port = t.port, user = t.user ?: "", color = WORKSPACE_COLORS[1])
+            // an address to connect to: the form for it, with "Connect after saving" ticked
+            else newServer(t, connectNow = true)
         }
 
         // back: the overview closes; a session goes to the start screen; the start screen goes back to the browser
         BackHandler(enabled = overview) { overview = false }
         BackHandler(enabled = !overview && !onStart) { show(null) }
         BackHandler(enabled = !overview && onStart) { finish() }
+        // the start page's editing and folder pop-up go first, as on the browser's start page
+        BackHandler(enabled = !overview && onStart && (startModel.editing || startModel.openFolder != null)) { startModel.back() }
 
         val density = LocalDensity.current
         fun px(v: Int): Dp = with(density) { v.toDp() }
@@ -343,8 +410,10 @@ class SshActivity : OpumComposeActivity() {
         // the bottom bars step aside for the keyboard (the key row then sits on it)
         val bottomFrame = navigation + px(layout.bottomParts.sumOf { partHeight(it) })
         val below = if (imeShown) ime else bottomFrame
-        val count = sessions.size
-        val index = sessions.indexOfFirst { it.id == frontId }.coerceAtLeast(0)
+        // the tab count as the tab bar shows it: the sessions, and the start screen as one more tab while it is open (so
+        // never 0, as the browser's start page counts as a tab)
+        val count = sessions.size + (if (front == null) 1 else 0)
+        val index = sessions.indexOfFirst { it.id == frontId }.let { if (it < 0) sessions.size else it }
         // the address pill: the session's user@host, or on the start screen what it does there (quick connect)
         val pill = front?.host?.target?.label() ?: stringResource(R.string.ssh_quick_hint)
 
@@ -360,16 +429,13 @@ class SshActivity : OpumComposeActivity() {
         Box(Modifier.fillMaxSize()) {
             if (front == null) {
                 SshStartScreen(
-                    hosts = hosts, sessions = sessions, loaded = loaded,
+                    model = startModel, actions = actions, sessions = sessions,
                     topPad = topFrame, bottomPad = below,
-                    focusQuick = focusQuick,
-                    onConnect = { connect(it) },
+                    focusQuick = focusQuick, menuAnchor = menuAnchor,
                     onQuick = { t ->
                         val match = hosts.firstOrNull { it.host.equals(t.host, true) && it.port == t.port && it.user == t.user }
                         connect(match ?: SshHost(name = "", host = t.host, port = t.port, user = t.user ?: ""))
                     },
-                    onAdd = { editing = SshHost(id = -1, name = "", host = "", user = "", color = WORKSPACE_COLORS[1]) },
-                    onMenu = { menuFor = it },
                     onKeys = { startActivity(Intent(this@SshActivity, SshKeysActivity::class.java)) },
                     onLogins = { startActivity(Intent(this@SshActivity, SshLoginsActivity::class.java)) },
                 )
@@ -396,6 +462,9 @@ class SshActivity : OpumComposeActivity() {
                     Box(Modifier.fillMaxWidth().height(navigation))
                 }
             }
+
+            // the start page's editing bars and folder pop-up, over the bars
+            if (onStart) SshStartOverlays(startModel, actions, status, navigation, topFrame, below)
 
             if (overview) {
                 SshOverview(
@@ -429,35 +498,43 @@ class SshActivity : OpumComposeActivity() {
         }
 
         editing?.let { host ->
+            fun done() { editing = null; editSaved?.invoke(); editSaved = null }
             SshHostForm(
                 initial = host.takeIf { it.id != -1L } ?: host.copy(id = 0),
                 keys = keys, logins = logins,
                 onManageKeys = { startActivity(Intent(this, SshKeysActivity::class.java)) },
                 onManageLogins = { startActivity(Intent(this, SshLoginsActivity::class.java)) },
-                onSave = { h, password ->
-                    val isNew = host.id == -1L || host.id == 0L
-                    editing = null
-                    saveHost(h, password, thenConnect = isNew)
+                onSave = { h, password, connectNow ->
+                    done()
+                    saveHost(h, password, thenConnect = connectNow)
                 },
-                onDismiss = { editing = null },
+                onDismiss = { editing = null; editSaved = null },
+                connectFirst = connectFirst,
+                onDuplicate = if (host.id > 0) ({
+                    done()
+                    newServer()
+                    editing = host.copy(id = -1, name = host.name.takeIf { it.isNotBlank() }?.let { "$it 2" } ?: "", folder = 0, sort = 0)
+                }) else null,
+                onCopyCommand = if (host.id > 0) ({
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SSH", host.target.command()))
+                    MainUtil.showToast(this@SshActivity, R.string.copied_clipboard)
+                }) else null,
             )
         }
 
-        menuFor?.let { host ->
-            OpumSheet(onDismiss = { menuFor = null }, title = host.title, subtitle = host.target.label()) {
-                SheetAction(stringResource(R.string.ssh_connect)) { menuFor = null; connect(host) }
-                SheetAction(stringResource(R.string.edit)) { menuFor = null; editing = host }
-                SheetAction(stringResource(R.string.ssh_duplicate)) {
-                    menuFor = null
-                    editing = host.copy(id = -1, name = host.name.takeIf { it.isNotBlank() }?.let { "$it 2" } ?: "")
-                }
-                SheetAction(stringResource(R.string.ssh_copy_command)) {
-                    menuFor = null
-                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SSH", host.target.command()))
-                    MainUtil.showToast(this@SshActivity, R.string.copied_clipboard)
-                }
-                SheetAction(stringResource(R.string.delete)) { menuFor = null; deleting = host }
-            }
+        folderEditing?.let { folder ->
+            SshFolderForm(
+                folder,
+                onSave = { f ->
+                    folderEditing = null
+                    val saved = editSaved; editSaved = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { DbSsh.saveFolder(context, f) }
+                        saved?.invoke()
+                    }
+                },
+                onDismiss = { folderEditing = null; editSaved = null },
+            )
         }
 
         if (sshMenu) {
@@ -490,12 +567,8 @@ class SshActivity : OpumComposeActivity() {
             }
         }
 
-        deleting?.let { host ->
-            ConfirmDialog(
-                message = stringResource(R.string.ssh_delete_host_confirm, host.title),
-                onConfirm = { scope.launch(Dispatchers.IO) { DbSsh.deleteHost(context, host.id) } },
-                onDismiss = { deleting = null },
-            )
+        confirm?.let { (message, yes) ->
+            ConfirmDialog(message = message, onConfirm = yes, onDismiss = { confirm = null })
         }
     }
 

@@ -195,6 +195,15 @@ private fun TileIcon(favourite: Favourite, back: Int, style: StartStyle) {
                 }
             }
             cells.set(favourite.path.hashCode(), list, secret)
+            // drawn icons (SSH servers) take their cells' places
+            val px = (MainApp.dp4 * 12).coerceAtLeast(48)
+            favourite.folderIcons.take(4).forEachIndexed { cell, icon ->
+                if (icon.badge == 0) return@forEachIndexed
+                TileBadge.bitmap(context, icon.badge, icon.badgeLogo, icon.color, style.darkIcons, px)?.let {
+                    cells.clearText(cell)
+                    cells.setBitmap(cell, it)
+                }
+            }
             version++
         }
         Canvas(Modifier.fillMaxSize()) {
@@ -205,6 +214,10 @@ private fun TileIcon(favourite: Favourite, back: Int, style: StartStyle) {
         return
     }
     val letterBack = if (colored) favourite.color else back
+    if (favourite.badge != 0) {
+        TileBadge.Icon(favourite.badge, favourite.badgeLogo, if (colored) favourite.color else 0, style.darkIcons, Modifier.fillMaxSize())
+        return
+    }
     if (favourite.letterOnly) {
         Letter(favourite.letter, letterBack, style)
         return

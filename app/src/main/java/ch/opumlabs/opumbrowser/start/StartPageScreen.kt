@@ -170,7 +170,7 @@ private class BarsConnection(private val actions: StartActions) : NestedScrollCo
 
 /** The ⋮ button in the top right corner: on a picture it sits on a round glass so it stays visible on any photo. */
 @Composable
-private fun MenuButton(style: StartStyle, actions: StartActions, anchor: android.view.View?, modifier: Modifier) {
+internal fun MenuButton(style: StartStyle, actions: StartActions, anchor: android.view.View?, modifier: Modifier) {
     val view = LocalView.current
     val dark = if (style.picture) style.dark else style.darkUi
     val icon = if (dark) R.drawable.outline_more_vert_dark_24 else R.drawable.outline_more_vert_black_24
@@ -375,7 +375,7 @@ private fun Home(
 }
 
 /** A tap on [favourite]: selects it while editing, opens its folder, or opens the site. */
-private fun tap(model: StartPageModel, actions: StartActions, favourite: Favourite) {
+internal fun tap(model: StartPageModel, actions: StartActions, favourite: Favourite) {
     if (model.saving) return
     if (model.editing) {
         model.toggle(favourite.path)
@@ -385,7 +385,7 @@ private fun tap(model: StartPageModel, actions: StartActions, favourite: Favouri
         model.openFolder(favourite.path)
         return
     }
-    actions.openUrl(UrlExtract.normalizeUrl(null, favourite.path) ?: favourite.path)
+    actions.openFavourite(favourite)
 }
 
 /** While editing: the header (back, count, select all) and the action bar (Delete, Edit) of the old editor. */

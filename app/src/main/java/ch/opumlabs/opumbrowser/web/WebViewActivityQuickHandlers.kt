@@ -267,19 +267,12 @@ class BrowserStartCommands(val wa: WebViewActivity) {
         }
         webViewActivity.closeQuickSettingsMenu()
         if (view != null) {
-            val menuRows = ArrayList<PopMenuItem>()
             // with icons (owner's request, 2026-11-19); the first row opens the start page's settings, so it is named
-            // after the page with a gear (owner, 2026-12-04: the page holds more than the favourites now)
-            val darkMenu = ColorUtil.isDarkPage(webViewActivity.onStartPage)
-            fun icon(item: PopMenuItem, black: Int, dark: Int) = item.also { it.iconRes = if (darkMenu) dark else black }
-            menuRows.add(icon(PopMenuItem(0, AppR.string.start_page), AppR.drawable.outline_settings_black_24, AppR.drawable.outline_settings_dark_24))
-            val isApi = MainConst.isApi28
-            // "News" (its settings) left out: the news page has its own settings button (2026-11-19)
-            menuRows.add(icon(PopMenuItem(2, AppR.string.background), AppR.drawable.outline_wallpaper_black_24, AppR.drawable.outline_wallpaper_dark_24))
-            if (ZtriSettings.quickUse.value) {
-                menuRows.add(icon(PopMenuItem(3, AppR.string.add), AppR.drawable.outline_add_black_24, AppR.drawable.outline_add_dark_24))
-            }
-            menuRows.add(icon(PopMenuItem(4, AppR.string.at_bottom, ZtwoSettings.quickDown.value).apply { isShown = true }, AppR.drawable.outline_vertical_align_bottom_black_24, AppR.drawable.outline_vertical_align_bottom_dark_24))
+            // after the page with a gear (owner, 2026-12-04: the page holds more than the favourites now); the rows
+            // are shared with the SSH start screen (StartMenu)
+            val menuRows = ch.opumlabs.opumbrowser.start.StartMenu.rows(
+                ColorUtil.isDarkPage(webViewActivity.onStartPage), ch.opumlabs.opumbrowser.start.StartMenu.browserAdd(),
+            )
             val quickSettingsMenu = MyPopupMenu(
                 webViewActivity,
                 webViewActivity.pageState.webBody,
@@ -464,40 +457,7 @@ class QuickSubMenuListener(val wa: WebViewActivity) : MyPopupListener {
 
     private fun backupDirStep(): Runnable {
         fun backupDirResultStep(): Runnable {
-            fun applyBackupDir() {
-                val context = wa.appContext
-                val portraitPath = backupDirPath(context, SyncSettings.secretMode.value, false)
-                val landscapePath = backupDirPath(context, SyncSettings.secretMode.value, true)
-                if (!portraitPath.isNullOrEmpty()) {
-                    try {
-                        ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, portraitPath))
-                    } catch (e: Exception) {
-                        AppLog.skipped("WebViewActivityQuickHandlers.applyBackupDir", e)
-                    }
-                }
-                if (!landscapePath.isNullOrEmpty()) {
-                    try {
-                        ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, landscapePath))
-                    } catch (e: Exception) {
-                        AppLog.skipped("WebViewActivityQuickHandlers.applyBackupDir", e)
-                    }
-                }
-                if (!portraitPath.isNullOrEmpty()) {
-                    try {
-                        StreamUtil.deleteUri(context, portraitPath)
-                    } catch (e: Exception) {
-                        AppLog.skipped("WebViewActivityQuickHandlers.applyBackupDir", e)
-                    }
-                }
-                if (landscapePath.isNullOrEmpty()) {
-                    return
-                }
-                try {
-                    StreamUtil.deleteUri(context, landscapePath)
-                } catch (e: Exception) {
-                    AppLog.skipped("WebViewActivityQuickHandlers.applyBackupDir", e)
-                }
-            }
+            fun applyBackupDir() = ch.opumlabs.opumbrowser.start.StartMenu.deletePictureFiles(wa.appContext)
             return Runnable {
                 val context = wa.appContext
                 if (context == null) {

@@ -450,12 +450,21 @@ Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (an
 
 - SSH looks like another workspace: the same bars and buttons as the browser, in the same places. With the tab bar
   on (Settings › Tabs), SSH shows it too, in the same place, one tab per session; the tab-count button opens
-  an overview of the sessions, and the home and new-tab buttons open the SSH start screen. Buttons that only mean
+  an overview of the sessions, in the same layout as the tab overview (grid, list, simple, stack or carousel; the
+  button at its top changes it for both), and the home and new-tab buttons open the SSH start screen. Buttons that only mean
   something on web pages (back, bookmarks, reader…) stay where they are, dimmed. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.
-- The start screen has your saved servers as tiles, in the Favourites look of the browser's start page; **+** adds
-  a server with its address, user and port, and how to sign in: a password (saved, or asked each time), a key or a
-  saved login. Or type `user@host` in the field at the top to connect at once.
+- The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
+  with the same **⋮** menu (Start page, Background, Add, At the bottom). Long-press a server to select,
+  move, edit or delete; drop one on another to make a folder. **+** adds a server with its address, user and port,
+  and how to sign in: a password (saved, or asked each time), a key or a saved login. A new server is only saved;
+  tick **Connect after saving** to connect at once. Or type `user@host` in the field at the top to connect without
+  saving.
+- Each server has an **Icon**: on **Automatic** it shows the server's system (Ubuntu, Debian, Raspberry Pi, Proxmox,
+  TrueNAS, Synology, macOS, Windows and more), found from the greeting the server sends and, once signed in, from a
+  short read-only command (`uname`, `/etc/os-release`) run once on its own hidden channel; until then the first letter
+  shows. Or pick a system's logo or a device (server, computer, NAS, switch, router, firewall…) yourself; then nothing
+  is asked. The logos are trademarks of their owners (from Simple Icons).
 - **Saved logins** keep a user name with a password and/or a key, for several servers at once: change the login, and
   all servers that use it change. Deleting a login makes its servers ask for the password.
 - A row of keys above the keyboard has Esc, Ctrl, Alt, Tab, the arrows and more. Pinch to change the text size, and

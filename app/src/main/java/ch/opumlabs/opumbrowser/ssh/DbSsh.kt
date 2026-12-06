@@ -27,6 +27,12 @@ data class SshHost(
     val last: Long = 0,
     /** The saved login ([SshLogin]) it signs in with when [auth] is [AUTH_LOGIN]. */
     val loginId: Long = 0,
+    /** The folder ([SshFolder]) it sits in on the start screen, 0 = none. */
+    val folder: Long = 0,
+    /** Its icon ([ServerIcon]): "" = Automatic. */
+    val icon: String = ServerIcon.AUTO,
+    /** The system [OsDetect] found ("" = none yet), shown while [icon] is Automatic. */
+    val os: String = "",
 ) {
     val target: SshTarget get() = SshTarget(user, host, port)
     val title: String get() = name.ifBlank { target.label() }
@@ -39,6 +45,9 @@ data class SshHost(
         const val AUTH_LOGIN = 3
     }
 }
+
+/** A folder of servers on the SSH start screen (2026-12-06), made by dropping a server on another, as the favourites'. */
+data class SshFolder(val id: Long = 0, val name: String, val color: Int, val sort: Int = 0)
 
 /**
  * A saved login (2026-12-06): a user name with a password (sealed) and / or one of the user's keys ([keyId], 0 = none).
@@ -71,26 +80,41 @@ data class SshKey(
  * ([PassCrypt]); a backup writes them opened inside the password-protected backup ([openAllIn]) and a restore seals
  * them again ([sealPlain]). In backups as its own part ([NAME]).
  */
-class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, NAME, null, 2) {
+class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, NAME, null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE $HOSTS (_id INTEGER PRIMARY KEY, _name TEXT, _host TEXT, _port INTEGER, _user TEXT, _auth INTEGER, " +
-                "_key INTEGER, _pass TEXT, _color INTEGER, _sort INTEGER, _last INTEGER, _login INTEGER DEFAULT 0);"
+                "_key INTEGER, _pass TEXT, _color INTEGER, _sort INTEGER, _last INTEGER, _login INTEGER DEFAULT 0, _folder INTEGER DEFAULT 0, " +
+                "_icon TEXT DEFAULT '', _os TEXT DEFAULT '');"
         )
         createLogins(db)
+        createFolders(db)
         db.execSQL(
             "CREATE TABLE $KEYS (_id INTEGER PRIMARY KEY, _name TEXT, _type TEXT, _public TEXT, _private TEXT, _phrase TEXT, _added INTEGER);"
         )
         db.execSQL("CREATE TABLE $KNOWN (_hostport TEXT PRIMARY KEY, _type TEXT, _key TEXT, _added INTEGER);")
     }
 
-    /** Version 2 (2026-12-06): saved logins. An older file (also one a restore brought in) gets the table here. */
+    /** Version 2 (2026-12-06): saved logins; version 3: folders; version 4: icons. An older file (also one a restore brought in) gets the table here. */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE $HOSTS ADD COLUMN _login INTEGER DEFAULT 0;")
             createLogins(db)
         }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE $HOSTS ADD COLUMN _folder INTEGER DEFAULT 0;")
+            createFolders(db)
+        }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE $HOSTS ADD COLUMN _icon TEXT DEFAULT '';")
+            db.execSQL("ALTER TABLE $HOSTS ADD COLUMN _os TEXT DEFAULT '';")
+        }
+    }
+
+    /** Version 3 (2026-12-06): folders of servers on the start screen. */
+    private fun createFolders(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS $FOLDERS (_id INTEGER PRIMARY KEY, _name TEXT, _color INTEGER, _sort INTEGER DEFAULT 0);")
     }
 
     private fun createLogins(db: SQLiteDatabase) {
@@ -103,6 +127,7 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
         const val KEYS = "keys"
         const val KNOWN = "known"
         const val LOGINS = "logins"
+        const val FOLDERS = "folders"
 
         /** Bumped on every change, so open lists reload. */
         val version = MutableStateFlow(0)
@@ -142,15 +167,24 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
 
         /** Saves [host] (new when its id is 0) and returns its id. */
         fun saveHost(context: Context?, host: SshHost): Long {
+            // a new server goes to the end of the start screen, as a new favourite does
+            val sort = if (host.id == 0L) nextSort(context) else host.sort
             val v = ContentValues().apply {
                 put("_name", host.name); put("_host", host.host); put("_port", host.port); put("_user", host.user)
                 put("_auth", host.auth); put("_key", host.keyId); put("_pass", host.sealedPass); put("_color", host.color)
-                put("_sort", host.sort); put("_last", host.last); put("_login", host.loginId)
+                put("_sort", sort); put("_last", host.last); put("_login", host.loginId)
+                put("_folder", host.folder); put("_icon", host.icon); put("_os", host.os)
             }
             val db = db(context)
             val id = if (host.id == 0L) db.insert(HOSTS, null, v) else host.id.also { db.update(HOSTS, v, "_id=?", arrayOf(it.toString())) }
             changed()
             return id
+        }
+
+        /** Keeps the system [OsDetect] found for server [id] (its icon while that is Automatic). */
+        fun setOs(context: Context?, id: Long, os: String) {
+            db(context).update(HOSTS, ContentValues().apply { put("_os", os) }, "_id=?", arrayOf(id.toString()))
+            changed()
         }
 
         fun touchHost(context: Context?, id: Long) {
@@ -181,7 +215,59 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
             sort = c.getInt(c.getColumnIndexOrThrow("_sort")),
             last = c.getLong(c.getColumnIndexOrThrow("_last")),
             loginId = c.getLong(c.getColumnIndexOrThrow("_login")),
+            folder = c.getLong(c.getColumnIndexOrThrow("_folder")),
+            icon = c.getString(c.getColumnIndexOrThrow("_icon")) ?: "",
+            os = c.getString(c.getColumnIndexOrThrow("_os")) ?: "",
         )
+
+        // ---- folders and the start screen's order
+
+        fun folders(context: Context?): List<SshFolder> =
+            db(context).query(FOLDERS, null, null, null, null, null, "_sort").use { c ->
+                buildList {
+                    while (c.moveToNext()) add(
+                        SshFolder(
+                            id = c.getLong(c.getColumnIndexOrThrow("_id")), name = c.getString(c.getColumnIndexOrThrow("_name")) ?: "",
+                            color = c.getInt(c.getColumnIndexOrThrow("_color")), sort = c.getInt(c.getColumnIndexOrThrow("_sort")),
+                        )
+                    )
+                }
+            }
+
+        /** Saves [folder] (new when its id is 0) and returns its id. */
+        fun saveFolder(context: Context?, folder: SshFolder): Long {
+            val v = ContentValues().apply { put("_name", folder.name); put("_color", folder.color); put("_sort", folder.sort) }
+            val db = db(context)
+            val id = if (folder.id == 0L) db.insert(FOLDERS, null, v) else folder.id.also { db.update(FOLDERS, v, "_id=?", arrayOf(it.toString())) }
+            changed()
+            return id
+        }
+
+        /** Deletes the folder only (its servers are moved or deleted by the caller). */
+        fun deleteFolder(context: Context?, id: Long) {
+            db(context).delete(FOLDERS, "_id=?", arrayOf(id.toString()))
+            changed()
+        }
+
+        /** Puts the server [id] into [folder] (0 = the start screen itself) at [sort]. */
+        fun placeHost(context: Context?, id: Long, folder: Long, sort: Int) {
+            db(context).update(HOSTS, ContentValues().apply { put("_folder", folder); put("_sort", sort) }, "_id=?", arrayOf(id.toString()))
+            changed()
+        }
+
+        /** Gives the folder [id] the place [sort] on the start screen. */
+        fun placeFolder(context: Context?, id: Long, sort: Int) {
+            db(context).update(FOLDERS, ContentValues().apply { put("_sort", sort) }, "_id=?", arrayOf(id.toString()))
+            changed()
+        }
+
+        /** The place after the last server or folder on the start screen. */
+        fun nextSort(context: Context?): Int {
+            val db = db(context)
+            fun max(table: String, where: String?): Int =
+                db.rawQuery("SELECT MAX(_sort) FROM $table" + (where?.let { " WHERE $it" } ?: ""), null).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) else -1 }
+            return maxOf(max(HOSTS, "_folder=0"), if (hasTable(db, FOLDERS)) max(FOLDERS, null) else -1) + 1
+        }
 
         // ---- keys
 

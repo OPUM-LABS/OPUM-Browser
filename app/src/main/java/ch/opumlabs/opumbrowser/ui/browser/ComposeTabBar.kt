@@ -437,8 +437,13 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
             Letter(title, tint, if (onFill) R.drawable.outline_public_white_24 else if (ink == 0) R.drawable.outline_public_black_24 else R.drawable.outline_public_dark_24, letterSize)
             return
         }
-        // SSH mode (2026-12-06): a session gets its server's letter, the start screen the home icon
+        // SSH mode (2026-12-06): a session gets its server's icon (put into the icons by the SSH screen) or letter, the
+        // start screen the home icon
         if (url.startsWith(ch.opumlabs.opumbrowser.web.SSH_TAB_PREFIX) && url != ch.opumlabs.opumbrowser.web.SSH_START_TAB) {
+            model.icons[head.uid]?.let {
+                Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
+                return
+            }
             Letter(title, tint, if (onFill) R.drawable.outline_public_white_24 else if (ink == 0) R.drawable.outline_public_black_24 else R.drawable.outline_public_dark_24, letterSize)
             return
         }

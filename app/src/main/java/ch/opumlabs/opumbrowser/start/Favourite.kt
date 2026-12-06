@@ -16,10 +16,20 @@ data class Favourite(
     val folder: Boolean,
     /** Up to four sites of a folder, for its mosaic icon. */
     val folderIcons: List<FolderIcon> = emptyList(),
+    /** A drawn icon instead of the favicon or letter (0 = none), see [TileBadge]; [badgeLogo]: in its own colours. */
+    val badge: Int = 0,
+    val badgeLogo: Boolean = false,
 )
 
 /** A site's icon in a folder's mosaic. */
-data class FolderIcon(val path: String?, val letter: String?, val color: Int, val letterOnly: Boolean)
+data class FolderIcon(
+    val path: String?,
+    val letter: String?,
+    val color: Int,
+    val letterOnly: Boolean,
+    val badge: Int = 0,
+    val badgeLogo: Boolean = false,
+)
 
 /** Where the start page's favourites are kept: `DbBookQuick` in the app, a list in tests. Blocking calls. */
 interface FavouriteStore {

@@ -483,14 +483,24 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
 
 - SSH sieht aus wie ein weiterer Arbeitsbereich: dieselben Leisten und Schaltflächen wie im Browser, an denselben
   Stellen. Ist die Tab-Leiste an (Einstellungen › Tabs), zeigt SSH sie auch, an derselben Stelle, ein
-  Tab pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, Start und Neuer Tab öffnen den
-  SSH-Startbildschirm. Schaltflächen, die nur auf Webseiten etwas bedeuten (Zurück, Lesezeichen, Lesemodus …), bleiben
+  Tab pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, in derselben Ansicht wie die
+  Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide), Start und
+  Neuer Tab öffnen den SSH-Startbildschirm. Schaltflächen, die nur auf Webseiten etwas bedeuten (Zurück, Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   hat Neue Sitzung, Schlüssel, Gespeicherte Anmeldungen und die Textgröße.
-- Der Startbildschirm zeigt deine gespeicherten Server als Kacheln, im Favoriten-Aussehen der Startseite des Browsers;
-  **+** fügt einen Server hinzu, mit Adresse, Benutzer und Port und wie du dich anmeldest: mit einem Passwort
-  (gespeichert oder jedes Mal gefragt), einem Schlüssel oder einer gespeicherten Anmeldung. Oder gib oben im Feld
-  `user@host` ein, um sofort zu verbinden.
+- Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
+  im selben Aussehen, mit demselben **⋮**-Menü (Startseite, Hintergrund, Hinzufügen, Unten). Drücke
+  lange auf einen Server, um auszuwählen, zu verschieben, zu bearbeiten oder zu löschen; lass einen auf einen anderen
+  fallen, um einen Ordner zu machen. **+** fügt einen Server hinzu, mit Adresse, Benutzer und Port und wie du dich
+  anmeldest: mit einem Passwort (gespeichert oder jedes Mal gefragt), einem Schlüssel oder einer gespeicherten
+  Anmeldung. Ein neuer Server wird nur gespeichert; mit **Nach dem Speichern verbinden** verbindet er sofort. Oder
+  gib oben im Feld `user@host` ein, um ohne Speichern zu verbinden.
+- Jeder Server hat ein **Symbol**: Auf **Automatisch** zeigt es das System des Servers (Ubuntu, Debian, Raspberry Pi,
+  Proxmox, TrueNAS, Synology, macOS, Windows und mehr), erkannt an der Begrüssung, die der Server sendet, und nach der
+  Anmeldung an einem kurzen, nur lesenden Befehl (`uname`, `/etc/os-release`), der einmal auf einem eigenen, verborgenen
+  Kanal läuft; bis dahin steht der Anfangsbuchstabe. Oder wähle selbst das Logo eines Systems oder ein Gerät (Server,
+  Computer, NAS, Switch, Router, Firewall …); dann wird nichts abgefragt. Die Logos sind Marken ihrer Inhaber (aus
+  Simple Icons).
 - **Gespeicherte Anmeldungen** behalten einen Benutzernamen mit einem Passwort und/oder einem Schlüssel, für mehrere
   Server zugleich: Änderst du die Anmeldung, ändern sich alle Server, die sie nutzen. Löschst du sie, fragen ihre
   Server nach dem Passwort.

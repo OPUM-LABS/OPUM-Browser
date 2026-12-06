@@ -1957,6 +1957,27 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_duplicate">Nhân bản</string>
     <string name="ssh_copy_command">Sao chép lệnh ssh</string>
     <string name="ssh_delete_host_confirm">Xóa máy chủ %1$s?</string>
+    <string name="ssh_connect_after_save">Kết nối sau khi lưu</string>
+    <string name="ssh_icon">Biểu tượng</string>
+    <string name="ssh_icon_auto">Tự động</string>
+    <string name="ssh_icon_auto_found">Tự động: %s</string>
+    <string name="ssh_icon_auto_note">Tự động hiển thị hệ thống của máy chủ, nhận ra từ lời chào và, sau khi đăng nhập, từ một lệnh ngắn chỉ đọc (uname, /etc/os-release).</string>
+    <string name="ssh_icon_systems">Hệ thống</string>
+    <string name="ssh_icon_devices">Thiết bị</string>
+    <string name="ssh_icon_server">Máy chủ</string>
+    <string name="ssh_icon_computer">Máy tính</string>
+    <string name="ssh_icon_laptop">Máy tính xách tay</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">Switch</string>
+    <string name="ssh_icon_router">Bộ định tuyến</string>
+    <string name="ssh_icon_firewall">Tường lửa</string>
+    <string name="ssh_icon_board">Máy tính bo mạch đơn</string>
+    <string name="ssh_icon_cloud">Đám mây</string>
+    <string name="ssh_icon_phone">Điện thoại</string>
+    <string name="ssh_icon_terminal">Terminal</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">Xóa các mục đã chọn (%d)? Thư mục sẽ bị xóa cùng các máy chủ trong đó.</item>
+    </plurals>
     <string name="ssh_new_key_title">Máy chủ lạ</string>
     <string name="ssh_new_key_text">Đây là lần đầu kết nối tới %1$s. Chỉ tin cậy nếu dấu vân tay này là của máy chủ:</string>
     <string name="ssh_trust">Tin cậy và kết nối</string>

@@ -1956,6 +1956,27 @@
     <string name="ssh_duplicate">ทำสำเนา</string>
     <string name="ssh_copy_command">คัดลอกคำสั่ง ssh</string>
     <string name="ssh_delete_host_confirm">ลบเซิร์ฟเวอร์ %1$s ไหม</string>
+    <string name="ssh_connect_after_save">เชื่อมต่อหลังบันทึก</string>
+    <string name="ssh_icon">ไอคอน</string>
+    <string name="ssh_icon_auto">อัตโนมัติ</string>
+    <string name="ssh_icon_auto_found">อัตโนมัติ: %s</string>
+    <string name="ssh_icon_auto_note">อัตโนมัติจะแสดงระบบของเซิร์ฟเวอร์ ซึ่งรู้จากข้อความทักทาย และหลังลงชื่อเข้าใช้จากคำสั่งสั้น ๆ ที่อ่านอย่างเดียว (uname, /etc/os-release)</string>
+    <string name="ssh_icon_systems">ระบบ</string>
+    <string name="ssh_icon_devices">อุปกรณ์</string>
+    <string name="ssh_icon_server">เซิร์ฟเวอร์</string>
+    <string name="ssh_icon_computer">คอมพิวเตอร์</string>
+    <string name="ssh_icon_laptop">แล็ปท็อป</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">สวิตช์</string>
+    <string name="ssh_icon_router">เราเตอร์</string>
+    <string name="ssh_icon_firewall">ไฟร์วอลล์</string>
+    <string name="ssh_icon_board">คอมพิวเตอร์บอร์ดเดี่ยว</string>
+    <string name="ssh_icon_cloud">คลาวด์</string>
+    <string name="ssh_icon_phone">โทรศัพท์</string>
+    <string name="ssh_icon_terminal">เทอร์มินัล</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">ลบรายการที่เลือก (%d) ไหม? โฟลเดอร์จะถูกลบพร้อมเซิร์ฟเวอร์ในนั้น</item>
+    </plurals>
     <string name="ssh_new_key_title">เซิร์ฟเวอร์ที่ไม่รู้จัก</string>
     <string name="ssh_new_key_text">นี่คือการเชื่อมต่อกับ %1$s ครั้งแรก เชื่อถือเฉพาะเมื่อลายนิ้วมือนี้เป็นของเซิร์ฟเวอร์:</string>
     <string name="ssh_trust">เชื่อถือและเชื่อมต่อ</string>

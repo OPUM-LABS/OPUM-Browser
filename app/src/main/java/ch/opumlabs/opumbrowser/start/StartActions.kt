@@ -11,6 +11,10 @@ interface StartActions {
     /** Opens [url] (a favourite, a bookmark or a tile). */
     fun openUrl(url: String)
 
+    /** Opens the favourite [favourite] (a site; folders open their pop-up): its address in the browser, a server in SSH. */
+    fun openFavourite(favourite: Favourite) =
+        openUrl(ch.opumlabs.opumbrowser.main.UrlExtract.normalizeUrl(null, favourite.path) ?: favourite.path)
+
     /** Opens the screen that adds a favourite. */
     fun addFavourite()
 

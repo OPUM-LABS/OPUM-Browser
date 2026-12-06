@@ -1958,6 +1958,27 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="ssh_duplicate">복제</string>
     <string name="ssh_copy_command">ssh 명령 복사</string>
     <string name="ssh_delete_host_confirm">서버 %1$s을(를) 삭제할까요?</string>
+    <string name="ssh_connect_after_save">저장 후 연결</string>
+    <string name="ssh_icon">아이콘</string>
+    <string name="ssh_icon_auto">자동</string>
+    <string name="ssh_icon_auto_found">자동: %s</string>
+    <string name="ssh_icon_auto_note">자동은 서버의 시스템을 보여 줍니다. 서버의 인사말과 로그인 후 짧은 읽기 전용 명령(uname, /etc/os-release)으로 알아냅니다.</string>
+    <string name="ssh_icon_systems">시스템</string>
+    <string name="ssh_icon_devices">기기</string>
+    <string name="ssh_icon_server">서버</string>
+    <string name="ssh_icon_computer">컴퓨터</string>
+    <string name="ssh_icon_laptop">노트북</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">스위치</string>
+    <string name="ssh_icon_router">라우터</string>
+    <string name="ssh_icon_firewall">방화벽</string>
+    <string name="ssh_icon_board">싱글 보드 컴퓨터</string>
+    <string name="ssh_icon_cloud">클라우드</string>
+    <string name="ssh_icon_phone">휴대전화</string>
+    <string name="ssh_icon_terminal">터미널</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">선택한 항목(%d)을 삭제할까요? 폴더는 서버와 함께 삭제됩니다.</item>
+    </plurals>
     <string name="ssh_new_key_title">알 수 없는 서버</string>
     <string name="ssh_new_key_text">%1$s에 처음 연결합니다. 이 지문이 서버의 것일 때만 신뢰하세요:</string>
     <string name="ssh_trust">신뢰하고 연결</string>

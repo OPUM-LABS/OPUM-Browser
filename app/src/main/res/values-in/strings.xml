@@ -1958,6 +1958,27 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_duplicate">Duplikat</string>
     <string name="ssh_copy_command">Salin perintah ssh</string>
     <string name="ssh_delete_host_confirm">Hapus server %1$s?</string>
+    <string name="ssh_connect_after_save">Hubungkan setelah menyimpan</string>
+    <string name="ssh_icon">Ikon</string>
+    <string name="ssh_icon_auto">Otomatis</string>
+    <string name="ssh_icon_auto_found">Otomatis: %s</string>
+    <string name="ssh_icon_auto_note">Otomatis menampilkan sistem server, dikenali dari sapaannya dan, setelah masuk, dari perintah singkat yang hanya membaca (uname, /etc/os-release).</string>
+    <string name="ssh_icon_systems">Sistem</string>
+    <string name="ssh_icon_devices">Perangkat</string>
+    <string name="ssh_icon_server">Server</string>
+    <string name="ssh_icon_computer">Komputer</string>
+    <string name="ssh_icon_laptop">Laptop</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">Switch</string>
+    <string name="ssh_icon_router">Router</string>
+    <string name="ssh_icon_firewall">Firewall</string>
+    <string name="ssh_icon_board">Komputer papan tunggal</string>
+    <string name="ssh_icon_cloud">Cloud</string>
+    <string name="ssh_icon_phone">Ponsel</string>
+    <string name="ssh_icon_terminal">Terminal</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">Hapus item yang dipilih (%d)? Folder dihapus beserta servernya.</item>
+    </plurals>
     <string name="ssh_new_key_title">Server tidak dikenal</string>
     <string name="ssh_new_key_text">Ini koneksi pertama ke %1$s. Percayai hanya jika sidik jari ini milik server:</string>
     <string name="ssh_trust">Percayai dan hubungkan</string>

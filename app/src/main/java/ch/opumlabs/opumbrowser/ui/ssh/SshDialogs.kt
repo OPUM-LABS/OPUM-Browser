@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.ssh.SshFolder
 import ch.opumlabs.opumbrowser.ssh.SshHost
 import ch.opumlabs.opumbrowser.ssh.SshKey
 import ch.opumlabs.opumbrowser.ssh.SshLogin
@@ -185,9 +186,15 @@ fun SshHostForm(
     logins: List<SshLogin>,
     onManageKeys: () -> Unit,
     onManageLogins: () -> Unit,
-    onSave: (SshHost, newPassword: String?) -> Unit,
+    onSave: (SshHost, newPassword: String?, connect: Boolean) -> Unit,
     onDismiss: () -> Unit,
+    connectFirst: Boolean = false,
+    onDuplicate: (() -> Unit)? = null,
+    onCopyCommand: (() -> Unit)? = null,
 ) {
+    // a new server is only saved, unless "Connect after saving" is ticked (owner, 2026-12-06)
+    var connect by remember { mutableStateOf(connectFirst) }
+    val isNew = initial == null || initial.id == 0L
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var address by remember { mutableStateOf(initial?.host ?: "") }
     var port by remember { mutableStateOf((initial?.port ?: 22).toString()) }
@@ -199,6 +206,7 @@ fun SshHostForm(
     }
     var password by remember { mutableStateOf("") }
     var color by remember { mutableIntStateOf(initial?.color ?: WORKSPACE_COLORS[1]) }
+    var icon by remember { mutableStateOf(initial?.icon ?: ch.opumlabs.opumbrowser.ssh.ServerIcon.AUTO) }
     val hasSavedPassword = initial?.sealedPass != null
 
     // "user@host:port" (or ssh://...) in the address is read when saving: user and port from it win over empty fields
@@ -216,7 +224,7 @@ fun SshHostForm(
 
     OpumSheet(
         onDismiss = onDismiss,
-        title = stringResource(if (initial == null || initial.id == 0L) R.string.ssh_add_host else R.string.ssh_edit_host),
+        title = stringResource(if (isNew) R.string.ssh_add_host else R.string.ssh_edit_host),
     ) {
         val field = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)
         OutlinedTextField(
@@ -314,6 +322,23 @@ fun SshHostForm(
                 }
             }
         }
+        ServerIconPicker(icon, initial?.os ?: "", color) { icon = it }
+        if (isNew) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(connect, role = Role.Checkbox) { connect = it }
+                    .padding(horizontal = 24.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = connect, onCheckedChange = null)
+                Text(stringResource(R.string.ssh_connect_after_save), modifier = Modifier.padding(start = 16.dp))
+            }
+        } else if (onDuplicate != null || onCopyCommand != null) {
+            // what the server's long-press sheet had before long press started editing as on the start page
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
+                if (onDuplicate != null) TextButton(onClick = onDuplicate) { Text(stringResource(R.string.ssh_duplicate)) }
+                if (onCopyCommand != null) TextButton(onClick = onCopyCommand) { Text(stringResource(R.string.ssh_copy_command)) }
+            }
+        }
         DialogButtonRow(Modifier.padding(top = 12.dp)) {
             DialogButton(stringResource(R.string.cancel), onDismiss, filled = false)
             DialogButton(
@@ -324,9 +349,10 @@ fun SshHostForm(
                         user = effUser, auth = auth, keyId = if (auth == SshHost.AUTH_KEY) keyId else 0L,
                         loginId = if (auth == SshHost.AUTH_LOGIN) loginId else 0L,
                         sealedPass = if (auth == SshHost.AUTH_PASSWORD) initial?.sealedPass else null,
-                        color = color, sort = initial?.sort ?: 0, last = initial?.last ?: 0L,
+                        color = color, sort = initial?.sort ?: 0, last = initial?.last ?: 0L, folder = initial?.folder ?: 0L,
+                        icon = icon, os = initial?.os ?: "",
                     )
-                    onSave(host, if (auth == SshHost.AUTH_PASSWORD && password.isNotEmpty()) password else null)
+                    onSave(host, if (auth == SshHost.AUTH_PASSWORD && password.isNotEmpty()) password else null, isNew && connect)
                 },
                 enabled = valid,
             )
@@ -342,5 +368,35 @@ private fun AuthChoice(label: String, chosen: Boolean, onClick: () -> Unit) {
     ) {
         RadioButton(selected = chosen, onClick = null)
         Text(label, modifier = Modifier.padding(start = 16.dp))
+    }
+}
+
+/** A folder of servers on the start screen: its name and colour (as a favourites folder's). */
+@Composable
+fun SshFolderForm(initial: SshFolder, onSave: (SshFolder) -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf(initial.name) }
+    var color by remember { mutableIntStateOf(initial.color) }
+    OpumSheet(onDismiss = onDismiss, title = stringResource(R.string.edit)) {
+        OutlinedTextField(
+            value = name, onValueChange = { name = it.take(60) }, singleLine = true,
+            label = { Text(stringResource(R.string.name)) }, placeholder = { Text(stringResource(R.string.group_title)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+        )
+        Text(
+            stringResource(R.string.color_title), style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 8.dp),
+        )
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (c in WORKSPACE_COLORS) {
+                androidx.compose.foundation.layout.Box(Modifier.padding(3.dp).clickable { color = c }, contentAlignment = Alignment.Center) {
+                    WorkspaceDot(c, 26.dp)
+                    if (c == color) Icon(Sym.Check, null, tint = if (c == 0) MaterialTheme.colorScheme.onSurface else androidx.compose.ui.graphics.Color.White)
+                }
+            }
+        }
+        DialogButtonRow(Modifier.padding(top = 12.dp)) {
+            DialogButton(stringResource(R.string.cancel), onDismiss, filled = false)
+            DialogButton(stringResource(R.string.save), { onSave(initial.copy(name = name.trim(), color = color)) })
+        }
     }
 }

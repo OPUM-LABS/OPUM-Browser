@@ -1957,6 +1957,27 @@
     <string name="ssh_duplicate">复制一份</string>
     <string name="ssh_copy_command">复制 ssh 命令</string>
     <string name="ssh_delete_host_confirm">删除服务器 %1$s？</string>
+    <string name="ssh_connect_after_save">保存后连接</string>
+    <string name="ssh_icon">图标</string>
+    <string name="ssh_icon_auto">自动</string>
+    <string name="ssh_icon_auto_found">自动：%s</string>
+    <string name="ssh_icon_auto_note">“自动”显示服务器的系统，通过其问候信息以及登录后一条简短的只读命令（uname、/etc/os-release）识别。</string>
+    <string name="ssh_icon_systems">系统</string>
+    <string name="ssh_icon_devices">设备</string>
+    <string name="ssh_icon_server">服务器</string>
+    <string name="ssh_icon_computer">电脑</string>
+    <string name="ssh_icon_laptop">笔记本电脑</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">交换机</string>
+    <string name="ssh_icon_router">路由器</string>
+    <string name="ssh_icon_firewall">防火墙</string>
+    <string name="ssh_icon_board">单板计算机</string>
+    <string name="ssh_icon_cloud">云</string>
+    <string name="ssh_icon_phone">手机</string>
+    <string name="ssh_icon_terminal">终端</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">删除所选项目（%d）？文件夹会连同其中的服务器一起删除。</item>
+    </plurals>
     <string name="ssh_new_key_title">未知服务器</string>
     <string name="ssh_new_key_text">这是第一次连接 %1$s。只有在此指纹属于该服务器时才信任它：</string>
     <string name="ssh_trust">信任并连接</string>

@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -194,6 +196,20 @@ fun SshTabBarView(
         }).also { it.composeBar = bar }
     }
     DisposableEffect(model) { onDispose { model.release() } }
+    // each session's server icon (as on the start screen), read again when a server changes or its system is found
+    val saved by ch.opumlabs.opumbrowser.ssh.DbSsh.version.collectAsState()
+    LaunchedEffect(model, sessions, saved) {
+        val px = with(density) { 48.dp.roundToPx() }
+        val hosts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            sessions.map { c -> c.id to (ch.opumlabs.opumbrowser.ssh.DbSsh.host(context, c.host.id) ?: c.host) }
+        }
+        for ((id, h) in hosts) {
+            val key = ch.opumlabs.opumbrowser.ssh.ServerIcon.shown(h)
+            val res = ch.opumlabs.opumbrowser.ssh.ServerIcon.drawable(key)
+            val bmp = if (res == 0) null else ch.opumlabs.opumbrowser.start.TileBadge.bitmap(context, res, ch.opumlabs.opumbrowser.ssh.ServerIcon.isLogo(key), h.color, false, px)
+            if (bmp == null) model.icons.remove(id) else model.icons[id] = bmp
+        }
+    }
     LaunchedEffect(model, items, shown) {
         model.applyList(shown, items)
         model.notifyAllTabs()

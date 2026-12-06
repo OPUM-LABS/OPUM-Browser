@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,6 +9,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,15 +24,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,43 +52,62 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
+import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.ssh.SshConnection
 import ch.opumlabs.opumbrowser.ssh.SshSessions
+import ch.opumlabs.opumbrowser.ui.browser.TAB_LAYOUTS
 import ch.opumlabs.opumbrowser.ui.browser.TabOverviewSizes
 import ch.opumlabs.opumbrowser.ui.browser.WorkspaceDot
 import ch.opumlabs.opumbrowser.ui.browser.halo
-import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.state.AppState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /** Height of the title strip under a card's picture (as the tab overview's). */
 private val CARD_STRIP = 46.dp
 
+/** The tab overview's view types (`ZoneSettings.tabListType`, shared with the browser): grid, list, simple, stack, carousel. */
+private const val GRID = 0
+private const val SIMPLE = 2
+private const val STACK = 3
+private const val CAROUSEL = 4
+
 /**
- * The session overview of SSH mode (2026-12-06), opened from the tab-count button like the browser's tab overview:
- * a card per session (a picture of its screen taken when it was left, the server's colour, name and address, an X),
- * the current one outlined; the cards start at the bottom when the address bar is at the bottom; pinch for bigger or
- * smaller cards (kept). Its header has the workspace menu with Web and Workspaces (the way back to the browser), a +
- * for the start screen and Close all.
+ * The session overview of SSH mode (2026-12-06), opened from the tab-count button like the browser's tab overview and
+ * laid out the same way: its view type (grid, list, simple, stack, carousel; the browser's own setting, so both change
+ * together) is picked with the header's button. A card per session (a picture of its screen taken when it was left,
+ * the server's colour, name and address, an X), the current one outlined; the cards start at the bottom when the
+ * address bar is at the bottom; pinch the grid for bigger or smaller cards (kept). The header has the workspace menu
+ * with Web and Workspaces (the way back to the browser), Close all and a + for the start screen.
  */
 @Composable
 fun SshOverview(
@@ -92,61 +125,238 @@ fun SshOverview(
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
-    val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
+    val layoutNow by ZoneSettings.tabListType.flow.collectAsState()
+    val layout = layoutNow.coerceIn(0, 4)
     // the tab overview's own ground: black in the dark theme, a light grey otherwise
     val ground = if (AppState.darkUi) Color.Black else Color(0xFFF8F8F8)
+    val chooseLayout: (Int) -> Unit = { value -> if (value != layout) ZoneSettings.edit(context) { set(ZoneSettings.tabListType, value) } }
     Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-            if (!atBottom) Header(sessions.size, onNew, onCloseAll, onWeb, onWorkspaces)
-            BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        var scale = 1f
-                        var pinching = false
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val pressed = event.changes.count { it.pressed }
-                            if (pressed == 0) break
-                            if (pressed >= 2) { pinching = true; scale *= event.calculateZoom() }
-                            if (pinching) event.changes.forEach { it.consume() }
-                        }
-                        if (pinching) {
-                            val next = TabOverviewSizes.pinched(zoom, scale)
-                            if (next != zoom) {
-                                zoom = next
-                                MainSettings.edit(context) { set(MainSettings.sshZoom, next) }
-                            }
-                        }
-                    }
-                },
-            ) {
-                val columns = TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)
+            if (!atBottom) Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (sessions.isEmpty()) {
                     Text(
                         stringResource(R.string.ssh_no_sessions), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                     )
-                }
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    reverseLayout = atBottom,
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(sessions, key = { it.id }) { c -> Card(c, c.id == front, { onPick(c) }, { onClose(c) }) }
+                } else when (layout) {
+                    GRID -> CardGrid(sessions, front, atBottom, onPick, onClose)
+                    STACK, CAROUSEL -> Carousel(sessions, front, layout == STACK, onPick, onClose)
+                    else -> Rows(sessions, front, atBottom, layout == SIMPLE, onPick, onClose)
                 }
             }
-            if (atBottom) Header(sessions.size, onNew, onCloseAll, onWeb, onWorkspaces)
+            if (atBottom) Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
+        }
+    }
+}
+
+/** The cards in columns (the grid): pinch for bigger or smaller cards. */
+@Composable
+private fun CardGrid(sessions: List<SshConnection>, front: Long?, atBottom: Boolean, onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit) {
+    val context = LocalContext.current
+    var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
+    val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
+    BoxWithConstraints(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                var scale = 1f
+                var pinching = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val pressed = event.changes.count { it.pressed }
+                    if (pressed == 0) break
+                    if (pressed >= 2) { pinching = true; scale *= event.calculateZoom() }
+                    if (pinching) event.changes.forEach { it.consume() }
+                }
+                if (pinching) {
+                    val next = TabOverviewSizes.pinched(zoom, scale)
+                    if (next != zoom) {
+                        zoom = next
+                        MainSettings.edit(context) { set(MainSettings.sshZoom, next) }
+                    }
+                }
+            }
+        },
+    ) {
+        val columns = TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            reverseLayout = atBottom,
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            items(sessions, key = { it.id }) { c ->
+                Card(c, c.id == front, Modifier.fillMaxWidth().clickable { onPick(c) }, pictureAspect = 0.85f) { onClose(c) }
+            }
+        }
+    }
+}
+
+/** The list (icon, name and address) and the simple list (name only) as rows; on a wide screen in columns. */
+@Composable
+private fun Rows(
+    sessions: List<SshConnection>, front: Long?, atBottom: Boolean, simple: Boolean,
+    onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = TabOverviewSizes.rowColumns(maxWidth.value)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            reverseLayout = atBottom,
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            items(sessions, key = { it.id }) { c -> SessionRow(c, c.id == front, simple, { onPick(c) }, { onClose(c) }) }
+        }
+    }
+}
+
+/** A row of the list layouts, as the tab overview's: the server's colour as the icon, its name (and address), X. */
+@Composable
+private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, onPick: () -> Unit, onClose: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val state by c.state.collectAsState()
+    val accent = accent()
+    val rowHeight = if (simple) 48.dp else 68.dp
+    Surface(
+        shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
+        border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().height(rowHeight).halo(current, accent, 12.dp).clickable(onClick = onPick),
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // the server's icon as on the start screen, else the terminal sign on its colour
+            val iconKey = shownIcon(c)
+            val iconRes = ch.opumlabs.opumbrowser.ssh.ServerIcon.drawable(iconKey)
+            if (iconRes != 0) {
+                ch.opumlabs.opumbrowser.start.TileBadge.Icon(
+                    iconRes, ch.opumlabs.opumbrowser.ssh.ServerIcon.isLogo(iconKey), c.host.color, false,
+                    Modifier.size(if (simple) 28.dp else 36.dp),
+                )
+            } else Box(
+                Modifier.size(if (simple) 28.dp else 36.dp).background(serverColour(c), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(SshIcons.Terminal, null, tint = Color.White, modifier = Modifier.size(if (simple) 16.dp else 20.dp)) }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(c.host.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+                if (!simple) Text(
+                    if (state == SshConnection.State.CLOSED) stringResource(R.string.ssh_closed) else c.host.target.label(),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
+        }
+    }
+}
+
+/**
+ * The stack ([vertical]: cards stacked up and down) and the carousel (cover flow), as the tab overview's: one card in
+ * focus in the middle, the others smaller and tucked under it, following the swipe. Tap a side card to bring it to the
+ * middle, tap the middle one to open it; throw a card across (sideways in the stack, up in the carousel) to close it.
+ */
+@Composable
+private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Boolean, onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit) {
+    val start = sessions.indexOfFirst { it.id == front }.coerceAtLeast(0)
+    val count by rememberUpdatedState(sessions.size)
+    val pager = rememberPagerState(initialPage = start) { count }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // the tab overview's card shapes: squarer in the stack, tall in the carousel
+        val cardWidth = if (vertical) minOf(maxWidth * 0.88f, maxHeight * 0.66f * 0.78f, 480.dp) else minOf(maxWidth * 0.62f, maxHeight * 0.72f * 0.62f, 340.dp)
+        val cardHeight = if (vertical) cardWidth / 0.78f else minOf(cardWidth / 0.46f, maxHeight * 0.86f)
+        val item: @Composable (Int) -> Unit = item@{ page ->
+            val c = sessions.getOrNull(page) ?: return@item
+            val swipe = remember(c.id) { Animatable(0f) }
+            val distance = { page - pager.currentPage - pager.currentPageOffsetFraction }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val gesture = Modifier.pointerInput(c.id, vertical) {
+                    val span = (if (vertical) size.width else size.height).toFloat()
+                    val onEnd: () -> Unit = {
+                        val moved = swipe.value
+                        scope.launch {
+                            if (abs(moved) > span * 0.35f) {
+                                swipe.animateTo((if (moved < 0f) -1f else 1f) * span * 1.3f)
+                                onClose(c)
+                                delay(400)
+                            }
+                            swipe.animateTo(0f)
+                        }
+                    }
+                    if (vertical) {
+                        detectHorizontalDragGestures(onDragEnd = onEnd, onDragCancel = onEnd) { change, amount ->
+                            change.consume(); scope.launch { swipe.snapTo(swipe.value + amount) }
+                        }
+                    } else {
+                        // up only: a card is thrown off the top
+                        detectVerticalDragGestures(onDragEnd = onEnd, onDragCancel = onEnd) { change, amount ->
+                            change.consume(); scope.launch { swipe.snapTo((swipe.value + amount).coerceAtMost(0f)) }
+                        }
+                    }
+                }
+                val tap = Modifier.pointerInput(c.id, page) {
+                    detectTapGestures { if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } else onPick(c) }
+                }
+                val transform = Modifier.graphicsLayer {
+                    val d = distance()
+                    val far = abs(d)
+                    if (vertical) {
+                        translationY = -d * size.height * 0.32f
+                        val scale = (1f - 0.08f * far).coerceAtLeast(0.6f)
+                        scaleX = scale; scaleY = scale
+                        translationX = swipe.value
+                        alpha = (1f - abs(swipe.value) / size.width).coerceIn(0f, 1f) * (if (far > 3.5f) 0f else 1f)
+                    } else {
+                        translationX = -d * size.width * 0.08f
+                        val scale = (1f - 0.16f * far).coerceAtLeast(0.55f)
+                        scaleX = scale; scaleY = scale
+                        rotationY = (-d * 32f).coerceIn(-55f, 55f)
+                        cameraDistance = 12f * density.density
+                        translationY = swipe.value
+                        alpha = (1f - abs(swipe.value) / size.height).coerceIn(0f, 1f) * (if (far > 2.5f) 0f else 1f)
+                    }
+                }
+                Card(
+                    c, c.id == front,
+                    Modifier.width(cardWidth).height(cardHeight).then(transform).then(gesture).then(tap)
+                        .semantics { onClick { onPick(c); true } },
+                    pictureAspect = null,
+                ) { onClose(c) }
+            }
+        }
+        val fling = PagerDefaults.flingBehavior(
+            state = pager, pagerSnapDistance = PagerSnapDistance.atMost(50),
+            decayAnimationSpec = remember { androidx.compose.animation.core.exponentialDecay(frictionMultiplier = 0.4f) },
+        )
+        if (vertical) {
+            VerticalPager(
+                state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = PageSize.Fixed(cardHeight * 0.62f),
+                contentPadding = PaddingValues(vertical = (maxHeight - cardHeight * 0.62f) / 2), beyondViewportPageCount = 4,
+                key = { index -> sessions.getOrNull(index)?.id ?: (-1L - index) },
+            ) { page ->
+                Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredHeight(cardHeight), contentAlignment = Alignment.Center) { item(page) }
+            }
+        } else {
+            HorizontalPager(
+                state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = PageSize.Fixed(cardWidth * 0.62f),
+                contentPadding = PaddingValues(horizontal = (maxWidth - cardWidth * 0.62f) / 2), beyondViewportPageCount = 3,
+                key = { index -> sessions.getOrNull(index)?.id ?: (-1L - index) },
+            ) { page ->
+                Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredWidth(cardWidth), contentAlignment = Alignment.Center) { item(page) }
+            }
         }
     }
 }
 
 @Composable
-private fun Header(count: Int, onNew: () -> Unit, onCloseAll: () -> Unit, onWeb: () -> Unit, onWorkspaces: () -> Unit) {
+private fun Header(
+    count: Int, layout: Int, onLayout: (Int) -> Unit,
+    onNew: () -> Unit, onCloseAll: () -> Unit, onWeb: () -> Unit, onWorkspaces: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -165,11 +375,27 @@ private fun Header(count: Int, onNew: () -> Unit, onCloseAll: () -> Unit, onWeb:
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.ssh_web)) }, leadingIcon = { Icon(SshIcons.Web, null) }, onClick = { menu = false; onWeb() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.workspaces)) }, leadingIcon = { Icon(androidx.compose.ui.res.painterResource(ch.opumlabs.opumbrowser.main.ImageUtil.iconResFor(74, 0)), null) }, onClick = { menu = false; onWorkspaces() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.workspaces)) }, leadingIcon = { Icon(painterResource(ch.opumlabs.opumbrowser.main.ImageUtil.iconResFor(74, 0)), null) }, onClick = { menu = false; onWorkspaces() })
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.ssh_title)) }, leadingIcon = { Icon(SshIcons.Terminal, null) },
                     trailingIcon = { Icon(Sym.Check, null) }, onClick = { menu = false },
                 )
+            }
+        }
+        // the view type, as the tab overview's button: the icon shows the current one
+        var layoutMenu by remember { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { layoutMenu = true }) {
+                Icon(painterResource(TAB_LAYOUTS.first { it.first == layout }.third), contentDescription = stringResource(R.string.type))
+            }
+            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = layoutMenu, onDismiss = { layoutMenu = false }) {
+                for ((value, label, icon) in TAB_LAYOUTS) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(label)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(icon) },
+                        onClick = { layoutMenu = false; onLayout(value) },
+                        trailingIcon = { if (layout == value) Icon(Sym.Check, contentDescription = null) },
+                    )
+                }
             }
         }
         if (count > 0) {
@@ -185,23 +411,43 @@ private fun Header(count: Int, onNew: () -> Unit, onCloseAll: () -> Unit, onWeb:
     }
 }
 
+/** The app's highlight colour (the current card's outline and glow), as the tab overview's. */
+private fun accent(): Color = Color(PrefEditor.gridArgb or (0xFF shl 24))
+
+/** The server's colour (blue when none was picked). */
+/** The icon [c]'s server shows ([ch.opumlabs.opumbrowser.ssh.ServerIcon]), read again when servers change (a system found). */
+@Composable
+private fun shownIcon(c: SshConnection): String? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val saved by ch.opumlabs.opumbrowser.ssh.DbSsh.version.collectAsState()
+    val icon by androidx.compose.runtime.produceState(ch.opumlabs.opumbrowser.ssh.ServerIcon.shown(c.host), c.host.id, saved) {
+        val now = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ch.opumlabs.opumbrowser.ssh.DbSsh.host(context, c.host.id) }
+        value = ch.opumlabs.opumbrowser.ssh.ServerIcon.shown(now ?: c.host)
+    }
+    return icon
+}
+
+private fun serverColour(c: SshConnection): Color = if (c.host.color != 0) Color(c.host.color or (0xFF shl 24)) else Color(0xFF1E66C8)
+
 /**
  * A session's card, as the tab overview's: its screen's picture with a small X on it, then a strip with the server's
- * colour, name and address; the current one outlined and glowing in the app's highlight colour.
+ * colour, name and address; the current one outlined and glowing in the app's highlight colour. [pictureAspect]: the
+ * picture's shape in a grid; null fills the card's given height (stack, carousel).
  */
 @Composable
-private fun Card(c: SshConnection, current: Boolean, onPick: () -> Unit, onClose: () -> Unit) {
+private fun Card(c: SshConnection, current: Boolean, modifier: Modifier, pictureAspect: Float?, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val state by c.state.collectAsState()
     val picture = SshSessions.pictures[c.id]
     val shape = RoundedCornerShape(14.dp)
-    val accent = Color(PrefEditor.gridArgb or (0xFF shl 24))
+    val accent = accent()
     Column(
-        Modifier.fillMaxWidth().halo(current, accent, 14.dp).clip(shape)
+        modifier.halo(current, accent, 14.dp).clip(shape)
             .border(if (current) BorderStroke(2.5.dp, accent) else BorderStroke(1.dp, scheme.outlineVariant), shape)
-            .background(scheme.surfaceContainer).clickable(onClick = onPick),
+            .background(scheme.surfaceContainer),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.85f).background(scheme.surface)) {
+        val pictureBox = if (pictureAspect != null) Modifier.fillMaxWidth().aspectRatio(pictureAspect) else Modifier.fillMaxWidth().weight(1f)
+        Box(pictureBox.background(scheme.surface)) {
             if (picture != null) {
                 Image(
                     picture.asImageBitmap(), null, contentScale = ContentScale.Crop, alignment = Alignment.TopStart,
@@ -219,7 +465,15 @@ private fun Card(c: SshConnection, current: Boolean, onPick: () -> Unit, onClose
             ) { Icon(Sym.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
         }
         Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            WorkspaceDot(c.host.color, 10.dp)
+            val iconKey = shownIcon(c)
+            val iconRes = ch.opumlabs.opumbrowser.ssh.ServerIcon.drawable(iconKey)
+            if (iconRes != 0) {
+                ch.opumlabs.opumbrowser.start.TileBadge.Icon(
+                    iconRes, ch.opumlabs.opumbrowser.ssh.ServerIcon.isLogo(iconKey), c.host.color, false, Modifier.size(22.dp),
+                )
+            } else {
+                WorkspaceDot(c.host.color, 10.dp)
+            }
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(c.host.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(

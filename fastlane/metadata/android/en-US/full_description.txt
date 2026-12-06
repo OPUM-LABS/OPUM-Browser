@@ -50,7 +50,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 • Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 • Save pages, print to PDF, viewers for images, PDF and text
-• SSH client: looks like a workspace, with the browser's bars, a tab bar, an overview and a start screen; saved servers and logins, keys, fingerprint check
+• SSH client: looks like a workspace, with the browser's bars, a tab bar, an overview and a start screen; saved servers with system icons, logins, keys, fingerprint check
 
 <b>For everyone</b>
 • Works on phones and tablets, in portrait and landscape

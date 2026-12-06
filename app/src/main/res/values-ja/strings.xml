@@ -1957,6 +1957,27 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_duplicate">複製</string>
     <string name="ssh_copy_command">ssh コマンドをコピー</string>
     <string name="ssh_delete_host_confirm">サーバー %1$s を削除しますか？</string>
+    <string name="ssh_connect_after_save">保存後に接続</string>
+    <string name="ssh_icon">アイコン</string>
+    <string name="ssh_icon_auto">自動</string>
+    <string name="ssh_icon_auto_found">自動: %s</string>
+    <string name="ssh_icon_auto_note">自動ではサーバーのシステムを表示します。サーバーのあいさつと、サインイン後の短い読み取り専用コマンド（uname、/etc/os-release）で判別します。</string>
+    <string name="ssh_icon_systems">システム</string>
+    <string name="ssh_icon_devices">デバイス</string>
+    <string name="ssh_icon_server">サーバー</string>
+    <string name="ssh_icon_computer">コンピューター</string>
+    <string name="ssh_icon_laptop">ノートPC</string>
+    <string name="ssh_icon_nas">NAS</string>
+    <string name="ssh_icon_switch">スイッチ</string>
+    <string name="ssh_icon_router">ルーター</string>
+    <string name="ssh_icon_firewall">ファイアウォール</string>
+    <string name="ssh_icon_board">シングルボードコンピューター</string>
+    <string name="ssh_icon_cloud">クラウド</string>
+    <string name="ssh_icon_phone">スマートフォン</string>
+    <string name="ssh_icon_terminal">ターミナル</string>
+    <plurals name="ssh_delete_items_confirm">
+        <item quantity="other">選択した項目（%d）を削除しますか？フォルダーはサーバーごと削除されます。</item>
+    </plurals>
     <string name="ssh_new_key_title">不明なサーバー</string>
     <string name="ssh_new_key_text">%1$s への初めての接続です。このフィンガープリントがサーバーのものである場合のみ信頼してください：</string>
     <string name="ssh_trust">信頼して接続</string>

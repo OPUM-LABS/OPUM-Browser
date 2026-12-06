@@ -9,6 +9,7 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ssh.term.TerminalSession
 import ch.opumlabs.opumbrowser.ssh.term.TerminalSessionClient
 import ch.opumlabs.opumbrowser.ssh.term.view.TerminalView
+import com.jcraft.jsch.ChannelExec
 import com.jcraft.jsch.ChannelShell
 import com.jcraft.jsch.HostKey
 import com.jcraft.jsch.HostKeyRepository
@@ -103,6 +104,7 @@ class SshConnection(private val context: Context, val host: SshHost) {
             state.value = State.CONNECTED
             SshSessions.changed()
             SshService.update(ctx)
+            detectOs(s)
 
             Thread({
                 val buf = ByteArray(4096)
@@ -159,6 +161,51 @@ class SshConnection(private val context: Context, val host: SshHost) {
         sizeExecutor.shutdown()
         SshSessions.changed()
         SshService.update(context)
+    }
+
+    /**
+     * Finds the server's system for its icon, once, while the icon is on Automatic and nothing was found yet: from the
+     * greeting, then from [OsDetect.PROBE] on a hidden channel of its own (read-only, at most 8 KB and 5 s; the
+     * session's shell is not touched). Only saved servers.
+     */
+    private fun detectOs(s: Session) {
+        if (host.id == 0L || host.icon.isNotEmpty() || host.os.isNotEmpty()) return
+        Thread({
+            try {
+                val greeting = OsDetect.fromBanner(s.serverVersion)
+                val found = if (OsDetect.bannerIsFinal(greeting)) greeting else probe(s) ?: greeting
+                if (found != null && !closing) DbSsh.setOs(context, host.id, found)
+            } catch (e: Exception) {
+                AppLog.skipped("SshConnection.detectOs", e)
+            }
+        }, "ssh-$id-os").start()
+    }
+
+    private fun probe(s: Session): String? {
+        val ch = s.openChannel("exec") as ChannelExec
+        try {
+            ch.setCommand(OsDetect.PROBE)
+            ch.setInputStream(null)
+            val input = ch.inputStream
+            ch.connect(PROBE_MS.toInt())
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(1024)
+            val until = System.currentTimeMillis() + PROBE_MS
+            while (System.currentTimeMillis() < until && out.size() < PROBE_MAX) {
+                if (input.available() > 0) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                } else if (ch.isClosed) {
+                    break
+                } else {
+                    Thread.sleep(50)
+                }
+            }
+            return OsDetect.fromProbe(out.toString(Charsets.UTF_8.name()))
+        } finally {
+            ch.disconnect()
+        }
     }
 
     /** Puts the key type already trusted for this server first, so the server shows that one (as `ssh` does). */
@@ -318,5 +365,7 @@ class SshConnection(private val context: Context, val host: SshHost) {
     companion object {
         private val nextId = AtomicLong()
         const val TRANSCRIPT_ROWS = 3000
+        private const val PROBE_MS = 5_000L
+        private const val PROBE_MAX = 8192
     }
 }

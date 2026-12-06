@@ -19,6 +19,10 @@ private fun WebViewActivity.overlayActions(): StartActions = object : StartActio
         if (url.isEmpty()) return
         if (hasZtwoFlag(8)) addTabPlain(null, url, true, null) else openInCurrentPage(url, null)
     }
+
+    // delegation would send this to the start page's own openUrl, not the one above
+    override fun openFavourite(favourite: ch.opumlabs.opumbrowser.start.Favourite) =
+        openUrl(ch.opumlabs.opumbrowser.main.UrlExtract.normalizeUrl(null, favourite.path) ?: favourite.path)
 }
 
 private fun WebViewActivity.newFavourites(): FavouritesOverlay? {

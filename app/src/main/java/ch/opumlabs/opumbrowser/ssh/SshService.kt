@@ -23,6 +23,7 @@ class SshService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        starting = false
         if (intent?.action == ACTION_DISCONNECT_ALL) {
             SshSessions.closeAll(this)
             stopSelf()
@@ -74,13 +75,26 @@ class SshService : Service() {
         private const val NOTIFICATION_ID = 0x55480001
         private const val ACTION_DISCONNECT_ALL = "ch.opumlabs.opumbrowser.SSH_DISCONNECT_ALL"
 
+        /**
+         * Asked to start and not in [onStartCommand] yet. Stopping it then makes Android end the app ("did not call
+         * startForeground in time"), e.g. when a refused connection closes its session at once: it is left to stop itself.
+         */
+        @Volatile
+        private var starting = false
+
         /** Starts, updates or stops the service to match the open sessions. */
         fun update(context: Context) {
             val app = context.applicationContext
             try {
-                if (SshSessions.liveCount() > 0) app.startForegroundService(Intent(app, SshService::class.java))
-                else app.stopService(Intent(app, SshService::class.java))
+                if (SshSessions.liveCount() > 0) {
+                    starting = true
+                    app.startForegroundService(Intent(app, SshService::class.java))
+                } else if (!starting) {
+                    app.stopService(Intent(app, SshService::class.java))
+                }
             } catch (e: Exception) {
+                // not started (e.g. from the background): nothing on its way
+                starting = false
                 AppLog.skipped("SshService.update", e)
             }
         }
