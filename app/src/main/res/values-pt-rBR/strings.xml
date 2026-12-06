@@ -1617,4 +1617,5 @@ Por favor, tente novamente mais tarde."</string>
     <string name="look_icons">Ícones</string>
     <string name="look_cards">Cartões</string>
     <string name="look_large">Grande</string>
+    <string name="transparency_summary">As barras; com Vidro também os cartões foscos da página inicial e, um pouco, os menus</string>
 </resources>

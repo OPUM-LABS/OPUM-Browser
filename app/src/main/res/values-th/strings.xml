@@ -1923,4 +1923,5 @@
     <string name="look_icons">ไอคอน</string>
     <string name="look_cards">การ์ด</string>
     <string name="look_large">ใหญ่</string>
+    <string name="transparency_summary">แถบ และเมื่อเปิดกระจก การ์ดฝ้าในหน้าเริ่มต้นและเมนูเล็กน้อยด้วย</string>
 </resources>

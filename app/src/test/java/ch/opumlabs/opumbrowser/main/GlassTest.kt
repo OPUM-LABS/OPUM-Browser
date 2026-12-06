@@ -23,6 +23,23 @@ class GlassTest {
     }
 
     @Test
+    fun frostedCardsAndMenusFollowTheSlider() {
+        // cards: nearly solid at 0, clear glass at the top, never fully clear
+        assertEquals(0.55f, Glass.cardTint(true, 0), 0.001f)
+        assertEquals(0.65f, Glass.cardTint(false, 0), 0.001f)
+        assertEquals(0.12f, Glass.cardTint(true, 90), 0.001f)
+        assertEquals(0.18f, Glass.cardTint(false, 200), 0.001f)
+        assertTrue(Glass.cardTint(true, 45) < Glass.cardTint(true, 0))
+        // menus: only a little range, they have no blur behind them
+        assertEquals(0.92f, Glass.menuOpacity(0), 0.001f)
+        assertEquals(0.84f, Glass.menuOpacity(90), 0.001f)
+        assertEquals(0.92f, Glass.menuOpacity(-5), 0.001f)
+        // start page chips: the old 60 % at 0, a little less at the top
+        assertEquals(0.6f, Glass.chipOpacity(0), 0.001f)
+        assertEquals(0.45f, Glass.chipOpacity(90), 0.001f)
+    }
+
+    @Test
     fun edgeIsLightOnDarkGlass() {
         assertEquals(0x33FFFFFF, Glass.edgeFor(0xFF1C1D22.toInt()))
         assertEquals(0x1A000000, Glass.edgeFor(0xFFF1F2F5.toInt()))

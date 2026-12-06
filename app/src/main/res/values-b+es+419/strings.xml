@@ -299,4 +299,5 @@
     <string name="look_icons">Iconos</string>
     <string name="look_cards">Tarjetas</string>
     <string name="look_large">Grande</string>
+    <string name="transparency_summary">Las barras; con Cristal también las tarjetas esmeriladas de la página de inicio y, un poco, los menús</string>
 </resources>

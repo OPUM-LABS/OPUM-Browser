@@ -1960,4 +1960,5 @@
     <string name="look_icons">Значки</string>
     <string name="look_cards">Карточки</string>
     <string name="look_large">Крупно</string>
+    <string name="transparency_summary">Панели; со Стеклом также матовые карточки стартовой страницы и немного меню</string>
 </resources>

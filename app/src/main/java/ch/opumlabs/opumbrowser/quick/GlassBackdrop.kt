@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.quick
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.IntSize
 import ch.opumlabs.opumbrowser.main.Glass
 import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainActivity
+import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 
 /**
  * The frosted card on the start page's picture, shared by the home tiles and the favourites (owner, 2026-12-03): a
@@ -27,10 +29,14 @@ object FrostedGlass {
     /** How much of the blur covers the picture behind the card; the rest shows the picture sharp. */
     const val FROST = 0.6f
 
-    /** The card's tint: dark glass for light text, light glass for dark text, in the theme's colour. */
+    /**
+     * The card's tint: dark glass for light text, light glass for dark text, in the theme's colour; how solid it is
+     * follows the transparency slider ([ch.opumlabs.opumbrowser.main.Glass.cardTint]), watched, so the cards change when it
+     * is moved.
+     */
     @Composable
     fun card(dark: Boolean): androidx.compose.ui.graphics.Color =
-        solid(dark).copy(alpha = if (dark) 0.4f else 0.5f)
+        solid(dark).copy(alpha = Glass.cardTint(dark, EditorSettings.topAlpha.flow.collectAsState().value))
 
     /**
      * A card without the glass look (owner, 2026-12-05): solid, in the theme's colour (Own, System or Neutral), so tiles

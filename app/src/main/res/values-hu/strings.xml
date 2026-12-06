@@ -1937,4 +1937,5 @@ Kérlek, próbáld újra később."</string>
     <string name="look_icons">Ikonok</string>
     <string name="look_cards">Kártyák</string>
     <string name="look_large">Nagy</string>
+    <string name="transparency_summary">A sávok; Üveggel a kezdőlap matt kártyái is, és kissé a menük</string>
 </resources>

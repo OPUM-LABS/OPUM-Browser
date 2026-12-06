@@ -1948,4 +1948,5 @@ Veuillez réessayer plus tard."</string>
     <string name="look_icons">Icônes</string>
     <string name="look_cards">Cartes</string>
     <string name="look_large">Grand</string>
+    <string name="transparency_summary">Les barres ; avec Verre, aussi les cartes givrées de la page d\'accueil et, un peu, les menus</string>
 </resources>

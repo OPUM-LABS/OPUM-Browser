@@ -1960,4 +1960,5 @@
     <string name="look_icons">Значки</string>
     <string name="look_cards">Картки</string>
     <string name="look_large">Великі</string>
+    <string name="transparency_summary">Панелі; зі Склом також матові картки стартової сторінки й трохи меню</string>
 </resources>

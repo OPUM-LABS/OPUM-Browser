@@ -1924,4 +1924,5 @@ Vui lòng thử lại sau."</string>
     <string name="look_icons">Biểu tượng</string>
     <string name="look_cards">Thẻ</string>
     <string name="look_large">Lớn</string>
+    <string name="transparency_summary">Các thanh; khi bật Kính, cả các thẻ mờ của trang bắt đầu và một chút các menu</string>
 </resources>

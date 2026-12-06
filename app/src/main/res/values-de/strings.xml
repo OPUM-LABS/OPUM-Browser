@@ -1936,4 +1936,5 @@ Bitte versuche es später noch einmal."</string>
     <string name="look_icons">Symbole</string>
     <string name="look_cards">Karten</string>
     <string name="look_large">Groß</string>
+    <string name="transparency_summary">Die Leisten; mit Glas auch die Milchglas-Karten der Startseite und, ein wenig, die Menüs</string>
 </resources>

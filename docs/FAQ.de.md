@@ -68,6 +68,16 @@ Seitenänderungen, Downloads, blockierte Tracker und mehr.
   mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Groß** (größere Karten, drei pro
   Reihe, leicht zu treffen). Ein Aussehen setzt seine Spaltenzahl; **Spaltenanzahl** darunter ändert sie danach.
 
+### Was ändern Glas und Transparenz?
+
+Beides findest du unter Einstellungen › Darstellung › Design und Farben.
+
+- **Glas** macht die Leisten und Menüs durchscheinend. Auf einer Webseite scheint die Seite sanft verschwommen hinter
+  den Leisten durch. Auf der Startseite werden mit einem Bild die Kacheln und Favoriten zu Milchglas über dem Bild.
+- **Transparenz** bestimmt, wie viel durchscheint: bei den Leisten (auch ohne Glas) und mit Glas auch bei den
+  Milchglas-Kacheln und -Favoriten und, ein wenig, bei den Menüs. Dialoge bleiben fast deckend, damit ihr Text gut
+  lesbar ist.
+
 ### Welche Gesten gibt es, und wie ändere ich sie?
 
 **Einstellungen › Leisten & Steuerung › Gesten**:

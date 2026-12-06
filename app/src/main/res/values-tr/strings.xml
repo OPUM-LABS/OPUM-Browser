@@ -1936,4 +1936,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="look_icons">Simgeler</string>
     <string name="look_cards">Kartlar</string>
     <string name="look_large">Büyük</string>
+    <string name="transparency_summary">Çubuklar; Cam açıkken başlangıç sayfasının buzlu kartları ve biraz da menüler</string>
 </resources>

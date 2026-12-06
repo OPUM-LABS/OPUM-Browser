@@ -1924,4 +1924,5 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="look_icons">アイコン</string>
     <string name="look_cards">カード</string>
     <string name="look_large">大</string>
+    <string name="transparency_summary">バー。ガラスがオンならスタートページのすりガラスのカードも、メニューも少しだけ</string>
 </resources>

@@ -64,6 +64,15 @@ trackers blocked and more.
   under them, more in a row), **Cards** (the standard look) or **Large** (bigger cards, three in a row, easy to hit).
   Picking a look sets its number of columns; **Columns count** below changes it afterwards.
 
+### What do Glass and Transparency change?
+
+Both are in Settings › Appearance › Theme and colours.
+
+- **Glass** makes the bars and menus see-through. On a web page, the page shows softly blurred behind the bars. On
+  the start page, with a picture, the tiles and favourites become frosted glass over the picture.
+- **Transparency** sets how much shows through: the bars (also without Glass), and with Glass also the frosted tiles
+  and favourites and, a little, the menus. Dialogs stay nearly solid so their text is easy to read.
+
 ### What gestures are there, and how do I change them?
 
 **Settings › Toolbars & controls › Gesture**:

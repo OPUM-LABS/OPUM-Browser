@@ -1960,4 +1960,5 @@ Spróbuj ponownie później."</string>
     <string name="look_icons">Ikony</string>
     <string name="look_cards">Karty</string>
     <string name="look_large">Duże</string>
+    <string name="transparency_summary">Paski; ze Szkłem także matowe karty strony startowej i, w niewielkim stopniu, menu</string>
 </resources>

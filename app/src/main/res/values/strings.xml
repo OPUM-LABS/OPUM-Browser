@@ -1939,4 +1939,5 @@
     <string name="look_icons">Icons</string>
     <string name="look_cards">Cards</string>
     <string name="look_large">Large</string>
+    <string name="transparency_summary">The bars; with Glass also the start page\'s frosted cards and, a little, the menus</string>
 </resources>

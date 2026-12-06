@@ -118,7 +118,7 @@ class MyPopupMenu(
                 val tone = MaterialTheme.colorScheme.surfaceContainer
                 Surface(
                     shape = shape, tonalElevation = 3.dp, shadowElevation = if (glass) 2.dp else 8.dp,
-                    color = if (glass) tone.copy(alpha = 0.92f) else MaterialTheme.colorScheme.surface,
+                    color = if (glass) tone.copy(alpha = ch.opumlabs.opumbrowser.main.Glass.menuOpacity(ch.opumlabs.opumbrowser.pref.store.EditorSettings.topAlpha.value)) else MaterialTheme.colorScheme.surface,
                     // a see-through colour is not a theme colour, so the text colour is not found by itself
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     border = if (glass) androidx.compose.foundation.BorderStroke(1.dp, Color(ch.opumlabs.opumbrowser.main.Glass.edgeFor(tone.toArgb()))) else null,

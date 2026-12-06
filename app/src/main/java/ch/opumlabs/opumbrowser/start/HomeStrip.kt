@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -110,8 +112,10 @@ fun HomeStrip(
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
     // with the glass look on a picture the chips are see-through like the tiles' glass (dark or light with the theme),
     // so their text reads on any photo; otherwise solid in the theme's colour, like the tiles and favourites (2026-12-05)
+    // how see-through follows the transparency slider a little (owner, 2026-12-06)
+    val slider by ch.opumlabs.opumbrowser.pref.store.EditorSettings.topAlpha.flow.collectAsState()
     val chip = if (style.picture && style.glass) {
-        if (dark) Color(0x99101317) else Color(0x99F4F5F7)
+        (if (dark) Color(0xFF101317) else Color(0xFFF4F5F7)).copy(alpha = ch.opumlabs.opumbrowser.main.Glass.chipOpacity(slider))
     } else {
         ch.opumlabs.opumbrowser.quick.FrostedGlass.solid(dark)
     }

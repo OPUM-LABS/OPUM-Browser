@@ -50,6 +50,31 @@ object Glass {
         return if (blurredPage) BLURRED_LEAST + set * (BLURRED_MOST - BLURRED_LEAST) / 90 else LEAST + set * (MOST - LEAST) / 90
     }
 
+    /**
+     * How solid (0–1) the tint of a frosted card on the start page's picture (home tiles, favourites) is at the
+     * transparency slider's [alpha] (0–90): the same slider as the bars (owner, 2026-12-06), from a nearly solid card at
+     * 0 to clear glass at the top. The blurred picture behind it keeps the text readable.
+     */
+    fun cardTint(dark: Boolean, alpha: Int): Float {
+        val solid = if (dark) 0.55f else 0.65f
+        val clear = if (dark) 0.12f else 0.18f
+        return solid - (solid - clear) * alpha.coerceIn(0, 90) / 90f
+    }
+
+    /**
+     * How solid (0–1) a glass pop-up menu is at the transparency slider's [alpha] (0–90): only a little range, as there
+     * is no blur behind a menu and the text under it shows through (owner, 2026-12-06; at 75 % the favourites' names
+     * under the start page's menu were in the way). Dialogs, sheets and tips keep their fixed value for the same
+     * reason.
+     */
+    fun menuOpacity(alpha: Int): Float = 0.92f - 0.08f * alpha.coerceIn(0, 90) / 90f
+
+    /**
+     * How solid (0–1) the start page's chips (News, bookmarks, + Tile) are on a picture at the transparency slider's
+     * [alpha] (0–90): a small range like the menus, as they have no blur behind them and their text is on the photo.
+     */
+    fun chipOpacity(alpha: Int): Float = 0.6f - 0.15f * alpha.coerceIn(0, 90) / 90f
+
     /** The light edge of a glass bar or card: light on dark glass, a soft dark line on light glass. */
     fun edgeFor(barColor: Int): Int {
         val r = (barColor shr 16) and 0xFF

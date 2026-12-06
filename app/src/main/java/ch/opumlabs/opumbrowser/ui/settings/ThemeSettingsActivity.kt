@@ -150,6 +150,8 @@ class ThemeSettingsActivity : OpumComposeActivity() {
             item {
                 SettingSliderRow(
                     title = stringResource(R.string.color_alpha), value = "$tick".let { EditorSettings.botAlpha.value.coerceIn(0, 90) },
+                    // with Glass it also sets the frosted start-page cards and the menus (owner, 2026-12-06)
+                    summary = stringResource(R.string.transparency_summary),
                     range = 0..90, label = { "$it%" },
                     onValueChange = { v -> EditorSettings.edit(context) { set(EditorSettings.botAlpha, v); set(EditorSettings.topAlpha, v) }; tick++ },
                     below = { v -> LaunchedEffect(v) { liveAlpha = v } },

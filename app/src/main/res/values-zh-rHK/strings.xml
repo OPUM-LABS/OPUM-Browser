@@ -277,4 +277,5 @@
     <string name="look_icons">圖示</string>
     <string name="look_cards">卡片</string>
     <string name="look_large">大</string>
+    <string name="transparency_summary">列；開啟玻璃後還包括起始頁的磨砂卡片，以及少許選單</string>
 </resources>
