@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -55,11 +56,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.ssh.SshConnection
 import ch.opumlabs.opumbrowser.ssh.SshSessions
 import ch.opumlabs.opumbrowser.ui.browser.TabOverviewSizes
 import ch.opumlabs.opumbrowser.ui.browser.WorkspaceDot
+import ch.opumlabs.opumbrowser.ui.browser.halo
+import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.ui.components.Sym
 
 /** Height of the title strip under a card's picture (as the tab overview's). */
@@ -90,7 +94,9 @@ fun SshOverview(
     val scheme = MaterialTheme.colorScheme
     var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
     val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
-    Surface(color = scheme.surface, modifier = Modifier.fillMaxSize()) {
+    // the tab overview's own ground: black in the dark theme, a light grey otherwise
+    val ground = if (AppState.darkUi) Color.Black else Color(0xFFF8F8F8)
+    Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
             if (!atBottom) Header(sessions.size, onNew, onCloseAll, onWeb, onWorkspaces)
             BoxWithConstraints(
@@ -179,17 +185,21 @@ private fun Header(count: Int, onNew: () -> Unit, onCloseAll: () -> Unit, onWeb:
     }
 }
 
-/** A session's card: its screen's picture, then a strip with the server's colour, name, address and the X. */
+/**
+ * A session's card, as the tab overview's: its screen's picture with a small X on it, then a strip with the server's
+ * colour, name and address; the current one outlined and glowing in the app's highlight colour.
+ */
 @Composable
 private fun Card(c: SshConnection, current: Boolean, onPick: () -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val state by c.state.collectAsState()
     val picture = SshSessions.pictures[c.id]
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
+    val accent = Color(PrefEditor.gridArgb or (0xFF shl 24))
     Column(
-        Modifier.fillMaxWidth().clip(shape)
-            .border(if (current) BorderStroke(2.dp, scheme.primary) else BorderStroke(1.dp, scheme.outlineVariant), shape)
-            .background(scheme.surfaceContainerHigh).clickable(onClick = onPick),
+        Modifier.fillMaxWidth().halo(current, accent, 14.dp).clip(shape)
+            .border(if (current) BorderStroke(2.5.dp, accent) else BorderStroke(1.dp, scheme.outlineVariant), shape)
+            .background(scheme.surfaceContainer).clickable(onClick = onPick),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.85f).background(scheme.surface)) {
             if (picture != null) {
@@ -200,8 +210,15 @@ private fun Card(c: SshConnection, current: Boolean, onPick: () -> Unit, onClose
             } else {
                 Icon(SshIcons.Terminal, null, tint = scheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.Center).size(40.dp))
             }
+            // a small close button on the picture, as on the tab overview's cards
+            val closeLabel = stringResource(R.string.ssh_close_session)
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).semantics { contentDescription = closeLabel },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Sym.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
         }
-        Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             WorkspaceDot(c.host.color, 10.dp)
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(c.host.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -209,10 +226,6 @@ private fun Card(c: SshConnection, current: Boolean, onPick: () -> Unit, onClose
                     if (state == SshConnection.State.CLOSED) stringResource(R.string.ssh_closed) else c.host.target.label(),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-            }
-            val closeLabel = stringResource(R.string.ssh_close_session)
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose).semantics { contentDescription = closeLabel }, contentAlignment = Alignment.Center) {
-                Icon(Sym.Close, null, Modifier.size(18.dp))
             }
         }
     }

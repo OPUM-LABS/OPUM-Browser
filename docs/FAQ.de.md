@@ -482,8 +482,8 @@ Schalte **Einstellungen › Allgemein › SSH-Client** ein. Dann steht **SSH** i
 Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
 
 - SSH sieht aus wie ein weiterer Arbeitsbereich: dieselben Leisten und Schaltflächen wie im Browser, an denselben
-  Stellen. Die Tab-Leiste ist in SSH immer an (dort, wo du sie eingestellt hast, oder neben der Adressleiste), ein Tab
-  pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, Start und Neuer Tab öffnen den
+  Stellen. Ist die Tab-Leiste an (Einstellungen › Tabs), zeigt SSH sie auch, an derselben Stelle, ein
+  Tab pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, Start und Neuer Tab öffnen den
   SSH-Startbildschirm. Schaltflächen, die nur auf Webseiten etwas bedeuten (Zurück, Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   hat Neue Sitzung, Schlüssel, Gespeicherte Anmeldungen und die Textgröße.

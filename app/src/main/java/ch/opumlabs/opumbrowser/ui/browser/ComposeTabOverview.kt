@@ -3031,7 +3031,7 @@ private fun sameAddressKey(url: String?): String? {
  * part outside it shows). [corner] is the card's corner radius.
  */
 @Composable
-private fun Modifier.halo(on: Boolean, color: Color, corner: androidx.compose.ui.unit.Dp): Modifier {
+internal fun Modifier.halo(on: Boolean, color: Color, corner: androidx.compose.ui.unit.Dp): Modifier {
     if (!on) return this
     val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "halo").animateFloat(
         0f, 1f,

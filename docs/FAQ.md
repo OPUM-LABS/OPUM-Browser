@@ -448,8 +448,8 @@ and choose **Download with OPUM Browser**.
 Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (and can go on a bar button), and typing
 `ssh://user@host` in the address bar opens it.
 
-- SSH looks like another workspace: the same bars and buttons as the browser, in the same places. The tab bar is
-  always on in SSH (where you set it, or next to the address bar), one tab per session; the tab-count button opens
+- SSH looks like another workspace: the same bars and buttons as the browser, in the same places. With the tab bar
+  on (Settings › Tabs), SSH shows it too, in the same place, one tab per session; the tab-count button opens
   an overview of the sessions, and the home and new-tab buttons open the SSH start screen. Buttons that only mean
   something on web pages (back, bookmarks, reader…) stay where they are, dimmed. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.

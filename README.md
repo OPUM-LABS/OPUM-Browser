@@ -91,8 +91,8 @@ archive themselves when you stop using them.
 - Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Save pages, print to PDF, viewers for images, PDF and text
-- SSH client (turn it on in Settings › General): looks like another workspace, with the browser's bars, an always-on
-  tab bar for the sessions, a session overview and a start screen of saved servers; saved logins (user with password
+- SSH client (turn it on in Settings › General): looks like another workspace, with the browser's bars, the tab bar
+  (when on) for the sessions, a session overview and a start screen of saved servers; saved logins (user with password
   and/or key), Ed25519 keys, a key row with Ctrl and arrows, and a fingerprint check
 
 </td>

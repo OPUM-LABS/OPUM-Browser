@@ -36,8 +36,9 @@ import ch.opumlabs.opumbrowser.web.WebTabItem
 
 /**
  * Where the browser's bars and tab bar sit, read from the browser's own settings (2026-12-06, SSH mode): the SSH
- * screen lays out the same bars in the same order. The tab bar is always shown in SSH mode (it is the way between the
- * sessions): at its own place when the browser shows it, else next to the bar that holds the address pill.
+ * screen lays out the same bars in the same order. The tab bar follows the same setting as in the browser (owner,
+ * 2026-12-06): shown at its place when it is on, hidden when it is off (the overview and the bar buttons still lead
+ * between the sessions).
  */
 class SshBarLayout {
     val topIds: IntArray = TextFormat.parseIntList(MainSettings.topItems.value) ?: IntArray(0)
@@ -48,16 +49,16 @@ class SshBarLayout {
     val bottomHeight: Int = PdfSettings.botHeight.value
     val tabHeight: Int = PdfSettings.tabHeight.value
 
-    /** 1 above the top bar, 2 below it, 3 above the bottom bars, 4 below them (Settings › Tab bar). */
-    val tabPlace: Int = BrowserSettings.tabBar.value.takeIf { it in 1..4 } ?: if (addressAtBottom()) 3 else 2
+    /** 1 above the top bar, 2 below it, 3 above the bottom bars, 4 below them, 0 off (Settings › Tab bar). */
+    val tabPlace: Int = BrowserSettings.tabBar.value.takeIf { it in 1..4 } ?: 0
 
     private fun addressAtBottom(): Boolean {
         val inTop = topIds.contains(1)
         return (inTop && topAtBottom) || (!inTop && bottomIds.contains(1))
     }
 
-    /** The tab bar is in the bottom frame. */
-    val tabAtBottom: Boolean get() = tabPlace >= 3
+    /** The tab bar is in the bottom frame, or, without a tab bar, the address pill is at the bottom (the overview's cards start there). */
+    val tabAtBottom: Boolean get() = if (tabPlace == 0) addressAtBottom() else tabPlace >= 3
 
     /** Things in the top frame, top to bottom: "bar", "tabs". */
     val topParts: List<String> = buildList {

@@ -42,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -534,14 +535,17 @@ class SshActivity : OpumComposeActivity() {
 @Composable
 private fun BarFrame(color: androidx.compose.ui.graphics.Color, glass: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val root = androidx.compose.ui.platform.LocalView.current.rootView
     val at = remember { floatArrayOf(0f, 0f) }
     Box(
         modifier.fillMaxWidth()
             .onGloballyPositioned { val p = it.positionInWindow(); at[0] = p.x; at[1] = p.y }
+            // the blurred picture is drawn as the whole screen's: only this frame's part may show
+            .clipToBounds()
             .drawBehind {
                 if (glass) {
                     @Suppress("UNUSED_VARIABLE") val version = Glass.pictureVersion.intValue
-                    drawIntoCanvas { StartPicture.drawBlurred(it.nativeCanvas, context, at[0], at[1]) }
+                    drawIntoCanvas { StartPicture.drawBlurred(it.nativeCanvas, context, at[0], at[1], root.width, root.height) }
                 }
                 drawRect(color)
             },

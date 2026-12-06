@@ -68,6 +68,7 @@ import ch.opumlabs.opumbrowser.start.Favourite
 import ch.opumlabs.opumbrowser.start.FavouriteLook
 import ch.opumlabs.opumbrowser.start.FavouriteTile
 import ch.opumlabs.opumbrowser.start.StartPictureBox
+import ch.opumlabs.opumbrowser.quick.FrostedGlass
 import ch.opumlabs.opumbrowser.start.StartStyle
 import ch.opumlabs.opumbrowser.ui.components.Sym
 
@@ -109,7 +110,9 @@ fun SshStartScreen(
     val openHosts = sessions.filter { it.state.value != SshConnection.State.CLOSED }.map { it.host.id }.toSet()
     val tiles: List<SshHost?> = hosts + null
 
-    StartPictureBox(shown = style.picture, modifier = Modifier.background(Color(style.background))) {
+    // the page's colour, also under the picture (dark or light as the page draws on it) so nothing old shows through
+    val ground = if (!style.picture) Color(style.background) else if (style.dark) Color.Black else Color.White
+    StartPictureBox(shown = style.picture, fallback = ground) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
             val height = maxHeight
             Column(
@@ -131,7 +134,9 @@ fun SshStartScreen(
                         Text(
                             stringResource(R.string.ssh_hosts_empty), color = Color(style.labelColor), textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                            // on a card like the field and chips, so it can be read on a picture too
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)
+                                .clip(RoundedCornerShape(20.dp)).background(cardColor(style)).padding(horizontal = 16.dp, vertical = 12.dp),
                         )
                     }
                     val addLabel = stringResource(R.string.ssh_add_host)
@@ -173,11 +178,18 @@ private fun favouriteOf(host: SshHost): Favourite {
     )
 }
 
-/** The card colour of the start screen's field and chips: like the solid start page cards, a little see-through on a picture. */
+/**
+ * The card colour of the start screen's field, chips and note: the browser start page's chips (HomeStrip) — solid
+ * in the theme's colour, or see-through glass on a picture with the glass look (following the transparency slider).
+ */
+@Composable
 private fun cardColor(style: StartStyle): Color {
-    if (!style.picture) return Color(style.tileBack)
-    val base = if (style.dark) Color.Black else Color.White
-    return base.copy(alpha = if (style.glass) Glass.cardTint(style.dark, EditorSettings.botAlpha.value) else 0.85f)
+    val slider by EditorSettings.topAlpha.flow.collectAsState()
+    return if (style.picture && style.glass) {
+        (if (style.dark) Color(0xFF101317) else Color(0xFFF4F5F7)).copy(alpha = Glass.chipOpacity(slider))
+    } else {
+        FrostedGlass.solid(style.dark)
+    }
 }
 
 /** "user@host[:port]" and go, without saving the server first; [focus] changes ask for the keyboard (the address pill). */
