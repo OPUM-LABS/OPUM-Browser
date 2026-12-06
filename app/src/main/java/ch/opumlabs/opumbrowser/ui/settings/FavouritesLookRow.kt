@@ -94,8 +94,13 @@ private fun DrawScope.drawLook(look: Int, card: Color, line: Color, icon: Color)
             else -> cellW * 0.42f
         }.coerceAtMost(cellH * 0.6f)
         val centre = Offset(left + cellW / 2f, top + cellH * 0.12f + disc / 2f)
-        drawCircle(icon.copy(alpha = 0.35f), disc / 2f, centre)
-        drawCircle(icon, disc / 4.5f, centre)
+        // a disc only without a card, like the start page
+        if (FavouriteLook.card(look)) {
+            drawCircle(icon, disc / 3f, centre)
+        } else {
+            drawCircle(icon.copy(alpha = 0.35f), disc / 2f, centre)
+            drawCircle(icon, disc / 4.5f, centre)
+        }
         val lineW = cellW * if (look == FavouriteLook.LARGE) 0.62f else 0.55f
         val lineH = (if (look == FavouriteLook.LARGE) 3.dp else 2.dp).toPx()
         drawRoundRect(

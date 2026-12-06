@@ -24,6 +24,7 @@ class FavouriteLookTest {
             assertTrue(FavouriteLook.labelTopDp(look) >= FavouriteLook.discTopDp(look) + FavouriteLook.discDp(look))
             assertTrue(FavouriteLook.labelTopDp(look) + FavouriteLook.labelSp(look) * 3 / 2 <= FavouriteLook.cellDp(look))
             assertTrue(3 + FavouriteLook.cardDp(look) <= FavouriteLook.cellDp(look))
+            assertTrue(FavouriteLook.iconDp(look) <= FavouriteLook.discDp(look))
         }
     }
 
@@ -32,7 +33,7 @@ class FavouriteLookTest {
         assertEquals(FavouriteLook.CARDS, FavouriteLook.valid(7))
         assertEquals(FavouriteLook.CARDS, FavouriteLook.valid(-1))
         assertEquals(90, FavouriteLook.cellDp(42))
-        assertEquals(24, FavouriteLook.iconDp(42))
+        assertEquals(32, FavouriteLook.iconDp(42))
         assertEquals(40, FavouriteLook.discDp(42))
     }
 }

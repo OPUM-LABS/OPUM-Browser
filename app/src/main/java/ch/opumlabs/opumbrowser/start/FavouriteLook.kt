@@ -2,7 +2,7 @@ package ch.opumlabs.opumbrowser.start
 
 /**
  * How the start page's favourites look (2026-12-06, replaces the "Big icon" switch): [ICONS] round icons with the name
- * under them and no card, [CARDS] the card with a small icon on a disc, [LARGE] big cards for big touch targets. Each
+ * under them and no card, [CARDS] the icon on a card, [LARGE] big cards for big touch targets. Each
  * look has its own cell size and column count; the columns can still be changed after picking a look. Plain Kotlin
  * (unit tested); [current] reads `ZtriSettings.quickLook`.
  */
@@ -21,14 +21,14 @@ object FavouriteLook {
         else -> 90
     }
 
-    /** Size of the favourite's icon (dp); it sits on a disc of [discDp]. */
+    /** Size of the favourite's icon (dp), centred where the disc of [discDp] is. */
     fun iconDp(look: Int): Int = when (valid(look)) {
         ICONS -> 32
-        LARGE -> 36
-        else -> 24
+        LARGE -> 44
+        else -> 32
     }
 
-    /** Size of the round ground under the icon (dp). */
+    /** Size of the round ground under the icon (dp); with a card only the add button has it. */
     fun discDp(look: Int): Int = when (valid(look)) {
         ICONS -> 52
         LARGE -> 56

@@ -96,8 +96,11 @@ fun FavouriteTile(
         // like the cards (owner, 2026-12-03)
         val frostedDisc = style.glass && style.picture && (favourite == null || !FavouriteLook.card(look))
         val disc = Modifier.align(Alignment.TopCenter).padding(top = discTop.dp).size(discDp.dp)
-        if (frostedDisc) FrostedDisc(style, disc) else Canvas(disc) { drawCircle(Color(style.tileBack)) }
-        // the icon sits on the disc, so it has no ground of its own
+        // on a card the card is the ground, so the icon has no disc there (owner, 2026-12-06: the dark disc behind
+        // every icon looked like a black patch)
+        val hasDisc = favourite == null || !FavouriteLook.card(look)
+        if (frostedDisc) FrostedDisc(style, disc) else if (hasDisc) Canvas(disc) { drawCircle(Color(style.tileBack)) }
+        // the icon sits on the disc or the card, so it has no ground of its own
         Box(
             Modifier.align(Alignment.TopCenter).padding(top = (discTop + (discDp - iconDp) / 2).dp).size(iconDp.dp)
                 .clip(RoundedCornerShape(4.dp)),
