@@ -75,8 +75,10 @@ class SshConnection(private val context: Context, val host: SshHost) {
         try {
             val jsch = SshJsch.create()
             jsch.hostKeyRepository = KnownHosts()
-            val auth = Auth(jsch)
-            val s = jsch.getSession(host.user, host.host, host.port)
+            // a saved login gives the user name, the password and / or the key
+            val login = if (host.auth == SshHost.AUTH_LOGIN) DbSsh.login(ctx, host.loginId) else null
+            val auth = Auth(jsch, login)
+            val s = jsch.getSession(login?.user?.ifBlank { null } ?: host.user, host.host, host.port)
             s.setConfig("StrictHostKeyChecking", "yes")
             s.setConfig("PreferredAuthentications", "publickey,keyboard-interactive,password")
             DbSsh.known(ctx, hostPort)?.first?.let { preferHostKeyType(s, it) }
@@ -199,8 +201,12 @@ class SshConnection(private val context: Context, val host: SshHost) {
     }
 
     /** Password, keyboard-interactive and key passphrase, from what is saved first and then by asking. */
-    private inner class Auth(jsch: JSch) : UserInfo, UIKeyboardInteractive {
-        private var password: String? = if (host.auth == SshHost.AUTH_PASSWORD) PassCrypt.open(host.sealedPass) else null
+    private inner class Auth(jsch: JSch, login: SshLogin?) : UserInfo, UIKeyboardInteractive {
+        private var password: String? = when {
+            login != null -> PassCrypt.open(login.sealedPass)
+            host.auth == SshHost.AUTH_PASSWORD -> PassCrypt.open(host.sealedPass)
+            else -> null
+        }
         private var passwordTries = 0
         private var passphrase: String? = null
         private var passphraseTries = 0
@@ -208,8 +214,13 @@ class SshConnection(private val context: Context, val host: SshHost) {
 
         init {
             var name = ""
-            if (host.auth == SshHost.AUTH_KEY) {
-                DbSsh.key(context, host.keyId)?.let { key ->
+            val keyId = when {
+                login != null -> login.keyId
+                host.auth == SshHost.AUTH_KEY -> host.keyId
+                else -> 0L
+            }
+            if (keyId != 0L) {
+                DbSsh.key(context, keyId)?.let { key ->
                     name = key.name
                     val private = PassCrypt.open(key.sealedPrivate)
                     if (private != null) {

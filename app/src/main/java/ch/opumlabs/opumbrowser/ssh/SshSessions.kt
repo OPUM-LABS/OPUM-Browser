@@ -10,7 +10,11 @@ import kotlinx.coroutines.flow.update
  */
 object SshSessions {
     val list = MutableStateFlow<List<SshConnection>>(emptyList())
+    /** The session shown; null = the start screen (SSH mode's "new tab"). */
     val front = MutableStateFlow<Long?>(null)
+
+    /** A picture of each session's screen, taken when it is left (the cards of the session overview). */
+    val pictures = androidx.compose.runtime.mutableStateMapOf<Long, android.graphics.Bitmap>()
     val prompts = MutableStateFlow<List<SshPrompt>>(emptyList())
 
     /** Changes whenever a session connects, closes or gets a new title (for the tab row and counts). */
@@ -34,16 +38,41 @@ object SshSessions {
         val old = list.value
         val i = old.indexOf(c)
         list.update { it - c }
+        pictures.remove(c.id)
         if (front.value == c.id) front.value = list.value.getOrNull((i - 1).coerceAtLeast(0))?.id
+        SshService.update(context)
+    }
+
+    /** Moves the session at [from] to [to] (dragging a tab). */
+    fun move(from: Int, to: Int): Boolean {
+        val now = list.value
+        if (from !in now.indices || to !in now.indices || from == to) return false
+        list.value = now.toMutableList().apply { add(to, removeAt(from)) }
+        return true
+    }
+
+    /** Closes every session but [keep]. */
+    fun closeOthers(context: Context, keep: SshConnection) {
+        list.value.filter { it !== keep }.forEach { it.disconnect(); pictures.remove(it.id) }
+        list.value = listOf(keep)
+        front.value = keep.id
         SshService.update(context)
     }
 
     fun closeAll(context: Context) {
         list.value.forEach { it.disconnect() }
+        pictures.clear()
         list.value = emptyList()
         front.value = null
         SshService.update(context)
     }
+
+    /** An action for the browser to run when it is back in front (e.g. 74, Workspaces, from SSH mode); 0 = none. */
+    @Volatile private var webAction = 0
+
+    fun leaveWebAction(action: Int) { webAction = action }
+
+    fun takeWebAction(): Int = webAction.also { webAction = 0 }
 
     /** Sessions still connected or connecting (for counts and the notification). */
     fun liveCount(): Int = list.value.count { it.state.value != SshConnection.State.CLOSED }

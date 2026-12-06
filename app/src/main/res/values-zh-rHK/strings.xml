@@ -283,9 +283,8 @@
     <string name="ssh_setting_summary">從瀏覽器連線到你的伺服器：選單 › SSH，或輸入 ssh://user@host</string>
     <string name="ssh_keep_awake">使用 SSH 時保持螢幕開啟</string>
     <string name="ssh_off">SSH 用戶端已關閉：設定 › 一般 › SSH 用戶端</string>
-    <string name="ssh_backup_part">SSH 伺服器和金鑰</string>
+    <string name="ssh_backup_part">SSH 伺服器、金鑰和登入</string>
     <string name="ssh_web">網頁</string>
-    <string name="ssh_web_back">返回瀏覽器</string>
     <string name="ssh_connecting">正在連線到 %1$s …</string>
     <string name="ssh_closed">已中斷連線</string>
     <string name="ssh_key_rejected">未信任伺服器的金鑰</string>
@@ -295,13 +294,9 @@
     <string name="ssh_refused">伺服器拒絕了連線</string>
     <string name="ssh_channel">SSH 工作階段</string>
     <string name="ssh_disconnect_all">全部中斷</string>
-    <string name="ssh_hosts_empty">還沒有伺服器。輕觸「新增伺服器」，或在上方輸入 user@host 立即連線。</string>
+    <string name="ssh_hosts_empty">還沒有伺服器。輕觸「+」，或在上方輸入 user@host 立即連線。</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">連線</string>
-    <string name="ssh_open_sessions">開啟中的工作階段</string>
-    <string name="ssh_saved_hosts">伺服器</string>
-    <string name="ssh_state_connecting">正在連線 …</string>
-    <string name="ssh_state_connected">已連線</string>
     <string name="ssh_add_host">新增伺服器</string>
     <string name="ssh_edit_host">編輯伺服器</string>
     <string name="ssh_host_address">位址</string>
@@ -352,6 +347,21 @@
     <string name="ssh_key_copy_public">複製公開金鑰</string>
     <string name="ssh_key_default_name">手機金鑰</string>
     <string name="ssh_key_delete_confirm">刪除金鑰 %1$s？使用它的伺服器將改為要求輸入密碼。</string>
+    <string name="ssh_logins">已儲存的登入</string>
+    <string name="ssh_login_add">新增登入</string>
+    <string name="ssh_login_edit">編輯登入</string>
+    <string name="ssh_logins_empty">尚未儲存任何登入。登入是使用者名稱加上密碼和 / 或金鑰，任意數量的伺服器都可以使用。</string>
+    <string name="ssh_login_delete_confirm">刪除登入 %1$s？使用它的伺服器將改為詢問密碼。</string>
+    <string name="ssh_login_servers">伺服器：%1$d</string>
+    <string name="ssh_login_summary">變更會套用到所有使用它的伺服器。</string>
+    <string name="ssh_login_forget_password">移除已儲存的密碼</string>
+    <string name="ssh_login_no_key">無金鑰</string>
+    <string name="ssh_auth_login">已儲存的登入</string>
+    <string name="ssh_login_add_first">請先新增登入</string>
+    <string name="ssh_text_size">文字大小</string>
+    <string name="ssh_text_smaller">縮小文字</string>
+    <string name="ssh_text_bigger">放大文字</string>
+    <string name="ssh_no_sessions">沒有開啟的工作階段</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 個工作階段開啟中</item>
     </plurals>

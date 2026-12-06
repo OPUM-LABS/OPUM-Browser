@@ -875,6 +875,10 @@ class WebViewActivity : MainActivity() {
             if (webTabItem.tabUrl.isNullOrEmpty()) {
                 return context.getString(AppR.string.no_title)
             }
+            // a session or the start screen of SSH mode (2026-12-06): its own title, as it is
+            if (webTabItem.tabUrl?.startsWith(SSH_TAB_PREFIX) == true) {
+                return webTabItem.tabTitle ?: "SSH"
+            }
             if (START_URL == webTabItem.tabUrl) {
                 return "OPUM Browser"
             }

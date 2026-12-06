@@ -437,8 +437,13 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
             Letter(title, tint, if (onFill) R.drawable.outline_public_white_24 else if (ink == 0) R.drawable.outline_public_black_24 else R.drawable.outline_public_dark_24, letterSize)
             return
         }
-        if (url.startsWith("file:///") || url.startsWith("/data/")) {
-            val res = if (START_URL == url) {
+        // SSH mode (2026-12-06): a session gets its server's letter, the start screen the home icon
+        if (url.startsWith(ch.opumlabs.opumbrowser.web.SSH_TAB_PREFIX) && url != ch.opumlabs.opumbrowser.web.SSH_START_TAB) {
+            Letter(title, tint, if (onFill) R.drawable.outline_public_white_24 else if (ink == 0) R.drawable.outline_public_black_24 else R.drawable.outline_public_dark_24, letterSize)
+            return
+        }
+        if (url.startsWith("file:///") || url.startsWith("/data/") || url == ch.opumlabs.opumbrowser.web.SSH_START_TAB) {
+            val res = if (START_URL == url || url == ch.opumlabs.opumbrowser.web.SSH_START_TAB) {
                 if (onFill) R.drawable.outline_home_white_24 else if (ink == 0) R.drawable.outline_home_black_24 else R.drawable.outline_home_dark_24
             } else {
                 if (onFill) R.drawable.outline_offline_pin_white_24 else if (ink == 0) R.drawable.outline_offline_pin_black_24 else R.drawable.outline_offline_pin_dark_24

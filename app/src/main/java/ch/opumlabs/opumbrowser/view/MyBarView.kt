@@ -406,6 +406,17 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
 
     fun setListener(barListener: BarListener?) { clickListener = barListener }
 
+    /**
+     * Dims the plain buttons whose action [off] says has no meaning here (the SSH screen, 2026-12-06): they keep their
+     * place but are not tappable. Groups stay tappable (their members are checked by the listener).
+     */
+    fun dim(off: (Int) -> Boolean) {
+        for (entry in entries) {
+            if (BarGroups.isGroup(entry.id)) continue
+            entry.icon?.setClickEnabled(!off(entry.id))
+        }
+    }
+
     /** Releases the bar (the owner is going away). */
     fun release() {
         clickListener = null; itemIds = null; longIds = null

@@ -15,7 +15,7 @@ The app keeps the following on your device only, so that the browser works:
 - open tabs, history, bookmarks, favourites and downloads you made;
 - passwords and addresses, only if you choose to save them;
 - articles you save to read later, your highlights and notes, the pages you watch (with the text of their last check and the numbers they track), and what you put in start-page tiles (such as notes, to-do lists, cities and currencies);
-- if you turn on the SSH client: the servers you save, your SSH keys and saved server passwords (encrypted with a key in Android's key store), and the keys of the servers you trusted;
+- if you turn on the SSH client: the servers you save, your SSH keys, saved logins and saved server passwords (encrypted with a key in Android's key store), and the keys of the servers you trusted;
 - cookies and site data of the websites you visit, as every browser does;
 - your settings.
 

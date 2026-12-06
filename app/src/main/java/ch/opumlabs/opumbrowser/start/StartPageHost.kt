@@ -2,11 +2,8 @@ package ch.opumlabs.opumbrowser.start
 
 import android.content.Context
 import android.view.MotionEvent
-import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.Glass
-import ch.opumlabs.opumbrowser.main.ImageUtil
-import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
@@ -101,7 +98,6 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
         return super.dispatchTouchEvent(event)
     }
 
-    private val picturePaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
     private val pictureAt = IntArray(2)
     private val pictureDrawnAt = IntArray(2)
     @Volatile private var pictureLoading = false
@@ -126,33 +122,17 @@ class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumb
     }
 
     private fun drawPicture(canvas: android.graphics.Canvas) {
-        val screenWidth = MainActivity.screenWidth
-        val screenHeight = MainActivity.screenHeight
-        if (screenWidth == 0 || screenHeight == 0) return
-        val landscape = screenWidth > screenHeight
-        val picture = ImageUtil.backupBitmap(context, landscape)
-        if (!ImageUtil.isBitmapOk(picture)) {
-            // not read yet: read it once, the page draws again when it is there
-            Glass.redrawOnPicture(this)
-            if (!pictureLoading) {
-                pictureLoading = true
-                val app = context.applicationContext
-                scope.launch(Dispatchers.IO) {
-                    try { ImageUtil.backupBitmapCopy(app, landscape) } finally { pictureLoading = false }
-                }
-            }
-            return
-        }
         getLocationInWindow(pictureDrawnAt)
-        canvas.save()
-        canvas.translate(-pictureDrawnAt[0].toFloat(), -pictureDrawnAt[1].toFloat())
-        canvas.scale(screenWidth.toFloat() / picture.width, screenHeight.toFloat() / picture.height)
-        try {
-            canvas.drawBitmap(picture, 0f, 0f, picturePaint)
-        } catch (e: Exception) {
-            AppLog.skipped("StartPageHost.drawPicture", e)
+        if (StartPicture.draw(canvas, context, pictureDrawnAt[0].toFloat(), pictureDrawnAt[1].toFloat())) return
+        // not read yet: read it once, the page draws again when it is there
+        Glass.redrawOnPicture(this)
+        if (!pictureLoading) {
+            pictureLoading = true
+            val app = context.applicationContext
+            scope.launch(Dispatchers.IO) {
+                try { StartPicture.load(app) } finally { pictureLoading = false }
+            }
         }
-        canvas.restore()
     }
 
     /** A pull down or the reload button: the favourites and the news are read again. */

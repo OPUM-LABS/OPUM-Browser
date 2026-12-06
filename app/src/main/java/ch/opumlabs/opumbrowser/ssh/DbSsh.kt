@@ -25,6 +25,8 @@ data class SshHost(
     val color: Int = 0,
     val sort: Int = 0,
     val last: Long = 0,
+    /** The saved login ([SshLogin]) it signs in with when [auth] is [AUTH_LOGIN]. */
+    val loginId: Long = 0,
 ) {
     val target: SshTarget get() = SshTarget(user, host, port)
     val title: String get() = name.ifBlank { target.label() }
@@ -33,7 +35,23 @@ data class SshHost(
         const val AUTH_ASK = 0
         const val AUTH_PASSWORD = 1
         const val AUTH_KEY = 2
+        /** With the saved login [loginId]: its user name, its password and / or its key. */
+        const val AUTH_LOGIN = 3
     }
+}
+
+/**
+ * A saved login (2026-12-06): a user name with a password (sealed) and / or one of the user's keys ([keyId], 0 = none).
+ * Several servers can share one; changing it changes them all.
+ */
+data class SshLogin(
+    val id: Long = 0,
+    val name: String,
+    val user: String,
+    val sealedPass: String? = null,
+    val keyId: Long = 0,
+) {
+    val title: String get() = name.ifBlank { user }
 }
 
 /** A key of the user's: [publicText] as in `authorized_keys`; the private key (OpenSSH text) and passphrase sealed. */
@@ -53,26 +71,38 @@ data class SshKey(
  * ([PassCrypt]); a backup writes them opened inside the password-protected backup ([openAllIn]) and a restore seals
  * them again ([sealPlain]). In backups as its own part ([NAME]).
  */
-class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, NAME, null, 1) {
+class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, NAME, null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE $HOSTS (_id INTEGER PRIMARY KEY, _name TEXT, _host TEXT, _port INTEGER, _user TEXT, _auth INTEGER, " +
-                "_key INTEGER, _pass TEXT, _color INTEGER, _sort INTEGER, _last INTEGER);"
+                "_key INTEGER, _pass TEXT, _color INTEGER, _sort INTEGER, _last INTEGER, _login INTEGER DEFAULT 0);"
         )
+        createLogins(db)
         db.execSQL(
             "CREATE TABLE $KEYS (_id INTEGER PRIMARY KEY, _name TEXT, _type TEXT, _public TEXT, _private TEXT, _phrase TEXT, _added INTEGER);"
         )
         db.execSQL("CREATE TABLE $KNOWN (_hostport TEXT PRIMARY KEY, _type TEXT, _key TEXT, _added INTEGER);")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    /** Version 2 (2026-12-06): saved logins. An older file (also one a restore brought in) gets the table here. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE $HOSTS ADD COLUMN _login INTEGER DEFAULT 0;")
+            createLogins(db)
+        }
+    }
+
+    private fun createLogins(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS $LOGINS (_id INTEGER PRIMARY KEY, _name TEXT, _user TEXT, _pass TEXT, _key INTEGER DEFAULT 0);")
+    }
 
     companion object {
         const val NAME = "DbSsh.db"
         const val HOSTS = "hosts"
         const val KEYS = "keys"
         const val KNOWN = "known"
+        const val LOGINS = "logins"
 
         /** Bumped on every change, so open lists reload. */
         val version = MutableStateFlow(0)
@@ -115,7 +145,7 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
             val v = ContentValues().apply {
                 put("_name", host.name); put("_host", host.host); put("_port", host.port); put("_user", host.user)
                 put("_auth", host.auth); put("_key", host.keyId); put("_pass", host.sealedPass); put("_color", host.color)
-                put("_sort", host.sort); put("_last", host.last)
+                put("_sort", host.sort); put("_last", host.last); put("_login", host.loginId)
             }
             val db = db(context)
             val id = if (host.id == 0L) db.insert(HOSTS, null, v) else host.id.also { db.update(HOSTS, v, "_id=?", arrayOf(it.toString())) }
@@ -150,6 +180,7 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
             color = c.getInt(c.getColumnIndexOrThrow("_color")),
             sort = c.getInt(c.getColumnIndexOrThrow("_sort")),
             last = c.getLong(c.getColumnIndexOrThrow("_last")),
+            loginId = c.getLong(c.getColumnIndexOrThrow("_login")),
         )
 
         // ---- keys
@@ -182,7 +213,8 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
         fun deleteKey(context: Context?, id: Long) {
             val db = db(context)
             db.delete(KEYS, "_id=?", arrayOf(id.toString()))
-            db.update(HOSTS, ContentValues().apply { put("_auth", SshHost.AUTH_ASK); put("_key", 0) }, "_key=?", arrayOf(id.toString()))
+            db.update(HOSTS, ContentValues().apply { put("_auth", SshHost.AUTH_ASK); put("_key", 0) }, "_key=? AND _auth=?", arrayOf(id.toString(), SshHost.AUTH_KEY.toString()))
+            db.update(LOGINS, ContentValues().apply { put("_key", 0) }, "_key=?", arrayOf(id.toString()))
             changed()
         }
 
@@ -194,6 +226,53 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
             sealedPrivate = c.getString(c.getColumnIndexOrThrow("_private")),
             sealedPhrase = c.getString(c.getColumnIndexOrThrow("_phrase")),
             added = c.getLong(c.getColumnIndexOrThrow("_added")),
+        )
+
+        // ---- saved logins
+
+        fun logins(context: Context?): List<SshLogin> =
+            db(context).query(LOGINS, null, null, null, null, null, "_name COLLATE NOCASE, _user COLLATE NOCASE").use { c ->
+                buildList { while (c.moveToNext()) add(loginOf(c)) }
+            }
+
+        fun login(context: Context?, id: Long): SshLogin? =
+            db(context).query(LOGINS, null, "_id=?", arrayOf(id.toString()), null, null, null).use { c -> if (c.moveToFirst()) loginOf(c) else null }
+
+        /** Saves [login] (new when its id is 0) and returns its id. */
+        fun saveLogin(context: Context?, login: SshLogin): Long {
+            val v = ContentValues().apply {
+                put("_name", login.name); put("_user", login.user); put("_pass", login.sealedPass); put("_key", login.keyId)
+            }
+            val db = db(context)
+            val id = if (login.id == 0L) db.insert(LOGINS, null, v) else login.id.also { db.update(LOGINS, v, "_id=?", arrayOf(it.toString())) }
+            // the servers that use it show and use its user name
+            db.update(HOSTS, ContentValues().apply { put("_user", login.user) }, "_login=? AND _auth=?", arrayOf(id.toString(), SshHost.AUTH_LOGIN.toString()))
+            changed()
+            return id
+        }
+
+        /** How many saved servers sign in with login [id]. */
+        fun loginUsers(context: Context?, id: Long): Int =
+            hosts(context).count { it.auth == SshHost.AUTH_LOGIN && it.loginId == id }
+
+        /** Deletes the login; servers that used it ask for the password from then on (their user name stays). */
+        fun deleteLogin(context: Context?, id: Long) {
+            val db = db(context)
+            val user = login(context, id)?.user ?: ""
+            db.delete(LOGINS, "_id=?", arrayOf(id.toString()))
+            db.update(
+                HOSTS, ContentValues().apply { put("_auth", SshHost.AUTH_ASK); put("_login", 0); put("_user", user) },
+                "_login=? AND _auth=?", arrayOf(id.toString(), SshHost.AUTH_LOGIN.toString()),
+            )
+            changed()
+        }
+
+        private fun loginOf(c: Cursor) = SshLogin(
+            id = c.getLong(c.getColumnIndexOrThrow("_id")),
+            name = c.getString(c.getColumnIndexOrThrow("_name")) ?: "",
+            user = c.getString(c.getColumnIndexOrThrow("_user")) ?: "",
+            sealedPass = c.getString(c.getColumnIndexOrThrow("_pass")),
+            keyId = c.getLong(c.getColumnIndexOrThrow("_key")),
         )
 
         // ---- known server keys ([hostPort] is `host:port`)
@@ -222,6 +301,7 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
                 val db = db(context)
                 sealColumns(db, HOSTS, arrayOf("_pass"))
                 sealColumns(db, KEYS, arrayOf("_private", "_phrase"))
+                sealColumns(db, LOGINS, arrayOf("_pass"))
             } catch (e: Exception) {
                 AppLog.skipped("DbSsh.sealPlain", e)
             }
@@ -233,10 +313,14 @@ class DbSsh private constructor(context: Context?) : SQLiteOpenHelper(context, N
             try {
                 openColumns(db, HOSTS, arrayOf("_pass"))
                 openColumns(db, KEYS, arrayOf("_private", "_phrase"))
+                if (hasTable(db, LOGINS)) openColumns(db, LOGINS, arrayOf("_pass"))
             } finally {
                 db.close()
             }
         }
+
+        private fun hasTable(db: SQLiteDatabase, table: String): Boolean =
+            db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name=?", arrayOf(table)).use { it.moveToFirst() }
 
         private fun sealColumns(db: SQLiteDatabase, table: String, columns: Array<String>) = rewrite(db, table, columns) { v ->
             if (v.isEmpty() || PassCrypt.isSealed(v)) null else PassCrypt.seal(v)

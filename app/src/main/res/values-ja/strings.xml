@@ -1930,9 +1930,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_setting_summary">ブラウザからサーバーに接続：メニュー › SSH、または ssh://user@host と入力</string>
     <string name="ssh_keep_awake">SSH 中は画面をオンのままにする</string>
     <string name="ssh_off">SSH クライアントはオフです：設定 › 一般 › SSH クライアント</string>
-    <string name="ssh_backup_part">SSH サーバーと鍵</string>
+    <string name="ssh_backup_part">SSH サーバー、鍵、ログイン</string>
     <string name="ssh_web">Web</string>
-    <string name="ssh_web_back">ブラウザに戻る</string>
     <string name="ssh_connecting">%1$s に接続しています…</string>
     <string name="ssh_closed">切断されました</string>
     <string name="ssh_key_rejected">サーバーの鍵は信頼されませんでした</string>
@@ -1942,13 +1941,9 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_refused">サーバーが接続を拒否しました</string>
     <string name="ssh_channel">SSH セッション</string>
     <string name="ssh_disconnect_all">すべて切断</string>
-    <string name="ssh_hosts_empty">サーバーはまだありません。「サーバーを追加」をタップするか、上に user@host と入力するとすぐに接続できます。</string>
+    <string name="ssh_hosts_empty">サーバーはまだありません。「+」をタップするか、上に user@host と入力するとすぐに接続できます。</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">接続</string>
-    <string name="ssh_open_sessions">開いているセッション</string>
-    <string name="ssh_saved_hosts">サーバー</string>
-    <string name="ssh_state_connecting">接続中…</string>
-    <string name="ssh_state_connected">接続済み</string>
     <string name="ssh_add_host">サーバーを追加</string>
     <string name="ssh_edit_host">サーバーを編集</string>
     <string name="ssh_host_address">アドレス</string>
@@ -1999,6 +1994,21 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_key_copy_public">公開鍵をコピー</string>
     <string name="ssh_key_default_name">スマートフォンの鍵</string>
     <string name="ssh_key_delete_confirm">鍵 %1$s を削除しますか？この鍵を使うサーバーでは代わりにパスワードが求められます。</string>
+    <string name="ssh_logins">保存したログイン</string>
+    <string name="ssh_login_add">ログインを追加</string>
+    <string name="ssh_login_edit">ログインを編集</string>
+    <string name="ssh_logins_empty">保存したログインはまだありません。ログインはユーザー名とパスワードまたは鍵（両方も可）の組み合わせで、いくつのサーバーでも使えます。</string>
+    <string name="ssh_login_delete_confirm">ログイン %1$s を削除しますか？これを使うサーバーはパスワードを尋ねるようになります。</string>
+    <string name="ssh_login_servers">サーバー: %1$d</string>
+    <string name="ssh_login_summary">変更はこれを使うすべてのサーバーに反映されます。</string>
+    <string name="ssh_login_forget_password">保存したパスワードを削除</string>
+    <string name="ssh_login_no_key">鍵なし</string>
+    <string name="ssh_auth_login">保存したログイン</string>
+    <string name="ssh_login_add_first">先にログインを追加してください</string>
+    <string name="ssh_text_size">文字サイズ</string>
+    <string name="ssh_text_smaller">文字を小さく</string>
+    <string name="ssh_text_bigger">文字を大きく</string>
+    <string name="ssh_no_sessions">開いているセッションはありません</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 件のセッションが開いています</item>
     </plurals>

@@ -1930,9 +1930,8 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_setting_summary">Kết nối tới máy chủ của bạn từ trình duyệt: menu › SSH, hoặc gõ ssh://user@host</string>
     <string name="ssh_keep_awake">Giữ màn hình sáng khi dùng SSH</string>
     <string name="ssh_off">Ứng dụng SSH đang tắt: Cài đặt › Chung › Ứng dụng SSH</string>
-    <string name="ssh_backup_part">Máy chủ và khóa SSH</string>
+    <string name="ssh_backup_part">Máy chủ, khóa và đăng nhập SSH</string>
     <string name="ssh_web">Web</string>
-    <string name="ssh_web_back">Quay lại trình duyệt</string>
     <string name="ssh_connecting">Đang kết nối tới %1$s …</string>
     <string name="ssh_closed">Đã ngắt kết nối</string>
     <string name="ssh_key_rejected">Khóa của máy chủ không được tin cậy</string>
@@ -1942,13 +1941,9 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_refused">Máy chủ từ chối kết nối</string>
     <string name="ssh_channel">Phiên SSH</string>
     <string name="ssh_disconnect_all">Ngắt tất cả</string>
-    <string name="ssh_hosts_empty">Chưa có máy chủ. Nhấn Thêm máy chủ, hoặc gõ user@host ở trên để kết nối ngay.</string>
+    <string name="ssh_hosts_empty">Chưa có máy chủ. Nhấn +, hoặc gõ user@host ở trên để kết nối ngay.</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">Kết nối</string>
-    <string name="ssh_open_sessions">Phiên đang mở</string>
-    <string name="ssh_saved_hosts">Máy chủ</string>
-    <string name="ssh_state_connecting">Đang kết nối …</string>
-    <string name="ssh_state_connected">Đã kết nối</string>
     <string name="ssh_add_host">Thêm máy chủ</string>
     <string name="ssh_edit_host">Sửa máy chủ</string>
     <string name="ssh_host_address">Địa chỉ</string>
@@ -1999,6 +1994,21 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_key_copy_public">Sao chép khóa công khai</string>
     <string name="ssh_key_default_name">Khóa điện thoại</string>
     <string name="ssh_key_delete_confirm">Xóa khóa %1$s? Các máy chủ dùng khóa này sẽ hỏi mật khẩu thay thế.</string>
+    <string name="ssh_logins">Đăng nhập đã lưu</string>
+    <string name="ssh_login_add">Thêm đăng nhập</string>
+    <string name="ssh_login_edit">Sửa đăng nhập</string>
+    <string name="ssh_logins_empty">Chưa có đăng nhập nào được lưu. Đăng nhập là tên người dùng kèm mật khẩu và / hoặc khóa; bao nhiêu máy chủ cũng có thể dùng.</string>
+    <string name="ssh_login_delete_confirm">Xóa đăng nhập %1$s? Các máy chủ dùng nó sẽ hỏi mật khẩu.</string>
+    <string name="ssh_login_servers">Máy chủ: %1$d</string>
+    <string name="ssh_login_summary">Thay đổi áp dụng cho mọi máy chủ dùng nó.</string>
+    <string name="ssh_login_forget_password">Xóa mật khẩu đã lưu</string>
+    <string name="ssh_login_no_key">Không có khóa</string>
+    <string name="ssh_auth_login">Đăng nhập đã lưu</string>
+    <string name="ssh_login_add_first">Hãy thêm đăng nhập trước</string>
+    <string name="ssh_text_size">Cỡ chữ</string>
+    <string name="ssh_text_smaller">Chữ nhỏ hơn</string>
+    <string name="ssh_text_bigger">Chữ lớn hơn</string>
+    <string name="ssh_no_sessions">Không có phiên nào đang mở</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: %d phiên đang mở</item>
     </plurals>

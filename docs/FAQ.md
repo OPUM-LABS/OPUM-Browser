@@ -448,22 +448,30 @@ and choose **Download with OPUM Browser**.
 Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (and can go on a bar button), and typing
 `ssh://user@host` in the address bar opens it.
 
-- **Add server** saves a server with its address, user and port, and how to sign in: a password (saved, or asked each
-  time) or a key. Or type `user@host` at the top to connect at once.
-- Each connection opens in a tab at the top; **+** opens another. A row of keys above the keyboard has Esc, Ctrl, Alt,
-  Tab, the arrows and more. Pinch to change the text size, and long-press to select and copy.
-- **Web** at the top, or **SSH** in the tab overview's workspace menu and in **Workspaces**, switches between the
-  browser and your sessions. They stay open in the background while a notification shows how many are open, with
-  **Disconnect all**.
-- **⋮ › Keys** makes a new Ed25519 key or imports yours (OpenSSH or PEM, with its passphrase) from a file or the
+- SSH looks like another workspace: the same bars and buttons as the browser, in the same places. The tab bar is
+  always on in SSH (where you set it, or next to the address bar), one tab per session; the tab-count button opens
+  an overview of the sessions, and the home and new-tab buttons open the SSH start screen. Buttons that only mean
+  something on web pages (back, bookmarks, reader…) stay where they are, dimmed. Reload reconnects, the address
+  field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.
+- The start screen has your saved servers as tiles, in the Favourites look of the browser's start page; **+** adds
+  a server with its address, user and port, and how to sign in: a password (saved, or asked each time), a key or a
+  saved login. Or type `user@host` in the field at the top to connect at once.
+- **Saved logins** keep a user name with a password and/or a key, for several servers at once: change the login, and
+  all servers that use it change. Deleting a login makes its servers ask for the password.
+- A row of keys above the keyboard has Esc, Ctrl, Alt, Tab, the arrows and more. Pinch to change the text size, and
+  long-press to select and copy.
+- **Web** or **Workspaces** in the overview's workspace menu, or **SSH** in the browser's menu, in the tab overview's
+  workspace menu and in **Workspaces**, switches between the browser and your sessions. They stay open in the
+  background while a notification shows how many are open, with **Disconnect all**.
+- **Keys** makes a new Ed25519 key or imports yours (OpenSSH or PEM, with its passphrase) from a file or the
   clipboard. **Copy public key** gives the line for the server's `authorized_keys`.
 
 The first time you connect to a server, its fingerprint is shown, as `ssh` shows it, and you decide whether to trust it.
 If a server's key changes later, a red warning shows the old and the new fingerprint, and the connection only goes on
 when you confirm twice.
 
-Private keys, passphrases and saved passwords are encrypted with a key in Android's key store, like saved passwords.
-In a backup, **SSH servers and keys** is its own part, protected by the backup's password; after a restore, they are
+Private keys, passphrases and the passwords of servers and saved logins are encrypted with a key in Android's key store, like saved passwords.
+In a backup, **SSH servers, keys and logins** is its own part, protected by the backup's password; after a restore, they are
 encrypted again with the new phone's key. The app connects only to the servers you enter, over your normal network
 (a VPN on the phone works as usual). There is no port forwarding or jump host.
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.ssh.SshHost
 import ch.opumlabs.opumbrowser.ssh.SshKey
+import ch.opumlabs.opumbrowser.ssh.SshLogin
 import ch.opumlabs.opumbrowser.ssh.SshPrompt
 import ch.opumlabs.opumbrowser.ssh.SshUri
 import ch.opumlabs.opumbrowser.ui.browser.WORKSPACE_COLORS
@@ -181,7 +182,9 @@ private fun SecretDialog(
 fun SshHostForm(
     initial: SshHost?,
     keys: List<SshKey>,
+    logins: List<SshLogin>,
     onManageKeys: () -> Unit,
+    onManageLogins: () -> Unit,
     onSave: (SshHost, newPassword: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -191,6 +194,9 @@ fun SshHostForm(
     var user by remember { mutableStateOf(initial?.user ?: "") }
     var auth by remember { mutableIntStateOf(initial?.auth ?: SshHost.AUTH_ASK) }
     var keyId by remember(keys) { mutableLongStateOf(initial?.keyId?.takeIf { id -> keys.any { it.id == id } } ?: keys.firstOrNull()?.id ?: 0L) }
+    var loginId by remember(logins) {
+        mutableLongStateOf(initial?.loginId?.takeIf { id -> logins.any { it.id == id } } ?: logins.firstOrNull()?.id ?: 0L)
+    }
     var password by remember { mutableStateOf("") }
     var color by remember { mutableIntStateOf(initial?.color ?: WORKSPACE_COLORS[1]) }
     val hasSavedPassword = initial?.sealedPass != null
@@ -199,11 +205,13 @@ fun SshHostForm(
     val typed = address.trim()
     val parsed = if (typed.contains('@') || SshUri.isSsh(typed) || typed.count { it == ':' } == 1) SshUri.parse(typed, plainToo = true) else null
     val effHost = parsed?.host ?: typed
-    val effUser = user.trim().ifEmpty { parsed?.user ?: "" }
+    val login = logins.firstOrNull { it.id == loginId }
+    val effUser = if (auth == SshHost.AUTH_LOGIN) login?.user ?: "" else user.trim().ifEmpty { parsed?.user ?: "" }
     val portNumber = if (parsed != null && typed.substringAfterLast(']').substringAfter('@').contains(':')) parsed.port else port.toIntOrNull()
     val valid = effHost.isNotBlank() && effUser.isNotBlank() && portNumber != null && portNumber in 1..65535 &&
         (typed.isEmpty() || parsed != null || typed.none { it == '@' || it.isWhitespace() }) &&
         (auth != SshHost.AUTH_KEY || keys.any { it.id == keyId }) &&
+        (auth != SshHost.AUTH_LOGIN || login != null) &&
         (auth != SshHost.AUTH_PASSWORD || password.isNotEmpty() || hasSavedPassword)
 
     OpumSheet(
@@ -223,10 +231,12 @@ fun SshHostForm(
             modifier = field,
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // with a saved login the user name is the login's
             OutlinedTextField(
-                value = user, onValueChange = { user = it.trim().take(64) }, singleLine = true,
+                value = if (auth == SshHost.AUTH_LOGIN) effUser else user, onValueChange = { user = it.trim().take(64) }, singleLine = true,
                 label = { Text(stringResource(R.string.ssh_host_user)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                enabled = auth != SshHost.AUTH_LOGIN,
                 modifier = Modifier.weight(2f),
             )
             OutlinedTextField(
@@ -270,6 +280,25 @@ fun SshHostForm(
                 }
             }
         }
+        AuthChoice(stringResource(R.string.ssh_auth_login), auth == SshHost.AUTH_LOGIN) { auth = SshHost.AUTH_LOGIN }
+        if (auth == SshHost.AUTH_LOGIN) {
+            Column(Modifier.padding(start = 40.dp)) {
+                for (l in logins) {
+                    Row(
+                        Modifier.fillMaxWidth().selectable(l.id == loginId, role = Role.RadioButton) { loginId = l.id }
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = l.id == loginId, onClick = null)
+                        Icon(SshIcons.Login, null, Modifier.padding(start = 12.dp))
+                        Text(if (l.name.isBlank()) l.user else "${l.name}  ·  ${l.user}", modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+                TextButton(onClick = onManageLogins, modifier = Modifier.padding(start = 4.dp)) {
+                    Text(stringResource(if (logins.isEmpty()) R.string.ssh_login_add_first else R.string.ssh_logins))
+                }
+            }
+        }
         Text(
             stringResource(R.string.color_title), style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 8.dp),
@@ -293,6 +322,7 @@ fun SshHostForm(
                     val host = SshHost(
                         id = initial?.id ?: 0L, name = name.trim(), host = effHost, port = portNumber ?: 22,
                         user = effUser, auth = auth, keyId = if (auth == SshHost.AUTH_KEY) keyId else 0L,
+                        loginId = if (auth == SshHost.AUTH_LOGIN) loginId else 0L,
                         sealedPass = if (auth == SshHost.AUTH_PASSWORD) initial?.sealedPass else null,
                         color = color, sort = initial?.sort ?: 0, last = initial?.last ?: 0L,
                     )

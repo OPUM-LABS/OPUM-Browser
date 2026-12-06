@@ -1931,9 +1931,8 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_setting_summary">Hubungkan ke server Anda dari browser: menu › SSH, atau ketik ssh://user@host</string>
     <string name="ssh_keep_awake">Biarkan layar menyala di SSH</string>
     <string name="ssh_off">Klien SSH nonaktif: Pengaturan › Umum › Klien SSH</string>
-    <string name="ssh_backup_part">Server dan kunci SSH</string>
+    <string name="ssh_backup_part">Server, kunci, dan login SSH</string>
     <string name="ssh_web">Web</string>
-    <string name="ssh_web_back">Kembali ke browser</string>
     <string name="ssh_connecting">Menghubungkan ke %1$s …</string>
     <string name="ssh_closed">Terputus</string>
     <string name="ssh_key_rejected">Kunci server tidak dipercaya</string>
@@ -1943,13 +1942,9 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_refused">Server menolak koneksi</string>
     <string name="ssh_channel">Sesi SSH</string>
     <string name="ssh_disconnect_all">Putuskan semua</string>
-    <string name="ssh_hosts_empty">Belum ada server. Ketuk Tambah server, atau ketik user@host di atas untuk langsung terhubung.</string>
+    <string name="ssh_hosts_empty">Belum ada server. Ketuk +, atau ketik user@host di atas untuk langsung terhubung.</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">Hubungkan</string>
-    <string name="ssh_open_sessions">Sesi terbuka</string>
-    <string name="ssh_saved_hosts">Server</string>
-    <string name="ssh_state_connecting">Menghubungkan …</string>
-    <string name="ssh_state_connected">Terhubung</string>
     <string name="ssh_add_host">Tambah server</string>
     <string name="ssh_edit_host">Edit server</string>
     <string name="ssh_host_address">Alamat</string>
@@ -2000,6 +1995,21 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_key_copy_public">Salin kunci publik</string>
     <string name="ssh_key_default_name">Kunci ponsel</string>
     <string name="ssh_key_delete_confirm">Hapus kunci %1$s? Server yang memakainya akan meminta sandi.</string>
+    <string name="ssh_logins">Login tersimpan</string>
+    <string name="ssh_login_add">Tambah login</string>
+    <string name="ssh_login_edit">Edit login</string>
+    <string name="ssh_logins_empty">Belum ada login tersimpan. Login adalah nama pengguna dengan kata sandi dan / atau kunci; berapa pun server dapat memakainya.</string>
+    <string name="ssh_login_delete_confirm">Hapus login %1$s? Server yang memakainya akan meminta kata sandi.</string>
+    <string name="ssh_login_servers">Server: %1$d</string>
+    <string name="ssh_login_summary">Perubahan berlaku untuk semua server yang memakainya.</string>
+    <string name="ssh_login_forget_password">Hapus kata sandi tersimpan</string>
+    <string name="ssh_login_no_key">Tanpa kunci</string>
+    <string name="ssh_auth_login">Login tersimpan</string>
+    <string name="ssh_login_add_first">Tambahkan login dulu</string>
+    <string name="ssh_text_size">Ukuran teks</string>
+    <string name="ssh_text_smaller">Teks lebih kecil</string>
+    <string name="ssh_text_bigger">Teks lebih besar</string>
+    <string name="ssh_no_sessions">Tidak ada sesi terbuka</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: %d sesi terbuka</item>
     </plurals>

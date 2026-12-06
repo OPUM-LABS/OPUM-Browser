@@ -75,6 +75,8 @@ object MainSettings : SettingStore() {
     val sshFont = int("mSshFont") { 13 }
     /** Keep the screen on while an SSH session is in front. */
     val sshKeepAwake = bool("mSshAwake") { true }
+    /** The SSH session overview's pinch steps (columns, like the tab overview's `ZoneSettings.tabZoom`; 2026-12-06). */
+    val sshZoom = int("mSshZoom") { 0 }
 
     override fun afterLoad() {
         // menu clean-up (2026-11-19): the old default layout becomes the new one; retired "Not used" ids are dropped

@@ -1930,9 +1930,8 @@
     <string name="ssh_setting_summary">从浏览器连接到你的服务器：菜单 › SSH，或输入 ssh://user@host</string>
     <string name="ssh_keep_awake">使用 SSH 时保持屏幕常亮</string>
     <string name="ssh_off">SSH 客户端已关闭：设置 › 通用 › SSH 客户端</string>
-    <string name="ssh_backup_part">SSH 服务器和密钥</string>
+    <string name="ssh_backup_part">SSH 服务器、密钥和登录</string>
     <string name="ssh_web">网页</string>
-    <string name="ssh_web_back">返回浏览器</string>
     <string name="ssh_connecting">正在连接 %1$s …</string>
     <string name="ssh_closed">已断开</string>
     <string name="ssh_key_rejected">未信任服务器的密钥</string>
@@ -1942,13 +1941,9 @@
     <string name="ssh_refused">服务器拒绝了连接</string>
     <string name="ssh_channel">SSH 会话</string>
     <string name="ssh_disconnect_all">全部断开</string>
-    <string name="ssh_hosts_empty">还没有服务器。点按“添加服务器”，或在上方输入 user@host 立即连接。</string>
+    <string name="ssh_hosts_empty">还没有服务器。点按“+”，或在上方输入 user@host 立即连接。</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">连接</string>
-    <string name="ssh_open_sessions">打开的会话</string>
-    <string name="ssh_saved_hosts">服务器</string>
-    <string name="ssh_state_connecting">正在连接 …</string>
-    <string name="ssh_state_connected">已连接</string>
     <string name="ssh_add_host">添加服务器</string>
     <string name="ssh_edit_host">编辑服务器</string>
     <string name="ssh_host_address">地址</string>
@@ -1999,6 +1994,21 @@
     <string name="ssh_key_copy_public">复制公钥</string>
     <string name="ssh_key_default_name">手机密钥</string>
     <string name="ssh_key_delete_confirm">删除密钥 %1$s？使用它的服务器将改为要求输入密码。</string>
+    <string name="ssh_logins">已保存的登录</string>
+    <string name="ssh_login_add">添加登录</string>
+    <string name="ssh_login_edit">编辑登录</string>
+    <string name="ssh_logins_empty">还没有已保存的登录。登录是用户名加密码和 / 或密钥，任意数量的服务器都可以使用。</string>
+    <string name="ssh_login_delete_confirm">删除登录 %1$s？使用它的服务器将改为询问密码。</string>
+    <string name="ssh_login_servers">服务器：%1$d</string>
+    <string name="ssh_login_summary">更改会应用到所有使用它的服务器。</string>
+    <string name="ssh_login_forget_password">移除已保存的密码</string>
+    <string name="ssh_login_no_key">无密钥</string>
+    <string name="ssh_auth_login">已保存的登录</string>
+    <string name="ssh_login_add_first">请先添加登录</string>
+    <string name="ssh_text_size">文字大小</string>
+    <string name="ssh_text_smaller">缩小文字</string>
+    <string name="ssh_text_bigger">放大文字</string>
+    <string name="ssh_no_sessions">没有打开的会话</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 个会话已打开</item>
     </plurals>

@@ -10,6 +10,10 @@ import ch.opumlabs.opumbrowser.start.StartTrail.Step
 /** The start page's address: what tabs, history and backups keep for it. No page is loaded for it. */
 const val START_URL = "file:///android_asset/shortcut.html"
 
+/** The tab bar's address of an SSH session (`ssh:<host>`) in SSH mode (2026-12-06); [SSH_START_TAB] is its start screen. */
+const val SSH_TAB_PREFIX = "ssh:"
+const val SSH_START_TAB = "ssh:start"
+
 /** The bundle key of the start page record in a tab's saved history. */
 internal const val START_TRAIL_KEY = "opum_start_trail"
 

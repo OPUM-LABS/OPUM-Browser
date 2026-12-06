@@ -19,7 +19,7 @@ Damit der Browser funktioniert, speichert die App Folgendes nur auf deinem Gerä
 - offene Tabs, Verlauf, Lesezeichen, Favoriten und deine Downloads;
 - Passwörter und Adressen, nur wenn du sie speichern lässt;
 - Artikel, die du für später speicherst, deine Markierungen und Notizen, die Seiten, die du beobachtest (mit dem Text der letzten Prüfung und den verfolgten Zahlen), und was du in Startseiten-Kacheln einträgst (etwa Notizen, To-do-Listen, Städte und Währungen);
-- wenn du den SSH-Client einschaltest: die Server, die du speicherst, deine SSH-Schlüssel und gespeicherten Server-Passwörter (verschlüsselt mit einem Schlüssel im Schlüsselspeicher von Android) und die Schlüssel der Server, denen du vertraut hast;
+- wenn du den SSH-Client einschaltest: die Server, die du speicherst, deine SSH-Schlüssel, gespeicherten Anmeldungen und Server-Passwörter (verschlüsselt mit einem Schlüssel im Schlüsselspeicher von Android) und die Schlüssel der Server, denen du vertraut hast;
 - Cookies und Websitedaten der besuchten Websites, wie jeder Browser;
 - deine Einstellungen.
 

@@ -263,6 +263,10 @@
             android:name="ch.opumlabs.opumbrowser.ui.ssh.SshKeysActivity"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name="ch.opumlabs.opumbrowser.ui.ssh.SshLoginsActivity"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustResize"/>
         <service
             android:name="ch.opumlabs.opumbrowser.ssh.SshService"
             android:exported="false"

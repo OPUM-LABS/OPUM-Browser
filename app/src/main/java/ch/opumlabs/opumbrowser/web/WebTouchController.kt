@@ -45,7 +45,7 @@ class WebTouchController(val wa: WebViewActivity) {
     /** True while a touch is being handled; a nested call (none known) gets its own instance, like the original's locals. */
     private var busy = false
     /** Swipes from bar buttons toward the page (2026-12-06): they see each touch first. */
-    private val barSwipe = BarSwipe(wa)
+    private val barSwipe = BarSwipe(BarSwipe.WebHost(wa))
 
     fun dispatch(event: MotionEvent?, superDispatch: (MotionEvent?) -> Boolean): Boolean {
         if (busy) return WebTouchController(wa).dispatch(event, superDispatch)

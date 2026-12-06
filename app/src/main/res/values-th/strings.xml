@@ -1929,9 +1929,8 @@
     <string name="ssh_setting_summary">เชื่อมต่อเซิร์ฟเวอร์ของคุณจากเบราว์เซอร์: เมนู › SSH หรือพิมพ์ ssh://user@host</string>
     <string name="ssh_keep_awake">เปิดหน้าจอค้างไว้ขณะใช้ SSH</string>
     <string name="ssh_off">ไคลเอนต์ SSH ปิดอยู่: การตั้งค่า › ทั่วไป › ไคลเอนต์ SSH</string>
-    <string name="ssh_backup_part">เซิร์ฟเวอร์และกุญแจ SSH</string>
+    <string name="ssh_backup_part">เซิร์ฟเวอร์ กุญแจ และการเข้าสู่ระบบ SSH</string>
     <string name="ssh_web">เว็บ</string>
-    <string name="ssh_web_back">กลับไปที่เบราว์เซอร์</string>
     <string name="ssh_connecting">กำลังเชื่อมต่อกับ %1$s …</string>
     <string name="ssh_closed">ตัดการเชื่อมต่อแล้ว</string>
     <string name="ssh_key_rejected">ไม่ได้เชื่อถือกุญแจของเซิร์ฟเวอร์</string>
@@ -1941,13 +1940,9 @@
     <string name="ssh_refused">เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ</string>
     <string name="ssh_channel">เซสชัน SSH</string>
     <string name="ssh_disconnect_all">ตัดการเชื่อมต่อทั้งหมด</string>
-    <string name="ssh_hosts_empty">ยังไม่มีเซิร์ฟเวอร์ แตะเพิ่มเซิร์ฟเวอร์ หรือพิมพ์ user@host ด้านบนเพื่อเชื่อมต่อทันที</string>
+    <string name="ssh_hosts_empty">ยังไม่มีเซิร์ฟเวอร์ แตะ + หรือพิมพ์ user@host ด้านบนเพื่อเชื่อมต่อทันที</string>
     <string name="ssh_quick_hint">user@host:port</string>
     <string name="ssh_connect">เชื่อมต่อ</string>
-    <string name="ssh_open_sessions">เซสชันที่เปิดอยู่</string>
-    <string name="ssh_saved_hosts">เซิร์ฟเวอร์</string>
-    <string name="ssh_state_connecting">กำลังเชื่อมต่อ …</string>
-    <string name="ssh_state_connected">เชื่อมต่อแล้ว</string>
     <string name="ssh_add_host">เพิ่มเซิร์ฟเวอร์</string>
     <string name="ssh_edit_host">แก้ไขเซิร์ฟเวอร์</string>
     <string name="ssh_host_address">ที่อยู่</string>
@@ -1998,6 +1993,21 @@
     <string name="ssh_key_copy_public">คัดลอกกุญแจสาธารณะ</string>
     <string name="ssh_key_default_name">กุญแจโทรศัพท์</string>
     <string name="ssh_key_delete_confirm">ลบกุญแจ %1$s ไหม เซิร์ฟเวอร์ที่ใช้กุญแจนี้จะขอรหัสผ่านแทน</string>
+    <string name="ssh_logins">การเข้าสู่ระบบที่บันทึกไว้</string>
+    <string name="ssh_login_add">เพิ่มการเข้าสู่ระบบ</string>
+    <string name="ssh_login_edit">แก้ไขการเข้าสู่ระบบ</string>
+    <string name="ssh_logins_empty">ยังไม่มีการเข้าสู่ระบบที่บันทึกไว้ การเข้าสู่ระบบคือชื่อผู้ใช้พร้อมรหัสผ่านและ / หรือคีย์ เซิร์ฟเวอร์กี่เครื่องก็ใช้ได้</string>
+    <string name="ssh_login_delete_confirm">ลบการเข้าสู่ระบบ %1$s? เซิร์ฟเวอร์ที่ใช้อยู่จะถามรหัสผ่านแทน</string>
+    <string name="ssh_login_servers">เซิร์ฟเวอร์: %1$d</string>
+    <string name="ssh_login_summary">การเปลี่ยนแปลงมีผลกับทุกเซิร์ฟเวอร์ที่ใช้</string>
+    <string name="ssh_login_forget_password">ลบรหัสผ่านที่บันทึกไว้</string>
+    <string name="ssh_login_no_key">ไม่มีคีย์</string>
+    <string name="ssh_auth_login">การเข้าสู่ระบบที่บันทึกไว้</string>
+    <string name="ssh_login_add_first">เพิ่มการเข้าสู่ระบบก่อน</string>
+    <string name="ssh_text_size">ขนาดข้อความ</string>
+    <string name="ssh_text_smaller">ข้อความเล็กลง</string>
+    <string name="ssh_text_bigger">ข้อความใหญ่ขึ้น</string>
+    <string name="ssh_no_sessions">ไม่มีเซสชันที่เปิดอยู่</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: เปิดอยู่ %d เซสชัน</item>
     </plurals>

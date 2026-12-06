@@ -50,7 +50,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Download-Manager mit Pause, Fortsetzen und Benachrichtigungen; Datei-Links per Teilen an „Mit OPUM Browser herunterladen“
 • Eine Seite oder einen Teil davon beobachten und bei Änderungen benachrichtigt werden; Preise im Diagramm verfolgen
 • Seiten speichern, als PDF drucken, Betrachter für Bilder, PDF und Text
-• SSH-Client: Server, Sitzungen in Tabs, Schlüssel, Prüfung des Fingerabdrucks; Wechsel wie zwischen Arbeitsbereichen
+• SSH-Client wie ein Arbeitsbereich: Leisten, Tabs, Übersicht; Server, Anmeldungen, Schlüssel, Fingerabdruck
 
 <b>Für alle</b>
 • Für Handys und Tablets, im Hoch- und Querformat

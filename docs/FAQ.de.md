@@ -481,25 +481,34 @@ stattdessen mit OPUM Browser herunterzuladen, teile ihn und wähle **Mit OPUM Br
 Schalte **Einstellungen › Allgemein › SSH-Client** ein. Dann steht **SSH** im Menü (und kann auf eine Schaltfläche der
 Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
 
-- **Server hinzufügen** speichert einen Server mit Adresse, Benutzer und Port und wie du dich anmeldest: mit einem
-  Passwort (gespeichert oder jedes Mal gefragt) oder mit einem Schlüssel. Oder gib oben `user@host` ein, um sofort zu
-  verbinden.
-- Jede Verbindung öffnet sich in einem Tab oben; **+** öffnet eine weitere. Eine Tastenreihe über der Tastatur hat
-  Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die Schriftgröße, lange drücken markiert Text
-  zum Kopieren.
-- **Web** oben, oder **SSH** im Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen
-  Browser und deinen Sitzungen. Sie bleiben im Hintergrund offen, solange eine Benachrichtigung zeigt, wie viele offen
-  sind, mit **Alle trennen**.
-- **⋮ › Schlüssel** erstellt einen neuen Ed25519-Schlüssel oder importiert deinen (OpenSSH oder PEM, mit Passphrase)
-  aus einer Datei oder der Zwischenablage. **Öffentlichen Schlüssel kopieren** gibt dir die Zeile für
-  `authorized_keys` auf dem Server.
+- SSH sieht aus wie ein weiterer Arbeitsbereich: dieselben Leisten und Schaltflächen wie im Browser, an denselben
+  Stellen. Die Tab-Leiste ist in SSH immer an (dort, wo du sie eingestellt hast, oder neben der Adressleiste), ein Tab
+  pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, Start und Neuer Tab öffnen den
+  SSH-Startbildschirm. Schaltflächen, die nur auf Webseiten etwas bedeuten (Zurück, Lesezeichen, Lesemodus …), bleiben
+  an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
+  hat Neue Sitzung, Schlüssel, Gespeicherte Anmeldungen und die Textgröße.
+- Der Startbildschirm zeigt deine gespeicherten Server als Kacheln, im Favoriten-Aussehen der Startseite des Browsers;
+  **+** fügt einen Server hinzu, mit Adresse, Benutzer und Port und wie du dich anmeldest: mit einem Passwort
+  (gespeichert oder jedes Mal gefragt), einem Schlüssel oder einer gespeicherten Anmeldung. Oder gib oben im Feld
+  `user@host` ein, um sofort zu verbinden.
+- **Gespeicherte Anmeldungen** behalten einen Benutzernamen mit einem Passwort und/oder einem Schlüssel, für mehrere
+  Server zugleich: Änderst du die Anmeldung, ändern sich alle Server, die sie nutzen. Löschst du sie, fragen ihre
+  Server nach dem Passwort.
+- Eine Tastenreihe über der Tastatur hat Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die
+  Schriftgröße, lange drücken markiert Text zum Kopieren.
+- **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
+  Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen Browser und deinen Sitzungen.
+  Sie bleiben im Hintergrund offen, solange eine Benachrichtigung zeigt, wie viele offen sind, mit **Alle trennen**.
+- **Schlüssel** erstellt einen neuen Ed25519-Schlüssel oder importiert deinen (OpenSSH oder PEM, mit Passphrase) aus
+  einer Datei oder der Zwischenablage. **Öffentlichen Schlüssel kopieren** gibt dir die Zeile für `authorized_keys`
+  auf dem Server.
 
 Beim ersten Verbinden zeigt die App den Fingerabdruck des Servers, so wie `ssh` ihn zeigt, und du entscheidest, ob du
 ihm vertraust. Ändert sich der Schlüssel eines Servers später, zeigt eine rote Warnung den alten und den neuen
 Fingerabdruck, und die Verbindung geht nur weiter, wenn du zweimal bestätigst.
 
-Private Schlüssel, Passphrasen und gespeicherte Passwörter sind mit einem Schlüssel im Schlüsselspeicher von Android
-verschlüsselt, wie gespeicherte Passwörter. In einer Sicherung ist **SSH-Server und Schlüssel** ein eigener Teil,
+Private Schlüssel, Passphrasen und die Passwörter von Servern und gespeicherten Anmeldungen sind mit einem Schlüssel im Schlüsselspeicher von Android
+verschlüsselt, wie gespeicherte Passwörter. In einer Sicherung ist **SSH-Server, Schlüssel und Anmeldungen** ein eigener Teil,
 geschützt durch das Passwort der Sicherung; nach dem Wiederherstellen werden sie mit dem Schlüssel des neuen Telefons
 wieder verschlüsselt. Die App verbindet sich nur mit den Servern, die du eingibst, über dein normales Netz (ein VPN auf
 dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es nicht.

@@ -1122,6 +1122,10 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     }
     tabsState.layoutRtl = isRtl(appContext)
     superOnResume()
+    // an action the SSH screen left for the browser (Workspaces from SSH mode, 2026-12-06)
+    ch.opumlabs.opumbrowser.ssh.SshSessions.takeWebAction().takeIf { it > 0 }?.let { action ->
+        webCoord?.post { if (!isClosing) runMenuItem(webCoord, action) }
+    }
     // inactive tabs to the archive (Settings > Tabs), a moment after the screen is back
     TabArchive.schedule(this)
     refreshDailyPicture()
