@@ -20,6 +20,10 @@ object SettingSearchIndex {
         SettingsPage.LAYOUT, R.string.size_height, 0,
         SettingsPage.LAYOUT, R.string.layout_single, 0,
         SettingsPage.LAYOUT, R.string.layout_side, R.string.layout_side_sum,
+        // the SSH key row editor (2026-12-06): not rows, but things to find
+        SettingsPage.SSH_KEYS, R.string.ssh_keyrow, R.string.ssh_keyrow_sum,
+        SettingsPage.SSH_KEYS, R.string.ssh_keyrow_shown, 0,
+        SettingsPage.SSH_KEYS, R.string.ssh_keys_own, 0,
         // the video player's and the image viewer's settings pages are only titled "Settings"
         SettingsPage.VIDEO, R.string.video, 0,
         SettingsPage.IMAGE, R.string.image, 0,

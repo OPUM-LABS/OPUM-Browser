@@ -13,6 +13,40 @@ object SshSessions {
     /** The session shown; null = the start screen (SSH mode's "new tab"). */
     val front = MutableStateFlow<Long?>(null)
 
+    /** Back and Forward through the places visited (sessions and the start screen). */
+    val history = SshHistory { id -> list.value.any { it.id == id } }
+
+    /** Changes when Back or Forward may have become possible or not (for dimming their buttons). */
+    val historyTick = MutableStateFlow(0)
+
+    /** Brings session [id] (null = the start screen) to the front as the user's own move: Back can return from it. */
+    fun show(id: Long?) {
+        val from = front.value
+        if (from == id) return
+        history.moved(SshHistory.placeOf(from), SshHistory.placeOf(id))
+        front.value = id
+        historyTick.value++
+    }
+
+    /** Back: the place before this one, true if there was one. The session left keeps running. */
+    fun back(): Boolean {
+        val to = history.back(SshHistory.placeOf(front.value)) ?: return false
+        front.value = SshHistory.sessionOf(to)
+        historyTick.value++
+        return true
+    }
+
+    /** Forward: where Back came from, true if there was one. */
+    fun forward(): Boolean {
+        val to = history.forward(SshHistory.placeOf(front.value)) ?: return false
+        front.value = SshHistory.sessionOf(to)
+        historyTick.value++
+        return true
+    }
+
+    fun canBack(): Boolean = history.canBack(SshHistory.placeOf(front.value))
+    fun canForward(): Boolean = history.canForward(SshHistory.placeOf(front.value))
+
     /** A picture of each session's screen, taken when it is left (the cards of the session overview). */
     val pictures = androidx.compose.runtime.mutableStateMapOf<Long, android.graphics.Bitmap>()
     val prompts = MutableStateFlow<List<SshPrompt>>(emptyList())
@@ -23,7 +57,7 @@ object SshSessions {
     fun open(context: Context, host: SshHost): SshConnection {
         val c = SshConnection(context.applicationContext, host)
         list.update { it + c }
-        front.value = c.id
+        show(c.id)
         c.connect()
         if (host.id != 0L) Thread { try { DbSsh.touchHost(context, host.id) } catch (_: Exception) {} }.start()
         SshService.update(context)
@@ -40,6 +74,7 @@ object SshSessions {
         list.update { it - c }
         pictures.remove(c.id)
         if (front.value == c.id) front.value = list.value.getOrNull((i - 1).coerceAtLeast(0))?.id
+        historyTick.value++
         SshService.update(context)
     }
 
@@ -56,6 +91,7 @@ object SshSessions {
         list.value.filter { it !== keep }.forEach { it.disconnect(); pictures.remove(it.id) }
         list.value = listOf(keep)
         front.value = keep.id
+        historyTick.value++
         SshService.update(context)
     }
 
@@ -64,6 +100,8 @@ object SshSessions {
         pictures.clear()
         list.value = emptyList()
         front.value = null
+        history.clear()
+        historyTick.value++
         SshService.update(context)
     }
 

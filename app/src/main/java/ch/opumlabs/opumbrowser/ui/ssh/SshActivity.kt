@@ -132,7 +132,7 @@ class SshActivity : OpumComposeActivity() {
             val parent = window?.decorView as? android.view.ViewGroup ?: return
             if (trail.parent == null) parent.addView(trail, android.view.ViewGroup.LayoutParams(-1, -1))
         }
-        override fun allowed(action: Int): Boolean = SshBarActions.of(action) != null
+        override fun allowed(action: Int): Boolean = SshBarActions.swipeAllowed(action, SshSessions.canBack(), SshSessions.canForward())
         override fun run(bar: MyBarView, action: Int) { window?.decorView?.post { runAction?.invoke(action, bar) } }
         override fun hapticView(): View? = window?.decorView
     })
@@ -257,8 +257,15 @@ class SshActivity : OpumComposeActivity() {
         fun show(c: SshConnection?) {
             if (c?.id == frontId) return
             snapshot()
-            SshSessions.front.value = c?.id
+            SshSessions.show(c?.id)
         }
+
+        // Back and Forward go through the places visited; the session left keeps running
+        val historyTick by SshSessions.historyTick.collectAsState()
+        val canBack = remember(historyTick, frontId, sessions) { SshSessions.canBack() }
+        val canForward = remember(historyTick, frontId, sessions) { SshSessions.canForward() }
+        fun back() { snapshot(); SshSessions.back() }
+        fun forward() { snapshot(); SshSessions.forward() }
 
         fun connect(host: SshHost) {
             snapshot()
@@ -357,6 +364,8 @@ class SshActivity : OpumComposeActivity() {
                 Action.CLOSE -> close(front)
                 Action.CLOSE_ALL -> SshSessions.closeAll(context)
                 Action.CLOSE_OTHERS -> front?.let { SshSessions.closeOthers(context, it) }
+                Action.BACK -> back()
+                Action.FORWARD -> forward()
                 Action.PREVIOUS -> step(-1)
                 Action.NEXT -> step(1)
                 Action.COPY_ADDRESS -> front?.let {
@@ -388,10 +397,10 @@ class SshActivity : OpumComposeActivity() {
             else newServer(t, connectNow = true)
         }
 
-        // back: the overview closes; a session goes to the start screen; the start screen goes back to the browser
+        // back: the overview closes; then back through the places visited, as the Back button; with none left, back to
+        // the browser
         BackHandler(enabled = overview) { overview = false }
-        BackHandler(enabled = !overview && !onStart) { show(null) }
-        BackHandler(enabled = !overview && onStart) { finish() }
+        BackHandler(enabled = !overview) { if (canBack) back() else finish() }
         // the start page's editing and folder pop-up go first, as on the browser's start page
         BackHandler(enabled = !overview && onStart && (startModel.editing || startModel.openFolder != null)) { startModel.back() }
 
@@ -420,8 +429,8 @@ class SshActivity : OpumComposeActivity() {
         @Composable
         fun Part(part: String, bottom: Boolean) {
             when (part) {
-                SshBarLayout.TOP -> SshBarView(1, layout.topIds, layout.topHeight, pill, count, index, onStart, bottom, { id, _, _ -> act(id) }) { topBar = it }
-                SshBarLayout.BOTTOM -> SshBarView(2, layout.bottomIds, layout.bottomHeight, pill, count, index, onStart, true, { id, _, _ -> act(id) }) { bottomBar = it }
+                SshBarLayout.TOP -> SshBarView(1, layout.topIds, layout.topHeight, pill, count, index, onStart, bottom, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack, canForward)
+                SshBarLayout.BOTTOM -> SshBarView(2, layout.bottomIds, layout.bottomHeight, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward)
                 else -> SshTabBarView(sessions, frontId, layout.tabHeight, onStart, bottom, { show(it) }, { close(it) })
             }
         }

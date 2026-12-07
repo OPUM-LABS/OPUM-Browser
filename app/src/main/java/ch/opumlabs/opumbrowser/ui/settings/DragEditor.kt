@@ -444,7 +444,12 @@ internal fun Modifier.dropMarker(state: DndState, zone: String): Modifier {
 
 /** The floating copy of the dragged item under the finger, drawn above everything in the editor's root box. */
 @Composable
-internal fun DragGhost(state: DndState, rootOrigin: () -> Offset, label: @Composable (DragItem) -> String) {
+internal fun DragGhost(
+    state: DndState,
+    rootOrigin: () -> Offset,
+    face: (@Composable (DragItem, String) -> Unit)? = null,
+    label: @Composable (DragItem) -> String,
+) {
     val item = state.drag ?: return
     if (!item.ghost) return
     val text = label(item)
@@ -468,7 +473,8 @@ internal fun DragGhost(state: DndState, rootOrigin: () -> Offset, label: @Compos
             .size(72.dp, 64.dp)
             .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f },
     ) {
-        Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        // [face] draws the copy for items that aren't menu actions (the SSH key row's keys)
+        if (face != null) face(item, text) else Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             EditorIcon(item.id, 24.dp)
             Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         }

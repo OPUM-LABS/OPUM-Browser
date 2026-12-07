@@ -85,6 +85,8 @@ object SettingsPage {
     const val ADDRESSES = 70
     // 2026-11-28: bookmark sync with floccus (Backup & restore)
     const val BOOKMARK_SYNC = 71
+    // 2026-12-06: the SSH key row editor (Toolbars & controls)
+    const val SSH_KEYS = 72
 }
 
 /** One row on the settings start page: title, one-line summary of what is inside, icon. */
@@ -160,6 +162,7 @@ fun settingsPageIntent(context: Context, page: Int, fromSearch: Boolean, option:
         SettingsPage.DISPLAY -> ch.opumlabs.opumbrowser.ui.settings.DisplaySettingsActivity::class.java
         SettingsPage.LAYOUT -> LayoutSettingsActivity::class.java
         SettingsPage.MENU -> MenuSettingsActivity::class.java
+        SettingsPage.SSH_KEYS -> SshKeyRowSettingsActivity::class.java
         SettingsPage.TAB -> ch.opumlabs.opumbrowser.ui.settings.TabSettingsActivity::class.java
         SettingsPage.CUSTOM -> ch.opumlabs.opumbrowser.ui.settings.CompositionSettingsActivity::class.java
         SettingsPage.WEB -> ch.opumlabs.opumbrowser.ui.settings.WebSettingsActivity::class.java

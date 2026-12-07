@@ -109,7 +109,7 @@ fun sshFrameColor(bottomFrame: Boolean, onStart: Boolean): Color {
 /**
  * One of the browser's bars ([MyBarView], kind 1 address bar / 2 bottom bar) with the button ids of Settings › Layout;
  * buttons without an SSH meaning are dimmed ([SshBarActions.dimmed]). [onItem] gets the action id like the browser's
- * listener; [onView] the bar (for button swipes).
+ * listener; [onView] the bar (for button swipes) with true, and with false when it is gone.
  */
 @Composable
 fun SshBarView(
@@ -122,14 +122,20 @@ fun SshBarView(
     onStart: Boolean,
     bottomFrame: Boolean,
     onItem: (id: Int, view: View?, long: Boolean) -> Unit,
-    onView: (MyBarView?) -> Unit,
+    onView: (MyBarView, Boolean) -> Unit,
+    canBack: Boolean = false,
+    canForward: Boolean = false,
 ) {
     val context = LocalContext.current
     val handler by rememberUpdatedState(onItem)
     val tint = sshBarTint(bottomFrame, onStart)
     val light = sshBarLight(bottomFrame)
     val density = LocalDensity.current
-    DisposableEffect(Unit) { onDispose { onView(null) } }
+    // swipes follow their own action: only those that run in SSH get their mark and TalkBack action
+    val swipeFilter = remember(canBack, canForward) { { action: Int -> SshBarActions.swipeAllowed(action, canBack, canForward) } }
+    // the bar made here; when it goes, only it is let go (a new bar may already have taken its place)
+    val made = remember { arrayOfNulls<MyBarView>(1) }
+    DisposableEffect(Unit) { onDispose { made[0]?.let { onView(it, false) } } }
     AndroidView(
         factory = { c ->
             MyBarView(c).apply {
@@ -138,12 +144,16 @@ fun SshBarView(
                         if (SshBarActions.of(id) != null) handler(id, view, isLong)
                     }
                 })
-                onView(this)
+                made[0] = this
+                onView(this, true)
             }
         },
         update = { bar ->
             bar.setupBar(context, ids, pillText, pillText, 0, false, index, count, onStart, tint, light, 0, kind)
-            bar.dim(SshBarActions::dimmed)
+            // the tab-count button's corner says "SSH" (a workspace's colour dot never shows here)
+            bar.tabFace?.sshMode = true
+            bar.dim { id -> SshBarActions.dimmed(id, canBack, canForward) }
+            bar.swipeAllowed = swipeFilter
         },
         modifier = Modifier.fillMaxWidth().height(with(density) { heightPx.toDp() }),
     )

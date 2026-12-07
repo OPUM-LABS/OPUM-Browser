@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.pref.PrefTts
@@ -56,6 +57,8 @@ class CompositionSettingsActivity : OpumComposeActivity() {
             screenLinkRow(R.string.layout_title) { it.startActivity(Intent(it, LayoutSettingsActivity::class.java)) }
             screenLinkRow(R.string.list_menu) { it.startActivity(Intent(it, MenuSettingsActivity::class.java)) }
             screenLinkRow(R.string.address_bar) { it.startActivity(Intent(it, AddressBarSettingsActivity::class.java)) }
+            // the SSH terminal's key row (2026-12-06): its keys, rows and own keys, drag and drop like the menu
+            screenLinkRow(R.string.ssh_keyrow, getString(R.string.ssh_keyrow_sum)) { it.startActivity(Intent(it, SshKeyRowSettingsActivity::class.java)) }
             item {
                 SettingRow(
                     title = stringResource(R.string.land_mode),
@@ -107,6 +110,8 @@ class CompositionSettingsActivity : OpumComposeActivity() {
             if (ZoneSettings.volScroll.value) ZoneSettings.reset(context, listOf(ZoneSettings.volScroll))
             if (ZtwoSettings.scrollAnim.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.scrollAnim))
             ButtonsSettingsActivity.resetToDefaults(context)
+            // the SSH key row's keys and rows (own keys stay, in the editor's list)
+            MainSettings.reset(context, listOf(MainSettings.sshKeyRows, MainSettings.sshKeyShown))
         }
     }
 }

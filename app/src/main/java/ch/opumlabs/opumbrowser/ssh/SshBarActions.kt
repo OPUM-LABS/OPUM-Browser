@@ -18,6 +18,9 @@ object SshBarActions {
         CLOSE,
         CLOSE_ALL,
         CLOSE_OTHERS,
+        /** Back and forward: through the places visited (sessions, start screen), never closing a session. */
+        BACK,
+        FORWARD,
         PREVIOUS,
         NEXT,
         COPY_ADDRESS,
@@ -44,6 +47,8 @@ object SshBarActions {
         38 -> Action.CLOSE
         39 -> Action.CLOSE_ALL
         59 -> Action.CLOSE_OTHERS
+        26 -> Action.BACK
+        27 -> Action.FORWARD
         36 -> Action.PREVIOUS
         37 -> Action.NEXT
         43 -> Action.COPY_ADDRESS
@@ -61,4 +66,19 @@ object SshBarActions {
 
     /** A button that stays in its place but is dimmed and does nothing in SSH mode. */
     fun dimmed(id: Int): Boolean = id > 0 && of(id) == null
+
+    /**
+     * Whether a button swipe to [action] runs in SSH mode (2026-12-06): it follows its own action, not the button's — a
+     * swipe that means something works also on a dimmed button; one that doesn't is left out (no mark, no TalkBack
+     * action, no trail), and so are Back and Forward while there is nowhere to go.
+     */
+    fun swipeAllowed(action: Int, canBack: Boolean, canForward: Boolean): Boolean =
+        of(action) != null && !dimmed(action, canBack, canForward)
+
+    /** As [dimmed], and Back or Forward while there is nowhere to go ([canBack], [canForward]), as in the browser. */
+    fun dimmed(id: Int, canBack: Boolean, canForward: Boolean): Boolean = when (of(id)) {
+        Action.BACK -> !canBack
+        Action.FORWARD -> !canForward
+        else -> dimmed(id)
+    }
 }

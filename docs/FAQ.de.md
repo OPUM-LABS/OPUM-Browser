@@ -483,9 +483,14 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
 
 - SSH sieht aus wie ein weiterer Arbeitsbereich: dieselben Leisten und Schaltflächen wie im Browser, an denselben
   Stellen. Ist die Tab-Leiste an (Einstellungen › Tabs), zeigt SSH sie auch, an derselben Stelle, ein
-  Tab pro Sitzung; die Tab-Zähler-Schaltfläche öffnet eine Übersicht der Sitzungen, in derselben Ansicht wie die
+  Tab pro Sitzung (und der Startbildschirm, solange er offen ist). Die Tab-Zähler-Schaltfläche zeigt in ihrer Ecke ein
+  kleines `>_`, wo ein Arbeitsbereich seinen Farbpunkt zeigt; sie öffnet eine Übersicht der Sitzungen, in derselben Ansicht wie die
   Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide), Start und
-  Neuer Tab öffnen den SSH-Startbildschirm. Schaltflächen, die nur auf Webseiten etwas bedeuten (Zurück, Lesezeichen, Lesemodus …), bleiben
+  Neuer Tab öffnen den SSH-Startbildschirm. **Zurück** und **Vorwärts** gehen durch die Sitzungen und den
+  Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schliessen nie eine Sitzung.
+  Ein Wisch über eine Schaltfläche wirkt, wenn seine eigene Aktion in SSH etwas bedeutet, auch auf einer abgeblendeten
+  Schaltfläche; die anderen zeigen keine Markierung und tun nichts. Schaltflächen, die nur auf Webseiten etwas bedeuten
+  (Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   hat Neue Sitzung, Schlüssel, Gespeicherte Anmeldungen und die Textgröße.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
@@ -506,6 +511,11 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Server nach dem Passwort.
 - Eine Tastenreihe über der Tastatur hat Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die
   Schriftgröße, lange drücken markiert Text zum Kopieren.
+- **Die Tastenreihe anpassen** unter **Einstellungen › Leisten & Steuerung › SSH-Tastenleiste**, oder eine Taste der
+  Reihe lange drücken: Ziehe Tasten in die Reihenfolge, die du willst, aus einer Liste mit Tasten, Pfeilen, F1–F12,
+  Zeichen und Ctrl-Kombinationen wie ^C, und zurück auf die Liste, um sie zu entfernen. Bis zu fünf Reihen: eine oder
+  zwei sind immer zu sehen, die anderen öffnen sich mit dem Pfeil am Ende der Reihe. **Eigene Tasten** tippen einen
+  Text deiner Wahl (einen Befehl, einen Pfad), wenn du willst mit Enter danach.
 - **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
   Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen Browser und deinen Sitzungen.
   Sie bleiben im Hintergrund offen, solange eine Benachrichtigung zeigt, wie viele offen sind, mit **Alle trennen**.

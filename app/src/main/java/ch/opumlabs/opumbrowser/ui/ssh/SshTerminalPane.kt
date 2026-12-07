@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,7 +50,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.ssh.SshConnection
+import ch.opumlabs.opumbrowser.ssh.SshKeyRowLayout
 import ch.opumlabs.opumbrowser.ssh.term.TerminalSession
 import ch.opumlabs.opumbrowser.ssh.term.view.TerminalView
 import ch.opumlabs.opumbrowser.ssh.term.view.TerminalViewClient
@@ -150,6 +154,9 @@ fun SshTerminal(
                         client.view = this
                         isFocusable = true
                         isFocusableInTouchMode = true
+                        // typing on a hardware keyboard leaves touch mode, and Android would lay its grey focus
+                        // highlight over the whole terminal (it is the only thing that takes the keys anyway)
+                        defaultFocusHighlightEnabled = false
                         setTextSize(textSizePx)
                         tag = textSizePx
                     }
@@ -174,53 +181,129 @@ fun SshTerminal(
     }
 }
 
-/** The keys a phone keyboard lacks: Esc, Ctrl, Alt, Tab, arrows, a few signs, page up / down, paste. */
+/**
+ * The keys a phone keyboard lacks (2026-12-06: set in Settings › Toolbars & controls › SSH key row): the rows of
+ * [SshKeyRowLayout], the first one or two always, the others behind the arrow at the end of the last shown row. Each row
+ * scrolls on its own. A long press on a key opens the settings.
+ */
 @Composable
 private fun SshKeyRow(connection: SshConnection, client: SshViewClient, sticky: StickyKeys) {
+    val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val rowsText by MainSettings.sshKeyRows.flow.collectAsState()
+    val ownText by MainSettings.sshOwnKeys.flow.collectAsState()
+    val shownSetting by MainSettings.sshKeyShown.flow.collectAsState()
+    val own = remember(ownText) { SshKeyRowLayout.parseOwn(ownText) }
+    val rows = remember(rowsText, own) { SshKeyRowLayout.parse(rowsText, own) }
+    val shown = SshKeyRowLayout.shown(shownSetting, rows.size)
+    var open by remember { mutableStateOf(false) }
+    val more = rows.size > shown
+    val paste = stringResource(R.string.ssh_paste)
+    val openSettings = {
+        context.startActivity(android.content.Intent(context, ch.opumlabs.opumbrowser.ui.settings.SshKeyRowSettingsActivity::class.java))
+    }
+
     fun code(keyCode: Int) {
         if (connection.terminal.getEmulator() == null) return
         client.view?.handleKeyCode(keyCode, 0)
     }
-    fun char(c: Char) {
-        client.view?.inputCodePoint(TerminalView.KEY_EVENT_SOURCE_VIRTUAL_KEYBOARD, c.code, false, false)
+    fun write(bytes: ByteArray) = connection.terminal.write(bytes, 0, bytes.size)
+    fun press(id: Int) {
+        own.firstOrNull { it.id == id }?.let { write(SshKeyRowLayout.bytesOf(it)); return }
+        val key = SshKeyRowLayout.key(id) ?: return
+        when (key.kind) {
+            SshKeyRowLayout.Kind.ESC -> write(byteArrayOf(27))
+            SshKeyRowLayout.Kind.CTRL -> sticky.ctrl = !sticky.ctrl
+            SshKeyRowLayout.Kind.ALT -> sticky.alt = !sticky.alt
+            SshKeyRowLayout.Kind.TAB -> write(byteArrayOf(9))
+            SshKeyRowLayout.Kind.SHIFT_TAB -> write(byteArrayOf(27, '['.code.toByte(), 'Z'.code.toByte()))
+            SshKeyRowLayout.Kind.ENTER -> write(byteArrayOf(13))
+            SshKeyRowLayout.Kind.KEYBOARD -> {
+                val v = client.view ?: return
+                v.requestFocus()
+                val imm = context.getSystemService(InputMethodManager::class.java) ?: return
+                val shownNow = androidx.core.view.ViewCompat.getRootWindowInsets(v)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+                if (shownNow) imm.hideSoftInputFromWindow(v.windowToken, 0) else imm.showSoftInput(v, 0)
+            }
+            SshKeyRowLayout.Kind.PASTE -> connection.client.onPasteTextFromClipboard(connection.terminal)
+            SshKeyRowLayout.Kind.KEY_CODE -> code(key.code)
+            SshKeyRowLayout.Kind.CHAR -> client.view?.inputCodePoint(TerminalView.KEY_EVENT_SOURCE_VIRTUAL_KEYBOARD, key.code, false, false)
+            SshKeyRowLayout.Kind.CTRL_LETTER -> write(byteArrayOf(key.code.toByte()))
+        }
     }
-    Row(
-        Modifier.fillMaxWidth().background(scheme.surfaceContainer).horizontalScroll(rememberScrollState())
-            .padding(horizontal = 4.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        KeyButton("Esc") { connection.terminal.write(byteArrayOf(27), 0, 1) }
-        KeyButton("Ctrl", on = sticky.ctrl) { sticky.ctrl = !sticky.ctrl }
-        KeyButton("Alt", on = sticky.alt) { sticky.alt = !sticky.alt }
-        KeyButton("Tab") { connection.terminal.write(byteArrayOf(9), 0, 1) }
-        KeyButton("←", stringResource(R.string.ssh_key_left)) { code(KeyEvent.KEYCODE_DPAD_LEFT) }
-        KeyButton("↑", stringResource(R.string.ssh_key_up)) { code(KeyEvent.KEYCODE_DPAD_UP) }
-        KeyButton("↓", stringResource(R.string.ssh_key_down)) { code(KeyEvent.KEYCODE_DPAD_DOWN) }
-        KeyButton("→", stringResource(R.string.ssh_key_right)) { code(KeyEvent.KEYCODE_DPAD_RIGHT) }
-        for (c in "|~/-") KeyButton(c.toString()) { char(c) }
-        KeyButton("Home") { code(KeyEvent.KEYCODE_MOVE_HOME) }
-        KeyButton("End") { code(KeyEvent.KEYCODE_MOVE_END) }
-        KeyButton("PgUp") { code(KeyEvent.KEYCODE_PAGE_UP) }
-        KeyButton("PgDn") { code(KeyEvent.KEYCODE_PAGE_DOWN) }
-        KeyButton(stringResource(R.string.ssh_paste)) { connection.client.onPasteTextFromClipboard(connection.terminal) }
+
+    Column(Modifier.fillMaxWidth().background(scheme.surfaceContainer).padding(horizontal = 4.dp, vertical = 2.dp)) {
+        val visible = if (open) rows.size else shown
+        for (r in 0 until visible) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+                Row(
+                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    for (id in rows[r]) {
+                        val ownKey = own.firstOrNull { it.id == id }
+                        val key = SshKeyRowLayout.key(id)
+                        val label = ownKey?.label ?: if (key?.kind == SshKeyRowLayout.Kind.PASTE) paste else key?.label ?: continue
+                        val on = (key?.kind == SshKeyRowLayout.Kind.CTRL && sticky.ctrl) || (key?.kind == SshKeyRowLayout.Kind.ALT && sticky.alt)
+                        KeyButton(label, keyDescription(id, ownKey), on, onLongClick = openSettings) { press(id) }
+                    }
+                }
+                // the arrow for the rows behind it, at the end of the last row shown
+                if (more && r == visible - 1) {
+                    // the extra rows open above the keyboard, so the row grows upward: up opens, down closes
+                    KeyButton(
+                        "", stringResource(if (open) R.string.ssh_key_less else R.string.ssh_key_more),
+                        onLongClick = openSettings, modifier = Modifier.padding(start = 2.dp),
+                        icon = if (open) Sym.KeyboardArrowDown else Sym.KeyboardArrowUp,
+                    ) { open = !open }
+                }
+            }
+        }
     }
 }
 
+/** What TalkBack says for a key whose label is a sign. */
 @Composable
-private fun KeyButton(label: String, description: String? = null, on: Boolean = false, onClick: () -> Unit) {
+private fun keyDescription(id: Int, own: SshKeyRowLayout.OwnKey?): String? {
+    if (own != null) return null
+    return when (id) {
+        10 -> stringResource(R.string.ssh_key_left)
+        11 -> stringResource(R.string.ssh_key_up)
+        12 -> stringResource(R.string.ssh_key_down)
+        13 -> stringResource(R.string.ssh_key_right)
+        6 -> stringResource(R.string.ssh_key_enter)
+        7 -> stringResource(R.string.ssh_key_keyboard)
+        else -> null
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun KeyButton(
+    label: String,
+    description: String? = null,
+    on: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onClick: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.clip(RoundedCornerShape(8.dp))
+        modifier.clip(RoundedCornerShape(8.dp))
             .background(if (on) scheme.primary else scheme.surfaceContainerHighest)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .height(44.dp).widthIn(min = 44.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge,
-            color = if (on) scheme.onPrimary else scheme.onSurface, maxLines = 1,
-        )
+        if (icon != null) {
+            Icon(icon, null, tint = if (on) scheme.onPrimary else scheme.onSurface)
+        } else {
+            Text(
+                label, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge,
+                color = if (on) scheme.onPrimary else scheme.onSurface, maxLines = 1,
+            )
+        }
     }
 }

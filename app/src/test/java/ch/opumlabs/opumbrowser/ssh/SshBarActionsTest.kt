@@ -38,11 +38,36 @@ class SshBarActionsTest {
 
     @Test
     fun pageButtonsAreDimmed() {
-        // back, forward, bookmark, reader, find in page, share
-        for (id in intArrayOf(26, 27, 29, 31, 14, 12, 63, 82)) {
+        // bookmark, reader, find in page, share
+        for (id in intArrayOf(29, 31, 14, 12, 63, 82)) {
             assertNull("action $id", SshBarActions.of(id))
             assertTrue("action $id", SshBarActions.dimmed(id))
         }
+    }
+
+    @Test
+    fun backAndForwardGoThroughTheVisitedPlaces() {
+        assertEquals(Action.BACK, SshBarActions.of(26))
+        assertEquals(Action.FORWARD, SshBarActions.of(27))
+        // dimmed only while there is nowhere to go
+        assertTrue(SshBarActions.dimmed(26, canBack = false, canForward = true))
+        assertFalse(SshBarActions.dimmed(26, canBack = true, canForward = false))
+        assertTrue(SshBarActions.dimmed(27, canBack = true, canForward = false))
+        assertFalse(SshBarActions.dimmed(27, canBack = false, canForward = true))
+        assertTrue(SshBarActions.dimmed(29, canBack = true, canForward = true))
+    }
+
+    @Test
+    fun swipesFollowTheirOwnAction() {
+        // close tab, overview, next: run in SSH
+        for (action in intArrayOf(38, 30, 37)) assertTrue("action $action", SshBarActions.swipeAllowed(action, false, false))
+        // bookmark at once, reader, share: left out
+        for (action in intArrayOf(82, 31, 63)) assertFalse("action $action", SshBarActions.swipeAllowed(action, true, true))
+        // back and forward only while there is somewhere to go
+        assertFalse(SshBarActions.swipeAllowed(26, canBack = false, canForward = true))
+        assertTrue(SshBarActions.swipeAllowed(26, canBack = true, canForward = false))
+        assertFalse(SshBarActions.swipeAllowed(27, canBack = true, canForward = false))
+        assertFalse(SshBarActions.swipeAllowed(0, true, true))
     }
 
     @Test

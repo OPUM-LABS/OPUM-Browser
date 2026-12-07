@@ -805,6 +805,17 @@ class BarFace(context: Context) {
      * about every redraw through [onRedraw].
      */
     var onRedraw: Runnable? = null
+
+    /**
+     * SSH mode (2026-12-06): the tab-count button's corner shows a small terminal sign (`>_`) where a workspace shows its
+     * colour dot, so the corner always says where you are (nothing in Main, the colour in a workspace, `>_` in SSH).
+     */
+    var sshMode = false
+        set(value) {
+            if (field == value) return
+            field = value
+            onRedraw?.run()
+        }
     /** Set by the Compose bar: told when the visibility changes (a GONE icon leaves the bar's row). */
     var onVisibility: Runnable? = null
 
@@ -860,6 +871,10 @@ class BarFace(context: Context) {
                         )
                     }
                     drawRoundRect(colour, androidx.compose.ui.geometry.Offset(box.left, box.top), androidx.compose.ui.geometry.Size(box.width(), box.height()), androidx.compose.ui.geometry.CornerRadius(radius, radius), style = androidx.compose.ui.graphics.drawscope.Stroke(outline.strokeWidth))
+                    if (this@BarFace.sshMode) {
+                        drawSshMark(colour, androidx.compose.ui.geometry.Offset(box.left, box.bottom), outline.strokeWidth)
+                        return
+                    }
                     // in a workspace: its colour as a dot on the lower left corner (nothing in Main and incognito)
                     ch.opumlabs.opumbrowser.pref.store.Workspaces.currentColor()?.let { space ->
                         val dot = androidx.compose.ui.geometry.Offset(box.left, box.bottom)
@@ -943,6 +958,47 @@ class BarFace(context: Context) {
      * A full address in the pill: the site (host) at full strength, scheme and path dimmed, so where you are reads at a
      * glance. A plain host, a title or the placeholder hint stay as they are.
      */
+    /**
+     * The SSH mode's corner mark: a small card in the icon colour with `>_` cut out of it (the bar shows through, so it
+     * reads on any bar colour, Glass too), centred on [at] like the workspace dot.
+     */
+    private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSshMark(
+        colour: androidx.compose.ui.graphics.Color,
+        at: androidx.compose.ui.geometry.Offset,
+        stroke: Float,
+    ) {
+        val w = MainApp.dp4 * 3.6f
+        val h = MainApp.dp4 * 2.8f
+        val topLeft = androidx.compose.ui.geometry.Offset(at.x - w / 2f, at.y - h / 2f)
+        val size = androidx.compose.ui.geometry.Size(w, h)
+        val line = (stroke * 0.9f).coerceAtLeast(1f)
+        val canvas = drawContext.canvas
+        canvas.saveLayer(androidx.compose.ui.geometry.Rect(topLeft, size).inflate(line), androidx.compose.ui.graphics.Paint())
+        drawRoundRect(colour, topLeft, size, androidx.compose.ui.geometry.CornerRadius(MainApp.dp4 * 0.8f, MainApp.dp4 * 0.8f))
+        val clear = androidx.compose.ui.graphics.BlendMode.Clear
+        val x0 = topLeft.x + w * 0.2f
+        val dy = h * 0.2f
+        val chevron = androidx.compose.ui.graphics.Path().apply {
+            moveTo(x0, at.y - dy)
+            lineTo(x0 + w * 0.2f, at.y)
+            lineTo(x0, at.y + dy)
+        }
+        drawPath(
+            chevron, androidx.compose.ui.graphics.Color.Black,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                line, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round,
+            ),
+            blendMode = clear,
+        )
+        drawLine(
+            androidx.compose.ui.graphics.Color.Black,
+            androidx.compose.ui.geometry.Offset(topLeft.x + w * 0.52f, at.y + dy),
+            androidx.compose.ui.geometry.Offset(topLeft.x + w * 0.8f, at.y + dy),
+            line, androidx.compose.ui.graphics.StrokeCap.Round, blendMode = clear,
+        )
+        canvas.restore()
+    }
+
     private fun emphasiseHost(text: String, color: Int, hint: Boolean): androidx.compose.ui.text.AnnotatedString {
         val plain = androidx.compose.ui.text.AnnotatedString(text)
         if (hint || text.contains(' ')) return plain

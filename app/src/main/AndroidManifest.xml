@@ -321,6 +321,11 @@
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing"/>
         <activity
+            android:name="ch.opumlabs.opumbrowser.ui.settings.SshKeyRowSettingsActivity"
+            android:launchMode="singleTop"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name="ch.opumlabs.opumbrowser.ui.settings.PassListSettingsActivity"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"

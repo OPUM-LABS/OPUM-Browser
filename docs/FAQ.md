@@ -449,10 +449,14 @@ Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (an
 `ssh://user@host` in the address bar opens it.
 
 - SSH looks like another workspace: the same bars and buttons as the browser, in the same places. With the tab bar
-  on (Settings › Tabs), SSH shows it too, in the same place, one tab per session; the tab-count button opens
+  on (Settings › Tabs), SSH shows it too, in the same place, one tab per session (and the start screen while it is
+  open). The tab-count button shows a small `>_` in its corner, where a workspace shows its colour dot; it opens
   an overview of the sessions, in the same layout as the tab overview (grid, list, simple, stack or carousel; the
-  button at its top changes it for both), and the home and new-tab buttons open the SSH start screen. Buttons that only mean
-  something on web pages (back, bookmarks, reader…) stay where they are, dimmed. Reload reconnects, the address
+  button at its top changes it for both), and the home and new-tab buttons open the SSH start screen. **Back** and
+  **Forward** go through the sessions and the start screen in the order you visited them, as through pages, and
+  never close a session. Buttons that only mean something on web pages (bookmarks, reader…) stay where they are, dimmed.
+  A button swipe works when its own action means something in SSH, also on a dimmed button; the others show no mark
+  and do nothing. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.
 - The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
   with the same **⋮** menu (Start page, Background, Add, At the bottom). Long-press a server to select,
@@ -469,6 +473,10 @@ Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (an
   all servers that use it change. Deleting a login makes its servers ask for the password.
 - A row of keys above the keyboard has Esc, Ctrl, Alt, Tab, the arrows and more. Pinch to change the text size, and
   long-press to select and copy.
+- **Change the key row** under **Settings › Toolbars & controls › SSH key row**, or long-press a key in the row: drag
+  keys into the order you like, from a list of keys, arrows, F1–F12, signs and Ctrl combinations such as ^C, and drag
+  them back to the list to take them off. Up to five rows: one or two are always shown, the others open with the arrow
+  at the end of the row. **Own keys** type a text you choose (a command, a path), with Enter after it if you like.
 - **Web** or **Workspaces** in the overview's workspace menu, or **SSH** in the browser's menu, in the tab overview's
   workspace menu and in **Workspaces**, switches between the browser and your sessions. They stay open in the
   background while a notification shows how many are open, with **Disconnect all**.

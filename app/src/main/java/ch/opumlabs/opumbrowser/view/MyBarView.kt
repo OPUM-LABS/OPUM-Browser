@@ -101,6 +101,11 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
     /** Button swipes (`MainSettings.barSwipes`, id → action) and whether their marks show; read by the slots. */
     private var swipes by mutableStateOf<Map<Int, Int>>(emptyMap())
     private var swipeMarks by mutableStateOf(true)
+    /**
+     * Which swipe actions can run here (the SSH screen leaves out the ones without a meaning there, 2026-12-06): a swipe
+     * left out gets no mark and no TalkBack action. Keep the same instance while nothing changes (it is state).
+     */
+    var swipeAllowed by mutableStateOf<(Int) -> Boolean>({ true })
     /** True when the page is below this bar (a swipe goes down), from where the bar sits on the screen. */
     private var pageBelow by mutableStateOf(false)
     /** The URL pill (id 1) and the tab-count button (id 30), hosted `MyIconView`s. */
@@ -460,7 +465,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
      */
     private fun Modifier.swipeHint(id: Int, ink: Color): Modifier {
         val swipe = swipes[id] ?: 0
-        if (swipe <= 0 || swipe >= ch.opumlabs.opumbrowser.main.MainConst.mainMenuNames.size) return this
+        if (swipe <= 0 || swipe >= ch.opumlabs.opumbrowser.main.MainConst.mainMenuNames.size || !swipeAllowed(swipe)) return this
         val name = ch.opumlabs.opumbrowser.ui.browser.MenuCatalog.label(context, swipe)
         val below = pageBelow
         val marked = if (!swipeMarks) this else this.drawWithContent {
