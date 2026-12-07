@@ -38,7 +38,8 @@ import ch.opumlabs.opumbrowser.web.WebNestView
  */
 fun PageTabs.pagePictureShape(): Float {
     with(wa) {
-        val page = currentPage ?: return 0f
+        // a split: the whole page area (both halves), as the pair card shows it
+        val page: android.view.View = (if (currentSplit() != null) pageLayout else null) ?: currentPage ?: return 0f
         if (page.width <= 0 || page.height <= 0) return 0f
         val at = IntArray(2)
         page.getLocationInWindow(at)
@@ -106,6 +107,16 @@ fun PageTabs.storeTabPicture(tab: WebTabItem, bitmap: android.graphics.Bitmap) {
     }
 }
 
+/** A split: the other half's picture too, as it is on screen (the overview's pair card shows both halves). */
+fun PageTabs.captureSplitSide() {
+    with(wa) {
+        val side = tabItemAt(currentTabIndex)?.splitTab ?: return
+        val sidePage = splitSidePage() ?: return
+        if (sidePage.blank.blankPending || sidePage.width <= 0) return
+        TabSnapshot.copyFromScreen(this, sidePage, pageVisibleBottom()) { picture -> if (picture != null) storeTabPicture(side, picture) }
+    }
+}
+
 fun PageTabs.captureTabPreview(currentTabIndex: Int) {
     with(wa) {
         // the same moments suit the reload picture: page loaded, overview opening, browser leaving the screen
@@ -113,6 +124,7 @@ fun PageTabs.captureTabPreview(currentTabIndex: Int) {
         val page: WebNestView? = currentPage
         if (ZoneSettings.tabListType.value == 2 || tabsState.restarting || isExiting || tabsState.currentFrame == null || page == null || page.blank.blankPending) return
         val currentTab = tabItemAt(currentTabIndex) ?: return
+        captureSplitSide()
         // the page as it is on screen; redrawn into a canvas (the old way) only when it cannot be copied
         TabSnapshot.copyFromScreen(this, page, pageVisibleBottom()) { picture ->
             if (picture != null) {

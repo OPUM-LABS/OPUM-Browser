@@ -40,6 +40,17 @@ fun WebViewActivity.noteSplitSidePage(view: WebView?) {
     TabWrites.run(appContext, "PageSplit.noteSide") { context -> DbBookTab.setPathTitle(context, uid, url, tabTitle) }
 }
 
+/** After a split change: the tab list changed (a tab joined, left or swapped places), so the tab bar is rebuilt. */
+private fun WebViewActivity.splitShownListener(): WebViewActivity.TabViewListener {
+    val activity = this
+    return object : WebViewActivity.TabViewListener {
+        override fun onTabView() {
+            activity.pageTabs.refreshTabBar(2, true)
+            activity.refreshAfterPageChange()
+        }
+    }
+}
+
 /** The other half's page, while the current tab is a split. */
 internal fun WebViewActivity.splitSidePage(): WebNestView? =
     tabItemAt(currentTabIndex)?.splitTab?.webFrame?.pageValid
@@ -176,7 +187,7 @@ fun WebViewActivity.focusSplitSide(): Boolean {
     headFrame.splitSide = true
     pageLayout?.split = WebNestLayout.Split(sideFrame, headFrame, side.splitRatio, side.splitHeadFirst)
     writeSplit(side)
-    pageTabs.reloadTabViews(selectTabShownListener(this, false))
+    pageTabs.reloadTabViews(splitShownListener())
     return true
 }
 
@@ -212,13 +223,34 @@ fun WebViewActivity.startSplit(with: WebTabItem?, url: String?, focusNew: Boolea
     head.splitRatio = 0.5f
     head.splitHeadFirst = true
     writeSplit(head)
-    val activity = this
+    val shown = splitShownListener()
     pageTabs.reloadTabViews(object : WebViewActivity.TabViewListener {
         override fun onTabView() {
-            selectTabShownListener(activity, false).onTabView()
+            shown.onTabView()
             if (focusNew) focusSplitSide()
         }
     })
+}
+
+/**
+ * Link menu › Open in split screen: [url] opens in the other half of the current split (the focus stays where it is),
+ * or the current tab becomes a split with [url] in its new half.
+ */
+fun WebViewActivity.openInSplit(url: String?) {
+    if (url.isNullOrEmpty()) return
+    val head = tabItemAt(currentTabIndex) ?: return
+    val side = head.splitTab
+    if (side == null) {
+        startSplit(null, url, focusNew = false)
+        return
+    }
+    val page = splitSidePage()
+    if (page != null) {
+        page.openUrl(url, null)
+    } else {
+        side.tabUrl = url
+        pageTabs.reloadTabViews(splitShownListener())
+    }
 }
 
 /** Every tab of the mode, the other halves of splits included (for a new tab id that is not taken). */
@@ -282,7 +314,7 @@ fun WebViewActivity.closeSplitHalf(focused: Boolean) {
         DbBookTab.clearSplit(context, headRow, null)
         DbBookTab.deleteTabs(context, gone)
     }
-    pageTabs.reloadTabViews(selectTabShownListener(this, false))
+    pageTabs.reloadTabViews(splitShownListener())
 }
 
 /** Ends the current split: both halves become normal tabs, next to each other (the other half right after). */
@@ -304,7 +336,7 @@ fun WebViewActivity.separateSplit() {
     val headRow = TabWrites.rowOf(head)
     val sideRow = TabWrites.rowOf(side)
     TabWrites.run(appContext, "PageSplit.separate") { context -> DbBookTab.clearSplit(context, headRow, sideRow) }
-    pageTabs.reloadTabViews(selectTabShownListener(this, false))
+    pageTabs.reloadTabViews(splitShownListener())
 }
 
 private fun splitDividerListener(wa: WebViewActivity) = object : WebNestLayout.SplitListener {

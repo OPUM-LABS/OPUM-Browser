@@ -2163,4 +2163,7 @@ Spróbuj ponownie później."</string>
     <string name="split_separate">Rozdziel karty</string>
     <string name="split_close_side">Zamknij tę stronę</string>
     <string name="split_swap">Zamień strony</string>
+    <string name="split_open_link">Otwórz na podzielonym ekranie</string>
+    <string name="split_with_tab">Podziel ekran z tą kartą</string>
+    <string name="split_action">Podziel</string>
 </resources>

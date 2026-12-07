@@ -2111,4 +2111,7 @@
     <string name="split_separate">แยกแท็บ</string>
     <string name="split_close_side">ปิดด้านนี้</string>
     <string name="split_swap">สลับด้าน</string>
+    <string name="split_open_link">เปิดในหน้าจอแยก</string>
+    <string name="split_with_tab">แยกหน้าจอกับแท็บนี้</string>
+    <string name="split_action">แยก</string>
 </resources>

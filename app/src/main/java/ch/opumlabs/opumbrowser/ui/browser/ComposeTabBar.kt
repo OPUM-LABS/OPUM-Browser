@@ -10,6 +10,7 @@ import android.view.View
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -17,6 +18,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -390,6 +392,19 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
             // favicon / group icon
             Box(Modifier.align(Alignment.CenterStart).padding(start = 14.dp).size(20.dp)) {
                 Favicon(model, tab, head, group, flatIndex, position, onFill, tintMode, title ?: "")
+                // a split tab (two pages): a small split mark on its icon
+                if (group == null && head?.splitTab != null) {
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp).size(12.dp)
+                            .background(Color(if (onFill) accent else fill or (0xFF shl 24)), androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            painterResource(if (onFill || ink != 0) R.drawable.outline_split_screen_dark_24 else R.drawable.outline_split_screen_black_24),
+                            contentDescription = null, modifier = Modifier.size(10.dp),
+                        )
+                    }
+                }
             }
             Text(
                 title ?: "", maxLines = 1, overflow = TextOverflow.Clip, color = Color(textColor),

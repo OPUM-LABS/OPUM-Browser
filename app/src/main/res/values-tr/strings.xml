@@ -2129,4 +2129,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="split_separate">Sekmeleri ayır</string>
     <string name="split_close_side">Bu tarafı kapat</string>
     <string name="split_swap">Tarafları değiştir</string>
+    <string name="split_open_link">Bölünmüş ekranda aç</string>
+    <string name="split_with_tab">Bu sekmeyle ekranı böl</string>
+    <string name="split_action">Böl</string>
 </resources>

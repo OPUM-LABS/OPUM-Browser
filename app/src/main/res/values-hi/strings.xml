@@ -2129,4 +2129,7 @@
     <string name="split_separate">टैब अलग करें</string>
     <string name="split_close_side">यह हिस्सा बंद करें</string>
     <string name="split_swap">हिस्से बदलें</string>
+    <string name="split_open_link">स्प्लिट स्क्रीन में खोलें</string>
+    <string name="split_with_tab">इस टैब के साथ स्प्लिट करें</string>
+    <string name="split_action">स्प्लिट</string>
 </resources>

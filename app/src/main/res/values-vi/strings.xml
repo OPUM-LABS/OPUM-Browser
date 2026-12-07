@@ -2112,4 +2112,7 @@ Vui lòng thử lại sau."</string>
     <string name="split_separate">Tách thẻ</string>
     <string name="split_close_side">Đóng bên này</string>
     <string name="split_swap">Đổi bên</string>
+    <string name="split_open_link">Mở trong chế độ chia đôi</string>
+    <string name="split_with_tab">Chia đôi với thẻ này</string>
+    <string name="split_action">Chia đôi</string>
 </resources>

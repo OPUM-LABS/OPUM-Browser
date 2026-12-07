@@ -1164,6 +1164,13 @@ class DialogUrlLink(
                         AppR.string.read_later
                     )
                 )
+                mainLinkItems.add(
+                    MainLinkItem(
+                        SPLIT_ITEM,
+                        if (AppState.darkUi) AppR.drawable.outline_split_screen_dark_24 else AppR.drawable.outline_split_screen_black_24,
+                        AppR.string.split_open_link
+                    )
+                )
             }
             return mainLinkItems
         }
@@ -1338,6 +1345,8 @@ class DialogUrlLink(
         const val Y0: Int = 0
         /** The link row "Read later" (after the 12 configurable rows, which use 0–11). */
         const val READ_LATER_ITEM: Int = 100
+        /** The link row "Open in split screen" (the link opens in the other half; a split is made when there is none). */
+        const val SPLIT_ITEM: Int = 101
     }
 }
 

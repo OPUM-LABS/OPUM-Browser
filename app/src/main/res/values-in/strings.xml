@@ -2113,4 +2113,7 @@ Silakan coba lagi nanti."</string>
     <string name="split_separate">Pisahkan tab</string>
     <string name="split_close_side">Tutup sisi ini</string>
     <string name="split_swap">Tukar sisi</string>
+    <string name="split_open_link">Buka di layar terpisah</string>
+    <string name="split_with_tab">Pisahkan layar dengan tab ini</string>
+    <string name="split_action">Pisahkan</string>
 </resources>

@@ -1815,4 +1815,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_separate">Separar guias</string>
     <string name="split_close_side">Fechar este lado</string>
     <string name="split_swap">Trocar lados</string>
+    <string name="split_open_link">Abrir em tela dividida</string>
+    <string name="split_with_tab">Dividir com esta guia</string>
+    <string name="split_action">Dividir</string>
 </resources>

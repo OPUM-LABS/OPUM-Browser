@@ -178,6 +178,7 @@ fun PageTabs.showTabOverview() {
         val tab = tabItemAt(currentTabIndex)
         if (ZoneSettings.tabListType.value != 2 && !tabsState.restarting && !isExiting && page != null && !page.blank.blankPending && tab != null) {
             overviewCapturing = true
+            captureSplitSide()
             copyPageUnderBars(page) { picture, showBar ->
                 overviewCapturing = false
                 if (isFinishing || isDestroyed || isClosing || isAnyDialogOpen()) { showBar(); return@copyPageUnderBars }

@@ -249,6 +249,11 @@ fun WebViewActivity.runLinkAction(imageUrl: String?, action: Int, type: Int, lin
 
 fun WebViewActivity.onUrlLinkAction(action: Int, url: String?, label: String?) {
     when (action) {
+        ch.opumlabs.opumbrowser.dialog.DialogUrlLink.SPLIT_ITEM -> {
+            closeUrlLinkDialog()
+            openInSplit(url)
+        }
+
         1 -> {
             closeUrlLinkDialog()
             showWebViewDialog(url, 0, null, false)

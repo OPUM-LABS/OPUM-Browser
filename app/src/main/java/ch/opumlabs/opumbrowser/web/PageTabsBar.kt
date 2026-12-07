@@ -135,6 +135,16 @@ fun PageTabs.showTabMenu(view: View?, groupStart: Int, position: Int, isGroup: k
                     popMenuItems.add(PopMenuItem(6, AppR.string.copy_url))
                     popMenuItems.add(PopMenuItem(7, AppR.string.share_url))
                     popMenuItems.add(PopMenuItem(8, AppR.string.open_with))
+                    // split screen: the current tab opens the split sheet, another tab joins the current one
+                    val pressed = tabsState.tabBar?.shownAt(position)
+                    val current = tabItemAt(currentTabIndex)
+                    if (pressed != null && current != null) {
+                        if (pressed.uid == current.uid) {
+                            popMenuItems.add(PopMenuItem(10, AppR.string.split_screen))
+                        } else if (pressed.splitTab == null && current.splitTab == null) {
+                            popMenuItems.add(PopMenuItem(9, AppR.string.split_with_tab))
+                        }
+                    }
                 }
                 val popupMenu = MyPopupMenu(
                     this,

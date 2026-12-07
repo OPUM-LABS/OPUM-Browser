@@ -2112,4 +2112,7 @@
     <string name="split_separate">拆成兩個分頁</string>
     <string name="split_close_side">關閉這一側</string>
     <string name="split_swap">交換兩側</string>
+    <string name="split_open_link">在分割畫面中開啟</string>
+    <string name="split_with_tab">與此分頁分割畫面</string>
+    <string name="split_action">分割</string>
 </resources>

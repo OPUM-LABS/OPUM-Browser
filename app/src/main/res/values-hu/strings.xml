@@ -2130,4 +2130,7 @@ Kérlek, próbáld újra később."</string>
     <string name="split_separate">Lapok szétválasztása</string>
     <string name="split_close_side">Ennek az oldalnak a bezárása</string>
     <string name="split_swap">Oldalak felcserélése</string>
+    <string name="split_open_link">Megnyitás osztott képernyőn</string>
+    <string name="split_with_tab">Osztott képernyő ezzel a lappal</string>
+    <string name="split_action">Osztás</string>
 </resources>

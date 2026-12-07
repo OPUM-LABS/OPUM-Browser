@@ -2113,4 +2113,7 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="split_separate">탭 분리</string>
     <string name="split_close_side">이쪽 닫기</string>
     <string name="split_swap">양쪽 바꾸기</string>
+    <string name="split_open_link">분할 화면에서 열기</string>
+    <string name="split_with_tab">이 탭과 화면 분할</string>
+    <string name="split_action">분할</string>
 </resources>

@@ -2146,4 +2146,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_separate">Separar separadores</string>
     <string name="split_close_side">Fechar este lado</string>
     <string name="split_swap">Trocar lados</string>
+    <string name="split_open_link">Abrir em ecrã dividido</string>
+    <string name="split_with_tab">Dividir com este separador</string>
+    <string name="split_action">Dividir</string>
 </resources>

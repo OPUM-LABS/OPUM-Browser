@@ -2147,4 +2147,7 @@ Riprova tra poco."</string>
     <string name="split_separate">Separa le schede</string>
     <string name="split_close_side">Chiudi questo lato</string>
     <string name="split_swap">Scambia i lati</string>
+    <string name="split_open_link">Apri a schermo diviso</string>
+    <string name="split_with_tab">Dividi con questa scheda</string>
+    <string name="split_action">Dividi</string>
 </resources>

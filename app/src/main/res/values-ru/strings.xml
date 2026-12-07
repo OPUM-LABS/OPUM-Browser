@@ -2163,4 +2163,7 @@
     <string name="split_separate">Разделить вкладки</string>
     <string name="split_close_side">Закрыть эту сторону</string>
     <string name="split_swap">Поменять стороны</string>
+    <string name="split_open_link">Открыть на разделённом экране</string>
+    <string name="split_with_tab">Разделить экран с этой вкладкой</string>
+    <string name="split_action">Разделить</string>
 </resources>

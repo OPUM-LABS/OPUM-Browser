@@ -316,6 +316,14 @@ internal fun tabPopupListener(webViewActivity: WebViewActivity, start: Int, coun
                     webViewActivity.openIntentUrl(tab.tabUrl, WebViewActivity.tabTitleFor(webViewActivity.appContext, tab))
                     return true
                 }
+            } else if (id == 9) {
+                val uid = webViewActivity.tabsState.tabBar?.shownAt(count)?.uid ?: return true
+                val tab = webViewActivity.tabsState.tabItems?.firstOrNull { it?.uid == uid } ?: return true
+                webViewActivity.pageTabs.closeTabBarSubView()
+                webViewActivity.startSplit(tab, null, focusNew = false)
+            } else if (id == 10) {
+                webViewActivity.pageTabs.closeTabBarSubView()
+                webViewActivity.showSplitSheet()
             } else if (id == 8 && webViewActivity.tabsState.tabBar != null) {
                 webViewActivity.pageTabs.closeTabBarSubView()
                 val tab = webViewActivity.tabsState.tabBar?.shownAt(count)

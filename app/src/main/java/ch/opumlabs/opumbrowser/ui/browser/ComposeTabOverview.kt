@@ -232,6 +232,8 @@ class ComposeTabOverview(
         val fields: List<Pair<WebTabItem, Triple<Long, String?, Int>>>,
         val pendingBefore: Int,
         val current: WebTabItem?,
+        /** Each tab's other half (split screen), so undo also takes back a split made here. */
+        val splits: List<Pair<WebTabItem, WebTabItem?>> = emptyList(),
     )
 
     /** One page: the normal tabs or the incognito tabs, with its own edits. */
@@ -246,12 +248,15 @@ class ComposeTabOverview(
         var tick by mutableIntStateOf(0)
         /** Link and group fields as loaded, to write only what changed. */
         val original = HashMap<Long, GroupFields>()
+        /** Split pairs as loaded (list half's uid → other half's uid), to write only new ones. */
+        val originalSplits = HashMap<Long, Long>()
         /** This page is the one of the activity's current mode (its list is the activity's own). */
         val active get() = secret == SyncSettings.secretMode.value
 
         fun fill(tabs: List<WebTabItem?>?, currentIndex: Int) {
             entries.clear()
             original.clear()
+            originalSplits.clear()
             currentTab = null
             var run: ArrayList<WebTabItem>? = null
             var runGroup = 0L
@@ -259,6 +264,7 @@ class ComposeTabOverview(
             for ((index, tab) in (tabs ?: emptyList()).withIndex()) {
                 if (tab == null) continue
                 original[tab.uid] = GroupFields.of(tab)
+                tab.splitTab?.let { originalSplits[tab.uid] = it.uid }
                 if (index == currentIndex) currentTab = tab
                 val openRun = run
                 if (tab.groupId != 0L && openRun != null && tab.groupId == runGroup) { openRun.add(tab); continue }
@@ -484,6 +490,13 @@ class ComposeTabOverview(
             }
         }
         if (changes.isNotEmpty()) DbBookTab.updateTabs(activity, changes)
+        // splits made here (Split in the select bar): the pair's rows
+        for (tab in flat) {
+            val side = tab?.splitTab ?: continue
+            if (pane.originalSplits[tab.uid] == side.uid) continue
+            DbBookTab.setSplit(activity, tab, side, pane.secret)
+            pane.originalSplits[tab.uid] = side.uid
+        }
     }
 
     /** Deletes the rows of the tabs closed so far (undo is over) and frees their live pages. */
@@ -498,12 +511,16 @@ class ComposeTabOverview(
             if (frame != null && frame.alive) {
                 if (frame === activity.tabsState.currentFrame) frame.setValid(false) else frame.destroyFrame(null)
             }
+            // a split's other half goes with it (its row went with deleteById)
+            val sideFrame = tab.splitTab?.webFrame
+            if (sideFrame != null && sideFrame.alive && sideFrame !== activity.tabsState.currentFrame) sideFrame.destroyFrame(null)
         }
     }
 
     private fun snapshot(pane: Pane) = Snapshot(
         pane.entries.map { it.tabs }, pane.entries.flatMap { it.tabs }.map { it to Triple(it.groupId, it.groupName, it.groupColor) },
         pane.pending.size, pane.currentTab,
+        pane.entries.flatMap { it.tabs }.map { it to it.splitTab },
     )
 
     /** Runs an edit as one undoable step: the previous undo is committed, a snapshot is kept, the pane is marked changed. */
@@ -521,6 +538,7 @@ class ComposeTabOverview(
         pane.entries.clear()
         pane.entries.addAll(saved.structure.map { Entry(it) })
         for ((tab, fields) in saved.fields) { tab.groupId = fields.first; tab.groupName = fields.second; tab.groupColor = fields.third }
+        for ((tab, side) in saved.splits) tab.splitTab = side
         while (pane.pending.size > saved.pendingBefore) pane.pending.removeAt(pane.pending.size - 1)
         pane.currentTab = saved.current ?: pane.entries.firstOrNull()?.tabs?.firstOrNull()
         pane.undo = null
@@ -633,6 +651,39 @@ class ComposeTabOverview(
     }
 
     private fun endSelection() { selecting = false; selected.clear() }
+
+    /** A card's title: the tab's, or for a split tab both halves' in their screen order ("A | B"). */
+    private fun cardTitle(context: android.content.Context, tab: WebTabItem): String {
+        val own = WebViewActivity.tabTitleFor(context, tab) ?: ""
+        val side = tab.splitTab ?: return own
+        val other = WebViewActivity.tabTitleFor(context, side) ?: ""
+        return if (tab.splitHeadFirst) "$own | $other" else "$other | $own"
+    }
+
+    /** Split screen from the select bar: exactly two single tabs of the current mode, neither a split already. */
+    private fun canSplit(pane: Pane): Boolean =
+        pane.active && selected.size == 2 && selected.all { !it.group && it.tabs.size == 1 && it.tabs[0].splitTab == null }
+
+    /**
+     * The two ticked tabs become one split tab (2026-12-07) at the place of the first; the first is the focused half
+     * and comes first on screen. One undoable step.
+     */
+    private fun splitSelected(pane: Pane) {
+        if (!canSplit(pane)) return
+        val chosen = selected.sortedBy { pane.entries.indexOf(it) }
+        endSelection()
+        val head = chosen[0].tabs[0]
+        val side = chosen[1].tabs[0]
+        edit(pane) {
+            pane.entries.remove(chosen[1])
+            dissolve(side)
+            side.parentId = 0
+            head.splitTab = side
+            head.splitRatio = 0.5f
+            head.splitHeadFirst = true
+            if (pane.currentTab === side) pane.currentTab = head
+        }
+    }
 
     /** Closes the ticked cards as one step; true when an undo should be offered. */
     private fun deleteSelected(pane: Pane): Boolean {
@@ -762,6 +813,7 @@ class ComposeTabOverview(
         layoutButton: @Composable () -> Unit, searchButton: @Composable () -> Unit,
         deleteButton: @Composable () -> Unit, moreButton: @Composable () -> Unit,
         onDeleteSelected: () -> Unit,
+        onSplitSelected: () -> Unit,
     ) {
         // the top part scrolls when the screen is short; New group / New tab keep their place at the bottom
         // 140 dp: at 112 the workspace switch cut "Private" to "Pri… · 14" (2026-11-27)
@@ -840,6 +892,9 @@ class ComposeTabOverview(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         if (selecting) {
+                            TextButton(onClick = onSplitSelected, enabled = canSplit(pane)) {
+                                Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium)
+                            }
                             TextButton(onClick = onDeleteSelected, enabled = selected.isNotEmpty()) {
                                 Text(stringResource(R.string.delete), style = MaterialTheme.typography.titleMedium)
                             }
@@ -1227,7 +1282,7 @@ class ComposeTabOverview(
         val selected = activePane.currentTab === tab
         val accent = accent()
         val outline = if (selected) accent else MaterialTheme.colorScheme.outlineVariant
-        val title = remember(tab.uid, tab.tabUrl) { WebViewActivity.tabTitleFor(context, tab) ?: "" }
+        val title = remember(tab.uid, tab.tabUrl, tab.splitTab) { cardTitle(context, tab) }
         val dark = AppState.darkUi
         with(density) {
             val row = 46.dp
@@ -1532,13 +1587,14 @@ class ComposeTabOverview(
         val scope = rememberCoroutineScope()
         var confirmAll by remember { mutableStateOf(false) }
         val undoLabel = stringResource(R.string.undelete)
+        val undoSplitLabel = stringResource(R.string.undo_action)
         val pane = panes[page]
         LaunchedEffect(page, pane.loaded) { loadOther() }
         LaunchedEffect(Unit) { archivedCount = withContext(Dispatchers.IO) { DbBookTab.archivedCount(activity) } }
-        fun offerUndo(forPane: Pane, title: String) {
+        fun offerUndo(forPane: Pane, title: String, split: Boolean = false) {
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
-                val result = snackbar.showSnackbar(title, undoLabel, duration = SnackbarDuration.Long)
+                val result = snackbar.showSnackbar(title, if (split) undoSplitLabel else undoLabel, duration = SnackbarDuration.Long)
                 if (result == SnackbarResult.ActionPerformed) restore(forPane) else commitPending(forPane)
             }
         }
@@ -1672,7 +1728,7 @@ class ComposeTabOverview(
                         val rail: @Composable () -> Unit = {
                             SideRail(pane, usable, layoutButton, searchButton, deleteButton, moreButton, onDeleteSelected = {
                                 val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString())
-                            })
+                            }, onSplitSelected = { splitSelected(pane); offerUndo(pane, activity.getString(R.string.split_screen), split = true) })
                         }
                         // the rail on the left, or on the right ("Tab overview controls on the right", ZoneSettings.tabRailRight)
                         if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
@@ -1740,6 +1796,10 @@ class ComposeTabOverview(
                 ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (selecting) {
+                        // exactly two single tabs: one split tab of them
+                        TextButton(onClick = { splitSelected(pane); offerUndo(pane, activity.getString(R.string.split_screen), split = true) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium)
+                        }
                         TextButton(onClick = { val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString()) }, enabled = selected.isNotEmpty(), modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.delete), style = MaterialTheme.typography.titleMedium)
                         }
@@ -1816,7 +1876,7 @@ class ComposeTabOverview(
 
     private fun entryTitle(entry: Entry): String {
         val head = entry.tabs.first()
-        return if (entry.group) (head.groupName?.takeIf { it.isNotEmpty() } ?: activity.getString(R.string.group_title)) else (WebViewActivity.tabTitleFor(activity, head) ?: "")
+        return if (entry.group) (head.groupName?.takeIf { it.isNotEmpty() } ?: activity.getString(R.string.group_title)) else cardTitle(activity, head)
     }
 
     @Composable
@@ -2465,7 +2525,7 @@ class ComposeTabOverview(
         if (queryText.isEmpty()) return true
         return entry.tabs.any {
             (it.tabUrl?.contains(queryText, ignoreCase = true) == true) || (it.tabTitle?.contains(queryText, ignoreCase = true) == true) ||
-                (WebViewActivity.tabTitleFor(activity, it)?.contains(queryText, ignoreCase = true) == true) || (it.groupName?.contains(queryText, ignoreCase = true) == true)
+                cardTitle(activity, it).contains(queryText, ignoreCase = true) || (it.groupName?.contains(queryText, ignoreCase = true) == true)
         }
     }
 
@@ -2641,7 +2701,7 @@ class ComposeTabOverview(
         val selected = pane.currentTab === tab
         val accent = accent()
         val outline = if (selected) accent else MaterialTheme.colorScheme.outlineVariant
-        val title = WebViewActivity.tabTitleFor(ctx, tab) ?: ""
+        val title = cardTitle(ctx, tab)
         Surface(
             shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(if (selected) 2.5.dp else 1.dp, outline),
@@ -2649,7 +2709,7 @@ class ComposeTabOverview(
         ) {
             Column {
                 Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { cardBounds[tab.uid] = it.boundsInWindow() }) {
-                    Thumb(tab, token, pane.secret)
+                    CardPicture(tab, token, pane.secret, tab.splitTab)
                     if (checked != null) {
                         Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
                     } else {
@@ -2663,6 +2723,8 @@ class ComposeTabOverview(
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Favicon(tab, token)
+                    // a split tab: the other half's icon next to it
+                    tab.splitTab?.let { side -> Box(Modifier.padding(start = 4.dp)) { Favicon(side, token) } }
                     Text(
                         title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp, end = if (extra == null) 8.dp else 0.dp).weight(1f),
@@ -2716,7 +2778,7 @@ class ComposeTabOverview(
         ) {
             Column {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    Box(Modifier.fillMaxSize()) { Thumb(frontTab(entry), token, pane.secret) }
+                    Box(Modifier.fillMaxSize()) { frontTab(entry).let { front -> CardPicture(front, token, pane.secret, front.splitTab) } }
                     if (checked != null) Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).background(groupColor.copy(alpha = 0.16f)).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -2805,6 +2867,32 @@ class ComposeTabOverview(
             val h = (w / wide).roundToInt() + strip
             val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
             layout(w, h) { placeable.place(0, 0) }
+        }
+    }
+
+    /**
+     * A card's picture: the tab's, or for a split tab both halves' pictures as they sit on screen (side by side on a
+     * wide screen, else one above the other), sized by the divider and parted by a thin line.
+     */
+    @Composable
+    private fun CardPicture(tab: WebTabItem, token: View, secret: Boolean, side: WebTabItem? = tab.splitTab) {
+        if (side == null) { Thumb(tab, token, secret); return }
+        val first = if (tab.splitHeadFirst) tab else side
+        val second = if (tab.splitHeadFirst) side else tab
+        val share = tab.splitRatio.coerceIn(0.12f, 0.88f)
+        val line = MaterialTheme.colorScheme.outline
+        if (pageShape() > 1f) {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(share).fillMaxHeight()) { Thumb(first, token, secret) }
+                Box(Modifier.width(2.dp).fillMaxHeight().background(line))
+                Box(Modifier.weight(1f - share).fillMaxHeight()) { Thumb(second, token, secret) }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(share).fillMaxWidth()) { Thumb(first, token, secret) }
+                Box(Modifier.height(2.dp).fillMaxWidth().background(line))
+                Box(Modifier.weight(1f - share).fillMaxWidth()) { Thumb(second, token, secret) }
+            }
         }
     }
 
