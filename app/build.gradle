@@ -6,6 +6,8 @@ plugins {
 
 // the settings search index is generated from the settings pages at build time
 apply from: 'settings-index.gradle'
+// every release build's R8 mapping is kept in release-mappings/ (a clean deletes app/build)
+apply from: 'release-mapping.gradle'
 
 // testBuildType 'uitest' (below) also moves the JVM unit tests there; keep them on debug as before (testDebugUnitTest)
 androidComponents {
@@ -260,10 +262,12 @@ baselineProfile {
     mergeIntoMain = true
     saveInSrc = true
     automaticGenerationDuringBuild = false
-    // only the qa variant gets a generator: it never installs over the user's app; the result is merged into main
-    variants {
-        qa {
-            from(project(':baselineprofile'))
-        }
-    }
+}
+
+// only the qa variant gets a generator: it never installs over the user's app; the result is merged into main.
+// Added to the plugin's qaBaselineProfile configuration once it exists, as a dependency made from the path:
+// `variants { qa { from(project(':baselineprofile')) } }` hands the plugin a Project object, which it turns into a
+// dependency the way Gradle 10 will refuse (deprecation warning in every build).
+configurations.matching { it.name == 'qaBaselineProfile' }.configureEach {
+    dependencies.add(project.dependencyFactory.createProjectDependency(':baselineprofile'))
 }

@@ -18,10 +18,11 @@ Play, own website (APK), F-Droid. No crash reporting, no analytics, no ads: the 
       on the release code: `./gradlew :app:assembleQa` + `tools/monkey/qa_run.py`.
 - [ ] Signed build: copy `keystore.properties.example` to `keystore.properties` (git-ignored) and fill it in, then
       `./gradlew :app:bundleRelease` (Google Play, AAB) and / or `./gradlew :app:assembleRelease` (APK).
-- [ ] Keep `app/build/outputs/mapping/release/mapping.txt` of the build (outside the repository, e.g. next to the
-      signed APK): release builds shorten class and method names, and a crash report pasted by a user is readable
-      only with the mapping of that exact build (`retrace` in the Android SDK). Google Play gets it inside the AAB.
-      F-Droid builds produce their own mapping, so their crash reports stay shortened.
+- [ ] Back up `release-mappings/` (git-ignored) with the signed files: every release build keeps its R8 mapping there
+      by itself (`app/release-mapping.gradle`, gzipped, named by version, code, time and map id), so a clean can't
+      lose it. Release builds shorten class and method names, and a crash report pasted by a user is readable only
+      with the mapping of that exact build (gunzip it, then `retrace` in the Android SDK). Google Play also gets it
+      inside the AAB. F-Droid builds produce their own mapping, so their crash reports stay shortened.
 
 ## Once, before the first release
 

@@ -16,6 +16,8 @@
 /swap
 # output of Android Studio's "Generate Signed App Bundle or APK" (APK / AAB, mapping.txt, output-metadata.json, baseline profiles)
 /app/release/
+# R8 mappings of release builds, kept by app/release-mapping.gradle (about 12 MB each)
+/release-mappings/
 /app/debug/
 # release signing (passwords): never commit
 /keystore.properties
