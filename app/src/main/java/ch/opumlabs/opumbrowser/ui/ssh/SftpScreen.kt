@@ -176,7 +176,7 @@ fun SftpScreen(
     val state by connection.state.collectAsState()
     LaunchedEffect(state) { if (state == SshConnection.State.CLOSED) onClose() }
 
-    val shown = remember(all, showHidden, sort) { SftpFiles.arrange(all, showHidden == true, sort ?: SftpFiles.SORT_NAME) }
+    val shown = remember(all, showHidden, sort) { SftpFiles.arrange(all, showHidden == true, sort) }
     val upTo = path?.let { SftpFiles.parent(it) }
     BackHandler { if (path != null && path != start && upTo != null) path = upTo else onClose() }
 
@@ -372,7 +372,7 @@ fun SftpScreen(
         ch.opumlabs.opumbrowser.ui.components.ChoiceDialog(
             title = stringResource(R.string.sort_by),
             options = listOf(stringResource(R.string.sort_name), stringResource(R.string.sort_size), stringResource(R.string.sort_time)),
-            selectedIndex = sort ?: SftpFiles.SORT_NAME,
+            selectedIndex = sort,
             onSelect = { MainSettings.edit(context) { set(MainSettings.sftpSort, it) } },
             onDismiss = { sorting = false },
         )

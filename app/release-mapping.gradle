@@ -8,6 +8,7 @@
 // = version name, version code, when R8 wrote it, and the start of its pg_map_id (each build has its own, also two
 // builds of the same version). A mapping already kept (same id) is not copied again. Nothing is ever deleted.
 // To use one: gunzip it, then `retrace mapping.txt stacktrace.txt`, or upload it in the Play Console.
+// Test builds that are never handed out (the project's check runs) pass -Popum.keepMapping=false to keep nothing.
 
 import java.text.SimpleDateFormat
 import java.util.zip.GZIPOutputStream
@@ -23,12 +24,19 @@ abstract class KeepMappingTask extends DefaultTask {
     @Input
     abstract Property<Integer> getVersionCode()
 
+    @Input
+    abstract Property<Boolean> getKeepIt()
+
     /** Not an output: the file's name comes from the mapping's id, and the task must look every time it runs. */
     @Internal
     abstract DirectoryProperty getKeepDir()
 
     @TaskAction
     void keep() {
+        if (!keepIt.get()) {
+            logger.lifecycle("Release mapping not kept (opum.keepMapping=false)")
+            return
+        }
         File src = mapping.get().asFile
         String id = 'noid'
         src.withReader('UTF-8') { r ->
@@ -68,6 +76,7 @@ androidComponents {
             versionName = variant.outputs.first().versionName
             versionCode = variant.outputs.first().versionCode
             keepDir = rootProject.layout.projectDirectory.dir('release-mappings')
+            keepIt = providers.gradleProperty('opum.keepMapping').map { it != 'false' }.orElse(true)
         }
         // after every R8 run of this variant (assembleRelease, bundleRelease, Android Studio's signed build)
         tasks.matching { it.name == "minify${variant.name.capitalize()}WithR8" }.configureEach { finalizedBy keep }
