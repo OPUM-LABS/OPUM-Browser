@@ -459,7 +459,7 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   A button swipe works when its own action means something in SSH, also on a dimmed button; the others show no mark
   and do nothing. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu looks like the browser's: Keys,
-  Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Text
+  Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Files, Text
   size (a slider, as in the browser; pinching the terminal works too), Terminal colours (the schemes below), Screen on,
   Close all and Web.
 - The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
@@ -477,6 +477,14 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   all servers that use it change. Deleting a login makes its servers ask for the password.
 - A row of keys above the keyboard has Esc, Ctrl, Alt, Tab, the arrows and more. Pinch to change the text size, and
   long-press to select and copy.
+- **Files** (SFTP) — in the SSH menu, or **Files** in a saved server's form (long press it; it connects first): the
+  server's folders from your home folder, the path at the top to tap back to any step, folders first. Tap a folder
+  to open it and a file to download it into the app's download folder (the browser's); long-press for Download,
+  Rename, Delete and Copy path (only empty folders can be deleted). **Upload** sends one or more files from your phone
+  into the folder shown; a name that is there already asks Replace, Keep both or Skip. ⋮ has New folder, Show hidden
+  files and Sort by. Progress shows at the bottom and in a notification, with Cancel, and **Open** for a downloaded
+  file. It uses the session's connection (no second sign-in); closing the session stops its transfers (it asks
+  first).
 - **Terminal colours** (Settings › General, under SSH): **Follow app theme** (light or dark with the app) or a fixed
   scheme that stays the same in light and dark mode: Classic, Solarized Dark / Light, Gruvbox Dark / Light, Dracula,
   Nord or One Dark. Each is shown with a small terminal in its colours; open sessions change at once.

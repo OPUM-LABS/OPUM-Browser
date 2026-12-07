@@ -495,7 +495,7 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   (Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   sieht aus wie das des Browsers: oben Schlüssel, Gespeicherte Anmeldungen, Arbeitsbereiche und Einstellungen, darunter
-  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Textgröße (ein Schieberegler wie im Browser;
+  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Dateien, Textgröße (ein Schieberegler wie im Browser;
   das Terminal mit zwei Fingern zu zoomen geht auch), Terminalfarben (die Farbschemas weiter unten), Bildschirm an,
   Alle schließen und Web.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
@@ -517,6 +517,15 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Server nach dem Passwort.
 - Eine Tastenreihe über der Tastatur hat Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die
   Schriftgröße, lange drücken markiert Text zum Kopieren.
+- **Dateien** (SFTP) – im SSH-Menü, oder **Dateien** im Formular eines gespeicherten Servers (lange drücken; es
+  verbindet zuerst): die Ordner des Servers ab deinem Home-Ordner, oben der Pfad, mit dem du zu jedem Schritt
+  zurücktippst, Ordner zuerst. Tippe auf einen Ordner, um ihn zu öffnen, und auf eine Datei, um sie in den
+  Download-Ordner der App (den des Browsers) zu laden; lange drücken für Herunterladen, Umbenennen, Löschen und Pfad
+  kopieren (löschen lassen sich nur leere Ordner). **Hochladen** schickt eine oder mehrere Dateien vom Telefon in den
+  gezeigten Ordner; gibt es den Namen schon, fragt es: Ersetzen, Beide behalten oder Überspringen. ⋮ hat Neuer
+  Ordner, Versteckte Dateien zeigen und Sortiere nach. Der Fortschritt steht unten und in einer Benachrichtigung, mit
+  Abbrechen, und **Öffnen** für eine heruntergeladene Datei. Es nutzt die Verbindung der Sitzung (keine zweite
+  Anmeldung); wer die Sitzung schließt, stoppt ihre Übertragungen (es fragt vorher).
 - **Terminalfarben** (Einstellungen › Allgemein, unter SSH): **Wie das App-Design** (hell oder dunkel mit der App) oder
   ein festes Farbschema, das im hellen und dunklen Modus gleich bleibt: Klassisch, Solarized Dark / Light, Gruvbox
   Dark / Light, Dracula, Nord oder One Dark. Jedes wird mit einem kleinen Terminal in seinen Farben gezeigt; offene

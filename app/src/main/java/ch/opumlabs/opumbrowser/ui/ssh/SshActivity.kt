@@ -58,6 +58,7 @@ import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.Glass
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
+import ch.opumlabs.opumbrowser.ssh.SftpTransfers
 import ch.opumlabs.opumbrowser.ssh.DbSsh
 import ch.opumlabs.opumbrowser.ssh.SshBarActions
 import ch.opumlabs.opumbrowser.ssh.SshBarActions.Action
@@ -211,6 +212,9 @@ class SshActivity : OpumComposeActivity() {
         var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
         var overview by remember { mutableStateOf(false) }
         var pickingColors by remember { mutableStateOf(false) }
+        // the SFTP file browser over a session (2026-12-07), and a server whose Files waits for its connection
+        var files by remember { mutableStateOf<SshConnection?>(null) }
+        var filesFor by remember { mutableStateOf<Long?>(null) }
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
         var liveSp by remember { mutableStateOf(fontSp.toFloat()) }
@@ -346,7 +350,22 @@ class SshActivity : OpumComposeActivity() {
                 sessions.lastOrNull()?.let { show(it) }
                 return
             }
-            SshSessions.close(context, c)
+            // files still moving: ask first, closing stops them
+            if (SftpTransfers.running(c)) confirm = getString(R.string.sftp_close_running) to { SshSessions.close(context, c) }
+            else SshSessions.close(context, c)
+        }
+
+        fun closeAll() {
+            if (sessions.any { SftpTransfers.running(it) }) confirm = getString(R.string.sftp_close_running) to { SshSessions.closeAll(context) }
+            else SshSessions.closeAll(context)
+        }
+
+        /** Files of [host]: over its open session, else once a new one has connected. */
+        fun openFiles(host: SshHost) {
+            val open = sessions.firstOrNull { it.host.id == host.id && it.state.value == SshConnection.State.CONNECTED }
+            if (open != null) { show(open); files = open; return }
+            filesFor = host.id
+            connect(host)
         }
 
         fun step(by: Int) {
@@ -389,7 +408,8 @@ class SshActivity : OpumComposeActivity() {
                         override fun newSession() = show(null)
                         override fun reconnect() { front?.let { reconnect(context, it) } }
                         override fun closeSession() = close(front)
-                        override fun closeAll() = SshSessions.closeAll(context)
+                        override fun closeAll() = closeAll()
+                        override fun files() { front?.let { if (it.state.value == SshConnection.State.CONNECTED) files = it } }
                         override fun copyCommand() = act(43)
                         override fun textSize() = textSizeSheet()
                         override fun colors() { pickingColors = true }
@@ -405,7 +425,7 @@ class SshActivity : OpumComposeActivity() {
                 Action.OVERVIEW -> { snapshot(); overview = true }
                 Action.RECONNECT -> front?.let { reconnect(context, it) }
                 Action.CLOSE -> close(front)
-                Action.CLOSE_ALL -> SshSessions.closeAll(context)
+                Action.CLOSE_ALL -> closeAll()
                 Action.CLOSE_OTHERS -> front?.let { SshSessions.closeOthers(context, it) }
                 Action.BACK -> back()
                 Action.FORWARD -> forward()
@@ -520,14 +540,28 @@ class SshActivity : OpumComposeActivity() {
             // the start page's editing bars and folder pop-up, over the bars
             if (onStart) SshStartOverlays(startModel, actions, status, navigation, topFrame, below)
 
+            // a server's Files: open once its new session has connected (dropped when it did not)
+            val frontState = front?.state?.collectAsState()?.value
+            LaunchedEffect(filesFor, frontId, frontState) {
+                val want = filesFor ?: return@LaunchedEffect
+                val f = front ?: return@LaunchedEffect
+                if (f.host.id != want) return@LaunchedEffect
+                when (frontState) {
+                    SshConnection.State.CONNECTED -> { files = f; filesFor = null }
+                    SshConnection.State.CLOSED -> filesFor = null
+                    else -> Unit
+                }
+            }
+            files?.let { f -> SftpScreen(f) { files = null } }
+
             if (overview) {
                 SshOverview(
                     sessions = sessions, front = frontId, atBottom = layout.cardsAtBottom,
                     topPad = status, bottomPad = navigation,
                     onPick = { overview = false; show(it) },
-                    onClose = { if (it == null) close(null) else SshSessions.close(context, it) },
+                    onClose = { close(it) },
                     onNew = { overview = false; show(null) },
-                    onCloseAll = { SshSessions.closeAll(context) },
+                    onCloseAll = { closeAll() },
                     onWeb = { overview = false; finish() },
                     onWorkspaces = { overview = false; SshSessions.leaveWebAction(74); finish() },
                 )
@@ -571,6 +605,7 @@ class SshActivity : OpumComposeActivity() {
                 },
                 onDismiss = { editing = null; editSaved = null },
                 connectFirst = connectFirst,
+                onFiles = if (host.id > 0) ({ done(); openFiles(host) }) else null,
                 onDuplicate = if (host.id > 0) ({
                     done()
                     newServer()

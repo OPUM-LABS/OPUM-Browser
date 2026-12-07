@@ -42,7 +42,7 @@ Apart from the websites you open, the app connects to the following services, an
 - Watched pages, only for the pages you watch: each page is loaded from its website on the schedule you choose, also while the app is closed. With "Stay signed in", the cookies of the workspace are sent to that website, as when you open it yourself.
 - Read later: a link you save without opening it is loaded from its website in the background, so that the article can be kept.
 - Search on this site, unless you turn it off: when you start typing in the address bar on a site that describes its own search in a small file, that file is loaded once from the address the site names, so that the search can be offered. Nothing is stored.
-- SSH client, only if you turn it on: the app connects to the servers you add or type, and signs in with the user name and the password or key you choose. It connects to nothing else for it.
+- SSH client, only if you turn it on: the app connects to the servers you add or type, and signs in with the user name and the password or key you choose. It connects to nothing else for it. Files you download or upload with its Files screen (SFTP) go only between your phone and that server, over the same encrypted connection.
 
 Site icons for bookmarks, favourites and news are asked from the site itself. In reader mode, preview pictures of embedded YouTube videos are loaded from YouTube.
 

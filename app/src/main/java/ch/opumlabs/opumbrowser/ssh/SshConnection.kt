@@ -63,6 +63,18 @@ class SshConnection(private val context: Context, val host: SshHost) {
         Thread({ run() }, "ssh-$id").start()
     }
 
+    /**
+     * A new SFTP channel on this connection (2026-12-07, the file browser and each transfer have their own): no new
+     * sign-in, the server key was checked when connecting. Null while not connected. Call off the main thread.
+     */
+    fun openSftp(): com.jcraft.jsch.ChannelSftp? {
+        val s = session ?: return null
+        if (ended || !s.isConnected) return null
+        val ch = s.openChannel("sftp") as com.jcraft.jsch.ChannelSftp
+        ch.connect(15_000)
+        return ch
+    }
+
     /** A new connection to the same server, in place of this closed one. */
     fun reconnected(): SshConnection = SshConnection(context, host)
 
@@ -170,6 +182,7 @@ class SshConnection(private val context: Context, val host: SshHost) {
         terminal.finished("\r\n[$line]\r\n")
         state.value = State.CLOSED
         sizeExecutor.shutdown()
+        SftpTransfers.cancelAll(this)
         SshSessions.changed()
         SshService.update(context)
         // a shell that ended by itself closes its tab, as closing it would (a broken one stays, with Reconnect)

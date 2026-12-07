@@ -190,6 +190,8 @@ fun SshHostForm(
     onDismiss: () -> Unit,
     connectFirst: Boolean = false,
     onDuplicate: (() -> Unit)? = null,
+    /** Opens the server's files (SFTP), connecting first when needed. */
+    onFiles: (() -> Unit)? = null,
     onCopyCommand: (() -> Unit)? = null,
 ) {
     // a new server is only saved, unless "Connect after saving" is ticked (owner, 2026-12-06)
@@ -335,9 +337,10 @@ fun SshHostForm(
                 Checkbox(checked = connect, onCheckedChange = null)
                 Text(stringResource(R.string.ssh_connect_after_save), modifier = Modifier.padding(start = 16.dp))
             }
-        } else if (onDuplicate != null || onCopyCommand != null) {
+        } else if (onDuplicate != null || onCopyCommand != null || onFiles != null) {
             // what the server's long-press sheet had before long press started editing as on the start page
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
+                if (onFiles != null) TextButton(onClick = onFiles) { Text(stringResource(R.string.sftp_files)) }
                 if (onDuplicate != null) TextButton(onClick = onDuplicate) { Text(stringResource(R.string.ssh_duplicate)) }
                 if (onCopyCommand != null) TextButton(onClick = onCopyCommand) { Text(stringResource(R.string.ssh_copy_command)) }
             }

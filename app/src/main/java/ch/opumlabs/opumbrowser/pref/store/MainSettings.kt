@@ -77,6 +77,9 @@ object MainSettings : SettingStore() {
     val sshKeepAwake = bool("mSshAwake") { true }
     /** The terminal's colours (2026-12-07): "" = follow the app theme, else a `ssh.TerminalThemes` id. */
     val sshColors = string("mSshColors") { "" }
+    /** The SFTP file browser (2026-12-07): hidden files shown, and its order (`ssh.SftpFiles` SORT_*). Its ⋮ menu, not a settings row. */
+    val sftpHidden = bool("mSftpHidden") { false }
+    val sftpSort = int("mSftpSort") { 0 }
     /** The SSH session overview's pinch steps (columns, like the tab overview's `ZoneSettings.tabZoom`; 2026-12-06). */
     val sshZoom = int("mSshZoom") { 0 }
     /** The SSH key row's keys by row (`ssh.SshKeyRowLayout`; "" = its default; 2026-12-06, Toolbars & controls). */

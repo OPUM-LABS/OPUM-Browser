@@ -24,6 +24,12 @@ class SshService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         starting = false
+        // Cancel in a transfer's notification (SftpTransfers); the service runs anyway while its session is open
+        if (intent?.action == SftpTransfers.ACTION_CANCEL) {
+            SftpTransfers.cancel(intent.getLongExtra(SftpTransfers.EXTRA_ID, -1))
+            if (SshSessions.liveCount() == 0) stopSelf()
+            return START_NOT_STICKY
+        }
         if (intent?.action == ACTION_DISCONNECT_ALL) {
             SshSessions.closeAll(this)
             stopSelf()
