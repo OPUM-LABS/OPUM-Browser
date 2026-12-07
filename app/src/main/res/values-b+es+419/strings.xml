@@ -491,4 +491,11 @@
         <item quantity="many">%d archivos: abre su carpeta y luego Subir aquí</item>
         <item quantity="other">%d archivos: abre su carpeta y luego Subir aquí</item>
     </plurals>
+    <string name="split_screen">Pantalla dividida</string>
+    <string name="split_pick">¿Qué va en la otra mitad?</string>
+    <string name="split_new_tab">Nueva pestaña</string>
+    <string name="split_open_tabs">Pestañas abiertas</string>
+    <string name="split_separate">Separar pestañas</string>
+    <string name="split_close_side">Cerrar este lado</string>
+    <string name="split_swap">Intercambiar lados</string>
 </resources>

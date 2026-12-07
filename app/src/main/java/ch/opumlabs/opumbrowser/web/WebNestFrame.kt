@@ -103,6 +103,8 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
     var fakeAnimRunning: Boolean = false
     var tabUid: Long = 0
         private set
+    /** This frame is the other half of the current split tab (WebNestLayout.split): its page runs, the bars ignore it. */
+    var splitSide: Boolean = false
     var fakeAnimEnd: Runnable?
     var visibleOnce: Boolean = false
     var swipeState: Int = 0

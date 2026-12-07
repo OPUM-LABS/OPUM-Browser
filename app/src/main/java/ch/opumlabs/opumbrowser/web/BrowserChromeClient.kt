@@ -402,6 +402,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
     override fun onProgressChanged(webView: WebView?, done: Int) {
         var done = done
         val webViewActivity = wa
+        if (webViewActivity.isSplitSidePage(webView)) return
         val currentPage = webViewActivity.currentPage ?: return
         if (currentPage.googleSearch && isGoogleSearch(webViewActivity.pageState.pageUrl)) {
             done = 100
@@ -415,11 +416,13 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
 
     override fun onReceivedIcon(webView: WebView?, bitmap: Bitmap?) {
         val webViewActivity = wa
+        if (webViewActivity.isSplitSidePage(webView)) return
         webViewActivity.onPageIcon(webView, bitmap, webViewActivity.currentTabIndex, false)
     }
 
     override fun onReceivedTitle(webView: WebView?, title: String?) {
         val webViewActivity = wa
+        if (webViewActivity.isSplitSidePage(webView)) { webViewActivity.noteSplitSidePage(webView); return }
         if (webViewActivity.currentPage == null || webView == null) {
             return
         }

@@ -2122,4 +2122,11 @@ Bitte versuche es später noch einmal."</string>
         <item quantity="one">%d Datei: öffne ihren Ordner, dann Hier hochladen</item>
         <item quantity="other">%d Dateien: öffne ihren Ordner, dann Hier hochladen</item>
     </plurals>
+    <string name="split_screen">Geteilter Bildschirm</string>
+    <string name="split_pick">Was kommt in die andere Hälfte?</string>
+    <string name="split_new_tab">Neuer Tab</string>
+    <string name="split_open_tabs">Offene Tabs</string>
+    <string name="split_separate">Tabs trennen</string>
+    <string name="split_close_side">Diese Seite schließen</string>
+    <string name="split_swap">Seiten tauschen</string>
 </resources>

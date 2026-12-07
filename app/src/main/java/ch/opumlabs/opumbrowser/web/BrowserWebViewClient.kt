@@ -216,6 +216,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
 
     override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {
         (webView as? WebNestView)?.historyVisited()
+        if (wa.isSplitSidePage(webView)) { wa.noteSplitSidePage(webView); return }
         val newVideo: kotlin.Boolean
         val webViewActivity = wa
         if (webViewActivity.currentPage != null) {
@@ -259,6 +260,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
 
     override fun onPageCommitVisible(webView: WebView?, url: String?) {
         super.onPageCommitVisible(webView, url)
+        if (wa.isSplitSidePage(webView)) return
         val handler = wa.mainHandler ?: return
         handler.post { finishTabFrameAnim() }
     }
@@ -268,6 +270,12 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         val webViewActivity = wa
         // a page released to save memory scrolls back to where it was
         (webView as? WebNestView)?.restoreScrollIfPending()
+        // the other half of a split: its tab notes the page, the bars stay with the focused half
+        if (webViewActivity.isSplitSidePage(webView)) {
+            (webView as? WebNestView)?.loading = false
+            webViewActivity.noteSplitSidePage(webView)
+            return
+        }
         ReloadCover.pageFinished(webView)
         if (webViewActivity.currentPage == null) {
             webViewActivity.resumeWebDestroy()
@@ -341,6 +349,19 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         }
         // Android's autofill in this page or not, as the password manager choice says
         PassManager.applyAutofill(webView)
+        if (webViewActivity.isSplitSidePage(webView)) {
+            // the other half of a split: its own page state only, the bars stay with the focused half
+            webViewActivity.syncJsBridge(webView, url)
+            (webView as? WebNestView)?.let { page ->
+                page.googleSearch = false
+                page.loading = true
+                page.blocking.blockUrl = null
+                page.blocking.adsBlocked = 0
+                page.blocking.popsBlocked = 0
+            }
+            webViewActivity.noteSplitSidePage(webView)
+            return
+        }
         if (webViewActivity.currentPage != null) {
             webViewActivity.syncJsBridge(webView, url)
             webViewActivity.miscState.overrideUrl = null
@@ -442,6 +463,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
 
     override fun onScaleChanged(webView: WebView?, oldScale: Float, newScale: Float) {
         val webViewActivity = wa
+        if (webViewActivity.isSplitSidePage(webView)) return
         webViewActivity.pageState.pinchActive = false
         if (ZtwoSettings.webScale.value != 2 || webViewActivity.pageState.pageClientBusy) {
             return
@@ -897,6 +919,11 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         if (webResourceRequest != null && webResourceRequest.isRedirect && webResourceRequest.isForMainFrame) {
             val scheme = webResourceRequest.url?.scheme
             if (scheme.equals("http", true) || scheme.equals("https", true)) return false
+        }
+        // the other half of a split (a script, a refresh: a tap would have focused it first): web pages load in place
+        if (webViewActivity.isSplitSidePage(webView)) {
+            val scheme = webResourceRequest?.url?.scheme
+            return !(scheme.equals("http", true) || scheme.equals("https", true))
         }
         if (webViewActivity.currentPage != null && webResourceRequest != null && webResourceRequest.url != null) {
             val source = webResourceRequest.url.toString()

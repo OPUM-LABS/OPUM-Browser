@@ -190,6 +190,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
                 }
             }
             var loadedTabs: ArrayList<WebTabItem?>? = ArrayList<WebTabItem?>()
+            val sides = ArrayList<WebTabItem>()
             try {
                 cursor = DbUtil.query(
                     get(context).writableDatabase,
@@ -213,6 +214,10 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
                             val titleCol = cursor.getColumnIndex("_title")
                             val deskCol = cursor.getColumnIndex("_desk")
                             val columnUsed = cursor.getColumnIndex("_rsv4") // last used (ms), see [setLastUsed]
+                            // split screen (2026-12-07): `_rsv1` "split:…" on the list's half, `_rsv6` the list half's
+                            // uid on the other half, which stays out of the list (see [attachSplitHalves])
+                            val splitCol = cursor.getColumnIndex("_rsv1")
+                            val partnerCol = cursor.getColumnIndex("_rsv6")
                             while (true) {
                                 try {
                                     val tab = WebTabItem()
@@ -234,12 +239,27 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
                                         tab.tabTitle = cursor.getString(titleCol)
                                         tab.deskMode = cursor.getInt(deskCol) == 1
                                         if (columnUsed >= 0) tab.lastUsed = cursor.getLong(columnUsed)
+                                        if (splitCol >= 0) {
+                                            ch.opumlabs.opumbrowser.web.SplitMath.decode(cursor.getString(splitCol))?.let { (ratio, headFirst) ->
+                                                tab.splitRatio = ratio
+                                                tab.splitHeadFirst = headFirst
+                                                tab.splitTab = SPLIT_WANTED
+                                            }
+                                        }
+                                        val partner = if (partnerCol >= 0) cursor.getLong(partnerCol) else 0L
                                         result = collected
+                                        if (partner > 0) {
+                                            tab.parentId = partner
+                                            sides.add(tab)
+                                            throw SkipRow()
+                                        }
                                         try {
                                             result?.add(tab)
                                         } catch (e: Exception) {
                                             AppLog.skipped("DbBookTab.loadTabs", e)
                                         }
+                                    } catch (_: SkipRow) {
+                                        result = collected
                                     } catch (_: Exception) {
                                         result = collected
                                     }
@@ -275,6 +295,12 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             }
             cursor?.close()
             if (result == null || result.isEmpty()) {
+                // only other halves left (their list halves are gone): they become normal tabs
+                if (sides.isNotEmpty()) {
+                    val lone = ArrayList<WebTabItem?>()
+                    attachSplitHalves(context, lone, sides)
+                    return lone
+                }
                 return loaded
             }
             var tabItem: WebTabItem? = Companion.firstChild(result, -1L)
@@ -353,7 +379,143 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             if (!tabs.isNullOrEmpty()) {
                 updateParents(context, tabs)
             }
+            attachSplitHalves(context, singleTabs, sides)
             return singleTabs
+        }
+
+        /** Marks a loaded list half as a split until [attachSplitHalves] finds its other half. */
+        private val SPLIT_WANTED = WebTabItem()
+
+        private class SkipRow : Exception()
+
+        /**
+         * Hangs each loaded other half ([sides], `_rsv6` = its list half's uid, kept in `parentId` meanwhile) on its list
+         * half in [tabs]. A half whose partner is gone (a crash, a restore) becomes a normal tab at the end; a list half
+         * whose other half is gone is a normal tab again. Both are fixed in the table.
+         */
+        private fun attachSplitHalves(context: Context, tabs: ArrayList<WebTabItem?>, sides: List<WebTabItem>) {
+            val byUid = tabs.filterNotNull().associateBy { it.uid }
+            val fixed = ArrayList<Long>()
+            for (side in sides) {
+                val head = byUid[side.parentId]
+                if (head != null && head.splitTab === SPLIT_WANTED) {
+                    side.parentId = 0
+                    side.position = head.position
+                    head.splitTab = side
+                } else {
+                    side.parentId = DbBookTab.prevUid(tabs.size, tabs)
+                    side.position = tabs.size
+                    tabs.add(side)
+                    fixed.add(side.uid)
+                }
+            }
+            for (tab in tabs) {
+                if (tab != null && tab.splitTab === SPLIT_WANTED) {
+                    tab.splitTab = null
+                    fixed.add(tab.uid)
+                }
+            }
+            if (fixed.isEmpty()) return
+            try {
+                val db = get(context).writableDatabase
+                for (tab in tabs) {
+                    if (tab != null && tab.uid in fixed) {
+                        val values = ContentValues()
+                        values.put("_pid", tab.parentId)
+                        values.putNull("_rsv1")
+                        values.put("_rsv6", 0)
+                        DbUtil.updateWhere(db, "DbBookTab3_table", values, "_uid=?", arrayOf<String?>(tab.uid.toString()))
+                    }
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.attachSplitHalves", e)
+            }
+        }
+
+        /**
+         * Writes a split tab: [head] the list's half (its place, group and "split:ratio:order"), [side] the other half
+         * (`_rsv6` = [head]'s uid, out of the tab chain). A [side] row that does not exist yet is inserted.
+         */
+        @JvmStatic
+        fun setSplit(context: Context?, head: WebTabItem, side: WebTabItem, secret: Boolean) {
+            if (context == null || head.uid <= 0 || side.uid <= 0) return
+            try {
+                val db = get(context).writableDatabase
+                val headValues = ContentValues()
+                headValues.put("_pid", head.parentId)
+                headValues.put("_gid", head.groupId)
+                headValues.put("_gname", head.groupName)
+                headValues.put("_color", head.groupColor)
+                headValues.put("_rsv1", ch.opumlabs.opumbrowser.web.SplitMath.encode(head.splitRatio, head.splitHeadFirst))
+                headValues.put("_rsv6", 0)
+                DbUtil.updateWhere(db, "DbBookTab3_table", headValues, "_uid=?", arrayOf<String?>(head.uid.toString()))
+                val sideValues = ContentValues()
+                sideValues.put("_pid", 0)
+                sideValues.put("_gid", 0)
+                sideValues.putNull("_gname")
+                sideValues.put("_color", 0)
+                sideValues.putNull("_rsv1")
+                sideValues.put("_rsv6", head.uid)
+                val changed = DbUtil.updateWhere(db, "DbBookTab3_table", sideValues, "_uid=?", arrayOf<String?>(side.uid.toString()))
+                if (changed <= 0) {
+                    insertTab(context, side, secret)
+                    DbUtil.updateWhere(db, "DbBookTab3_table", sideValues, "_uid=?", arrayOf<String?>(side.uid.toString()))
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.setSplit", e)
+            }
+        }
+
+        /** Ends the split of [head] in the table: [side] (if kept) becomes a normal row; its place is written by the relink. */
+        @JvmStatic
+        fun clearSplit(context: Context?, head: WebTabItem, side: WebTabItem?) {
+            if (context == null || head.uid <= 0) return
+            try {
+                val db = get(context).writableDatabase
+                val headValues = ContentValues()
+                headValues.putNull("_rsv1")
+                DbUtil.updateWhere(db, "DbBookTab3_table", headValues, "_uid=?", arrayOf<String?>(head.uid.toString()))
+                if (side != null && side.uid > 0) {
+                    val sideValues = ContentValues()
+                    sideValues.put("_rsv6", 0)
+                    sideValues.put("_pid", side.parentId)
+                    sideValues.put("_gid", side.groupId)
+                    sideValues.put("_gname", side.groupName)
+                    sideValues.put("_color", side.groupColor)
+                    DbUtil.updateWhere(db, "DbBookTab3_table", sideValues, "_uid=?", arrayOf<String?>(side.uid.toString()))
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.clearSplit", e)
+            }
+        }
+
+        /** Address and title of tab [uid] (a split's other half, whose page the usual saving does not see). */
+        @JvmStatic
+        fun setPathTitle(context: Context, uid: Long, url: String, title: String?) {
+            if (uid <= 0) return
+            val path = FileNames.pageTitleForFile(context, url)
+            if (path.isNullOrEmpty()) return
+            val values = ContentValues()
+            values.put("_path", path)
+            if (!title.isNullOrEmpty()) values.put("_title", title)
+            try {
+                DbUtil.updateWhere(get(context).writableDatabase, "DbBookTab3_table", values, "_uid=?", arrayOf<String?>(uid.toString()))
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.setPathTitle", e)
+            }
+        }
+
+        /** The ratio and screen order of split tab [head] (the divider moved, the halves swapped). */
+        @JvmStatic
+        fun setSplitRatio(context: Context?, head: WebTabItem) {
+            if (context == null || head.uid <= 0) return
+            val values = ContentValues()
+            values.put("_rsv1", ch.opumlabs.opumbrowser.web.SplitMath.encode(head.splitRatio, head.splitHeadFirst))
+            try {
+                DbUtil.updateWhere(get(context).writableDatabase, "DbBookTab3_table", values, "_uid=?", arrayOf<String?>(head.uid.toString()))
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.setSplitRatio", e)
+            }
         }
 
         @JvmStatic
@@ -457,8 +619,29 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
                         )
                         DbTabState.deleteWhere(context, "_uid=?", args)
                         DbTabThumb.deleteWhere(context, "_uid=?", args)
+                        deleteSplitSide(context, uid)
                     }
                 }
+            }
+        }
+
+        /** Deletes the other half of split tab [headUid] (its row, state and picture), if there is one. */
+        private fun deleteSplitSide(context: Context, headUid: Long) {
+            var cursor: android.database.Cursor? = null
+            val sideUids = ArrayList<Long>()
+            try {
+                cursor = get(context).readableDatabase.rawQuery("SELECT _uid FROM DbBookTab3_table WHERE _rsv6=?", arrayOf(headUid.toString()))
+                while (cursor.moveToNext()) sideUids.add(cursor.getLong(0))
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookTab.deleteSplitSide", e)
+            } finally {
+                cursor?.close()
+            }
+            for (uid in sideUids) {
+                val args = arrayOf<String?>(uid.toString())
+                DbUtil.deleteWhere(get(context).writableDatabase, "DbBookTab3_table", "_uid=?", args)
+                DbTabState.deleteWhere(context, "_uid=?", args)
+                DbTabThumb.deleteWhere(context, "_uid=?", args)
             }
         }
 
@@ -471,6 +654,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             DbUtil.deleteWhere(get(context).writableDatabase, "DbBookTab3_table", "_uid=?", args)
             DbTabState.deleteWhere(context, "_uid=?", args)
             DbTabThumb.deleteWhere(context, "_uid=?", args)
+            deleteSplitSide(context, id)
         }
 
         @JvmStatic
@@ -596,7 +780,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             val list = uidList(uids)
             if (context == null || list.isEmpty()) return
             try {
-                get(context).writableDatabase.execSQL("UPDATE DbBookTab3_table SET _rsv5=$time WHERE _uid IN ($list)")
+                get(context).writableDatabase.execSQL("UPDATE DbBookTab3_table SET _rsv5=$time WHERE _uid IN ($list) OR _rsv6 IN ($list)")
             } catch (e: Exception) {
                 AppLog.skipped("DbBookTab.archiveTabs", e)
             }
@@ -611,7 +795,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             try {
                 cursor = get(context).readableDatabase.rawQuery(
                     "SELECT _uid, _gid, _gname, _color, _path, _title, _desk, _rsv4, _rsv5 FROM DbBookTab3_table " +
-                        "WHERE _secret=? AND _rsv5>0 ORDER BY _rsv5 DESC, _pid ASC", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
+                        "WHERE _secret=? AND _rsv5>0 AND (_rsv6 IS NULL OR _rsv6=0) ORDER BY _rsv5 DESC, _pid ASC", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
                 )
                 while (cursor.moveToNext()) {
                     val tab = WebTabItem()
@@ -641,7 +825,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             if (context == null) return 0
             return try {
                 android.database.DatabaseUtils.longForQuery(
-                    get(context).readableDatabase, "SELECT COUNT(*) FROM DbBookTab3_table WHERE _secret=? AND _rsv5>0", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
+                    get(context).readableDatabase, "SELECT COUNT(*) FROM DbBookTab3_table WHERE _secret=? AND _rsv5>0 AND (_rsv6 IS NULL OR _rsv6=0)", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
                 ).toInt()
             } catch (_: Exception) {
                 0
@@ -654,7 +838,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             val list = uidList(uids)
             if (context == null || list.isEmpty()) return
             try {
-                get(context).writableDatabase.execSQL("UPDATE DbBookTab3_table SET _rsv5=0, _rsv4=$now WHERE _uid IN ($list)")
+                get(context).writableDatabase.execSQL("UPDATE DbBookTab3_table SET _rsv5=0, _rsv4=$now WHERE _uid IN ($list) OR _rsv6 IN ($list)")
             } catch (e: Exception) {
                 AppLog.skipped("DbBookTab.restoreArchived", e)
             }
@@ -681,7 +865,7 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             var cursor: android.database.Cursor? = null
             try {
                 cursor = get(context).readableDatabase.rawQuery(
-                    "SELECT _uid FROM DbBookTab3_table WHERE _secret=? AND (_rsv5 IS NULL OR _rsv5=0)", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
+                    "SELECT _uid FROM DbBookTab3_table WHERE _secret=? AND (_rsv5 IS NULL OR _rsv5=0) AND (_rsv6 IS NULL OR _rsv6=0)", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
                 )
                 while (cursor.moveToNext()) uids.add(cursor.getLong(0))
             } catch (e: Exception) {

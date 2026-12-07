@@ -2104,4 +2104,11 @@
     <plurals name="sftp_shared_here">
         <item quantity="other">%d ไฟล์: เปิดโฟลเดอร์ แล้วแตะอัปโหลดที่นี่</item>
     </plurals>
+    <string name="split_screen">แยกหน้าจอ</string>
+    <string name="split_pick">จะแสดงอะไรในอีกครึ่งหนึ่ง</string>
+    <string name="split_new_tab">แท็บใหม่</string>
+    <string name="split_open_tabs">แท็บที่เปิดอยู่</string>
+    <string name="split_separate">แยกแท็บ</string>
+    <string name="split_close_side">ปิดด้านนี้</string>
+    <string name="split_swap">สลับด้าน</string>
 </resources>

@@ -897,6 +897,16 @@ fun WebViewActivity.detachFrame(webNestFrame: WebNestFrame?) {
     if (pageLayout != null) {
         try {
             val visibility = (webNestFrame ?: return).visibility != View.GONE
+            if (webNestFrame.splitSide) {
+                // a split's other half leaves the screen: its page goes quiet like any page that is not shown
+                webNestFrame.splitSide = false
+                webNestFrame.pageValid?.let { page ->
+                    page.setWebViewClient(ch.opumlabs.opumbrowser.main.MainUtil.quietWebClient)
+                    page.webChromeClient = null
+                    page.setDownloadListener(null)
+                    WebViewActivity.pauseMedia(page)
+                }
+            }
             webNestFrame.trimAfter(visibility)
             if (visibility) {
                 webNestFrame.setVisibility(View.GONE)

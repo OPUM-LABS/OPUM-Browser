@@ -693,7 +693,10 @@ class PageTabs(val wa: WebViewActivity) {
                                 if (curItem == null || curTabFrame == null || (curTabFrame != childAt)) {
                                     val nextItem = tabItemAt(nextTabIndex)
                                     val nextTabFrame: WebNestFrame? = nextItem?.webFrame
-                                    if (nextItem == null || nextTabFrame == null || (nextTabFrame != childAt)) {
+                                    val splitFrame = curItem?.splitTab?.webFrame
+                                    if (splitFrame != null && splitFrame === childAt) {
+                                        // the current split's other half stays (layoutSplit below)
+                                    } else if (nextItem == null || nextTabFrame == null || (nextTabFrame != childAt)) {
                                         detachFrame(childFrame)
                                     } else {
                                         nextFrame = childFrame
@@ -782,6 +785,7 @@ class PageTabs(val wa: WebViewActivity) {
                             AppLog.skipped("WebViewActivityDialogs.layoutTabFrames", e)
                         }
                     }
+                    layoutSplit(curFrame)
                     if (found) {
                         this.pageLayout?.requestLayout()
                     }

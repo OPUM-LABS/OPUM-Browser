@@ -2190,4 +2190,11 @@
         <item quantity="many">%d ملف: افتح المجلد، ثم الرفع هنا</item>
         <item quantity="other">%d ملف: افتح المجلد، ثم الرفع هنا</item>
     </plurals>
+    <string name="split_screen">تقسيم الشاشة</string>
+    <string name="split_pick">ماذا تريد في النصف الآخر؟</string>
+    <string name="split_new_tab">علامة تبويب جديدة</string>
+    <string name="split_open_tabs">علامات التبويب المفتوحة</string>
+    <string name="split_separate">فصل علامات التبويب</string>
+    <string name="split_close_side">إغلاق هذا الجانب</string>
+    <string name="split_swap">تبديل الجانبين</string>
 </resources>

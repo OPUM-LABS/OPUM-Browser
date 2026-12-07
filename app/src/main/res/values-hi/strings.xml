@@ -2122,4 +2122,11 @@
         <item quantity="one">%d फ़ाइल: उसका फ़ोल्डर खोलें, फिर यहाँ अपलोड करें</item>
         <item quantity="other">%d फ़ाइलें: उनका फ़ोल्डर खोलें, फिर यहाँ अपलोड करें</item>
     </plurals>
+    <string name="split_screen">स्प्लिट स्क्रीन</string>
+    <string name="split_pick">दूसरे आधे हिस्से में क्या रखें?</string>
+    <string name="split_new_tab">नया टैब</string>
+    <string name="split_open_tabs">खुले टैब</string>
+    <string name="split_separate">टैब अलग करें</string>
+    <string name="split_close_side">यह हिस्सा बंद करें</string>
+    <string name="split_swap">हिस्से बदलें</string>
 </resources>

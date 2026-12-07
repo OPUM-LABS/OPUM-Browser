@@ -52,6 +52,8 @@ class WebTouchController(val wa: WebViewActivity) {
         if (event == null) {
             return superDispatch(null)
         }
+        // a split's divider is being dragged: the touch is its own (no tab swipe, no bar gestures)
+        if (wa.pageLayout?.dividerActive == true) return superDispatch(event)
         when (barSwipe.onEvent(event)) {
             BarSwipe.Result.PASS -> {}
             BarSwipe.Result.OWN -> return true

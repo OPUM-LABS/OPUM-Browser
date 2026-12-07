@@ -2156,4 +2156,11 @@
         <item quantity="many">%d файлів: відкрийте теку, потім Вивантажити сюди</item>
         <item quantity="other">%d файлу: відкрийте теку, потім Вивантажити сюди</item>
     </plurals>
+    <string name="split_screen">Розділений екран</string>
+    <string name="split_pick">Що відкрити в другій половині?</string>
+    <string name="split_new_tab">Нова вкладка</string>
+    <string name="split_open_tabs">Відкриті вкладки</string>
+    <string name="split_separate">Розділити вкладки</string>
+    <string name="split_close_side">Закрити цю сторону</string>
+    <string name="split_swap">Поміняти сторони</string>
 </resources>

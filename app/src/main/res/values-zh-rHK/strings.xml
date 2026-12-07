@@ -459,4 +459,11 @@
     <plurals name="sftp_shared_here">
         <item quantity="other">%d 個檔案：開啟資料夾，然後點按「上傳到這裡」</item>
     </plurals>
+    <string name="split_screen">分割畫面</string>
+    <string name="split_pick">另一半要顯示什麼？</string>
+    <string name="split_new_tab">新分頁</string>
+    <string name="split_open_tabs">已開啟的分頁</string>
+    <string name="split_separate">拆成兩個分頁</string>
+    <string name="split_close_side">關閉這一側</string>
+    <string name="split_swap">交換兩側</string>
 </resources>

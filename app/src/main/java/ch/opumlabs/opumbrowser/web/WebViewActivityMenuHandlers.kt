@@ -1430,6 +1430,13 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                84 -> {
+                    // split screen (web/PageSplit.kt): pick the other half, or the split's own choices
+                    webViewActivity.closeMenuDialogs()
+                    webViewActivity.showSplitSheet()
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

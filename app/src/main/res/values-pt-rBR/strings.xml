@@ -1808,4 +1808,11 @@ Por favor, tente novamente mais tarde."</string>
         <item quantity="many">%d arquivos: abra a pasta, depois Enviar aqui</item>
         <item quantity="other">%d arquivos: abra a pasta, depois Enviar aqui</item>
     </plurals>
+    <string name="split_screen">Tela dividida</string>
+    <string name="split_pick">O que vai na outra metade?</string>
+    <string name="split_new_tab">Nova guia</string>
+    <string name="split_open_tabs">Guias abertas</string>
+    <string name="split_separate">Separar guias</string>
+    <string name="split_close_side">Fechar este lado</string>
+    <string name="split_swap">Trocar lados</string>
 </resources>

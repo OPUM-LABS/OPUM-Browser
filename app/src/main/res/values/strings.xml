@@ -2125,4 +2125,11 @@
         <item quantity="one">%d file: open its folder, then Upload here</item>
         <item quantity="other">%d files: open their folder, then Upload here</item>
     </plurals>
+    <string name="split_screen">Split screen</string>
+    <string name="split_pick">What goes in the other half?</string>
+    <string name="split_new_tab">New tab</string>
+    <string name="split_open_tabs">Open tabs</string>
+    <string name="split_separate">Separate tabs</string>
+    <string name="split_close_side">Close this side</string>
+    <string name="split_swap">Swap sides</string>
 </resources>

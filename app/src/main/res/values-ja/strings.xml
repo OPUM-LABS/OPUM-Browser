@@ -2105,4 +2105,11 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <plurals name="sftp_shared_here">
         <item quantity="other">%d 個のファイル：フォルダを開いて「ここにアップロード」</item>
     </plurals>
+    <string name="split_screen">画面分割</string>
+    <string name="split_pick">もう一方に何を表示しますか？</string>
+    <string name="split_new_tab">新しいタブ</string>
+    <string name="split_open_tabs">開いているタブ</string>
+    <string name="split_separate">タブを分ける</string>
+    <string name="split_close_side">こちら側を閉じる</string>
+    <string name="split_swap">左右を入れ替える</string>
 </resources>

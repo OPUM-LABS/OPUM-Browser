@@ -2123,4 +2123,11 @@ Kérlek, próbáld újra később."</string>
         <item quantity="one">%d fájl: nyissa meg a mappát, majd Feltöltés ide</item>
         <item quantity="other">%d fájl: nyissa meg a mappát, majd Feltöltés ide</item>
     </plurals>
+    <string name="split_screen">Osztott képernyő</string>
+    <string name="split_pick">Mi kerüljön a másik felébe?</string>
+    <string name="split_new_tab">Új lap</string>
+    <string name="split_open_tabs">Megnyitott lapok</string>
+    <string name="split_separate">Lapok szétválasztása</string>
+    <string name="split_close_side">Ennek az oldalnak a bezárása</string>
+    <string name="split_swap">Oldalak felcserélése</string>
 </resources>

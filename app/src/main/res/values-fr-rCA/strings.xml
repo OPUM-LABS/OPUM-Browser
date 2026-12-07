@@ -473,4 +473,11 @@
         <item quantity="many">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
         <item quantity="other">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
     </plurals>
+    <string name="split_screen">Écran partagé</string>
+    <string name="split_pick">Que mettre dans l\'autre moitié ?</string>
+    <string name="split_new_tab">Nouvel onglet</string>
+    <string name="split_open_tabs">Onglets ouverts</string>
+    <string name="split_separate">Séparer les onglets</string>
+    <string name="split_close_side">Fermer ce côté</string>
+    <string name="split_swap">Inverser les côtés</string>
 </resources>

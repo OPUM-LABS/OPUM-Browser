@@ -2105,4 +2105,11 @@ Vui lòng thử lại sau."</string>
     <plurals name="sftp_shared_here">
         <item quantity="other">%d tệp: mở thư mục, rồi Tải lên tại đây</item>
     </plurals>
+    <string name="split_screen">Chia đôi màn hình</string>
+    <string name="split_pick">Nửa còn lại hiển thị gì?</string>
+    <string name="split_new_tab">Thẻ mới</string>
+    <string name="split_open_tabs">Thẻ đang mở</string>
+    <string name="split_separate">Tách thẻ</string>
+    <string name="split_close_side">Đóng bên này</string>
+    <string name="split_swap">Đổi bên</string>
 </resources>

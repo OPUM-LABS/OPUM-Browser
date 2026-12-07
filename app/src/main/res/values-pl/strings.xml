@@ -2156,4 +2156,11 @@ Spróbuj ponownie później."</string>
         <item quantity="many">%d plików: otwórz folder, potem Wyślij tutaj</item>
         <item quantity="other">%d pliku: otwórz folder, potem Wyślij tutaj</item>
     </plurals>
+    <string name="split_screen">Podzielony ekran</string>
+    <string name="split_pick">Co ma być w drugiej połowie?</string>
+    <string name="split_new_tab">Nowa karta</string>
+    <string name="split_open_tabs">Otwarte karty</string>
+    <string name="split_separate">Rozdziel karty</string>
+    <string name="split_close_side">Zamknij tę stronę</string>
+    <string name="split_swap">Zamień strony</string>
 </resources>

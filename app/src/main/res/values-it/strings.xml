@@ -2140,4 +2140,11 @@ Riprova tra poco."</string>
         <item quantity="many">%d file: apri la loro cartella, poi Carica qui</item>
         <item quantity="other">%d file: apri la loro cartella, poi Carica qui</item>
     </plurals>
+    <string name="split_screen">Schermo diviso</string>
+    <string name="split_pick">Cosa va nell\'altra metà?</string>
+    <string name="split_new_tab">Nuova scheda</string>
+    <string name="split_open_tabs">Schede aperte</string>
+    <string name="split_separate">Separa le schede</string>
+    <string name="split_close_side">Chiudi questo lato</string>
+    <string name="split_swap">Scambia i lati</string>
 </resources>

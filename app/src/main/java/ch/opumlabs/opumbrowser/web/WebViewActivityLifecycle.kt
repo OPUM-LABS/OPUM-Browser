@@ -1190,6 +1190,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
         }
         releaseStuckWaits()
         currentPage?.onResume()
+        splitSidePage()?.onResume()
         captureState.printJob?.let { printJob ->
             if (pageState.webBody == null) {
                 captureState.printJob = null

@@ -7,6 +7,11 @@ import java.util.ArrayList
  * [groupId] / [groupName] / [groupColor] its group, [position] its index, [groupPos] its bar position, [tabUrl] and
  * [tabTitle] address and title, [webFrame] the live page, [groupTabs] the members when this item stands for a group in a
  * tab bar / overview.
+ *
+ * Split screen (2026-12-07): a tab can show two pages. The half that has the focus is the item in the tab list; the
+ * other half hangs on it as [splitTab] (never in the list itself). [splitRatio] is the share of the first half on
+ * screen (left / top), [splitHeadFirst] says whether this item is that first half (focusing the other half swaps the
+ * items, the screen order stays).
  */
 class WebTabItem {
     var lastUsed: Long = 0
@@ -24,4 +29,7 @@ class WebTabItem {
     var reloadPending: Boolean = false
     var webFrame: WebNestFrame? = null
     var groupTabs: ArrayList<WebTabItem?>? = null
+    var splitTab: WebTabItem? = null
+    var splitRatio: Float = 0.5f
+    var splitHeadFirst: Boolean = true
 }

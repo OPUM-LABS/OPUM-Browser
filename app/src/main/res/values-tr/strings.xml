@@ -2122,4 +2122,11 @@ Lütfen daha sonra tekrar deneyiniz."</string>
         <item quantity="one">%d dosya: klasörünü açın, sonra Buraya yükle</item>
         <item quantity="other">%d dosya: klasörünü açın, sonra Buraya yükle</item>
     </plurals>
+    <string name="split_screen">Bölünmüş ekran</string>
+    <string name="split_pick">Diğer yarıya ne gelsin?</string>
+    <string name="split_new_tab">Yeni sekme</string>
+    <string name="split_open_tabs">Açık sekmeler</string>
+    <string name="split_separate">Sekmeleri ayır</string>
+    <string name="split_close_side">Bu tarafı kapat</string>
+    <string name="split_swap">Tarafları değiştir</string>
 </resources>

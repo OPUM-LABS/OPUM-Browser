@@ -2106,4 +2106,11 @@ Silakan coba lagi nanti."</string>
     <plurals name="sftp_shared_here">
         <item quantity="other">%d file: buka foldernya, lalu Unggah di sini</item>
     </plurals>
+    <string name="split_screen">Layar terpisah</string>
+    <string name="split_pick">Apa yang masuk ke separuh lainnya?</string>
+    <string name="split_new_tab">Tab baru</string>
+    <string name="split_open_tabs">Tab terbuka</string>
+    <string name="split_separate">Pisahkan tab</string>
+    <string name="split_close_side">Tutup sisi ini</string>
+    <string name="split_swap">Tukar sisi</string>
 </resources>

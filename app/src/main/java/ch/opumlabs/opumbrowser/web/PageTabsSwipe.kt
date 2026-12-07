@@ -671,6 +671,8 @@ fun PageTabs.hideStrayFrames(current: WebNestFrame) {
         for (index in 0 until parent.childCount) {
             val child = parent.getChildAt(index) as? WebNestFrame ?: continue
             if (child === current || child.visibility != View.VISIBLE) continue
+            // the current split's other half shows next to it
+            if (child.splitSide && tabItemAt(currentTabIndex)?.splitTab?.webFrame === child) continue
             try {
                 child.trimAfter(true)
                 child.visibility = View.GONE

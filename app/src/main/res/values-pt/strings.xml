@@ -2139,4 +2139,11 @@ Por favor, tente novamente mais tarde."</string>
         <item quantity="many">%d ficheiros: abra a pasta, depois Carregar aqui</item>
         <item quantity="other">%d ficheiros: abra a pasta, depois Carregar aqui</item>
     </plurals>
+    <string name="split_screen">Ecrã dividido</string>
+    <string name="split_pick">O que vai para a outra metade?</string>
+    <string name="split_new_tab">Novo separador</string>
+    <string name="split_open_tabs">Separadores abertos</string>
+    <string name="split_separate">Separar separadores</string>
+    <string name="split_close_side">Fechar este lado</string>
+    <string name="split_swap">Trocar lados</string>
 </resources>
