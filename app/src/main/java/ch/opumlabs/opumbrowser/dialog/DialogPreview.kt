@@ -2,8 +2,6 @@ package ch.opumlabs.opumbrowser.dialog
 
 import ch.opumlabs.opumbrowser.main.UrlHeaders
 import ch.opumlabs.opumbrowser.view.anyListener
-import ch.opumlabs.opumbrowser.ui.components.GuideState
-import ch.opumlabs.opumbrowser.ui.components.PinchGuideCard
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -16,9 +14,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -114,7 +109,7 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * [mimeType] the MIME type): a black card in the middle of a dimmed screen with the picture (zoomable, SVG too), video
  * (the app's player with the seek bar, or the page's own video in a WebView for blobs / failed players) or audio
  * (WebView player); a tap shows the actions for a few seconds: download, move, share, copy link, open (each through
- * [PreviewListener]). The media logic (players, Glide, WebView, zoom, one-time pinch guide `mGuidePrev`) is the old
+ * [PreviewListener]). The media logic (players, Glide, WebView, zoom) is the old
  * code on the old views; the card, the action buttons and their fading are Compose. Same constructor, shows itself.
  */
 class DialogPreview(
@@ -223,7 +218,7 @@ class DialogPreview(
     var loadedOnce: Boolean = false
     /** Outer frame of the media (alive check, posts). */
     var mediaArea: MediaArea? = null
-    /** The media frame (picture / player / web player, cover, server-delay note, pinch guide). */
+    /** The media frame (picture / player / web player, cover, server-delay note). */
     var contentArea: MediaArea? = null
     var playerView: MyPlayerView? = null
     var seekControl: VideoSeekControl? = null
@@ -238,7 +233,6 @@ class DialogPreview(
     var coverState: CoverState? = null
     var fadeFrame: Fade? = null
     var openPart: UiPart? = null
-    var guideState: GuideState? = null
     /** The video seek bar is set up (drawn with the fading actions). */
     private var seekShown by mutableStateOf(false)
 
@@ -316,11 +310,6 @@ class DialogPreview(
 
 
     internal inner class MimeForExtTask : Runnable {
-        private fun showGuide() {
-            if (!ReadSettings.guidePrev.value || guideState != null || contentArea == null) return
-            val handler = mainHandler
-            handler.post(showGuideTask())
-        }
         override fun run() {
             var fileExt: String?
             if (mediaArea != null) {
@@ -361,33 +350,8 @@ class DialogPreview(
                 if (mediaType == 0) {
                     showVideo(this@DialogPreview.mediaUrl)
                 }
-                if (!ReadSettings.guidePrev.value || mediaType == 6) {
-                    return
-                }
-                mediaArea?.post { showGuide() }
             }
         }
-    }
-    private fun showGuideTask(): Runnable {
-        return Runnable {
-            if (ReadSettings.guidePrev.value) {
-                if (guideState != null || contentArea == null) {
-                    return@Runnable
-                }
-                guideState = GuideState()
-            }
-        }
-    }
-    /** First touch on the media while the pinch guide shows: never show it again, fade it out (old listener 14). */
-    fun guideTouched() {
-        if (ReadSettings.guidePrev.value) ReadSettings.edit(appCtx) { set(ReadSettings.guidePrev, false) }
-        guideState?.hideNow(true)
-    }
-
-    /** The guide has faded out: drop it (old listener 13). */
-    fun guideGone() {
-        guideState?.reset()
-        guideState = null
     }
     internal inner class ShowNoteLaterTask : Runnable {
         override fun run() {
@@ -1323,8 +1287,6 @@ class DialogPreview(
         coverState = null
         fadeFrame?.cancelHide()
         fadeFrame = null
-        guideState?.reset()
-        guideState = null
         imageZoom?.detach()
         imageZoom = null
         videoZoom?.detach()
@@ -1349,21 +1311,11 @@ class DialogPreview(
 
     /**
      * The media: the current surface through `AndroidView`, the music note for audio, the slow-server note, the
-     * loading cover and the pinch guide (whose first touch is seen in the early pass, so it still reaches the media).
+     * loading cover.
      */
     @Composable
     private fun MediaBox(media: MediaArea, note: NoteState?, cover: CoverState?) {
-        val guide = guideState
-        Box(
-            Modifier.fillMaxWidth().height(media.heightDp.dp).pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        if (event.type == PointerEventType.Press && guideState?.shown == true) guideTouched()
-                    }
-                }
-            }
-        ) {
+        Box(Modifier.fillMaxWidth().height(media.heightDp.dp)) {
             for (view in media.surfaces) {
                 key(view) {
                     val bar = media.audio && view === webSafe
@@ -1395,7 +1347,6 @@ class DialogPreview(
                     CircularProgressIndicator(Modifier.size(px), color = Color(MainConst.TEXT_LIGHT), strokeWidth = 2.dp)
                 }
             }
-            if (guide != null) PinchGuideCard(guide, onGone = { if (guideState === guide) guideGone() }, modifier = Modifier.matchParentSize())
         }
     }
 

@@ -998,7 +998,6 @@ internal fun DialogViewRead.closeReader(dialogReadListener: DialogReadListener?)
             webVideoImage.exitCustomView()
             videoImage = null
         }
-        pinchGuide = null
         this.fullBtn?.let { fullBtn ->
             fullBtn.clearClick()
             this.fullBtn = null

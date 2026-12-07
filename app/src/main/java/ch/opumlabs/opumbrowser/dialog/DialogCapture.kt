@@ -84,7 +84,7 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
  * a full-screen black page with the picture (visible part: a crop frame in [CropImageView]; full page: a zoomable
  * [MySizeImage] with the [AreaOverview] and fit / fit-width buttons), Cancel and "Crop & save". Saving goes
  * through [DialogDownEdit] (name, folder) and a background save, then a snackbar. Full-page mode shows the
- * one-time pinch / scroll guide (`mGuideCap2`). System bars are hidden while it is open. Compose now (on
+ * one-time note on its two capture ways (`mGuideCap2`). System bars are hidden while it is open. Compose now (on
  * [ComposeFullDialog]); same constructor, shows itself; [onEditResult], [applyEditSize], [hideSystemBars], [imageHeight], [editShown] stay for the browser.
  */
 class DialogCapture(mainActivity: MainActivity?, bitmap: Bitmap?, fullModeParam: Boolean, pageUrl: String?) : ComposeFullDialog(mainActivity) {
@@ -212,24 +212,15 @@ class DialogCapture(mainActivity: MainActivity?, bitmap: Bitmap?, fullModeParam:
         if (fullMode && ReadSettings.guideCap.value) guide = true
     }
 
-    /** The one-time pinch / scroll guide of the full-page mode; any tap clears it. */
+    /** The one-time note on the full-page mode's two ways of capturing; any tap clears it. */
     @androidx.compose.runtime.Composable
     private fun Guide() {
+        // the shared guide card, in the theme's colours (2026-12-07; were black cards; the pinch card is gone)
         Box(Modifier.fillMaxSize().clickable { closeGuide() }.padding(8.dp)) {
-            Column(
-                Modifier.align(Alignment.Center).width(132.dp).background(Color(0xCC000000.toInt()), RoundedCornerShape(16.dp)).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(painterResource(AppR.drawable.outline_pinch), null, tint = Color.White, modifier = Modifier.size(84.dp))
-                Text(stringResource(AppR.string.guide_pinch), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
-            }
-            Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xCC000000.toInt()), RoundedCornerShape(8.dp)).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(stringResource(AppR.string.scroll_guide_1), color = Color.White, fontSize = 16.sp)
-                Text(stringResource(AppR.string.scroll_guide_2), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 16.dp))
-            }
+            ch.opumlabs.opumbrowser.ui.components.GuideCard(
+                stringResource(AppR.string.scroll_guide_1) + "\n\n" + stringResource(AppR.string.scroll_guide_2),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 

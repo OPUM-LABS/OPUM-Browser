@@ -319,12 +319,12 @@ class VideoFullControlsView(context: Context, private val outer: VideoFullContro
 }
 
 /**
- * The one-time guide card of the full-screen video ("long press shows the icons…"): dark rounded card with the
+ * The one-time guide card of the full-screen video ("long press shows the icons…"): the theme-coloured guide card with the
  * long-press icon, the text and a close button in the corner. Sits in the player's fading guide frame.
  */
 class VideoGuideCardView(context: Context, private val text: String, private val onClose: (View) -> Unit) : ComposeOverlay(context) {
     init {
-        setPage({ true }) { Card() }
+        setPage({ ch.opumlabs.opumbrowser.ui.state.AppState.darkUi }) { Card() }
     }
 
     /** The shared guide card (2026-11-20): long-press icon, the text, close in the corner. */

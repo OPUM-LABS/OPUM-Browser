@@ -166,7 +166,6 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
     internal var readLaterSaved by androidx.compose.runtime.mutableStateOf(false)
     var videoImage: WebVideoImage? = null
     var quickUrl: String? = null
-    var pinchGuide: ch.opumlabs.opumbrowser.ui.components.PinchGuide? = null
     var newsIndex: Int = 0
     var fullView: View? = null
     var gestureDetect: GestureDetector? = null
@@ -788,32 +787,6 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
 
 
 
-    private fun showPinchGuideTask() {
-        if (ReadSettings.guideRead.value) {
-            val dialogViewRead = this@DialogViewRead
-            val mainActivity: MainActivity? = if (dialogViewRead.pinchGuide == null && dialogViewRead.alive) dialogViewRead.activity else null
-            if (dialogViewRead.pinchGuide == null && dialogViewRead.alive && mainActivity != null) {
-                // one-time pinch guide (Compose; was a MyFadeFrame with a card): first touch turns it off, then it
-                // fades out and is removed
-                dialogViewRead.pinchGuide = ch.opumlabs.opumbrowser.ui.components.PinchGuide(
-                    mainActivity,
-                    onTouch = {
-                        if (ReadSettings.guideRead.value) {
-                            ReadSettings.edit(dialogViewRead.ctx) { set(ReadSettings.guideRead, false) }
-                        }
-                    },
-                    onGone = {
-                        dialogViewRead.pinchGuide?.let { guide ->
-                            dialogViewRead.removeView(guide)
-                            dialogViewRead.pinchGuide = null
-                        }
-                        dialogViewRead.updateSpeakBar()
-                    },
-                )
-                dialogViewRead.addView(dialogViewRead.pinchGuide, -1, -1)
-            }
-        }
-    }
 
 
 
@@ -1905,14 +1878,6 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
 
     internal inner class LocalWebViewClient : WebViewClient() {
 
-        private fun showPinchGuideStep() {
-            val dialogViewRead = this@DialogViewRead
-            val handler: Handler? = if (ReadSettings.guideRead.value && dialogViewRead.pinchGuide == null && dialogViewRead.alive) dialogViewRead.uiHandler else null
-            if (ReadSettings.guideRead.value && dialogViewRead.pinchGuide == null && dialogViewRead.alive && handler != null) {
-                handler.post { dialogViewRead.showPinchGuideTask() }
-            }
-        }
-
         private fun startAutoTransNow() {
             val dialogViewRead = this@DialogViewRead
             dialogViewRead.startAutoTrans()
@@ -1930,10 +1895,6 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
             }
             if (dialogViewRead.readFromHtml) {
                 dialogViewRead.hideCoverProgress()
-            }
-            val handler: Handler? = if (ReadSettings.guideRead.value) dialogViewRead.uiHandler else null
-            if (ReadSettings.guideRead.value && handler != null) {
-                handler.post { showPinchGuideStep() }
             }
             if (dialogViewRead.translation.transApplied) {
                 dialogViewRead.startTrans()

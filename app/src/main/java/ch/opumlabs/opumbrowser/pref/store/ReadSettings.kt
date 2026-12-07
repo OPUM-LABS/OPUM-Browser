@@ -11,14 +11,11 @@ import ch.opumlabs.opumbrowser.pref.PrefRead
 object ReadSettings : SettingStore() {
     override fun open(context: Context): PrefCore? = PrefRead.get(context, false)
 
-    val guideRead = bool("mGuideRead") { true }
-    val guideSrc = bool("mGuideSrc") { true }
     val textSize = int("mTextSize") { 100 }
     val userFont = bool("mUserFont") { false }
     val fontPath = string("mFontPath") { "" }
     val fontBold = bool("mFontBold") { false }
     val guideDown = bool("mGuideDown") { true }
-    val guidePrev = bool("mGuidePrev") { true }
     val guideSort = bool("mGuideSort") { true }
     val guideGesture = bool("mGuideGesture") { true }
     /** Tips while browsing (`ui/tips`): on / off (Settings > General). */

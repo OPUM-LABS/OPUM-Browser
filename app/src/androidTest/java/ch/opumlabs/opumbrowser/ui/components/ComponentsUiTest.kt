@@ -10,8 +10,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.ui.theme.OpumTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,18 +25,13 @@ class ComponentsUiTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val pinchText get() = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.guide_pinch)
-
     @Test
-    fun pinchGuideShowsAndFadesOut() {
-        val state = GuideState()
-        var gone = false
-        compose.setContent { OpumTheme(darkTheme = false) { PinchGuideCard(state, onGone = { gone = true }) } }
-        compose.onNodeWithText(pinchText).assertExists()
-        compose.runOnIdle { state.hideNow(true) }
-        compose.waitUntil(3_000) { gone }
-        compose.onNodeWithText(pinchText).assertDoesNotExist()
-        assertTrue(gone)
+    fun guideCardShowsTextAndCloses() {
+        var closed = false
+        compose.setContent { OpumTheme(darkTheme = false) { GuideCard("Test guide", onClose = { closed = true }) } }
+        compose.onNodeWithText("Test guide").assertExists()
+        compose.onNode(androidx.compose.ui.test.hasClickAction()).performClick()
+        compose.runOnIdle { assertTrue(closed) }
     }
 
     @Test

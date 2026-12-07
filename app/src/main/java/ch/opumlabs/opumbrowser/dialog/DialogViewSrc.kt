@@ -41,11 +41,6 @@ import ch.opumlabs.opumbrowser.main.WebData.defaultUserAgent
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.view.MyFadeFrame
 import ch.opumlabs.opumbrowser.view.MyFindView
-import ch.opumlabs.opumbrowser.ui.components.GuideState
-import ch.opumlabs.opumbrowser.ui.components.PinchGuideCard
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import ch.opumlabs.opumbrowser.view.MySnackbar
 import ch.opumlabs.opumbrowser.view.MySnackbar.SnackbarListener
 import ch.opumlabs.opumbrowser.web.WebNestView
@@ -90,7 +85,7 @@ import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * Full-screen page source viewer ([pageUrl] the page URL, [pageTitle] its title): loads "view-source:" in a [WebSrcView]
- * (progress bar, dark filter in dark mode, pinch guide once), with controls that fade in on a tap: back, save
+ * (progress bar, dark filter in dark mode), with controls that fade in on a tap: back, save
  * (the page HTML from [WebNestView], or Jsoup for plain-text pages, into [DialogSaveSource] + a snackbar),
  * brightness ([DialogSeekBright]) and find ([MyFindView]). Compose now (on [ComposeFullDialog]); same constructor,
  * shows itself.
@@ -141,22 +136,20 @@ class DialogViewSrc(
     var hostActivity: MainActivity? = mainActivity
     var appContext: Context? = context
     var webNest: WebNestView? = webNestView
-    /** Parent for the snackbar and the pinch guide (the window's content frame). */
+    /** Parent for the snackbar (the window's content frame). */
     var contentRoot: ViewGroup? = null
     var srcView: WebSrcView? = null
     var pageLoading: Boolean = false
     var loadBar: Bar? = null
     var fadeFrame: Fade? = null
     var loadCover: Cover? = null
-    /** The one-time pinch guide (old `MyFadeFrame` added to the window), drawn by the page. */
-    var guideHelper: GuideState? = null
-    private var guide by mutableStateOf<GuideState?>(null)
     var findView: MyFindView? = null
     var gestureDetector: GestureDetector? = null
     var pageUrl: String? = pageUrl
     var bodyOnly: Boolean = false
     var pageTitle: String? = pageTitle
-    var guideChecked: Boolean = false
+    /** The source has finished loading (Save waits for it). */
+    var loadDone: Boolean = false
     var sourceText: String? = null
     var saveDialog: DialogSaveSource? = null
     var brightDialog: DialogSeekBright? = null
@@ -184,16 +177,7 @@ class DialogViewSrc(
         loadCover = cover
         setPage {
             val dark = this.dark
-            Box(
-                Modifier.fillMaxSize().background(if (dark) Color.Black else Color(0xFFF8F8F8.toInt())).pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.type == PointerEventType.Press && guideHelper?.shown == true) guideTouched()
-                        }
-                    }
-                }
-            ) {
+            Box(Modifier.fillMaxSize().background(if (dark) Color.Black else Color(0xFFF8F8F8.toInt()))) {
                 Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                     Box(
                         Modifier.weight(1f).fillMaxWidth().background(if (dark) Color(0xFF212121.toInt()) else Color.White)
@@ -238,7 +222,6 @@ class DialogViewSrc(
                         if (cover.shown) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         }
-                        guide?.let { g -> PinchGuideCard(g, onGone = { if (guideHelper === g) guideGone() }, modifier = Modifier.matchParentSize()) }
                     }
                     find?.let { view ->
                         AndroidView(
@@ -396,29 +379,6 @@ class DialogViewSrc(
     }
 
 
-    /** Shows the pinch guide (once, while `mGuideSrc` is on). */
-    private fun showGuideTask(): Runnable {
-        return Runnable {
-            if (!ReadSettings.guideSrc.value || guideHelper != null || contentRoot == null) return@Runnable
-            val state = GuideState()
-            guideHelper = state
-            guide = state
-        }
-    }
-
-    /** First touch while the guide shows: never show it again, fade it out (old listener 18). */
-    private fun guideTouched() {
-        if (ReadSettings.guideSrc.value) ReadSettings.edit(appContext) { set(ReadSettings.guideSrc, false) }
-        guideHelper?.hideNow(true)
-    }
-
-    /** The guide has faded out: drop it and show the controls (old listener 17). */
-    private fun guideGone() {
-        guideHelper?.reset()
-        guideHelper = null
-        guide = null
-        fadeFrame?.showNow(true)
-    }
 
     private fun sourceHtmlCallback(): ValueCallback<String> {
         fun parseSource() {
@@ -578,7 +538,7 @@ class DialogViewSrc(
 
     private fun openSaveDialogClick(): View.OnClickListener {
         return View.OnClickListener { view ->
-            if (!guideChecked) {
+            if (!loadDone) {
                 showToast(appContext, AppR.string.wait_retry)
                 return@OnClickListener
             }
@@ -654,16 +614,8 @@ class DialogViewSrc(
         }
     }
 
-    fun showGuide() {
-        if (guideChecked) {
-            return
-        }
-        guideChecked = true
-        val guideSrc = ReadSettings.guideSrc.value
-        val handler: Handler? = if (guideSrc && guideSrc && guideHelper == null && contentRoot != null) mainHandler else null
-        if (guideSrc && guideSrc && guideHelper == null && contentRoot != null && handler != null) {
-            handler.post(showGuideTask())
-        }
+    fun markLoaded() {
+        loadDone = true
     }
 
     fun setLoadProgress(progressTarget: Int) {
@@ -672,7 +624,7 @@ class DialogViewSrc(
         val progressValue = Math.round(progressBar.progress)
         if (progressTarget == 100 && progressValue == 100) {
             this.loadBar?.setSkipDraw(true)
-            showGuide()
+            markLoaded()
             return
         }
         val loadBar = progressBar
@@ -715,7 +667,7 @@ class DialogViewSrc(
             if (AppState.darkUi && WebData.lacksAlgorithmicDark()) {
                 dialogViewSrc.applyDarkCss(true)
             }
-            dialogViewSrc.showGuide()
+            dialogViewSrc.markLoaded()
         }
         override fun onPageStarted(webView: WebView?, url: String?, bitmap: Bitmap?) {
             val dialogViewSrc = this@DialogViewSrc
@@ -810,8 +762,6 @@ class DialogViewSrc(
         }
         fadeFrame?.cancelHide()
         progressRunnable?.let { ui.removeCallbacks(it) }
-        guideHelper?.reset()
-        guideHelper = null
         snackbar?.hide(false)
         snackbar = null
         hostActivity?.swapScreenOnView(null, false)
