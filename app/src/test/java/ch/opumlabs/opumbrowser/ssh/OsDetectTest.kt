@@ -43,7 +43,11 @@ class OsDetectTest {
 
     @Test
     fun appliancesWinOverTheirBase() {
-        assertEquals("proxmox", OsDetect.fromProbe("Linux 6.8.12-4-pve\nID=debian\n"))
+        // a container on Proxmox (LXC) has the host's "-pve" kernel but is its own system
+        assertEquals("debian", OsDetect.fromProbe("Linux 6.8.12-4-pve\nID=debian\n"))
+        assertEquals("ubuntu", OsDetect.fromProbe("Linux 6.8.12-4-pve\nID=ubuntu\nID_LIKE=debian\n"))
+        // Proxmox Backup Server
+        assertEquals("proxmox", OsDetect.fromProbe("Linux 6.8.12-4-pve\nID=debian\n/usr/sbin/proxmox-backup-manager\n"))
         assertEquals("proxmox", OsDetect.fromProbe("Linux 6.8.12\nID=debian\n/usr/bin/pveversion\n"))
         assertEquals("unraid", OsDetect.fromProbe("Linux 6.1.106-Unraid\nID=slackware\n/etc/unraid-version\n"))
         assertEquals("synology", OsDetect.fromProbe("Linux 4.4.302+\n/etc/synoinfo.conf\n"))

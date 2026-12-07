@@ -8,7 +8,8 @@ package ch.opumlabs.opumbrowser.ssh
 object OsDetect {
     /** What is asked after signing in: the kernel, the system's own description and a few files that only some systems have. */
     const val PROBE = "uname -sr 2>/dev/null; cat /etc/os-release 2>/dev/null; " +
-        "ls -d /etc/unraid-version /etc/synoinfo.conf /etc/config/uLinux.conf /usr/bin/pveversion /usr/bin/midclt " +
+        "ls -d /etc/unraid-version /etc/synoinfo.conf /etc/config/uLinux.conf /usr/bin/pveversion /usr/sbin/proxmox-backup-manager " +
+        "/usr/bin/midclt " +
         "/usr/local/bin/midclt /.dockerenv 2>/dev/null"
 
     /** The system the greeting names, or null. */
@@ -39,7 +40,9 @@ object OsDetect {
             has("/etc/unraid-version") -> return "unraid"
             has("/etc/synoinfo.conf") -> return "synology"
             has("/etc/config/uLinux.conf") -> return "qnap"
-            has("/usr/bin/pveversion") || uname.contains("-pve") -> return "proxmox"
+            // Proxmox VE or Proxmox Backup Server by their own tools: not by the kernel's "-pve", which a container
+            // running on Proxmox (LXC) shares with its host (owner, 2026-12-07: a Debian container showed Proxmox)
+            has("/usr/bin/pveversion") || has("/usr/sbin/proxmox-backup-manager") -> return "proxmox"
             has("/usr/bin/midclt") || has("/usr/local/bin/midclt") -> return "truenas"
             has("/.dockerenv") -> return "docker"
         }
