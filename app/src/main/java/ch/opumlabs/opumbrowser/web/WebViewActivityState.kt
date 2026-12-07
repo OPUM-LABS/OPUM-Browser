@@ -254,7 +254,8 @@ class WebTabsState {
     /** Selecting a tab (pause the old page, then reload the tab views). */
     var selectTabJob: kotlinx.coroutines.Job? = null
     val selectTabBusy: Boolean get() = selectTabJob.running
-    var tabUndoAllowed: Boolean = false
+    /** The next closed tab offers no Undo: set when the Back button closes a tab (BrowserSettings.tabRestore on). */
+    var noTabUndo: Boolean = false
     var currentFrame: WebNestFrame? = null
     var composeOverview: ComposeTabOverview? = null
     /** Group (id, name, colour) the next added tab joins: set by "New tab" in a group of the tab overview, used once. */

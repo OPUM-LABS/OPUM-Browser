@@ -2116,4 +2116,13 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="split_open_link">분할 화면에서 열기</string>
     <string name="split_with_tab">이 탭과 화면 분할</string>
     <string name="split_action">분할</string>
+    <string name="split_back_closes">뒤로를 한 번 더 누르면 이쪽이 닫힙니다.</string>
+    <string name="split_links">링크를 반대쪽에서 열기</string>
+    <string name="split_links_info">화면 분할에서 탭한 링크가 다른 쪽 절반에서 열립니다. 목록은 한쪽에 두고 페이지는 다른 쪽에서 엽니다.</string>
+    <string name="split_divider">화면 분할 구분선</string>
+    <string name="split_even">같은 크기로</string>
+    <string name="split_first_smaller">첫 번째 쪽 작게</string>
+    <string name="split_first_larger">첫 번째 쪽 크게</string>
+    <string name="split_close_first">첫 번째 쪽 닫기</string>
+    <string name="split_close_second">두 번째 쪽 닫기</string>
 </resources>

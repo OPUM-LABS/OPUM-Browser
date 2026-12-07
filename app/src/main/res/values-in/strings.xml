@@ -2116,4 +2116,13 @@ Silakan coba lagi nanti."</string>
     <string name="split_open_link">Buka di layar terpisah</string>
     <string name="split_with_tab">Pisahkan layar dengan tab ini</string>
     <string name="split_action">Pisahkan</string>
+    <string name="split_back_closes">Tekan Kembali lagi untuk menutup sisi ini.</string>
+    <string name="split_links">Buka tautan di sisi lain</string>
+    <string name="split_links_info">Di layar terpisah, tautan yang Anda ketuk terbuka di separuh lainnya: daftar tetap di satu sisi, halamannya terbuka di sisi lain.</string>
+    <string name="split_divider">Pemisah layar terpisah</string>
+    <string name="split_even">Bagian sama besar</string>
+    <string name="split_first_smaller">Perkecil sisi pertama</string>
+    <string name="split_first_larger">Perbesar sisi pertama</string>
+    <string name="split_close_first">Tutup sisi pertama</string>
+    <string name="split_close_second">Tutup sisi kedua</string>
 </resources>

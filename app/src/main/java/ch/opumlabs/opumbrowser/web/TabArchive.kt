@@ -13,8 +13,10 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * "Archived tabs" in the tab overview, where they can be opened again (with their back history) or deleted.
  *
  * Never archived: incognito tabs, the current tab and the tabs next to it, sites on "Sites kept in memory", and a group
- * unless every tab of it is inactive (a group goes as a whole). A tab whose last use was never recorded (`lastUsed` is
- * kept since 2026-11-19) counts as used when archiving was turned on, so turning it on does not empty the list at once.
+ * unless every tab of it is inactive (a group goes as a whole). A split screen tab goes with both halves (its rows are
+ * marked together, DbBookTab.archiveTabs) and stays when either half's site is kept in memory. A tab whose last use
+ * was never recorded (`lastUsed` is kept since 2026-11-19) counts as used when archiving was turned on, so turning it on
+ * does not empty the list at once.
  */
 object TabArchive {
     const val DAY = 86_400_000L
@@ -50,7 +52,7 @@ object TabArchive {
             }
             val run = tabs.subList(start, end)
             val nearCurrent = currentIndex in (start - 1)..end
-            val inactive = run.all { it != null && it.uid > 0 && usedAt(it, since) in 1 until cutoff && !kept(it.tabUrl) }
+            val inactive = run.all { it != null && it.uid > 0 && usedAt(it, since) in 1 until cutoff && !kept(it.tabUrl) && !(it.splitTab != null && kept(it.splitTab?.tabUrl)) }
             if (!nearCurrent && inactive) out.addAll(run.filterNotNull())
             start = end
         }
@@ -127,6 +129,11 @@ object TabArchive {
             val frame = tab.webFrame
             if (frame != null && frame.alive && frame !== activity.tabsState.currentFrame) frame.destroyFrame(null)
             tab.webFrame = null
+            // a split goes as one tab: its other half's page too
+            tab.splitTab?.let { side ->
+                side.webFrame?.takeIf { it.alive }?.destroyFrame(null)
+                side.webFrame = null
+            }
         }
         activity.pageTabs.applyTabList(list.indexOf(current).coerceAtLeast(0), list)
         FileNames.showToastText(context, activity.resources.getQuantityString(R.plurals.tabs_archived, picked.size, picked.size))

@@ -23,6 +23,8 @@ object TtsSettings : SettingStore() {
     val checkEle = bool("mCheckEle3") { false }
     val checkOver = int("mCheckOver2") { 0 }
     val autoGroup = bool("mAutoGroup") { false }
+    /** Split screen (2026-12-07): a link tapped in one half opens in the other half. */
+    val splitLinks = bool("mSplitLinks") { false }
     val appKeypad = bool("mAppKeypad") { false }
     val skipKeypad = bool("mSkipKeypad") { false }
     val vpnMode = bool("mVpnMode") { false }

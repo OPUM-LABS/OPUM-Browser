@@ -2115,4 +2115,13 @@ Vui lòng thử lại sau."</string>
     <string name="split_open_link">Mở trong chế độ chia đôi</string>
     <string name="split_with_tab">Chia đôi với thẻ này</string>
     <string name="split_action">Chia đôi</string>
+    <string name="split_back_closes">Nhấn Quay lại lần nữa để đóng bên này.</string>
+    <string name="split_links">Mở liên kết ở bên kia</string>
+    <string name="split_links_info">Khi chia đôi màn hình, liên kết bạn nhấn sẽ mở ở nửa còn lại: danh sách ở một bên, các trang của nó mở ở bên kia.</string>
+    <string name="split_divider">Thanh chia màn hình</string>
+    <string name="split_even">Hai nửa bằng nhau</string>
+    <string name="split_first_smaller">Thu nhỏ bên thứ nhất</string>
+    <string name="split_first_larger">Phóng to bên thứ nhất</string>
+    <string name="split_close_first">Đóng bên thứ nhất</string>
+    <string name="split_close_second">Đóng bên thứ hai</string>
 </resources>

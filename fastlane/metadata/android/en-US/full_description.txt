@@ -23,6 +23,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Throw a tab away with a flick, undo when you close one by mistake
 • Close duplicates and old tabs in one go, or let unused tabs archive themselves
 • Bigger cards on tablets, and closed groups shown as a stack of cards
+• Split screen: two pages in one tab, side by side or one above the other
 
 <b>A start page that works for you</b>
 • Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later list, page changes and more

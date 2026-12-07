@@ -517,7 +517,7 @@ müssen Sie sich bei Instagram anmelden."</string>
     <string name="last_noti">Letzte Seite - Benachrichtigung</string>
     <string name="last_noti_info">Wenn Sie auf der letzten Seite der Tab auf die Schaltfläche Zurück klicken, wird benachrichtigt, dass es sich um die letzte Seite der Tab handelt.</string>
     <string name="last_page">Zuletzt besuchte Seite</string>
-    <string name="last_page_noti">Dies ist die letzte Seite der Tab.</string>
+    <string name="last_page_noti">Dies ist die letzte Seite des Tabs.</string>
     <string name="last_swipe">Wischen Sie von der letzten Seite über die Seite, um der Tab zu schließen</string>
     <string name="layout_title">Layout</string>
     <string name="level_strong">Stark</string>
@@ -2132,4 +2132,13 @@ Bitte versuche es später noch einmal."</string>
     <string name="split_open_link">Im geteilten Bildschirm öffnen</string>
     <string name="split_with_tab">Mit diesem Tab teilen</string>
     <string name="split_action">Teilen</string>
+    <string name="split_back_closes">Nochmals Zurück schließt diese Seite.</string>
+    <string name="split_links">Links auf der anderen Seite öffnen</string>
+    <string name="split_links_info">Im geteilten Bildschirm öffnet sich ein angetippter Link in der anderen Hälfte: Eine Liste bleibt auf der einen Seite, ihre Seiten öffnen sich auf der anderen.</string>
+    <string name="split_divider">Trennlinie des geteilten Bildschirms</string>
+    <string name="split_even">Gleich große Hälften</string>
+    <string name="split_first_smaller">Erste Seite kleiner machen</string>
+    <string name="split_first_larger">Erste Seite größer machen</string>
+    <string name="split_close_first">Erste Seite schließen</string>
+    <string name="split_close_second">Zweite Seite schließen</string>
 </resources>

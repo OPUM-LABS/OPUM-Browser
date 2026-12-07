@@ -76,6 +76,7 @@ archive themselves when you stop using them.
 - Throw a tab away with a flick, undo when you close one by mistake
 - Close duplicates and old tabs in one go
 - Bigger cards on tablets, and closed groups shown as a stack of cards
+- Split screen: two pages in one tab, side by side or one above the other, with a divider you drag
 
 **Read, watch, listen**
 - Reader mode, page and text translation, read aloud

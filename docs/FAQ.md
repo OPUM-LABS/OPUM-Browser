@@ -523,6 +523,25 @@ encrypted again with the new phone's key. The app connects only to the servers y
 - **Tidying up**: tabs you haven't opened for a while can move to **Archived tabs** by themselves (**Settings › Tabs ›
   Closing tabs**). The tab overview also offers to close duplicate tabs. A closed tab can be brought back with Undo.
 
+### How does split screen work?
+
+Split screen shows two pages in one tab: one above the other on a phone held upright, side by side when the screen is
+wider than tall. Phones and tablets alike; you decide where it helps.
+
+- **Starting one**: **Main menu › All actions › Split screen** (**Edit menu** puts it in the menu) asks what goes in the
+  other half: a new tab or one of your open tabs. Also: hold a link › **Open in split screen**; hold a tab in the tab
+  bar › **Split with this tab**; or tick two tabs in the tab overview › **Split**.
+- **Using it**: the bars belong to the half you last touched (a thin coloured line marks it); tap the other half to
+  switch, the tap reaches the page too. Both halves keep running, so a video or a chat goes on next to what you read.
+- **The divider**: drag it to resize (it snaps at a third, half and two thirds), double-tap it to swap the halves, drag
+  it to an edge to close that half. With TalkBack the divider offers the same as actions.
+- **Links on the other side**: with **Settings › Tabs › Opening tabs › Links open on the other side** a link you tap
+  opens in the other half, so a list stays on one side and its pages open on the other.
+- **Ending it**: **Split screen** in the menu again offers **Separate tabs**, **Close this side** and **Swap sides**.
+  Back on the first page of a half closes that half. Closing the tab closes both halves, and Undo brings both back.
+- A split is one tab: one card in the tab overview (both pictures, "Title | Title"), one chip in the tab bar. It can be
+  in a group, it is archived as one, and it is restored after a restart and from a backup.
+
 ### How do I bring my bookmarks and passwords over from another browser?
 
 **Settings › Backup & restore**:

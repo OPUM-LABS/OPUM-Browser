@@ -2114,4 +2114,13 @@
     <string name="split_open_link">เปิดในหน้าจอแยก</string>
     <string name="split_with_tab">แยกหน้าจอกับแท็บนี้</string>
     <string name="split_action">แยก</string>
+    <string name="split_back_closes">กดย้อนกลับอีกครั้งเพื่อปิดด้านนี้</string>
+    <string name="split_links">เปิดลิงก์ในอีกด้าน</string>
+    <string name="split_links_info">ในหน้าจอแยก ลิงก์ที่คุณแตะจะเปิดในอีกครึ่งหนึ่ง: รายการอยู่ด้านหนึ่ง หน้าต่างๆ เปิดในอีกด้าน</string>
+    <string name="split_divider">เส้นแบ่งหน้าจอแยก</string>
+    <string name="split_even">ครึ่งเท่ากัน</string>
+    <string name="split_first_smaller">ทำให้ด้านแรกเล็กลง</string>
+    <string name="split_first_larger">ทำให้ด้านแรกใหญ่ขึ้น</string>
+    <string name="split_close_first">ปิดด้านแรก</string>
+    <string name="split_close_second">ปิดด้านที่สอง</string>
 </resources>

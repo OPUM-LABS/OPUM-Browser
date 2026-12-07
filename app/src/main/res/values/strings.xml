@@ -2135,4 +2135,13 @@
     <string name="split_open_link">Open in split screen</string>
     <string name="split_with_tab">Split with this tab</string>
     <string name="split_action">Split</string>
+    <string name="split_back_closes">Press Back again to close this side.</string>
+    <string name="split_links">Links open on the other side</string>
+    <string name="split_links_info">In a split screen, a link you tap opens in the other half: a list stays on one side, its pages open on the other.</string>
+    <string name="split_divider">Split screen divider</string>
+    <string name="split_even">Equal halves</string>
+    <string name="split_first_smaller">Make the first side smaller</string>
+    <string name="split_first_larger">Make the first side larger</string>
+    <string name="split_close_first">Close the first side</string>
+    <string name="split_close_second">Close the second side</string>
 </resources>

@@ -1081,6 +1081,7 @@ class ComposeTabOverview(
                 for (entry in items) {
                     val first = entry.tabs[0]
                     val title = if (entry.tabs.size > 1) (first.groupName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.group_title)) + " (" + entry.tabs.size + ")"
+                        else if (first.splitTab != null) cardTitle(activity, first)
                         else first.tabTitle?.takeIf { it.isNotBlank() } ?: first.tabUrl ?: ""
                     val host = UrlUtil.shortHostOf(first.tabUrl) ?: ""
                     // when it was last used (what made it inactive); tabs never recorded show when they were archived

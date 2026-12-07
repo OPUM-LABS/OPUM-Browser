@@ -69,13 +69,17 @@ internal fun WebViewActivity.layoutSplit(curFrame: WebNestFrame?) {
         return
     }
     try {
-        val frame = side.webFrame ?: pageTabs.createTabFrame(side.uid, side.tabUrl, side.deskMode, true).also { side.webFrame = it }
+        // a frame destroyed meanwhile (all pages rebuilt, a closed tab not brought back) is made again
+        val frame = side.webFrame?.takeIf { it.alive }
+            ?: pageTabs.createTabFrame(side.uid, side.tabUrl, side.deskMode, true).also { side.webFrame = it }
         if (frame.parent !== layout) {
             detachFromParent(frame)
             layout.moveFrameTo(frame, layout.indexOfChild(curFrame) + 1)
         }
         frame.splitSide = true
         curFrame.splitSide = false
+        curFrame.splitPartner = frame
+        frame.splitPartner = null
         frame.visibility = View.VISIBLE
         frame.ensureCurrentPage()?.let { setUpSidePage(it) }
         val old = layout.split
@@ -149,7 +153,8 @@ private fun moveListPlace(from: WebTabItem, to: WebTabItem) {
     from.parentId = 0
 }
 
-private fun WebViewActivity.writeSplit(head: WebTabItem) {
+/** Writes split tab [head] and its other half (an undone close also comes back through here, with a new uid). */
+internal fun WebViewActivity.writeSplit(head: WebTabItem) {
     val side = head.splitTab ?: return
     val headRow = TabWrites.rowOf(head).also { it.splitRatio = head.splitRatio; it.splitHeadFirst = head.splitHeadFirst; it.position = head.position }
     val sideRow = TabWrites.rowOf(side)
@@ -185,6 +190,8 @@ fun WebViewActivity.focusSplitSide(): Boolean {
     attachPageListeners(sideFrame, sidePage, 0)
     sideFrame.splitSide = false
     headFrame.splitSide = true
+    sideFrame.splitPartner = headFrame
+    headFrame.splitPartner = null
     pageLayout?.split = WebNestLayout.Split(sideFrame, headFrame, side.splitRatio, side.splitHeadFirst)
     writeSplit(side)
     pageTabs.reloadTabViews(splitShownListener())
@@ -302,6 +309,7 @@ fun WebViewActivity.closeSplitHalf(focused: Boolean) {
     val head = currentSplit() ?: return
     val side = head.splitTab ?: return
     head.splitTab = null
+    head.webFrame?.splitPartner = null
     pageLayout?.split = null
     side.webFrame?.let { frame ->
         frame.splitSide = false
@@ -323,6 +331,7 @@ fun WebViewActivity.separateSplit() {
     val head = currentSplit() ?: return
     val side = head.splitTab ?: return
     head.splitTab = null
+    head.webFrame?.splitPartner = null
     pageLayout?.split = null
     side.webFrame?.splitSide = false
     side.groupId = head.groupId

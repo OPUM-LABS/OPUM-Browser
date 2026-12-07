@@ -12,6 +12,8 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.ScreenUtil.detachFromParent
 
@@ -41,6 +43,7 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         set(value) {
             field = value
             dragRatio = null
+            dividerHandle.visibility = if (value != null) View.VISIBLE else View.GONE
             requestLayout()
             invalidate()
         }
@@ -62,9 +65,43 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
     private var dragging = false
     private var lastSnap = -1
 
+    /**
+     * TalkBack's view of the divider (this layout draws it and takes its touches): it names it and offers what a drag
+     * or a double tap does — even halves, ⅓, ⅔, swap, close either page. Not clickable, so touches pass on.
+     */
+    private val dividerHandle = View(context).apply {
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        contentDescription = context.getString(R.string.split_divider)
+        visibility = View.GONE
+    }
+
     init {
         setWillNotDraw(false)
         setSplitColors(0xFFE6E6E6.toInt(), 0xFF3D6FD8.toInt())
+        addView(dividerHandle, LayoutParams(0, 0))
+        fun action(label: Int, run: () -> Unit) {
+            ViewCompat.addAccessibilityAction(dividerHandle, context.getString(label)) { _, _ ->
+                if (split == null) false else { run(); true }
+            }
+        }
+        fun ratio(value: Float) {
+            animateRatio(value)
+            splitListener?.onSplitRatio(value)
+        }
+        action(R.string.split_even) { ratio(0.5f) }
+        action(R.string.split_first_smaller) { ratio(1f / 3f) }
+        action(R.string.split_first_larger) { ratio(2f / 3f) }
+        action(R.string.split_swap) { splitListener?.onSplitSwap() }
+        action(R.string.split_close_first) { splitListener?.onSplitClose(true) }
+        action(R.string.split_close_second) { splitListener?.onSplitClose(false) }
+    }
+
+    /** The divider's touch area in this layout, for [dividerHandle]: left, top, right, bottom. */
+    private fun dividerRect(s: Split, w: Int, h: Int): IntArray {
+        val centre = (SplitMath.dividerAt(w, h, shownRatio(s), gap, rtl, coveredBottom()) + gap / 2f).toInt()
+        val half = hitHalf.toInt()
+        return if (SplitMath.sideBySide(w, h)) intArrayOf(centre - half, 0, centre + half, h)
+        else intArrayOf(0, centre - half, w, centre + half)
     }
 
     /** The divider's bar colour (the page area's background) and the accent that marks the focused half. */
@@ -120,6 +157,8 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         val (headBox, sideBox) = bounds(s, measuredWidth, measuredHeight)
         s.head.measure(MeasureSpec.makeMeasureSpec(headBox.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(headBox.height, MeasureSpec.EXACTLY))
         s.side.measure(MeasureSpec.makeMeasureSpec(sideBox.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(sideBox.height, MeasureSpec.EXACTLY))
+        val d = dividerRect(s, measuredWidth, measuredHeight)
+        dividerHandle.measure(MeasureSpec.makeMeasureSpec(d[2] - d[0], MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(d[3] - d[1], MeasureSpec.EXACTLY))
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -129,6 +168,8 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         val (headBox, sideBox) = bounds(s, width, height)
         s.head.layout(headBox.left, headBox.top, headBox.right, headBox.bottom)
         s.side.layout(sideBox.left, sideBox.top, sideBox.right, sideBox.bottom)
+        val d = dividerRect(s, width, height)
+        dividerHandle.layout(d[0], d[1], d[2], d[3])
     }
 
     override fun dispatchDraw(canvas: Canvas) {

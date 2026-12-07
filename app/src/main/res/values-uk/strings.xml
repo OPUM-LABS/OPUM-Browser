@@ -2166,4 +2166,13 @@
     <string name="split_open_link">Відкрити на розділеному екрані</string>
     <string name="split_with_tab">Розділити екран із цією вкладкою</string>
     <string name="split_action">Розділити</string>
+    <string name="split_back_closes">Натисніть «Назад» ще раз, щоб закрити цей бік.</string>
+    <string name="split_links">Відкривати посилання на іншому боці</string>
+    <string name="split_links_info">На розділеному екрані натиснуте посилання відкривається в іншій половині: список лишається з одного боку, його сторінки відкриваються з іншого.</string>
+    <string name="split_divider">Роздільник екрана</string>
+    <string name="split_even">Рівні половини</string>
+    <string name="split_first_smaller">Зменшити перший бік</string>
+    <string name="split_first_larger">Збільшити перший бік</string>
+    <string name="split_close_first">Закрити перший бік</string>
+    <string name="split_close_second">Закрити другий бік</string>
 </resources>

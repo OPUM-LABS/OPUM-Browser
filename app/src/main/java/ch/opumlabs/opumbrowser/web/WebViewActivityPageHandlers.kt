@@ -1000,7 +1000,7 @@ internal fun prevBackListener(webViewActivity: WebViewActivity): WebViewActivity
                 webViewActivity.updatePageProgress(currentPage.progress)
                 webViewActivity.currentPage?.stopLoading()
             } else if (webViewActivity.tabsState.addTabAnim) {
-                webViewActivity.tabsState.tabUndoAllowed = BrowserSettings.tabRestore.value
+                webViewActivity.tabsState.noTabUndo = BrowserSettings.tabRestore.value
             }
         }
     }

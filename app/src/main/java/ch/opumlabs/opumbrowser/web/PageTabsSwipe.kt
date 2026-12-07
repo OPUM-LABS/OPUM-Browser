@@ -350,6 +350,8 @@ fun PageTabs.dragNextTab(tabX: kotlin.Float, animate: kotlin.Boolean) {
 
 fun PageTabs.dragPrevTab(tabX: kotlin.Float, direction: Int) {
     with(wa) {
+        // a close by touch (not by Back) offers Undo, whatever an earlier Back left in the flag
+        if (direction == 4) tabsState.noTabUndo = false
         var size = currentTabIndex - 1
         if (ZtwoSettings.tabLoop.value) {
             val tabItems = tabsState.tabItems ?: return
@@ -755,6 +757,8 @@ fun PageTabs.finishTabFrameAnim() {
 
 fun PageTabs.previewPrevTab() {
     with(wa) {
+        // Close tab (menu, action, a page's window.close): offers Undo, whatever an earlier Back left in the flag
+        tabsState.noTabUndo = false
         val tabs: ArrayList<WebTabItem?>? = tabsState.tabItems
         if (currentPage == null || tabsState.swipeTabFrame != null || tabsState.swipeNextTabFrame != null || tabs == null || tabs.isEmpty()) return
         val coord = webCoord ?: return

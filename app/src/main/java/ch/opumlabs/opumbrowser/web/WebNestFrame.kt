@@ -105,6 +105,11 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
         private set
     /** This frame is the other half of the current split tab (WebNestLayout.split): its page runs, the bars ignore it. */
     var splitSide: Boolean = false
+    /**
+     * The frame of the other half while this frame's tab is a split (set by PageSplit.layoutSplit, on the list half's
+     * frame only): destroying this frame (the tab closed for good) destroys it too.
+     */
+    var splitPartner: WebNestFrame? = null
     var fakeAnimEnd: Runnable?
     var visibleOnce: Boolean = false
     var swipeState: Int = 0
@@ -1760,6 +1765,10 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
 
     fun destroyFrame(webNestView: WebNestView?): Boolean {
         var webNestView = webNestView
+        splitPartner?.let { partner ->
+            splitPartner = null
+            if (partner !== this && partner.alive) partner.destroyFrame(null)
+        }
         alive = false
         detachFromParent(this)
         val list: MutableList<PageItem?>? = pageItems

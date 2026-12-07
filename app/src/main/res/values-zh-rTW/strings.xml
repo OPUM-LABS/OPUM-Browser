@@ -2115,4 +2115,13 @@
     <string name="split_open_link">在分割畫面中開啟</string>
     <string name="split_with_tab">與此分頁分割畫面</string>
     <string name="split_action">分割</string>
+    <string name="split_back_closes">再按一次返回即可關閉這一側。</string>
+    <string name="split_links">在另一側開啟連結</string>
+    <string name="split_links_info">分割畫面時，輕觸的連結會在另一半開啟：清單留在一側，其頁面在另一側開啟。</string>
+    <string name="split_divider">分割畫面分隔線</string>
+    <string name="split_even">兩側等寬</string>
+    <string name="split_first_smaller">縮小第一側</string>
+    <string name="split_first_larger">放大第一側</string>
+    <string name="split_close_first">關閉第一側</string>
+    <string name="split_close_second">關閉第二側</string>
 </resources>

@@ -56,7 +56,6 @@ fun WebViewActivity.goBackPage(prevPageListener: PrevPageListener?) {
     }
     val webNestFrame = tabsState.currentFrame
     if (webNestFrame != null && webNestFrame.backAnim == null && tabsState.tabSwipeState == 0 && tabsState.pageSwipeState == 0) {
-        tabsState.tabUndoAllowed = BrowserSettings.tabRestore.value
         tabsState.goBackPageJob = startJob { goBackSteps(false, null, prevPageListener) }
     } else {
         prevPageListener?.onDone()
@@ -119,6 +118,21 @@ private suspend fun WebViewActivity.goBackSteps(fromKey: Boolean, prevBackListen
         prevBackListener?.onBack(true)
         return
     }
+    if (currentSplit() != null) {
+        // split screen: back on the first page of a half closes that half (after the notice), the other half stays
+        if (MainSettings.lastNoti.value && !tabsState.lastPageNoticeShown) {
+            tabsState.lastPageNoticeShown = true
+            showToast(this, AppR.string.split_back_closes)
+        } else {
+            tabsState.lastPageNoticeShown = false
+            finishProgress()
+            pageFind.exit(true)
+            closeSplitHalf(focused = true)
+        }
+        prevPageListener?.onDone()
+        prevBackListener?.onBack(true)
+        return
+    }
     if (MainSettings.lastNoti.value && !tabsState.lastPageNoticeShown) {
         if (MainSettings.doubleBack.value) {
             val tab = tabItemAt(currentTabIndex)
@@ -171,7 +185,9 @@ private suspend fun WebViewActivity.goBackSteps(fromKey: Boolean, prevBackListen
         prevBackListener?.onBack(true)
         return
     }
-    // close this tab and go to the previous one
+    // close this tab and go to the previous one; a tab closed by the Back button offers no Undo (set here, not when Back
+    // starts: a Back that only went to the page before left it set, and the next close of a tab had no Undo either)
+    if (!fromKey) tabsState.noTabUndo = BrowserSettings.tabRestore.value
     finishProgress()
     pageFind.exit(true)
     if (!fromKey || !AlbumSettings.tabAnim.value) {

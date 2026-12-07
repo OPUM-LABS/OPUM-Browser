@@ -2115,4 +2115,13 @@
     <string name="split_open_link">在分屏中打开</string>
     <string name="split_with_tab">与此标签页分屏</string>
     <string name="split_action">分屏</string>
+    <string name="split_back_closes">再按一次返回即可关闭这一侧。</string>
+    <string name="split_links">在另一侧打开链接</string>
+    <string name="split_links_info">分屏时，点按的链接会在另一半打开：列表留在一侧，其页面在另一侧打开。</string>
+    <string name="split_divider">分屏分隔线</string>
+    <string name="split_even">两侧等宽</string>
+    <string name="split_first_smaller">缩小第一侧</string>
+    <string name="split_first_larger">放大第一侧</string>
+    <string name="split_close_first">关闭第一侧</string>
+    <string name="split_close_second">关闭第二侧</string>
 </resources>

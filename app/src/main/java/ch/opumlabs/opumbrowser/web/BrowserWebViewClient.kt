@@ -925,6 +925,17 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
             val scheme = webResourceRequest?.url?.scheme
             return !(scheme.equals("http", true) || scheme.equals("https", true))
         }
+        // split screen with "Links open in the other half": a tapped web link loads there, the focus stays here
+        if (webResourceRequest != null && webResourceRequest.isForMainFrame && webResourceRequest.hasGesture() &&
+            ch.opumlabs.opumbrowser.pref.store.TtsSettings.splitLinks.value && webView === webViewActivity.currentPage &&
+            webViewActivity.currentSplit() != null
+        ) {
+            val scheme = webResourceRequest.url?.scheme
+            if (scheme.equals("http", true) || scheme.equals("https", true)) {
+                webViewActivity.openInSplit(webResourceRequest.url.toString())
+                return true
+            }
+        }
         if (webViewActivity.currentPage != null && webResourceRequest != null && webResourceRequest.url != null) {
             val source = webResourceRequest.url.toString()
             webViewActivity.syncJsBridge(webView, source)

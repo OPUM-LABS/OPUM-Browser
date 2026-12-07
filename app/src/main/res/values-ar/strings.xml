@@ -2200,4 +2200,13 @@
     <string name="split_open_link">فتح في شاشة مقسّمة</string>
     <string name="split_with_tab">تقسيم مع علامة التبويب هذه</string>
     <string name="split_action">تقسيم</string>
+    <string name="split_back_closes">اضغط رجوع مرة أخرى لإغلاق هذا الجانب.</string>
+    <string name="split_links">فتح الروابط في الجانب الآخر</string>
+    <string name="split_links_info">في الشاشة المقسومة، يُفتح الرابط الذي تنقر عليه في النصف الآخر: تبقى القائمة في جانب وتُفتح صفحاتها في الجانب الآخر.</string>
+    <string name="split_divider">فاصل الشاشة المقسومة</string>
+    <string name="split_even">نصفان متساويان</string>
+    <string name="split_first_smaller">تصغير الجانب الأول</string>
+    <string name="split_first_larger">تكبير الجانب الأول</string>
+    <string name="split_close_first">إغلاق الجانب الأول</string>
+    <string name="split_close_second">إغلاق الجانب الثاني</string>
 </resources>

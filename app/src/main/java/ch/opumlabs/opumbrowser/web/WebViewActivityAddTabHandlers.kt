@@ -212,6 +212,8 @@ fun WebViewActivity.insertTabItem(insertAt: Int, tabUrl: String?, webNestFrame: 
         val row = TabWrites.rowOf(webTabItem)
         val secret = SyncSettings.secretMode.value
         TabWrites.run(appContext, "insertTabItem.insert") { context -> insertTab(context, row, secret) }
+        // a closed split brought back (Undo): its other half comes back with it
+        if (webTabItem.splitTab != null) writeSplit(webTabItem)
         val next = tabItemAt(size)
         if (next != null && next.parentId != webTabItem.uid) {
             next.parentId = webTabItem.uid

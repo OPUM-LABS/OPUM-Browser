@@ -2133,4 +2133,13 @@ Kérlek, próbáld újra később."</string>
     <string name="split_open_link">Megnyitás osztott képernyőn</string>
     <string name="split_with_tab">Osztott képernyő ezzel a lappal</string>
     <string name="split_action">Osztás</string>
+    <string name="split_back_closes">Nyomd meg újra a Vissza gombot az oldal bezárásához.</string>
+    <string name="split_links">Linkek megnyitása a másik oldalon</string>
+    <string name="split_links_info">Osztott képernyőn a megérintett link a másik felében nyílik meg: a lista az egyik oldalon marad, az oldalai a másikon nyílnak meg.</string>
+    <string name="split_divider">Az osztott képernyő elválasztója</string>
+    <string name="split_even">Egyenlő felek</string>
+    <string name="split_first_smaller">Az első oldal kisebbítése</string>
+    <string name="split_first_larger">Az első oldal nagyítása</string>
+    <string name="split_close_first">Az első oldal bezárása</string>
+    <string name="split_close_second">A második oldal bezárása</string>
 </resources>

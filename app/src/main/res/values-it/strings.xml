@@ -2150,4 +2150,13 @@ Riprova tra poco."</string>
     <string name="split_open_link">Apri a schermo diviso</string>
     <string name="split_with_tab">Dividi con questa scheda</string>
     <string name="split_action">Dividi</string>
+    <string name="split_back_closes">Premi di nuovo Indietro per chiudere questo lato.</string>
+    <string name="split_links">Apri i link sull’altro lato</string>
+    <string name="split_links_info">Nello schermo diviso, un link toccato si apre nell’altra metà: un elenco resta da un lato, le sue pagine si aprono dall’altro.</string>
+    <string name="split_divider">Divisore dello schermo diviso</string>
+    <string name="split_even">Metà uguali</string>
+    <string name="split_first_smaller">Rimpicciolisci il primo lato</string>
+    <string name="split_first_larger">Ingrandisci il primo lato</string>
+    <string name="split_close_first">Chiudi il primo lato</string>
+    <string name="split_close_second">Chiudi il secondo lato</string>
 </resources>

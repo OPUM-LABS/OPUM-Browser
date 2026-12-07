@@ -2149,4 +2149,13 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="split_open_link">Abrir en pantalla dividida</string>
     <string name="split_with_tab">Dividir con esta pestaña</string>
     <string name="split_action">Dividir</string>
+    <string name="split_back_closes">Pulsa Atrás otra vez para cerrar este lado.</string>
+    <string name="split_links">Abrir enlaces en el otro lado</string>
+    <string name="split_links_info">En pantalla dividida, un enlace que tocas se abre en la otra mitad: una lista se queda en un lado y sus páginas se abren en el otro.</string>
+    <string name="split_divider">Divisor de la pantalla dividida</string>
+    <string name="split_even">Mitades iguales</string>
+    <string name="split_first_smaller">Hacer más pequeño el primer lado</string>
+    <string name="split_first_larger">Hacer más grande el primer lado</string>
+    <string name="split_close_first">Cerrar el primer lado</string>
+    <string name="split_close_second">Cerrar el segundo lado</string>
 </resources>

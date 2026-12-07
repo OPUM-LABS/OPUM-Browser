@@ -1818,4 +1818,13 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_open_link">Abrir em tela dividida</string>
     <string name="split_with_tab">Dividir com esta guia</string>
     <string name="split_action">Dividir</string>
+    <string name="split_back_closes">Toque em Voltar de novo para fechar este lado.</string>
+    <string name="split_links">Abrir links no outro lado</string>
+    <string name="split_links_info">Na tela dividida, um link que você toca abre na outra metade: uma lista fica de um lado e as páginas dela abrem do outro.</string>
+    <string name="split_divider">Divisor da tela dividida</string>
+    <string name="split_even">Metades iguais</string>
+    <string name="split_first_smaller">Diminuir o primeiro lado</string>
+    <string name="split_first_larger">Aumentar o primeiro lado</string>
+    <string name="split_close_first">Fechar o primeiro lado</string>
+    <string name="split_close_second">Fechar o segundo lado</string>
 </resources>

@@ -572,6 +572,31 @@ dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es
   (**Einstellungen › Tabs › Tabs schließen**). Die Tab-Übersicht bietet auch an, doppelte Tabs zu schließen. Einen
   geschlossenen Tab holst du mit Rückgängig zurück.
 
+### Wie funktioniert der geteilte Bildschirm?
+
+Der geteilte Bildschirm zeigt zwei Seiten in einem Tab: übereinander, wenn du das Handy aufrecht hältst, nebeneinander,
+wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entscheidest, wo es dir hilft.
+
+- **Starten**: **Hauptmenü › Alle Aktionen › Geteilter Bildschirm** (mit **Menü bearbeiten** kommt es ins Menü) fragt,
+  was in die andere Hälfte kommt: ein neuer Tab oder einer deiner offenen Tabs. Außerdem: einen Link gedrückt halten ›
+  **Im geteilten Bildschirm öffnen**; einen Tab in der Tab-Leiste gedrückt halten › **Mit diesem Tab teilen**; oder in
+  der Tab-Übersicht zwei Tabs auswählen › **Teilen**.
+- **Benutzen**: Die Leisten gehören zur Hälfte, die du zuletzt berührt hast (eine dünne farbige Linie zeigt sie); tippe
+  auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Beide Hälften laufen weiter, ein Video
+  oder ein Chat geht also neben dem weiter, was du liest.
+- **Die Trennlinie**: Zieh sie, um die Größe zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
+  ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte zu schließen. Mit
+  TalkBack bietet die Trennlinie dasselbe als Aktionen an.
+- **Links auf der anderen Seite**: Mit **Einstellungen › Tabs › Tabs öffnen › Links auf der anderen Seite öffnen**
+  öffnet sich ein angetippter Link in der anderen Hälfte, so bleibt eine Liste auf der einen Seite und ihre Seiten
+  öffnen sich auf der anderen.
+- **Beenden**: **Geteilter Bildschirm** im Menü bietet dann **Tabs trennen**, **Diese Seite schließen** und **Seiten
+  tauschen**. Zurück auf der ersten Seite einer Hälfte schließt diese Hälfte. Schließt du den Tab, schließen sich beide
+  Hälften, und Rückgängig holt beide zurück.
+- Ein geteilter Bildschirm ist ein Tab: eine Karte in der Tab-Übersicht (beide Bilder, „Titel | Titel“), ein Eintrag
+  in der Tab-Leiste. Er kann in einer Gruppe sein, wird als Ganzes archiviert und nach einem Neustart und aus einem
+  Backup wiederhergestellt.
+
 ### Wie hole ich Lesezeichen und Passwörter aus einem anderen Browser?
 
 **Einstellungen › Sichern & Wiederherstellen**:

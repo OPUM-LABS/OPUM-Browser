@@ -2132,4 +2132,13 @@
     <string name="split_open_link">स्प्लिट स्क्रीन में खोलें</string>
     <string name="split_with_tab">इस टैब के साथ स्प्लिट करें</string>
     <string name="split_action">स्प्लिट</string>
+    <string name="split_back_closes">इस ओर को बंद करने के लिए फिर से वापस दबाएँ।</string>
+    <string name="split_links">लिंक दूसरी ओर खोलें</string>
+    <string name="split_links_info">स्प्लिट स्क्रीन में टैप किया गया लिंक दूसरे आधे हिस्से में खुलता है: सूची एक ओर रहती है, उसके पेज दूसरी ओर खुलते हैं।</string>
+    <string name="split_divider">स्प्लिट स्क्रीन का विभाजक</string>
+    <string name="split_even">बराबर हिस्से</string>
+    <string name="split_first_smaller">पहली ओर को छोटा करें</string>
+    <string name="split_first_larger">पहली ओर को बड़ा करें</string>
+    <string name="split_close_first">पहली ओर बंद करें</string>
+    <string name="split_close_second">दूसरी ओर बंद करें</string>
 </resources>

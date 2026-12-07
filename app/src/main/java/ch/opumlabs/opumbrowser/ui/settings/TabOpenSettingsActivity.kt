@@ -22,7 +22,8 @@ import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 
 /**
  * Settings › Tabs › Opening tabs (2026-11-25, was part of the Tabs page): where new tabs go, grouping, which places
- * open a link in a new tab (a dialog before, now one switch each), the keyboard and the most open tabs.
+ * open a link in a new tab (a dialog before, now one switch each), the keyboard, the most open tabs and where links
+ * of a split screen open.
  */
 class TabOpenSettingsActivity : OpumComposeActivity() {
 
@@ -31,6 +32,7 @@ class TabOpenSettingsActivity : OpumComposeActivity() {
         val context: Context = this
         val addLast = rememberPref({ TtsSettings.tabLast.value }) { TtsSettings.edit(context) { set(TtsSettings.tabLast, it) } }
         val autoGroup = rememberPref({ TtsSettings.autoGroup.value }) { TtsSettings.edit(context) { set(TtsSettings.autoGroup, it) } }
+        val splitLinks = rememberPref({ TtsSettings.splitLinks.value }) { TtsSettings.edit(context) { set(TtsSettings.splitLinks, it) } }
         val keypad = rememberPref({ BrowserSettings.tabKeypad.value }) { BrowserSettings.edit(context) { set(BrowserSettings.tabKeypad, it) } }
         val tabLimit = rememberPref({ ZtwoSettings.tabLimit.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.tabLimit, it) } }
         // the places a link can open in a new tab from, one bit each
@@ -66,6 +68,14 @@ class TabOpenSettingsActivity : OpumComposeActivity() {
             item { OpenFromRow(title = stringResource(R.string.quick_access), bit = 8, mask = openFrom) }
             item { OpenFromRow(title = stringResource(R.string.bookmark), bit = 16, mask = openFrom) }
             item { OpenFromRow(title = stringResource(R.string.history), bit = 32, mask = openFrom) }
+            settingsHeader(getString(R.string.split_screen))
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.split_links),
+                    summary = stringResource(R.string.split_links_info),
+                    checked = splitLinks.value, onCheckedChange = splitLinks::set,
+                )
+            }
         }
 
         if (resetting) {
@@ -75,7 +85,7 @@ class TabOpenSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     addLast.reload(TtsSettings.tabLast.value); autoGroup.reload(TtsSettings.autoGroup.value)
                     keypad.reload(BrowserSettings.tabKeypad.value); tabLimit.reload(ZtwoSettings.tabLimit.value)
-                    openFrom.reload(ZtwoSettings.tabOpen.value)
+                    openFrom.reload(ZtwoSettings.tabOpen.value); splitLinks.reload(TtsSettings.splitLinks.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -97,6 +107,7 @@ class TabOpenSettingsActivity : OpumComposeActivity() {
         fun resetToDefaults(context: Context) {
             if (TtsSettings.tabLast.value) TtsSettings.reset(context, listOf(TtsSettings.tabLast))
             if (TtsSettings.autoGroup.value) TtsSettings.reset(context, listOf(TtsSettings.autoGroup))
+            if (TtsSettings.splitLinks.value) TtsSettings.reset(context, listOf(TtsSettings.splitLinks))
             if (BrowserSettings.tabKeypad.value) BrowserSettings.reset(context, listOf(BrowserSettings.tabKeypad))
             if (ZtwoSettings.tabLimit.value != 0) ZtwoSettings.reset(context, listOf(ZtwoSettings.tabLimit))
             if (ZtwoSettings.tabOpen.value != 0) ZtwoSettings.reset(context, listOf(ZtwoSettings.tabOpen))

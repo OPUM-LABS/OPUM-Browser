@@ -59,6 +59,16 @@ class TabArchiveTest {
     }
 
     @Test
+    fun splitGoesAsOneTabAndStaysWhenEitherHalfIsKept() {
+        val pair = tab(3, 30).also { it.splitTab = tab(30, 30, url = "https://keep.example/") }
+        val tabs = listOf(tab(1, 0), tab(2, 0), pair, tab(4, 30))
+        // the other half is not in the list: the pair is one pick
+        assertEquals(listOf(3L, 4L), picked(tabs, 0))
+        // the other half's site is kept in memory: the pair stays
+        assertEquals(listOf(4L), picked(tabs, 0, kept = { it?.contains("keep.example") == true }))
+    }
+
+    @Test
     fun unrecordedTabsCountFromWhenArchivingWasTurnedOn() {
         val tabs = listOf(tab(1, 0), tab(2, 0), tab(3, null), tab(4, null))
         assertEquals(emptyList<Long>(), picked(tabs, 0))

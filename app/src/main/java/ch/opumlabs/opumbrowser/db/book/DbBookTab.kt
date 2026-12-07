@@ -794,11 +794,28 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
             var cursor: android.database.Cursor? = null
             try {
                 cursor = get(context).readableDatabase.rawQuery(
-                    "SELECT _uid, _gid, _gname, _color, _path, _title, _desk, _rsv4, _rsv5 FROM DbBookTab3_table " +
-                        "WHERE _secret=? AND _rsv5>0 AND (_rsv6 IS NULL OR _rsv6=0) ORDER BY _rsv5 DESC, _pid ASC", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
+                    "SELECT _uid, _gid, _gname, _color, _path, _title, _desk, _rsv4, _rsv5, _rsv1, _rsv6 FROM DbBookTab3_table " +
+                        "WHERE _secret=? AND _rsv5>0 ORDER BY _rsv5 DESC, _pid ASC", arrayOf(ch.opumlabs.opumbrowser.pref.store.Workspaces.keyFor(false)),
                 )
+                // an archived split: the other half's row (`_rsv6` = the list half's uid) hangs on its list half
+                val sides = HashMap<Long, WebTabItem>()
                 while (cursor.moveToNext()) {
+                    val headUid = if (cursor.isNull(10)) 0L else cursor.getLong(10)
+                    if (headUid > 0) {
+                        val side = WebTabItem()
+                        side.uid = cursor.getLong(0)
+                        side.tabUrl = UrlUtil.offlinePathFor(context, cursor.getString(4))
+                        side.tabTitle = cursor.getString(5)
+                        side.deskMode = cursor.getInt(6) == 1
+                        sides[headUid] = side
+                        continue
+                    }
                     val tab = WebTabItem()
+                    ch.opumlabs.opumbrowser.web.SplitMath.decode(cursor.getString(9))?.let { (ratio, headFirst) ->
+                        tab.splitRatio = ratio
+                        tab.splitHeadFirst = headFirst
+                        tab.splitTab = SPLIT_WANTED
+                    }
                     tab.uid = cursor.getLong(0)
                     tab.groupId = cursor.getLong(1)
                     if (tab.groupId != 0L) {
@@ -810,6 +827,9 @@ class DbBookTab(context: Context?, nameParam: String?, factory: CursorFactory?, 
                     tab.deskMode = cursor.getInt(6) == 1
                     tab.lastUsed = cursor.getLong(7)
                     out.add(Archived(tab, cursor.getLong(8)))
+                }
+                for (item in out) {
+                    if (item.tab.splitTab === SPLIT_WANTED) item.tab.splitTab = sides[item.tab.uid]
                 }
             } catch (e: Exception) {
                 AppLog.skipped("DbBookTab.archivedTabs", e)

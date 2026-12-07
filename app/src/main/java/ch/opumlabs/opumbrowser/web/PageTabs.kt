@@ -98,7 +98,7 @@ class PageTabs(val wa: WebViewActivity) {
             }
             hidePageOverlays(true)
             hideKeyboard()
-            tabsState.tabUndoAllowed = false
+            tabsState.noTabUndo = false
             if (addTabFromIntent && !addTabPending && !pageState.pageUrl.isNullOrEmpty() && pageState.pageUrl == url) {
                 tabAddListener?.onTabAdded(false)
                 finishProgress()
@@ -398,11 +398,11 @@ class PageTabs(val wa: WebViewActivity) {
 
     fun offerTabUndo(webNestFrame: WebNestFrame?) {
         with(wa) {
-            if (!tabsState.tabUndoAllowed && webNestFrame != null && webCoord != null) {
+            if (!tabsState.noTabUndo && webNestFrame != null && webCoord != null) {
                 webNestFrame.setVisibility(View.GONE)
                 webCoord?.post(tabUndoSnackbar(this, undoFrame = webNestFrame))
             } else {
-                tabsState.tabUndoAllowed = false
+                tabsState.noTabUndo = false
                 webNestFrame?.destroyFrame(null)
             }
 
@@ -469,6 +469,8 @@ class PageTabs(val wa: WebViewActivity) {
             if (tabsState.switchToTabBusy) {
                 return
             }
+            // closed from the tab bar: offers Undo, whatever an earlier Back left in the flag
+            tabsState.noTabUndo = false
             finishProgress()
             pageFind.exit(true)
             val webNestFrame = tab.webFrame

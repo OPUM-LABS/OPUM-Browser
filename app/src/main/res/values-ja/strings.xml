@@ -2115,4 +2115,13 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="split_open_link">分割画面で開く</string>
     <string name="split_with_tab">このタブと画面分割</string>
     <string name="split_action">分割</string>
+    <string name="split_back_closes">もう一度「戻る」を押すとこちら側を閉じます。</string>
+    <string name="split_links">リンクを反対側で開く</string>
+    <string name="split_links_info">画面分割中、タップしたリンクはもう一方で開きます。一覧を片側に残したまま、そのページを反対側で開けます。</string>
+    <string name="split_divider">画面分割の区切り線</string>
+    <string name="split_even">均等に分ける</string>
+    <string name="split_first_smaller">1つ目を小さくする</string>
+    <string name="split_first_larger">1つ目を大きくする</string>
+    <string name="split_close_first">1つ目を閉じる</string>
+    <string name="split_close_second">2つ目を閉じる</string>
 </resources>
