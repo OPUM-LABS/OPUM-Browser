@@ -27,6 +27,10 @@ object TileBadge {
     const val LOGO_DISC = 0xFFF2F2F2.toInt()
     private const val SCALE = 0.6f
 
+    /** How much of the disc [res] takes: a wide, flat logo (Cisco's bars) is drawn larger, so it is not a thin line
+     *  in the middle (owner, 2026-12-07); its height stays well inside the disc. */
+    private fun scale(res: Int): Float = if (res == ch.opumlabs.opumbrowser.R.drawable.ic_os_cisco) 0.82f else SCALE
+
     /** The disc's colour and the icon's tint (0 = the icon's own colours). */
     fun colours(color: Int, logo: Boolean, dark: Boolean): Pair<Int, Int> = when {
         logo -> LOGO_DISC to 0
@@ -41,7 +45,7 @@ object TileBadge {
         val bmp = createBitmap(size, size)
         val canvas = AndroidCanvas(bmp)
         canvas.drawCircle(size / 2f, size / 2f, size / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = disc })
-        val inset = (size * (1 - SCALE) / 2).toInt()
+        val inset = (size * (1 - scale(res)) / 2).toInt()
         if (tint != 0) drawable.setTint(tint)
         drawable.setBounds(inset, inset, size - inset, size - inset)
         drawable.draw(canvas)
@@ -56,7 +60,7 @@ object TileBadge {
             Canvas(Modifier.fillMaxSize()) { drawCircle(Color(disc)) }
             Image(
                 painterResource(res), null,
-                Modifier.fillMaxSize(SCALE),
+                Modifier.fillMaxSize(scale(res)),
                 colorFilter = if (tint != 0) ColorFilter.tint(Color(tint)) else null,
             )
         }
