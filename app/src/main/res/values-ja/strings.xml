@@ -2054,6 +2054,9 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_text_bigger">文字を大きく</string>
     <string name="ssh_screen_on">画面をオン</string>
     <string name="ssh_close_all">すべて閉じる</string>
+    <string name="ssh_colors">ターミナルの色</string>
+    <string name="ssh_colors_app">アプリのテーマに合わせる</string>
+    <string name="ssh_colors_classic">クラシック</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 件のセッションが開いています</item>
     </plurals>

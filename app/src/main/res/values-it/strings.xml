@@ -2081,6 +2081,9 @@ Riprova tra poco."</string>
     <string name="ssh_text_bigger">Testo più grande</string>
     <string name="ssh_screen_on">Schermo acceso</string>
     <string name="ssh_close_all">Chiudi tutto</string>
+    <string name="ssh_colors">Colori del terminale</string>
+    <string name="ssh_colors_app">Segui il tema dell\'app</string>
+    <string name="ssh_colors_classic">Classico</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessione aperta</item>
         <item quantity="many">SSH: %d sessioni aperte</item>

@@ -2093,6 +2093,9 @@
     <string name="ssh_text_bigger">Крупнее</string>
     <string name="ssh_screen_on">Экран включён</string>
     <string name="ssh_close_all">Закрыть все</string>
+    <string name="ssh_colors">Цвета терминала</string>
+    <string name="ssh_colors_app">Как тема приложения</string>
+    <string name="ssh_colors_classic">Классическая</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: открыт %d сеанс</item>
         <item quantity="few">SSH: открыто %d сеанса</item>

@@ -2067,6 +2067,9 @@
     <string name="ssh_text_bigger">बड़ा टेक्स्ट</string>
     <string name="ssh_screen_on">स्क्रीन चालू</string>
     <string name="ssh_close_all">सभी बंद करें</string>
+    <string name="ssh_colors">टर्मिनल के रंग</string>
+    <string name="ssh_colors_app">ऐप की थीम के अनुसार</string>
+    <string name="ssh_colors_classic">क्लासिक</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d सत्र खुला</item>
         <item quantity="other">SSH: %d सत्र खुले</item>

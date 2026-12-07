@@ -2119,6 +2119,9 @@
     <string name="ssh_text_bigger">نص أكبر</string>
     <string name="ssh_screen_on">إبقاء الشاشة مضاءة</string>
     <string name="ssh_close_all">إغلاق الكل</string>
+    <string name="ssh_colors">ألوان الطرفية</string>
+    <string name="ssh_colors_app">اتباع سمة التطبيق</string>
+    <string name="ssh_colors_classic">كلاسيكي</string>
     <plurals name="ssh_sessions_open">
         <item quantity="zero">SSH: لا جلسات مفتوحة</item>
         <item quantity="one">SSH: جلسة واحدة مفتوحة</item>

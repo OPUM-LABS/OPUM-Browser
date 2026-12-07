@@ -2054,6 +2054,9 @@
     <string name="ssh_text_bigger">放大文字</string>
     <string name="ssh_screen_on">屏幕常亮</string>
     <string name="ssh_close_all">全部关闭</string>
+    <string name="ssh_colors">终端颜色</string>
+    <string name="ssh_colors_app">跟随应用主题</string>
+    <string name="ssh_colors_classic">经典</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 个会话已打开</item>
     </plurals>

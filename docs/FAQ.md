@@ -476,6 +476,9 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   all servers that use it change. Deleting a login makes its servers ask for the password.
 - A row of keys above the keyboard has Esc, Ctrl, Alt, Tab, the arrows and more. Pinch to change the text size, and
   long-press to select and copy.
+- **Terminal colours** (Settings › General, under SSH): **Follow app theme** (light or dark with the app) or a fixed
+  scheme that stays the same in light and dark mode: Classic, Solarized Dark / Light, Gruvbox Dark / Light, Dracula,
+  Nord or One Dark. Each is shown with a small terminal in its colours; open sessions change at once.
 - **Change the key row** under **Settings › Toolbars & controls › SSH key row**, or long-press a key in the row: drag
   keys into the order you like, from a list of keys, arrows, F1–F12, signs and Ctrl combinations such as ^C, and drag
   them back to the list to take them off. Up to five rows: one or two are always shown, the others open with the arrow

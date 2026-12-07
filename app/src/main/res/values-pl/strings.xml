@@ -2093,6 +2093,9 @@ Spróbuj ponownie później."</string>
     <string name="ssh_text_bigger">Większy tekst</string>
     <string name="ssh_screen_on">Ekran włączony</string>
     <string name="ssh_close_all">Zamknij wszystko</string>
+    <string name="ssh_colors">Kolory terminala</string>
+    <string name="ssh_colors_app">Jak motyw aplikacji</string>
+    <string name="ssh_colors_classic">Klasyczny</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d otwarta sesja</item>
         <item quantity="few">SSH: %d otwarte sesje</item>

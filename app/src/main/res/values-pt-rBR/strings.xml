@@ -1749,6 +1749,9 @@ Por favor, tente novamente mais tarde."</string>
     <string name="ssh_text_bigger">Texto maior</string>
     <string name="ssh_screen_on">Tela ligada</string>
     <string name="ssh_close_all">Fechar tudo</string>
+    <string name="ssh_colors">Cores do terminal</string>
+    <string name="ssh_colors_app">Seguir o tema do app</string>
+    <string name="ssh_colors_classic">Clássico</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessão aberta</item>
         <item quantity="many">SSH: %d sessões abertas</item>

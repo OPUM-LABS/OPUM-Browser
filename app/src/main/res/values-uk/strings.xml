@@ -2093,6 +2093,9 @@
     <string name="ssh_text_bigger">Більше</string>
     <string name="ssh_screen_on">Екран увімкнено</string>
     <string name="ssh_close_all">Закрити все</string>
+    <string name="ssh_colors">Кольори термінала</string>
+    <string name="ssh_colors_app">Як тема застосунку</string>
+    <string name="ssh_colors_classic">Класична</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: відкрито %d сеанс</item>
         <item quantity="few">SSH: відкрито %d сеанси</item>

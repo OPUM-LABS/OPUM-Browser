@@ -230,10 +230,11 @@ class SshActivity : OpumComposeActivity() {
             startModel.reload()
         }
 
-        // the terminal takes the app theme's colours, now and on every theme change
+        // the terminal takes the app theme's colours, now and on every theme change, or the scheme picked in the settings
         val scheme = MaterialTheme.colorScheme
         val dark = ch.opumlabs.opumbrowser.ui.state.AppState.darkUiFlow.collectAsState().value
-        SshColors.apply(scheme, dark)
+        val terminalColors by MainSettings.sshColors.flow.collectAsState()
+        SshColors.apply(terminalColors ?: "", scheme, dark)
 
         val front = sessions.firstOrNull { it.id == frontId }
         val onStart = front == null

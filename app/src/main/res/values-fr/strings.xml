@@ -2080,6 +2080,9 @@ Veuillez réessayer plus tard."</string>
     <string name="ssh_text_bigger">Texte plus grand</string>
     <string name="ssh_screen_on">Écran allumé</string>
     <string name="ssh_close_all">Tout fermer</string>
+    <string name="ssh_colors">Couleurs du terminal</string>
+    <string name="ssh_colors_app">Suivre le thème de l\'app</string>
+    <string name="ssh_colors_classic">Classique</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH : %d session ouverte</item>
         <item quantity="many">SSH : %d sessions ouvertes</item>

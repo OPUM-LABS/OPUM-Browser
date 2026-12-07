@@ -3,12 +3,13 @@ package ch.opumlabs.opumbrowser.ui.ssh
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
 import ch.opumlabs.opumbrowser.ssh.SshSessions
+import ch.opumlabs.opumbrowser.ssh.TerminalThemes
 import ch.opumlabs.opumbrowser.ssh.term.TerminalColors
 
 /**
  * The terminal's colours from the app theme (2026-12-06): background and text from the theme's surface, the cursor in
  * its main colour, and a 16-colour ANSI palette made for a light or a dark background (bright colours on a light
- * background would be hard to read).
+ * background would be hard to read). Or a fixed scheme of [TerminalThemes] (2026-12-07), the same in light and dark mode.
  */
 object SshColors {
     private val DARK = longArrayOf(
@@ -25,15 +26,23 @@ object SshColors {
 
     private var applied: List<Int>? = null
 
-    /** Sets the terminal colours for [scheme]; open sessions take them over at once. */
-    fun apply(scheme: ColorScheme, dark: Boolean) {
-        val fg = scheme.onSurface.toArgb()
-        val bg = scheme.surface.toArgb()
-        val cursor = scheme.primary.toArgb()
-        val key = listOf(fg, bg, cursor, if (dark) 1 else 0)
+    /** The app theme's terminal colours: text, background, cursor and the 16 basic colours. */
+    fun fromApp(scheme: ColorScheme, dark: Boolean) =
+        Colors(scheme.onSurface.toArgb(), scheme.surface.toArgb(), scheme.primary.toArgb(), ansi(dark))
+
+    /** The colours [themeId] stands for ("" = the app theme's, [fromApp]). */
+    fun of(themeId: String, scheme: ColorScheme, dark: Boolean): Colors =
+        TerminalThemes.of(themeId)?.let { Colors(it.foreground, it.background, it.cursor, it.ansi) } ?: fromApp(scheme, dark)
+
+    class Colors(val foreground: Int, val background: Int, val cursor: Int, val ansi: IntArray)
+
+    /** Sets the terminal colours for [themeId] (or [scheme] when it follows the app); open sessions take them over at once. */
+    fun apply(themeId: String, scheme: ColorScheme, dark: Boolean) {
+        val c = of(themeId, scheme, dark)
+        val key = listOf(c.foreground, c.background, c.cursor) + c.ansi.toList()
         if (key == applied) return
         applied = key
-        TerminalColors.COLOR_SCHEME.applyTheme(fg, bg, cursor, ansi(dark))
+        TerminalColors.COLOR_SCHEME.applyTheme(c.foreground, c.background, c.cursor, c.ansi)
         for (c in SshSessions.list.value) c.terminal.getEmulator()?.mColors?.reset()
     }
 }

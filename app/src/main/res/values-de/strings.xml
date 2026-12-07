@@ -2067,6 +2067,9 @@ Bitte versuche es später noch einmal."</string>
     <string name="ssh_text_bigger">Größerer Text</string>
     <string name="ssh_screen_on">Bildschirm an</string>
     <string name="ssh_close_all">Alle schließen</string>
+    <string name="ssh_colors">Terminalfarben</string>
+    <string name="ssh_colors_app">Wie das App-Design</string>
+    <string name="ssh_colors_classic">Klassisch</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d Sitzung offen</item>
         <item quantity="other">SSH: %d Sitzungen offen</item>

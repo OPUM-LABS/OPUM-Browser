@@ -2068,6 +2068,9 @@ Kérlek, próbáld újra később."</string>
     <string name="ssh_text_bigger">Nagyobb szöveg</string>
     <string name="ssh_screen_on">Képernyő be</string>
     <string name="ssh_close_all">Összes bezárása</string>
+    <string name="ssh_colors">Terminál színei</string>
+    <string name="ssh_colors_app">Az alkalmazás témáját követi</string>
+    <string name="ssh_colors_classic">Klasszikus</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d munkamenet nyitva</item>
         <item quantity="other">SSH: %d munkamenet nyitva</item>

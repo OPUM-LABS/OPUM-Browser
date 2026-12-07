@@ -516,6 +516,10 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Server nach dem Passwort.
 - Eine Tastenreihe über der Tastatur hat Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die
   Schriftgröße, lange drücken markiert Text zum Kopieren.
+- **Terminalfarben** (Einstellungen › Allgemein, unter SSH): **Wie das App-Design** (hell oder dunkel mit der App) oder
+  ein festes Farbschema, das im hellen und dunklen Modus gleich bleibt: Klassisch, Solarized Dark / Light, Gruvbox
+  Dark / Light, Dracula, Nord oder One Dark. Jedes wird mit einem kleinen Terminal in seinen Farben gezeigt; offene
+  Sitzungen wechseln sofort.
 - **Die Tastenreihe anpassen** unter **Einstellungen › Leisten & Steuerung › SSH-Tastenleiste**, oder eine Taste der
   Reihe lange drücken: Ziehe Tasten in die Reihenfolge, die du willst, aus einer Liste mit Tasten, Pfeilen, F1–F12,
   Zeichen und Ctrl-Kombinationen wie ^C, und zurück auf die Liste, um sie zu entfernen. Bis zu fünf Reihen: eine oder

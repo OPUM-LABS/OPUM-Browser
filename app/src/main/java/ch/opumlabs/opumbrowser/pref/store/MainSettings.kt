@@ -75,6 +75,8 @@ object MainSettings : SettingStore() {
     val sshFont = int("mSshFont") { 13 }
     /** Keep the screen on while an SSH session is in front. */
     val sshKeepAwake = bool("mSshAwake") { true }
+    /** The terminal's colours (2026-12-07): "" = follow the app theme, else a `ssh.TerminalThemes` id. */
+    val sshColors = string("mSshColors") { "" }
     /** The SSH session overview's pinch steps (columns, like the tab overview's `ZoneSettings.tabZoom`; 2026-12-06). */
     val sshZoom = int("mSshZoom") { 0 }
     /** The SSH key row's keys by row (`ssh.SshKeyRowLayout`; "" = its default; 2026-12-06, Toolbars & controls). */

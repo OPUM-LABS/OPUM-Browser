@@ -2069,6 +2069,9 @@
     <string name="ssh_text_bigger">Bigger text</string>
     <string name="ssh_screen_on">Screen on</string>
     <string name="ssh_close_all">Close all</string>
+    <string name="ssh_colors">Terminal colours</string>
+    <string name="ssh_colors_app">Follow app theme</string>
+    <string name="ssh_colors_classic">Classic</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d session open</item>
         <item quantity="other">SSH: %d sessions open</item>

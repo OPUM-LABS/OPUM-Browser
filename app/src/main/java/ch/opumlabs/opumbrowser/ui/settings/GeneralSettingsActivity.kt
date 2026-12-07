@@ -43,6 +43,8 @@ class GeneralSettingsActivity : OpumComposeActivity() {
         }
         val sshOn = rememberPref({ MainSettings.sshOn.value }) { MainSettings.edit(context) { set(MainSettings.sshOn, it) } }
         val sshAwake = rememberPref({ MainSettings.sshKeepAwake.value }) { MainSettings.edit(context) { set(MainSettings.sshKeepAwake, it) } }
+        val sshColors = rememberPref({ MainSettings.sshColors.value }) { MainSettings.edit(context) { set(MainSettings.sshColors, it) } }
+        var choosingColors by remember { mutableStateOf(false) }
         var locale by remember { mutableIntStateOf(currentLocaleIndex()) }
         var choosingLocale by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
@@ -121,6 +123,13 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                     enabled = sshOn.value,
                 )
             }
+            item {
+                SettingChoiceRow(
+                    title = stringResource(R.string.ssh_colors),
+                    value = ch.opumlabs.opumbrowser.ui.ssh.terminalColorsName(sshColors.value ?: ""),
+                    onClick = { choosingColors = true },
+                )
+            }
             // tips while browsing (ui/tips)
             settingsHeader(getString(R.string.hd_tips))
             item {
@@ -158,13 +167,16 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                 onDismiss = { choosingLocale = false },
             )
         }
+        if (choosingColors) {
+            ch.opumlabs.opumbrowser.ui.ssh.TerminalColorsSheet(sshColors.value ?: "", { sshColors.set(it) }) { choosingColors = false }
+        }
         if (resetting) {
             ConfirmDialog(
                 message = stringResource(R.string.reset_setting),
                 onConfirm = {
                     if (TtsSettings.appKeypad.value) TtsSettings.reset(context, listOf(TtsSettings.appKeypad))
                     if (!MainSettings.doubleBack.isDefault) MainSettings.reset(context, listOf(MainSettings.doubleBack))
-                    MainSettings.reset(context, listOf(MainSettings.sshOn, MainSettings.sshKeepAwake, MainSettings.sshFont))
+                    MainSettings.reset(context, listOf(MainSettings.sshOn, MainSettings.sshKeepAwake, MainSettings.sshFont, MainSettings.sshColors))
                     if (!ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn.isDefault) {
                         ch.opumlabs.opumbrowser.pref.store.ReadSettings.reset(context, listOf(ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn))
                     }
@@ -173,6 +185,7 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                     tipsOn.reload(ch.opumlabs.opumbrowser.pref.store.ReadSettings.tipsOn.value)
                     sshOn.reload(MainSettings.sshOn.value)
                     sshAwake.reload(MainSettings.sshKeepAwake.value)
+                    sshColors.reload(MainSettings.sshColors.value)
                 },
                 onDismiss = { resetting = false },
             )

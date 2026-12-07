@@ -2054,6 +2054,9 @@
     <string name="ssh_text_bigger">放大文字</string>
     <string name="ssh_screen_on">螢幕恆亮</string>
     <string name="ssh_close_all">全部關閉</string>
+    <string name="ssh_colors">終端機顏色</string>
+    <string name="ssh_colors_app">跟隨應用程式主題</string>
+    <string name="ssh_colors_classic">經典</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 個工作階段開啟中</item>
     </plurals>
