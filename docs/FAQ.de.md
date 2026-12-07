@@ -496,7 +496,8 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   sieht aus wie das des Browsers: oben Schlüssel, Gespeicherte Anmeldungen, Arbeitsbereiche und Einstellungen, darunter
   Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Textgröße (ein Schieberegler wie im Browser;
-  das Terminal mit zwei Fingern zu zoomen geht auch), Bildschirm an, Alle schließen und Web.
+  das Terminal mit zwei Fingern zu zoomen geht auch), Terminalfarben (die Farbschemas weiter unten), Bildschirm an,
+  Alle schließen und Web.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
   im selben Aussehen, mit demselben **⋮**-Menü (Startseite, Hintergrund, Hinzufügen, Unten). Drücke
   lange auf einen Server, um auszuwählen, zu verschieben, zu bearbeiten oder zu löschen; lass einen auf einen anderen

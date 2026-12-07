@@ -210,6 +210,7 @@ class SshActivity : OpumComposeActivity() {
         var folderEditing by remember { mutableStateOf<SshFolder?>(null) }
         var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
         var overview by remember { mutableStateOf(false) }
+        var pickingColors by remember { mutableStateOf(false) }
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
         var liveSp by remember { mutableStateOf(fontSp.toFloat()) }
@@ -391,6 +392,7 @@ class SshActivity : OpumComposeActivity() {
                         override fun closeAll() = SshSessions.closeAll(context)
                         override fun copyCommand() = act(43)
                         override fun textSize() = textSizeSheet()
+                        override fun colors() { pickingColors = true }
                         override fun keys() = startActivity(Intent(this@SshActivity, SshKeysActivity::class.java))
                         override fun logins() = startActivity(Intent(this@SshActivity, SshLoginsActivity::class.java))
                         override fun workspaces() = act(74)
@@ -549,6 +551,11 @@ class SshActivity : OpumComposeActivity() {
             }
         }
 
+        if (pickingColors) {
+            // the terminal's colours, as in Settings › General (the sheet closes on a pick and the terminal follows)
+            val current by MainSettings.sshColors.flow.collectAsState()
+            TerminalColorsSheet(current ?: "", { MainSettings.edit(context) { set(MainSettings.sshColors, it) } }) { pickingColors = false }
+        }
         editing?.let { host ->
             fun done() { editing = null; editSaved?.invoke(); editSaved = null }
             // its own fields for each server: Duplicate goes from the server's form to the copy's in one step, and the

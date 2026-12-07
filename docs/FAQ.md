@@ -460,7 +460,8 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   and do nothing. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu looks like the browser's: Keys,
   Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Text
-  size (a slider, as in the browser; pinching the terminal works too), Screen on, Close all and Web.
+  size (a slider, as in the browser; pinching the terminal works too), Terminal colours (the schemes below), Screen on,
+  Close all and Web.
 - The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
   with the same **⋮** menu (Start page, Background, Add, At the bottom). Long-press a server to select,
   move, edit or delete; drop one on another to make a folder. **+** adds a server with its address, user and port,

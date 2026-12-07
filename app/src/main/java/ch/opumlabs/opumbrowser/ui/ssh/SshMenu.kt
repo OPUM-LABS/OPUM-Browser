@@ -52,7 +52,8 @@ import kotlin.math.roundToInt
  * the header row (Keys, Saved logins, Workspaces, Settings) and the tiles under it in the web menu's grid (its columns),
  * with the web menu's icons where an action has one (new tab = New session, reload = Reconnect…). Actions that need a
  * session are dimmed on the start screen. Keep screen on is a switch tile, filled while on (as Desktop site in the web
- * menu). Text size opens [SshTextSizeSheet], as the web menu's Text size opens its slider.
+ * menu). Text size opens [SshTextSizeSheet], as the web menu's Text size opens its slider; Terminal colours opens
+ * [TerminalColorsSheet] (the setting of Settings › General).
  */
 class SshMenu(context: Context, private val host: Host) : ComposeBottomDialog(context) {
 
@@ -66,6 +67,8 @@ class SshMenu(context: Context, private val host: Host) : ComposeBottomDialog(co
         fun closeAll()
         fun copyCommand()
         fun textSize()
+        /** The terminal's colours ([TerminalColorsSheet]). */
+        fun colors()
         fun keys()
         fun logins()
         fun workspaces()
@@ -93,6 +96,7 @@ class SshMenu(context: Context, private val host: Host) : ComposeBottomDialog(co
                     { Tile(it, stringResource(R.string.ssh_close_session), { MenuActionIcon(38, 28.dp) }, host.inSession) { pick { host.closeSession() } } },
                     { Tile(it, stringResource(R.string.ssh_copy_command), { MenuActionIcon(43, 28.dp) }, host.inSession) { pick { host.copyCommand() } } },
                     { Tile(it, stringResource(R.string.ssh_text_size), { MenuActionIcon(19, 28.dp) }) { pick { host.textSize() } } },
+                    { Tile(it, stringResource(R.string.ssh_colors), { Drawn(R.drawable.outline_palette_black_24, R.drawable.outline_palette_dark_24) }) { pick { host.colors() } } },
                     { modifier ->
                         // a switch: the menu stays open, the icon filled while it is on
                         Tile(modifier, stringResource(R.string.ssh_screen_on), { Switched(keepAwake, R.drawable.outline_brightness_6_black_24, R.drawable.outline_brightness_6_dark_24) }, role = Role.Switch) {
@@ -131,6 +135,10 @@ private fun ink(): Color = if (AppState.darkUi) Color(0xFFF1F1F1) else Color(0xF
 
 @Composable
 private fun VectorIcon(icon: ImageVector, size: Dp) = Icon(icon, null, tint = ink(), modifier = Modifier.size(size))
+
+/** A drawable of the web menu's kind (black / dark variants). */
+@Composable
+private fun Drawn(black: Int, dark: Int) = Image(painterResource(if (AppState.darkUi) dark else black), null, Modifier.size(28.dp))
 
 /** A switch tile's icon: filled with the main colour while [on], as the web menu's Desktop site. */
 @Composable
