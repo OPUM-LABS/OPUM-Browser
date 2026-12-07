@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +37,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -49,6 +52,7 @@ import ch.opumlabs.opumbrowser.net.NetTools
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
@@ -84,6 +88,8 @@ class NetworkCheckActivity : OpumComposeActivity() {
     private var port by mutableStateOf("")
     private var dnsServer by mutableStateOf("")
     private var running by mutableStateOf(false)
+    /** The network details are shown (folded by default, they take a lot of room; 2026-12-08). */
+    private var netsOpen by mutableStateOf(false)
     private val output = mutableStateListOf<String>()
     private var run: NetTools.Run? = null
     private var callback: ConnectivityManager.NetworkCallback? = null
@@ -148,14 +154,31 @@ class NetworkCheckActivity : OpumComposeActivity() {
             val entries = snapshot.entries
             if (entries.isEmpty()) {
                 item { SettingRow(title = stringResource(R.string.net_none)) }
-            }
-            for (e in entries) {
-                item(key = "net" + e.network.toString()) { NetworkCard(e) }
+            } else {
+                item(key = "netFold") { NetworksFold(entries) }
+                if (netsOpen) {
+                    for (e in entries) {
+                        item(key = "net" + e.network.toString()) { NetworkCard(e) }
+                    }
+                }
             }
             settingsHeader(getString(R.string.net_check))
             item { Tools() }
             settingsFooter(getString(R.string.net_limits))
         }
+    }
+
+    /** One row for all networks: their kinds and whether the one in use reaches the internet; a tap folds the details out or in. */
+    @Composable
+    private fun NetworksFold(entries: List<NetEntry>) {
+        val turn by animateFloatAsState(if (netsOpen) 180f else 0f, label = "arrow")
+        val kinds = entries.map { stringResource(kindRes(it.kind)) }.distinct().joinToString(", ")
+        val main = entries.firstOrNull { it.active } ?: entries.first()
+        val state = stringResource(if (main.captivePortal) R.string.net_captive else if (main.validated) R.string.net_validated else R.string.net_not_validated)
+        SettingRow(
+            title = kinds, summary = state, onClick = { netsOpen = !netsOpen },
+            trailing = { Icon(Sym.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.rotate(turn)) },
+        )
     }
 
     @Composable

@@ -96,7 +96,7 @@ private fun TabRow(tab: WebTabItem, onClick: () -> Unit) {
     val url = tab.tabUrl.orEmpty()
     val start = url == START_URL
     val host = if (start) "" else UrlUtil.hostNameOf(url, false).orEmpty()
-    val title = tab.tabTitle?.takeIf { it.isNotBlank() } ?: if (start) "OPUM Browser" else host
+    val title = if (start) stringResource(R.string.start_page) else tab.tabTitle?.takeIf { it.isNotBlank() } ?: host
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

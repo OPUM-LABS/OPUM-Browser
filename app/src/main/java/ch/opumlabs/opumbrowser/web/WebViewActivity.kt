@@ -879,8 +879,9 @@ class WebViewActivity : MainActivity() {
             if (webTabItem.tabUrl?.startsWith(SSH_TAB_PREFIX) == true) {
                 return webTabItem.tabTitle ?: "SSH"
             }
+            // "Start page" in the overview, tab bar and Undo bar (was the app name, owner 2026-12-08)
             if (START_URL == webTabItem.tabUrl) {
-                return "OPUM Browser"
+                return context.getString(AppR.string.start_page)
             }
             if (!webTabItem.tabTitle.isNullOrEmpty()) {
                 val siteName = siteNameOf(webTabItem.tabTitle, false)

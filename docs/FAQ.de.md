@@ -68,6 +68,16 @@ Seitenänderungen, Downloads, blockierte Tracker und mehr.
   mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Groß** (größere Karten, drei pro
   Reihe, leicht zu treffen). Ein Aussehen setzt seine Spaltenzahl; **Spaltenanzahl** darunter ändert sie danach.
 
+### Kann ich Hacker News, Reddit oder einem Blog folgen?
+
+Ja, mit eigenen Feeds: Einstellungen › Nachrichten › Meine Feeds › **RSS-Feeds**, dann die Adresse hinzufügen. Ihre
+Artikel stehen auf der Nachrichtenseite der Startseite und in einer Newsfeed-Kachel, die neuesten zuerst, zusammen mit
+den Nachrichten, wenn diese eingeschaltet sind.
+
+- Hacker News: `https://news.ycombinator.com/rss` (hnrss.org bietet mehr, etwa die besten Beiträge oder Ask HN).
+- Reddit: `.rss` an einen Subreddit anhängen, zum Beispiel `https://www.reddit.com/r/android/.rss`.
+- Ein Blog oder eine Nachrichtenseite: Oft genügt die normale Adresse; der Browser findet den Feed auf der Seite.
+
 ### Was ändern Glas und Transparenz?
 
 Beides findest du unter Einstellungen › Darstellung › Design und Farben.

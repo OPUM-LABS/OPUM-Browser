@@ -1,0 +1,10 @@
+What's new
+• Split screen: two pages at once in one tab
+• SSH client with SFTP file transfer (Settings › General)
+• Swipe from a bar button toward the page to run its action
+• Search the site you are on right from the address bar
+• Favourites as icons, cards or large tiles
+• Transparency slider for the Glass look
+• Sites see the browser as Chrome, so fewer pages break
+• Undo after closing a tab shows the page's name and icon
+• Many bug fixes

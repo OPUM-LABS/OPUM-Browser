@@ -64,6 +64,15 @@ trackers blocked and more.
   under them, more in a row), **Cards** (the standard look) or **Large** (bigger cards, three in a row, easy to hit).
   Picking a look sets its number of columns; **Columns count** below changes it afterwards.
 
+### Can I follow Hacker News, Reddit or a blog?
+
+Yes, with your own feeds: Settings › News › My feeds › **RSS feeds**, then add the address. Their articles show on the
+start page's news page and in a news feed tile, newest first, together with the news if it is on.
+
+- Hacker News: `https://news.ycombinator.com/rss` (hnrss.org has more, such as the best stories or Ask HN).
+- Reddit: add `.rss` to a subreddit, for example `https://www.reddit.com/r/android/.rss`.
+- A blog or news site: its normal address is often enough; the browser finds the feed on the page.
+
 ### What do Glass and Transparency change?
 
 Both are in Settings › Appearance › Theme and colours.

@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.main.UrlUtil
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -283,6 +285,22 @@ internal fun tabUndoSnackbar(wa: WebViewActivity, undoFrame: ch.opumlabs.opumbro
         val tabUndoSnackbar = webViewActivity.tabsState.tabUndoSnackbar ?: return@Runnable
         val undelete = AppR.string.undelete
         val undoSnackbarListener: SnackbarListener = undoSnackbarListener()
+        // the closed tab's title and favicon (2026-12-08), "A | B" for a split
+        webNestFrame.backItem?.let { tab ->
+            val own = WebViewActivity.tabTitleFor(webViewActivity, tab).orEmpty()
+            val side = tab.splitTab
+            val title = if (side == null) own else {
+                val other = WebViewActivity.tabTitleFor(webViewActivity, side).orEmpty()
+                if (tab.splitHeadFirst) "$own | $other" else "$other | $own"
+            }
+            val url = tab.tabUrl
+            val start = START_URL == url
+            // the closed page's own icon, else the icon cache (a page just opened may not be in it yet)
+            val icon = if (start || url.isNullOrEmpty() || url.startsWith("file:///") || url.startsWith("/data/")) null
+                else webNestFrame.pageItemAt(webNestFrame.currentPageIndex)?.webNestView?.favicon?.takeIf { ImageUtil.isBitmapOk(it) }
+                    ?: ImageUtil.cachedIcon(UrlUtil.shortHostOf(url))
+            tabUndoSnackbar.setClosedTab(title, icon, start)
+        }
         tabUndoSnackbar.snackType = 2
         tabUndoSnackbar.show(snackbarParent, 0, undelete, 0, undoSnackbarListener)
     }

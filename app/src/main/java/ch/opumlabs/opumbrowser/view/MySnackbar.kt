@@ -154,6 +154,10 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
     private var nameText by mutableStateOf("")
     private var guide by mutableStateOf(false)
     private var hideRequest by mutableIntStateOf(0)
+    // kind 2 after closing a tab (2026-12-08): the closed tab's title and favicon in front of the button
+    private var closedTitle by mutableStateOf<String?>(null)
+    private var closedIcon by mutableStateOf<Bitmap?>(null)
+    private var closedStart by mutableStateOf(false)
 
     var snackItem: SnackItem?
         get() { val value = item; item = null; return value }
@@ -167,6 +171,13 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
     }
 
     fun setActivity(mainActivity: MainActivity?) { activity = mainActivity }
+
+    /** Kind 2 for a closed tab: shows [title] with [icon] (a house for the start page or a globe without one) before the button. */
+    fun setClosedTab(title: String, icon: Bitmap?, startPage: Boolean) {
+        closedTitle = title
+        closedIcon = icon?.takeIf { ImageUtil.isBitmapOk(it) }
+        closedStart = startPage
+    }
 
     fun setAppBarView(appBarLayout: ch.opumlabs.opumbrowser.ui.browser.BarScroll?) { appBar = appBarLayout }
 
@@ -477,7 +488,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Column(
-                Modifier.fillMaxWidth(if (type == 2) 0.7f else 0.75f)
+                Modifier.fillMaxWidth(if (type == 2) (if (closedTitle != null) 0.9f else 0.7f) else 0.75f)
                     .graphicsLayer {
                         translationX = dragX.value
                         translationY = slide.value + dragY.value
@@ -544,7 +555,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                             stringResource(messageRes), color = textColor, fontSize = 14.sp, textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().heightIn(min = with(density) { MainApp.dp48.toDp() }).padding(with(density) { MainApp.dp8.toDp() }),
                         )
-                        2 -> Box(
+                        2 -> if (closedTitle != null) ClosedTabBar(textColor, dark, density) { press(false) } else Box(
                             Modifier.fillMaxWidth().height(with(density) { MainApp.dp48.toDp() }).clickable { press(false) },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -570,6 +581,36 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /** Kind 2 after closing a tab: favicon, the tab's title and the Undelete button. */
+    @Composable
+    private fun ClosedTabBar(textColor: Color, dark: Boolean, density: androidx.compose.ui.unit.Density, onUndo: () -> Unit) {
+        val icon = closedIcon
+        val fallback = remember(dark, closedStart) {
+            drawableBitmap(
+                if (closedStart) { if (dark) AppR.drawable.outline_home_dark_24 else AppR.drawable.outline_home_black_24 }
+                else { if (dark) AppR.drawable.outline_public_dark_24 else AppR.drawable.outline_public_black_24 },
+                MainApp.dp24,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = with(density) { MainApp.dp48.toDp() }).padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(20.dp).clip(RoundedCornerShape(4.dp)))
+            } else if (fallback != null) {
+                Image(fallback, contentDescription = null, modifier = Modifier.size(20.dp), alpha = 0.7f)
+            }
+            Text(
+                closedTitle.orEmpty(), color = textColor, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp),
+            )
+            TextButton(onClick = onUndo) {
+                Text(stringResource(buttonOne), color = if (dark) Color(MainConst.TEXT_LIGHT) else Color(0xFF1E66C8), fontSize = 14.sp)
             }
         }
     }

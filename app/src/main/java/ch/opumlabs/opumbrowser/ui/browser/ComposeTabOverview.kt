@@ -5,6 +5,7 @@ import ch.opumlabs.opumbrowser.web.pagePictureShape
 import ch.opumlabs.opumbrowser.main.AppLog
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -92,6 +93,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -1312,7 +1314,7 @@ class ComposeTabOverview(
                         Modifier.fillMaxWidth().height(row).graphicsLayer { this.alpha = (c / 0.3f).coerceIn(0f, 1f) }.padding(start = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Favicon(tab, token)
+                        Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp, end = 8.dp).weight(1f),
@@ -1592,10 +1594,13 @@ class ComposeTabOverview(
         val pane = panes[page]
         LaunchedEffect(page, pane.loaded) { loadOther() }
         LaunchedEffect(Unit) { archivedCount = withContext(Dispatchers.IO) { DbBookTab.archivedCount(activity) } }
-        fun offerUndo(forPane: Pane, title: String, split: Boolean = false) {
+        // the closed tab the bar shows (its favicon and title)
+        var undoTab by remember { mutableStateOf<WebTabItem?>(null) }
+        fun offerUndo(forPane: Pane, title: String, split: Boolean = false, tab: WebTabItem? = null) {
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
-                val result = snackbar.showSnackbar(title, if (split) undoSplitLabel else undoLabel, duration = SnackbarDuration.Long)
+                undoTab = tab
+                val result = snackbar.showSnackbar(if (tab != null) cardTitle(activity, tab) else title, if (split) undoSplitLabel else undoLabel, duration = SnackbarDuration.Long)
                 if (result == SnackbarResult.ActionPerformed) restore(forPane) else commitPending(forPane)
             }
         }
@@ -1709,7 +1714,7 @@ class ComposeTabOverview(
                         if (!item.loaded) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         } else {
-                            Content(item, token, onCloseEntry = { title, entry -> if (closeEntry(item, entry)) offerUndo(item, title) })
+                            Content(item, token, onCloseEntry = { title, entry -> if (closeEntry(item, entry)) offerUndo(item, title, tab = entry.tabs[0].takeIf { !entry.group }) })
                         }
                     }
                 }
@@ -1830,7 +1835,7 @@ class ComposeTabOverview(
             val groupEntry = if (groupId == null) null else pane.entries.firstOrNull { it.group && it.tabs[0].groupId == groupId }
             if (groupId != null && groupEntry == null) openGroup = null
             if (groupEntry != null) {
-                GroupPopup(pane, groupEntry, token, onCloseMember = { title, entry, tab -> if (closeMember(pane, entry, tab)) offerUndo(pane, title) })
+                GroupPopup(pane, groupEntry, token, onCloseMember = { title, entry, tab -> if (closeMember(pane, entry, tab)) offerUndo(pane, title, tab = tab) })
             }
             val draft = draftGroup
             if (draft != null && groupEntry == null) {
@@ -1855,7 +1860,7 @@ class ComposeTabOverview(
                     }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp))
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp)) { UndoBar(it, undoTab, token) }
         }
         if (cleanUpOpen) CleanUpDialog(pane)
         if (archiveOpen) ArchivedSheet(panes[0])
@@ -2723,9 +2728,9 @@ class ComposeTabOverview(
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Favicon(tab, token)
+                    Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
                     // a split tab: the other half's icon next to it
-                    tab.splitTab?.let { side -> Box(Modifier.padding(start = 4.dp)) { Favicon(side, token) } }
+                    tab.splitTab?.let { side -> Box(Modifier.padding(start = 4.dp)) { Favicon(side, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant) } }
                     Text(
                         title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp, end = if (extra == null) 8.dp else 0.dp).weight(1f),
@@ -2819,8 +2824,37 @@ class ComposeTabOverview(
     private var undoRequest by mutableStateOf<Pair<Pane, String>?>(null)
     private fun offerUndoFromCard(pane: Pane, title: String) { undoRequest = pane to title }
 
+    /**
+     * The Undo bar after closing tabs (2026-12-08): in the theme's colours like the other bars and menus (the Material
+     * default was dark in the light theme), with the closed tab's favicon in front of its title.
+     */
     @Composable
-    private fun Favicon(tab: WebTabItem, token: View) {
+    private fun UndoBar(data: SnackbarData, tab: WebTabItem?, token: View) {
+        val colors = MaterialTheme.colorScheme
+        Surface(
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp), color = colors.surfaceContainerHigh, contentColor = colors.onSurface,
+            border = BorderStroke(1.dp, colors.outlineVariant), shadowElevation = 6.dp,
+        ) {
+            Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (tab != null) {
+                    Favicon(tab, token, fallbackTint = colors.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                }
+                Text(
+                    data.visuals.message, Modifier.weight(1f).padding(vertical = 8.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                data.visuals.actionLabel?.let { label ->
+                    TextButton(onClick = { data.performAction() }) { Text(label, color = colors.primary) }
+                }
+            }
+        }
+    }
+
+    /** A tab's favicon; without one a symbol (house for the start page, globe) in white, or in [fallbackTint] on a card's strip. */
+    @Composable
+    private fun Favicon(tab: WebTabItem, token: View, fallbackTint: Color = Color.Unspecified) {
         var loadedIcon by remember(tab.uid, tab.tabUrl) { mutableStateOf(cachedFavicon(tab)) }
         LaunchedEffect(tab.uid, tab.tabUrl) { if (loadedIcon == null) loadedIcon = loadFavicon(tab) }
         val bitmap = loadedIcon
@@ -2835,7 +2869,10 @@ class ComposeTabOverview(
                     url.startsWith("file:///") || url.startsWith("/data/") -> R.drawable.outline_offline_pin_white_24
                     else -> R.drawable.outline_public_white_24
                 }
-                Image(painterResource(res), contentDescription = null, modifier = Modifier.fillMaxSize())
+                Image(
+                    painterResource(res), contentDescription = null, modifier = Modifier.fillMaxSize(),
+                    colorFilter = if (fallbackTint == Color.Unspecified) null else androidx.compose.ui.graphics.ColorFilter.tint(fallbackTint),
+                )
             }
         }
     }
