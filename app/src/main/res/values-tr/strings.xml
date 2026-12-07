@@ -2065,6 +2065,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="ssh_text_size">Metin boyutu</string>
     <string name="ssh_text_smaller">Daha küçük metin</string>
     <string name="ssh_text_bigger">Daha büyük metin</string>
+    <string name="ssh_screen_on">Ekran açık</string>
+    <string name="ssh_close_all">Tümünü kapat</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d oturum açık</item>
         <item quantity="other">SSH: %d oturum açık</item>

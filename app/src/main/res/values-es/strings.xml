@@ -2078,6 +2078,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="ssh_text_size">Tamaño del texto</string>
     <string name="ssh_text_smaller">Texto más pequeño</string>
     <string name="ssh_text_bigger">Texto más grande</string>
+    <string name="ssh_screen_on">Pantalla encendida</string>
+    <string name="ssh_close_all">Cerrar todo</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sesión abierta</item>
         <item quantity="many">SSH: %d sesiones abiertas</item>

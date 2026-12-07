@@ -412,6 +412,8 @@
     <string name="ssh_text_size">Taille du texte</string>
     <string name="ssh_text_smaller">Texte plus petit</string>
     <string name="ssh_text_bigger">Texte plus grand</string>
+    <string name="ssh_screen_on">Écran allumé</string>
+    <string name="ssh_close_all">Tout fermer</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d session ouverte</item>
         <item quantity="many">SSH: %d sessions ouvertes</item>

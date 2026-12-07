@@ -487,14 +487,16 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   kleines `>_`, wo ein Arbeitsbereich seinen Farbpunkt zeigt; sie öffnet eine Übersicht der Sitzungen (und des Startbildschirms, solange er offen ist, wie die Startseite im Browser), in derselben Ansicht wie die
   Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide), Start und
   Neuer Tab öffnen den SSH-Startbildschirm. **Zurück** und **Vorwärts** gehen durch die Sitzungen und den
-  Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schliessen nie eine Sitzung.
-  Endet die Shell (`exit`, Strg+D), schliesst sich die Sitzung wie beim Schliessen ihres Tabs, und du kommst dorthin
+  Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schließen nie eine Sitzung.
+  Endet die Shell (`exit`, Strg+D), schließt sich die Sitzung wie beim Schließen ihres Tabs, und du kommst dorthin
   zurück, wo du vorher warst; eine abgebrochene Verbindung bleibt als Tab mit **Neu verbinden**.
   Ein Wisch über eine Schaltfläche wirkt, wenn seine eigene Aktion in SSH etwas bedeutet, auch auf einer abgeblendeten
   Schaltfläche; die anderen zeigen keine Markierung und tun nichts. Schaltflächen, die nur auf Webseiten etwas bedeuten
   (Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
-  hat Neue Sitzung, Schlüssel, Gespeicherte Anmeldungen und die Textgröße.
+  sieht aus wie das des Browsers: oben Schlüssel, Gespeicherte Anmeldungen, Arbeitsbereiche und Einstellungen, darunter
+  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Textgröße (ein Schieberegler wie im Browser;
+  das Terminal mit zwei Fingern zu zoomen geht auch), Bildschirm an, Alle schließen und Web.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
   im selben Aussehen, mit demselben **⋮**-Menü (Startseite, Hintergrund, Hinzufügen, Unten). Drücke
   lange auf einen Server, um auszuwählen, zu verschieben, zu bearbeiten oder zu löschen; lass einen auf einen anderen

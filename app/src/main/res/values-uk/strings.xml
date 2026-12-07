@@ -2091,6 +2091,8 @@
     <string name="ssh_text_size">Розмір тексту</string>
     <string name="ssh_text_smaller">Дрібніше</string>
     <string name="ssh_text_bigger">Більше</string>
+    <string name="ssh_screen_on">Екран увімкнено</string>
+    <string name="ssh_close_all">Закрити все</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: відкрито %d сеанс</item>
         <item quantity="few">SSH: відкрито %d сеанси</item>

@@ -12,10 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,11 +24,8 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,10 +45,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -83,7 +75,6 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.browser.SwipeTrail
 import ch.opumlabs.opumbrowser.ui.browser.WORKSPACE_COLORS
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
-import ch.opumlabs.opumbrowser.ui.components.OpumSheet
 import ch.opumlabs.opumbrowser.view.MyBarView
 import ch.opumlabs.opumbrowser.web.BarSwipe
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +107,9 @@ class SshActivity : OpumComposeActivity() {
     /** Kept over the start screen's ⋮ button: its menu opens next to it. */
     private val menuAnchor by lazy { View(this) }
 
+    /** The SSH menu or the text-size sheet while one is open (closed with the screen). */
+    private var sheet: android.app.Dialog? = null
+
     /** The start screen's actions (set by the screen). */
     private var startActions: SshStartActions? = null
 
@@ -146,6 +140,12 @@ class SshActivity : OpumComposeActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_URI)?.let { pendingUri = it }
+    }
+
+    override fun onDestroy() {
+        sheet?.dismiss()
+        sheet = null
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -210,16 +210,14 @@ class SshActivity : OpumComposeActivity() {
         var folderEditing by remember { mutableStateOf<SshFolder?>(null) }
         var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
         var overview by remember { mutableStateOf(false) }
-        var sshMenu by remember { mutableStateOf(false) }
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
         var liveSp by remember { mutableStateOf(fontSp.toFloat()) }
-        val client = remember {
-            SshViewClient(this, sticky, { liveSp }) { sp ->
-                liveSp = sp
-                MainSettings.edit(context) { set(MainSettings.sshFont, sp.toInt()) }
-            }
+        fun setTextSize(sp: Float) {
+            liveSp = sp
+            MainSettings.edit(context) { set(MainSettings.sshFont, sp.toInt()) }
         }
+        val client = remember { SshViewClient(this, sticky, { liveSp }) { sp -> setTextSize(sp) } }
         val layout = remember(resumed) { SshBarLayout() }
 
         // the servers as the start page's favourites (moved, put into folders) through the start page's own model
@@ -373,10 +371,33 @@ class SshActivity : OpumComposeActivity() {
             v.invalidate()
         }
 
+        fun textSizeSheet() {
+            sheet?.dismiss()
+            sheet = SshTextSizeSheet(this, liveSp) { setTextSize(it) }
+        }
+
         fun act(id: Int) {
             when (SshBarActions.of(id)) {
                 Action.QUICK -> { show(null); focusQuick++ }
-                Action.MENU, Action.FONT_SIZE -> sshMenu = true
+                Action.MENU -> {
+                    sheet?.dismiss()
+                    sheet = SshMenu(this, object : SshMenu.Host {
+                        override val inSession: Boolean get() = front != null
+                        override val hasSessions: Boolean get() = sessions.isNotEmpty()
+                        override fun newSession() = show(null)
+                        override fun reconnect() { front?.let { reconnect(context, it) } }
+                        override fun closeSession() = close(front)
+                        override fun closeAll() = SshSessions.closeAll(context)
+                        override fun copyCommand() = act(43)
+                        override fun textSize() = textSizeSheet()
+                        override fun keys() = startActivity(Intent(this@SshActivity, SshKeysActivity::class.java))
+                        override fun logins() = startActivity(Intent(this@SshActivity, SshLoginsActivity::class.java))
+                        override fun workspaces() = act(74)
+                        override fun web() = finish()
+                        override fun settings() = act(65)
+                    })
+                }
+                Action.FONT_SIZE -> textSizeSheet()
                 Action.START -> show(null)
                 Action.OVERVIEW -> { snapshot(); overview = true }
                 Action.RECONNECT -> front?.let { reconnect(context, it) }
@@ -567,36 +588,6 @@ class SshActivity : OpumComposeActivity() {
             )
         }
 
-        if (sshMenu) {
-            OpumSheet(onDismiss = { sshMenu = false }, title = stringResource(R.string.ssh_title)) {
-                SheetAction(stringResource(R.string.ssh_new_session)) { sshMenu = false; show(null) }
-                SheetAction(stringResource(R.string.ssh_keys)) { sshMenu = false; startActivity(Intent(this@SshActivity, SshKeysActivity::class.java)) }
-                SheetAction(stringResource(R.string.ssh_logins)) { sshMenu = false; startActivity(Intent(this@SshActivity, SshLoginsActivity::class.java)) }
-                // the terminal's text size, as pinching does
-                Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.ssh_text_size), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    val smaller = stringResource(R.string.ssh_text_smaller)
-                    val bigger = stringResource(R.string.ssh_text_bigger)
-                    IconButton(onClick = { client.onScale(0.85f) }) { Text("A−", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semanticsLabel(smaller)) }
-                    Text(liveSp.toInt().toString(), style = MaterialTheme.typography.bodyLarge)
-                    IconButton(onClick = { client.onScale(1.18f) }) { Text("A+", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semanticsLabel(bigger)) }
-                }
-                Row(
-                    Modifier.fillMaxWidth().clickable { MainSettings.edit(context) { set(MainSettings.sshKeepAwake, !keepAwake) } }
-                        .padding(start = 24.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.ssh_keep_awake), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Switch(checked = keepAwake, onCheckedChange = null)
-                }
-                SheetAction(stringResource(R.string.ssh_web)) { sshMenu = false; finish() }
-                SheetAction(stringResource(R.string.setting)) {
-                    sshMenu = false
-                    startActivity(Intent(this@SshActivity, ch.opumlabs.opumbrowser.ui.settings.MainSettingsActivity::class.java))
-                }
-            }
-        }
-
         confirm?.let { (message, yes) ->
             ConfirmDialog(message = message, onConfirm = yes, onDismiss = { confirm = null })
         }
@@ -653,13 +644,4 @@ private fun BarFrame(color: androidx.compose.ui.graphics.Color, glass: Boolean, 
                 drawRect(color)
             },
     ) { Column { content() } }
-}
-
-private fun Modifier.semanticsLabel(label: String): Modifier = this.semantics { contentDescription = label }
-
-@Composable
-private fun SheetAction(label: String, onClick: () -> Unit) {
-    Surface(color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp))
-    }
 }

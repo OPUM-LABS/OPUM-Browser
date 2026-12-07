@@ -2051,6 +2051,8 @@
     <string name="ssh_text_size">ขนาดข้อความ</string>
     <string name="ssh_text_smaller">ข้อความเล็กลง</string>
     <string name="ssh_text_bigger">ข้อความใหญ่ขึ้น</string>
+    <string name="ssh_screen_on">เปิดหน้าจอค้าง</string>
+    <string name="ssh_close_all">ปิดทั้งหมด</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: เปิดอยู่ %d เซสชัน</item>
     </plurals>

@@ -2053,6 +2053,8 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_text_size">Ukuran teks</string>
     <string name="ssh_text_smaller">Teks lebih kecil</string>
     <string name="ssh_text_bigger">Teks lebih besar</string>
+    <string name="ssh_screen_on">Layar menyala</string>
+    <string name="ssh_close_all">Tutup semua</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: %d sesi terbuka</item>
     </plurals>

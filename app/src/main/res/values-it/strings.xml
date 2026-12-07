@@ -2079,6 +2079,8 @@ Riprova tra poco."</string>
     <string name="ssh_text_size">Dimensione del testo</string>
     <string name="ssh_text_smaller">Testo più piccolo</string>
     <string name="ssh_text_bigger">Testo più grande</string>
+    <string name="ssh_screen_on">Schermo acceso</string>
+    <string name="ssh_close_all">Chiudi tutto</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessione aperta</item>
         <item quantity="many">SSH: %d sessioni aperte</item>

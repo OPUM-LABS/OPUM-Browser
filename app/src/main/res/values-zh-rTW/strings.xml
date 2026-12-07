@@ -2052,6 +2052,8 @@
     <string name="ssh_text_size">文字大小</string>
     <string name="ssh_text_smaller">縮小文字</string>
     <string name="ssh_text_bigger">放大文字</string>
+    <string name="ssh_screen_on">螢幕恆亮</string>
+    <string name="ssh_close_all">全部關閉</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 個工作階段開啟中</item>
     </plurals>

@@ -2062,9 +2062,11 @@ Bitte versuche es später noch einmal."</string>
     <string name="ssh_login_no_key">Kein Schlüssel</string>
     <string name="ssh_auth_login">Gespeicherte Anmeldung</string>
     <string name="ssh_login_add_first">Zuerst eine Anmeldung hinzufügen</string>
-    <string name="ssh_text_size">Textgrösse</string>
+    <string name="ssh_text_size">Textgröße</string>
     <string name="ssh_text_smaller">Kleinerer Text</string>
-    <string name="ssh_text_bigger">Grösserer Text</string>
+    <string name="ssh_text_bigger">Größerer Text</string>
+    <string name="ssh_screen_on">Bildschirm an</string>
+    <string name="ssh_close_all">Alle schließen</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d Sitzung offen</item>
         <item quantity="other">SSH: %d Sitzungen offen</item>

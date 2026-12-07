@@ -2052,6 +2052,8 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_text_size">Cỡ chữ</string>
     <string name="ssh_text_smaller">Chữ nhỏ hơn</string>
     <string name="ssh_text_bigger">Chữ lớn hơn</string>
+    <string name="ssh_screen_on">Giữ màn hình sáng</string>
+    <string name="ssh_close_all">Đóng tất cả</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: %d phiên đang mở</item>
     </plurals>

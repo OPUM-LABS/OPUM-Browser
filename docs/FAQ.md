@@ -458,7 +458,9 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   to where you were before; a connection that broke stays as a tab with **Reconnect**. Buttons that only mean something on web pages (bookmarks, reader…) stay where they are, dimmed.
   A button swipe works when its own action means something in SSH, also on a dimmed button; the others show no mark
   and do nothing. Reload reconnects, the address
-  field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.
+  field connects to `user@host[:port]`, and the menu looks like the browser's: Keys,
+  Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Text
+  size (a slider, as in the browser; pinching the terminal works too), Screen on, Close all and Web.
 - The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
   with the same **⋮** menu (Start page, Background, Add, At the bottom). Long-press a server to select,
   move, edit or delete; drop one on another to make a folder. **+** adds a server with its address, user and port,
