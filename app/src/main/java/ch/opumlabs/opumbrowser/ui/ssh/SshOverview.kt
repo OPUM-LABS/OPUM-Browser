@@ -105,8 +105,8 @@ private const val CAROUSEL = 4
  * The session overview of SSH mode (2026-12-06), opened from the tab-count button like the browser's tab overview and
  * laid out the same way: its view type (grid, list, simple, stack, carousel; the browser's own setting, so both change
  * together) is picked with the header's button. A card per session (a picture of its screen taken when it was left,
- * the server's colour, name and address, an X), the current one outlined; the cards start at the bottom when the
- * address bar is at the bottom; pinch the grid for bigger or smaller cards (kept). The header has the workspace menu
+ * the server's colour, name and address, an X), the current one outlined; the header at the top and the cards starting
+ * where the tab overview's start (its "Tabs start" setting); pinch the grid for bigger or smaller cards (kept). The header has the workspace menu
  * with Web and Workspaces (the way back to the browser), Close all and a + for the start screen.
  */
 @Composable
@@ -132,7 +132,8 @@ fun SshOverview(
     val chooseLayout: (Int) -> Unit = { value -> if (value != layout) ZoneSettings.edit(context) { set(ZoneSettings.tabListType, value) } }
     Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-            if (!atBottom) Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
+            // the header stays at the top, as the tab overview's, wherever the cards start
+            Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (sessions.isEmpty()) {
                     Text(
@@ -145,7 +146,6 @@ fun SshOverview(
                     else -> Rows(sessions, front, atBottom, layout == SIMPLE, onPick, onClose)
                 }
             }
-            if (atBottom) Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
         }
     }
 }

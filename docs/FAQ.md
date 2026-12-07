@@ -445,7 +445,7 @@ and choose **Download with OPUM Browser**.
 
 ### How does the SSH client work, and how are my keys protected?
 
-Turn on **Settings › General › SSH client**. Then **SSH** is in the menu (and can go on a bar button), and typing
+Turn on **Settings › General › SSH client** (or the switch on the last page of the first-start setup). Then **SSH** is in the menu (and can go on a bar button), and typing
 `ssh://user@host` in the address bar opens it.
 
 - SSH looks like another workspace: the same bars and buttons as the browser, in the same places. With the tab bar

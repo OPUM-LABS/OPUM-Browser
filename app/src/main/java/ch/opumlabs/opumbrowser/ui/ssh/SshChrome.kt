@@ -59,8 +59,11 @@ class SshBarLayout {
         return (inTop && topAtBottom) || (!inTop && bottomIds.contains(1))
     }
 
-    /** The tab bar is in the bottom frame, or, without a tab bar, the address pill is at the bottom (the overview's cards start there). */
-    val tabAtBottom: Boolean get() = if (tabPlace == 0) addressAtBottom() else tabPlace >= 3
+    /**
+     * The overview's cards start at the bottom, as the browser's tab overview's ("Tabs start",
+     * `ZtwoSettings.tabCurrentPos`: 0 follow the address bar, 1 top, 2 bottom).
+     */
+    val cardsAtBottom: Boolean get() = when (ch.opumlabs.opumbrowser.pref.store.ZtwoSettings.tabCurrentPos.value) { 1 -> false; 2 -> true; else -> addressAtBottom() }
 
     /** Things in the top frame, top to bottom: "bar", "tabs". */
     val topParts: List<String> = buildList {

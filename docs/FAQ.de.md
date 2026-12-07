@@ -478,7 +478,7 @@ stattdessen mit OPUM Browser herunterzuladen, teile ihn und wähle **Mit OPUM Br
 
 ### Wie funktioniert der SSH-Client, und wie sind meine Schlüssel geschützt?
 
-Schalte **Einstellungen › Allgemein › SSH-Client** ein. Dann steht **SSH** im Menü (und kann auf eine Schaltfläche der
+Schalte **Einstellungen › Allgemein › SSH-Client** ein (oder den Schalter auf der letzten Seite der Einrichtung beim ersten Start). Dann steht **SSH** im Menü (und kann auf eine Schaltfläche der
 Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
 
 - SSH sieht aus wie ein weiterer Arbeitsbereich: dieselben Leisten und Schaltflächen wie im Browser, an denselben

@@ -477,7 +477,7 @@ class SshActivity : OpumComposeActivity() {
 
             if (overview) {
                 SshOverview(
-                    sessions = sessions, front = frontId, atBottom = layout.tabAtBottom,
+                    sessions = sessions, front = frontId, atBottom = layout.cardsAtBottom,
                     topPad = status, bottomPad = navigation,
                     onPick = { overview = false; show(it) },
                     onClose = { SshSessions.close(context, it) },

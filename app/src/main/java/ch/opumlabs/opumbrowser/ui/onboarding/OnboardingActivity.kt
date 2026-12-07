@@ -84,6 +84,7 @@ import ch.opumlabs.opumbrowser.main.MainUri
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefZtwo
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
+import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
@@ -763,6 +764,13 @@ class OnboardingActivity : OpumComposeActivity() {
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
+        // the SSH client is off for everyone, but few would look for it in a browser: offered here once (owner 2026-12-07)
+        Spacer(Modifier.height(32.dp))
+        var ssh by remember { mutableStateOf(MainSettings.sshOn.value) }
+        SwitchLine(R.string.ssh_setting, ssh, R.string.ssh_setting_summary) {
+            ssh = it
+            MainSettings.edit(this@OnboardingActivity) { set(MainSettings.sshOn, it) }
+        }
     }
 
     companion object {
