@@ -2098,6 +2098,14 @@
     <string name="sftp_open">खोलें</string>
     <string name="sftp_clear">साफ़ करें</string>
     <string name="sftp_close_running">फ़ाइलें अभी ट्रांसफ़र हो रही हैं। बंद करके रोकें?</string>
+    <string name="sftp_folder">फ़ोल्डर</string>
+    <string name="sftp_open_folder">फ़ोल्डर खोलें</string>
+    <string name="sftp_share_label">SFTP से अपलोड करें</string>
+    <string name="sftp_nothing_shared">अपलोड करने के लिए कोई फ़ाइल नहीं</string>
+    <string name="sftp_upload_here">यहाँ अपलोड करें</string>
+    <string name="sftp_open_sessions">खुले सत्र</string>
+    <string name="sftp_saved_servers">सहेजे गए सर्वर</string>
+    <string name="sftp_no_servers">अभी कोई सर्वर नहीं। पहले SSH मोड में एक जोड़ें।</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d सत्र खुला</item>
         <item quantity="other">SSH: %d सत्र खुले</item>
@@ -2105,5 +2113,13 @@
     <plurals name="ssh_open_count">
         <item quantity="one">%d खुला</item>
         <item quantity="other">%d खुले</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">%d फ़ाइल यहाँ अपलोड करें…</item>
+        <item quantity="other">%d फ़ाइलें यहाँ अपलोड करें…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d फ़ाइल: उसका फ़ोल्डर खोलें, फिर यहाँ अपलोड करें</item>
+        <item quantity="other">%d फ़ाइलें: उनका फ़ोल्डर खोलें, फिर यहाँ अपलोड करें</item>
     </plurals>
 </resources>

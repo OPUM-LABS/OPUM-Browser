@@ -482,9 +482,11 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   to open it and a file to download it into the app's download folder (the browser's); long-press for Download,
   Rename, Delete and Copy path (only empty folders can be deleted). **Upload** sends one or more files from your phone
   into the folder shown; a name that is there already asks Replace, Keep both or Skip. ⋮ has New folder, Show hidden
-  files and Sort by. Progress shows at the bottom and in a notification, with Cancel, and **Open** for a downloaded
-  file. It uses the session's connection (no second sign-in); closing the session stops its transfers (it asks
-  first).
+  files and Sort by. Progress shows at the bottom and in a notification, with Cancel, and **Open** (the file) and
+  **Folder** (the download folder, in the Files app) for a downloaded file. It uses the session's connection (no
+  second sign-in); closing the session stops its transfers (it asks first).
+- **Upload with SFTP** in other apps' share sheets (while the SSH client is on): share one or more files, pick an open
+  session or a saved server (it connects first), open the folder they should go to and tap **Upload here**.
 - **Terminal colours** (Settings › General, under SSH): **Follow app theme** (light or dark with the app) or a fixed
   scheme that stays the same in light and dark mode: Classic, Solarized Dark / Light, Gruvbox Dark / Light, Dracula,
   Nord or One Dark. Each is shown with a small terminal in its colours; open sessions change at once.

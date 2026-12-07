@@ -2111,6 +2111,14 @@ Veuillez réessayer plus tard."</string>
     <string name="sftp_open">Ouvrir</string>
     <string name="sftp_clear">Effacer</string>
     <string name="sftp_close_running">Des fichiers sont encore en transfert. Fermer et les arrêter ?</string>
+    <string name="sftp_folder">Dossier</string>
+    <string name="sftp_open_folder">Ouvrir le dossier</string>
+    <string name="sftp_share_label">Envoyer par SFTP</string>
+    <string name="sftp_nothing_shared">Aucun fichier à envoyer</string>
+    <string name="sftp_upload_here">Envoyer ici</string>
+    <string name="sftp_open_sessions">Sessions ouvertes</string>
+    <string name="sftp_saved_servers">Serveurs enregistrés</string>
+    <string name="sftp_no_servers">Aucun serveur. Ajoutez-en un d\'abord dans le mode SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH : %d session ouverte</item>
         <item quantity="many">SSH : %d sessions ouvertes</item>
@@ -2120,5 +2128,15 @@ Veuillez réessayer plus tard."</string>
         <item quantity="one">%d ouverte</item>
         <item quantity="many">%d ouvertes</item>
         <item quantity="other">%d ouvertes</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Envoyer %d fichier vers…</item>
+        <item quantity="many">Envoyer %d fichiers vers…</item>
+        <item quantity="other">Envoyer %d fichiers vers…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d fichier : ouvrez son dossier, puis Envoyer ici</item>
+        <item quantity="many">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
+        <item quantity="other">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
     </plurals>
 </resources>

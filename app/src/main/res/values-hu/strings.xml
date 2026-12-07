@@ -2099,6 +2099,14 @@ Kérlek, próbáld újra később."</string>
     <string name="sftp_open">Megnyitás</string>
     <string name="sftp_clear">Törlés</string>
     <string name="sftp_close_running">Még folyik a fájlok átvitele. Bezárja és leállítja őket?</string>
+    <string name="sftp_folder">Mappa</string>
+    <string name="sftp_open_folder">Mappa megnyitása</string>
+    <string name="sftp_share_label">Feltöltés SFTP-vel</string>
+    <string name="sftp_nothing_shared">Nincs feltöltendő fájl</string>
+    <string name="sftp_upload_here">Feltöltés ide</string>
+    <string name="sftp_open_sessions">Nyitott munkamenetek</string>
+    <string name="sftp_saved_servers">Mentett szerverek</string>
+    <string name="sftp_no_servers">Még nincs szerver. Előbb adjon hozzá egyet SSH módban.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d munkamenet nyitva</item>
         <item quantity="other">SSH: %d munkamenet nyitva</item>
@@ -2106,5 +2114,13 @@ Kérlek, próbáld újra később."</string>
     <plurals name="ssh_open_count">
         <item quantity="one">%d nyitva</item>
         <item quantity="other">%d nyitva</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">%d fájl feltöltése ide…</item>
+        <item quantity="other">%d fájl feltöltése ide…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d fájl: nyissa meg a mappát, majd Feltöltés ide</item>
+        <item quantity="other">%d fájl: nyissa meg a mappát, majd Feltöltés ide</item>
     </plurals>
 </resources>

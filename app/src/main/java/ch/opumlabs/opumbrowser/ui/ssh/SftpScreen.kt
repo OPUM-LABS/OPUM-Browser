@@ -116,7 +116,13 @@ private class Pending(val uri: Uri, val name: String, val size: Long)
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun SftpScreen(connection: SshConnection, onClose: () -> Unit) {
+fun SftpScreen(
+    connection: SshConnection,
+    /** Files shared to the app, to go into a folder the user opens here ("Upload here"). */
+    incoming: List<Uri> = emptyList(),
+    onIncomingDone: () -> Unit = {},
+    onClose: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
@@ -174,8 +180,9 @@ fun SftpScreen(connection: SshConnection, onClose: () -> Unit) {
     val upTo = path?.let { SftpFiles.parent(it) }
     BackHandler { if (path != null && path != start && upTo != null) path = upTo else onClose() }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        val folder = path ?: return@rememberLauncherForActivityResult
+    /** Uploads [uris] into the folder shown; names that are there already are asked about one by one. */
+    fun startUploads(uris: List<Uri>) {
+        val folder = path ?: return
         val names = all.map { it.name }.toSet()
         val picked = uris.mapNotNull { uri ->
             val doc = DocumentFile.fromSingleUri(context, uri)
@@ -186,6 +193,7 @@ fun SftpScreen(connection: SshConnection, onClose: () -> Unit) {
         for (p in free) SftpTransfers.upload(context, connection, p.uri, folder, p.name, p.size)
         clashes = clash
     }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { startUploads(it) }
 
     Column(Modifier.fillMaxSize().background(scheme.surface).systemBarsPadding()) {
         // top bar: back, the path as steps, ⋮
@@ -227,6 +235,22 @@ fun SftpScreen(connection: SshConnection, onClose: () -> Unit) {
             }
         }
         HorizontalDivider()
+        if (incoming.isNotEmpty()) {
+            // shared files: open the folder they go to, then Upload here
+            Surface(color = scheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        androidx.compose.ui.res.pluralStringResource(R.plurals.sftp_shared_here, incoming.size, incoming.size),
+                        color = scheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onIncomingDone) { Text(stringResource(R.string.cancel)) }
+                    androidx.compose.material3.Button(
+                        onClick = { startUploads(incoming); onIncomingDone() },
+                        enabled = path != null && error == null,
+                    ) { Text(stringResource(R.string.sftp_upload_here)) }
+                }
+            }
+        }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PullToRefreshBox(isRefreshing = loading && all.isNotEmpty(), onRefresh = { reload++ }, modifier = Modifier.fillMaxSize()) {
@@ -272,7 +296,7 @@ fun SftpScreen(connection: SshConnection, onClose: () -> Unit) {
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
                 )
             }
-            ExtendedFloatingActionButton(
+            if (incoming.isEmpty()) ExtendedFloatingActionButton(
                 onClick = { picker.launch(arrayOf("*/*")) },
                 icon = { Icon(painterResource(R.drawable.outline_upload_black_24), null) },
                 text = { Text(stringResource(R.string.sftp_upload)) },
@@ -490,12 +514,15 @@ private fun TransferRows(connection: SshConnection) {
                         state == SftpTransfers.State.RUNNING -> IconButton(onClick = { t.cancel() }, Modifier.semantics { contentDescription = context.getString(R.string.cancel) }) {
                             Icon(Sym.Close, null)
                         }
-                        state == SftpTransfers.State.DONE && t.result != null -> TextButton(onClick = {
-                            val activity = context as? android.app.Activity
-                            ch.opumlabs.opumbrowser.main.AppIntents.openWithApp(
-                                activity, t.result.toString(), FileNames.mimeForExt(FileNames.extOf(t.name)), false, false,
-                            )
-                        }) { Text(stringResource(R.string.sftp_open)) }
+                        state == SftpTransfers.State.DONE && t.result != null -> Row {
+                            TextButton(onClick = { SftpTransfers.openDownloadFolder(context) }) { Text(stringResource(R.string.sftp_folder)) }
+                            TextButton(onClick = {
+                                val activity = context as? android.app.Activity
+                                ch.opumlabs.opumbrowser.main.AppIntents.openWithApp(
+                                    activity, t.result.toString(), FileNames.mimeForExt(FileNames.extOf(t.name)), false, false,
+                                )
+                            }) { Text(stringResource(R.string.sftp_open)) }
+                        }
                     }
                 }
             }
@@ -505,5 +532,62 @@ private fun TransferRows(connection: SshConnection) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Where shared files go (2026-12-07): an open session, or a saved server (connects first); then its Files screen
+ * asks for the folder.
+ */
+@Composable
+fun SftpTargetSheet(
+    count: Int,
+    sessions: List<SshConnection>,
+    hosts: List<ch.opumlabs.opumbrowser.ssh.SshHost>,
+    onSession: (SshConnection) -> Unit,
+    onHost: (ch.opumlabs.opumbrowser.ssh.SshHost) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    // the sheet calls onDismiss when it has closed, also after a pick: only a plain close drops the shared files
+    var picked by remember { mutableStateOf(false) }
+    OpumSheet(onDismiss = { if (!picked) onDismiss() }, title = androidx.compose.ui.res.pluralStringResource(R.plurals.sftp_upload_to, count, count)) {
+        @Composable
+        fun Heading(text: String) = Text(
+            text, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 4.dp),
+        )
+        @Composable
+        fun Server(title: String, line: String, color: Int, onClick: () -> Unit) = Row(
+            Modifier.fillMaxWidth().clickable { picked = true; close(); onClick() }.padding(horizontal = 24.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(32.dp).background(
+                    if (color == 0) scheme.surfaceContainerHighest else androidx.compose.ui.graphics.Color(color),
+                    androidx.compose.foundation.shape.CircleShape,
+                ),
+                contentAlignment = Alignment.Center,
+            ) { Icon(SshIcons.Terminal, null, tint = if (color == 0) scheme.onSurface else androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(18.dp)) }
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (sessions.isNotEmpty()) {
+            Heading(stringResource(R.string.sftp_open_sessions))
+            for (c in sessions) Server(c.host.title, c.host.target.label(), c.host.color) { onSession(c) }
+        }
+        if (hosts.isNotEmpty()) {
+            Heading(stringResource(R.string.sftp_saved_servers))
+            for (h in hosts) Server(h.title, h.target.label(), h.color) { onHost(h) }
+        }
+        if (sessions.isEmpty() && hosts.isEmpty()) {
+            Text(
+                stringResource(R.string.sftp_no_servers), color = scheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }

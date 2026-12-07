@@ -2098,6 +2098,14 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="sftp_open">Aç</string>
     <string name="sftp_clear">Temizle</string>
     <string name="sftp_close_running">Dosyalar hâlâ aktarılıyor. Kapatıp durdurulsun mu?</string>
+    <string name="sftp_folder">Klasör</string>
+    <string name="sftp_open_folder">Klasörü aç</string>
+    <string name="sftp_share_label">SFTP ile yükle</string>
+    <string name="sftp_nothing_shared">Yüklenecek dosya yok</string>
+    <string name="sftp_upload_here">Buraya yükle</string>
+    <string name="sftp_open_sessions">Açık oturumlar</string>
+    <string name="sftp_saved_servers">Kayıtlı sunucular</string>
+    <string name="sftp_no_servers">Henüz sunucu yok. Önce SSH modunda bir sunucu ekleyin.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d oturum açık</item>
         <item quantity="other">SSH: %d oturum açık</item>
@@ -2105,5 +2113,13 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <plurals name="ssh_open_count">
         <item quantity="one">%d açık</item>
         <item quantity="other">%d açık</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">%d dosyayı şuraya yükle…</item>
+        <item quantity="other">%d dosyayı şuraya yükle…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d dosya: klasörünü açın, sonra Buraya yükle</item>
+        <item quantity="other">%d dosya: klasörünü açın, sonra Buraya yükle</item>
     </plurals>
 </resources>

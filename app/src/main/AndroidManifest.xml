@@ -723,6 +723,24 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <!-- "Upload with SFTP" in other apps' share sheets (2026-12-07): files to a server of the SSH client; off until
+             the SSH client is on (SftpUploadShare.follow switches it) -->
+        <activity
+            android:theme="@style/TranslucentTheme"
+            android:name="ch.opumlabs.opumbrowser.ui.ssh.SftpUploadShare"
+            android:label="@string/sftp_share_label"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+        </activity>
         <!-- "Download with OPUM Browser" in other apps' share sheets: a shared file link goes to the download dialog -->
         <activity
             android:theme="@style/TranslucentTheme"

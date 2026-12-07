@@ -2086,10 +2086,24 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="sftp_open">열기</string>
     <string name="sftp_clear">지우기</string>
     <string name="sftp_close_running">아직 파일을 전송 중입니다. 닫고 중지할까요?</string>
+    <string name="sftp_folder">폴더</string>
+    <string name="sftp_open_folder">폴더 열기</string>
+    <string name="sftp_share_label">SFTP로 업로드</string>
+    <string name="sftp_nothing_shared">업로드할 파일이 없습니다</string>
+    <string name="sftp_upload_here">여기에 업로드</string>
+    <string name="sftp_open_sessions">열린 세션</string>
+    <string name="sftp_saved_servers">저장된 서버</string>
+    <string name="sftp_no_servers">아직 서버가 없습니다. 먼저 SSH 모드에서 추가하세요.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: 세션 %d개 열림</item>
     </plurals>
     <plurals name="ssh_open_count">
         <item quantity="other">%d개 열림</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="other">파일 %d개 업로드 위치…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="other">파일 %d개: 폴더를 연 다음 여기에 업로드</item>
     </plurals>
 </resources>

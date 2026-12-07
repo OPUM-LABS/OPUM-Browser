@@ -1780,6 +1780,14 @@ Por favor, tente novamente mais tarde."</string>
     <string name="sftp_open">Abrir</string>
     <string name="sftp_clear">Limpar</string>
     <string name="sftp_close_running">Ainda há arquivos sendo transferidos. Fechar e pará-los?</string>
+    <string name="sftp_folder">Pasta</string>
+    <string name="sftp_open_folder">Abrir pasta</string>
+    <string name="sftp_share_label">Enviar por SFTP</string>
+    <string name="sftp_nothing_shared">Nenhum arquivo para enviar</string>
+    <string name="sftp_upload_here">Enviar aqui</string>
+    <string name="sftp_open_sessions">Sessões abertas</string>
+    <string name="sftp_saved_servers">Servidores salvos</string>
+    <string name="sftp_no_servers">Ainda não há servidores. Adicione um primeiro no modo SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessão aberta</item>
         <item quantity="many">SSH: %d sessões abertas</item>
@@ -1789,5 +1797,15 @@ Por favor, tente novamente mais tarde."</string>
         <item quantity="one">%d aberta</item>
         <item quantity="many">%d abertas</item>
         <item quantity="other">%d abertas</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Enviar %d arquivo para…</item>
+        <item quantity="many">Enviar %d arquivos para…</item>
+        <item quantity="other">Enviar %d arquivos para…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d arquivo: abra a pasta, depois Enviar aqui</item>
+        <item quantity="many">%d arquivos: abra a pasta, depois Enviar aqui</item>
+        <item quantity="other">%d arquivos: abra a pasta, depois Enviar aqui</item>
     </plurals>
 </resources>

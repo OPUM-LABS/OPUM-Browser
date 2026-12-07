@@ -932,6 +932,8 @@ class MainApp : Application() {
             }
             AppState.settingsLoaded = true
             loadLateSettings(context, resources)
+            // the SFTP share target follows the SSH client's switch
+            if (context != null) ch.opumlabs.opumbrowser.ui.ssh.SftpUploadShare.follow(context)
         }
 
         @JvmStatic

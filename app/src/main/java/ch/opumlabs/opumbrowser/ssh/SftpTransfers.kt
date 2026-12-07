@@ -158,6 +158,43 @@ object SftpTransfers {
         else -> e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
     }
 
+    /**
+     * Shows the app's download folder in Android's file manager (2026-12-07, owner: "open the local folder, not just
+     * the file"): the picked folder (a storage tree) or Download on the chosen volume.
+     */
+    fun downloadFolderIntent(context: Context): Intent {
+        val folder = PrefPath.downFolder(context) ?: MainUri.storageVolume()
+        val doc: Uri? = try {
+            if (folder != null && MainUri.isContentUri(folder)) {
+                val tree = Uri.parse(folder)
+                DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            } else {
+                // a MediaStore volume: "external_primary" is the phone's own storage, others are a card's id
+                val volume = folder?.takeIf { it.isNotEmpty() && it != "external_primary" && it != "external" }?.uppercase() ?: "primary"
+                DocumentsContract.buildDocumentUri(EXTERNAL_DOCS, "$volume:${android.os.Environment.DIRECTORY_DOWNLOADS}")
+            }
+        } catch (_: Exception) {
+            null
+        }
+        return Intent(Intent.ACTION_VIEW).setDataAndType(doc, DocumentsContract.Document.MIME_TYPE_DIR)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    /** [downloadFolderIntent], or Android's downloads list where no file manager takes a folder. */
+    fun openDownloadFolder(context: Context) {
+        try {
+            context.startActivity(downloadFolderIntent(context))
+        } catch (_: android.content.ActivityNotFoundException) {
+            try {
+                context.startActivity(Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                AppLog.skipped("SftpTransfers.openDownloadFolder", e)
+            }
+        }
+    }
+
+    private const val EXTERNAL_DOCS = "com.android.externalstorage.documents"
+
     private fun delete(context: Context, uri: Uri) {
         try {
             if (DocumentsContract.isDocumentUri(context, uri)) DocumentsContract.deleteDocument(context.contentResolver, uri)
@@ -211,6 +248,13 @@ object SftpTransfers {
                     b.setContentIntent(
                         PendingIntent.getActivity(
                             context, nid, Intent.createChooser(open, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                        ),
+                    )
+                    b.addAction(
+                        0, context.getString(R.string.sftp_open_folder),
+                        PendingIntent.getActivity(
+                            context, nid + 0x80, downloadFolderIntent(context),
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                         ),
                     )

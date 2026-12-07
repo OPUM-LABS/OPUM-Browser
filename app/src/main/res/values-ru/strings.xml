@@ -2124,6 +2124,14 @@
     <string name="sftp_open">Открыть</string>
     <string name="sftp_clear">Очистить</string>
     <string name="sftp_close_running">Файлы ещё передаются. Закрыть и остановить?</string>
+    <string name="sftp_folder">Папка</string>
+    <string name="sftp_open_folder">Открыть папку</string>
+    <string name="sftp_share_label">Загрузить по SFTP</string>
+    <string name="sftp_nothing_shared">Нет файлов для загрузки</string>
+    <string name="sftp_upload_here">Загрузить сюда</string>
+    <string name="sftp_open_sessions">Открытые сеансы</string>
+    <string name="sftp_saved_servers">Сохранённые серверы</string>
+    <string name="sftp_no_servers">Серверов пока нет. Сначала добавьте сервер в режиме SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: открыт %d сеанс</item>
         <item quantity="few">SSH: открыто %d сеанса</item>
@@ -2135,5 +2143,17 @@
         <item quantity="few">%d открыто</item>
         <item quantity="many">%d открыто</item>
         <item quantity="other">%d открыто</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Загрузить %d файл в…</item>
+        <item quantity="few">Загрузить %d файла в…</item>
+        <item quantity="many">Загрузить %d файлов в…</item>
+        <item quantity="other">Загрузить %d файла в…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d файл: откройте папку, затем Загрузить сюда</item>
+        <item quantity="few">%d файла: откройте папку, затем Загрузить сюда</item>
+        <item quantity="many">%d файлов: откройте папку, затем Загрузить сюда</item>
+        <item quantity="other">%d файла: откройте папку, затем Загрузить сюда</item>
     </plurals>
 </resources>

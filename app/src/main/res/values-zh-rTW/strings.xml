@@ -2085,10 +2085,24 @@
     <string name="sftp_open">開啟</string>
     <string name="sftp_clear">清除</string>
     <string name="sftp_close_running">仍有檔案正在傳輸。要關閉並停止嗎？</string>
+    <string name="sftp_folder">資料夾</string>
+    <string name="sftp_open_folder">開啟資料夾</string>
+    <string name="sftp_share_label">透過 SFTP 上傳</string>
+    <string name="sftp_nothing_shared">沒有要上傳的檔案</string>
+    <string name="sftp_upload_here">上傳到這裡</string>
+    <string name="sftp_open_sessions">已開啟的工作階段</string>
+    <string name="sftp_saved_servers">已儲存的伺服器</string>
+    <string name="sftp_no_servers">還沒有伺服器。請先在 SSH 模式中新增。</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 個工作階段開啟中</item>
     </plurals>
     <plurals name="ssh_open_count">
         <item quantity="other">%d 個開啟中</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="other">將 %d 個檔案上傳到…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="other">%d 個檔案：開啟資料夾，然後點按「上傳到這裡」</item>
     </plurals>
 </resources>

@@ -2100,6 +2100,14 @@
     <string name="sftp_open">Open</string>
     <string name="sftp_clear">Clear</string>
     <string name="sftp_close_running">Files are still being transferred. Close and stop them?</string>
+    <string name="sftp_folder">Folder</string>
+    <string name="sftp_open_folder">Open folder</string>
+    <string name="sftp_share_label">Upload with SFTP</string>
+    <string name="sftp_nothing_shared">No files to upload</string>
+    <string name="sftp_upload_here">Upload here</string>
+    <string name="sftp_open_sessions">Open sessions</string>
+    <string name="sftp_saved_servers">Saved servers</string>
+    <string name="sftp_no_servers">No servers yet. Add one in SSH mode first.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d session open</item>
         <item quantity="other">SSH: %d sessions open</item>
@@ -2109,4 +2117,12 @@
         <item quantity="other">%d open</item>
     </plurals>
     <string name="ssh_off">The SSH client is off: Settings › General › SSH client</string>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Upload %d file to…</item>
+        <item quantity="other">Upload %d files to…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d file: open its folder, then Upload here</item>
+        <item quantity="other">%d files: open their folder, then Upload here</item>
+    </plurals>
 </resources>

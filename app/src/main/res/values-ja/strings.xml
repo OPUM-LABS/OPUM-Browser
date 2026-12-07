@@ -2085,10 +2085,24 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="sftp_open">開く</string>
     <string name="sftp_clear">消去</string>
     <string name="sftp_close_running">まだファイルを転送中です。閉じて中止しますか？</string>
+    <string name="sftp_folder">フォルダ</string>
+    <string name="sftp_open_folder">フォルダを開く</string>
+    <string name="sftp_share_label">SFTPでアップロード</string>
+    <string name="sftp_nothing_shared">アップロードするファイルがありません</string>
+    <string name="sftp_upload_here">ここにアップロード</string>
+    <string name="sftp_open_sessions">開いているセッション</string>
+    <string name="sftp_saved_servers">保存したサーバー</string>
+    <string name="sftp_no_servers">サーバーがまだありません。先にSSHモードで追加してください。</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 件のセッションが開いています</item>
     </plurals>
     <plurals name="ssh_open_count">
         <item quantity="other">%d 件</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="other">%d 個のファイルのアップロード先…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="other">%d 個のファイル：フォルダを開いて「ここにアップロード」</item>
     </plurals>
 </resources>

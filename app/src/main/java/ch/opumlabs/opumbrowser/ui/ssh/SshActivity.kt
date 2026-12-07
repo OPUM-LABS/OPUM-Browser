@@ -95,6 +95,18 @@ class SshActivity : OpumComposeActivity() {
     /** An `ssh://` address to open (from the address bar, a link, or the intent). */
     private var pendingUri by mutableStateOf<String?>(null)
 
+    /** Files shared to "Upload with SFTP" ([SftpUploadShare]), waiting for a server and a folder. */
+    private var sharedUploads by mutableStateOf<List<android.net.Uri>>(emptyList())
+
+    private fun takeUploads(intent: Intent?) {
+        if (intent?.action != ACTION_UPLOAD) return
+        val uris = androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, EXTRA_UPLOADS, android.net.Uri::class.java)
+        if (!uris.isNullOrEmpty()) { sharedUploads = uris; uploadsShared++ }
+    }
+
+    /** Counts shares, so that each one closes an open Files screen and asks for the server again. */
+    private var uploadsShared by mutableIntStateOf(0)
+
     /** Bumped when the screen comes back: the bars read the browser's layout settings again. */
     private var resumed by mutableIntStateOf(0)
 
@@ -134,13 +146,14 @@ class SshActivity : OpumComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) pendingUri = intent?.getStringExtra(EXTRA_URI)
+        if (savedInstanceState == null) { pendingUri = intent?.getStringExtra(EXTRA_URI); takeUploads(intent) }
         (window?.decorView as? android.view.ViewGroup)?.addView(menuAnchor, android.view.ViewGroup.LayoutParams(0, 0))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_URI)?.let { pendingUri = it }
+        takeUploads(intent)
     }
 
     override fun onDestroy() {
@@ -215,6 +228,7 @@ class SshActivity : OpumComposeActivity() {
         // the SFTP file browser over a session (2026-12-07), and a server whose Files waits for its connection
         var files by remember { mutableStateOf<SshConnection?>(null) }
         var filesFor by remember { mutableStateOf<Long?>(null) }
+        LaunchedEffect(uploadsShared) { if (uploadsShared > 0) { files = null; filesFor = null } }
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
         var liveSp by remember { mutableStateOf(fontSp.toFloat()) }
@@ -552,7 +566,21 @@ class SshActivity : OpumComposeActivity() {
                     else -> Unit
                 }
             }
-            files?.let { f -> SftpScreen(f) { files = null } }
+            files?.let { f ->
+                // shared files go along to the Files screen, which asks for their folder
+                SftpScreen(f, incoming = sharedUploads, onIncomingDone = { sharedUploads = emptyList() }) { files = null }
+            }
+            // shared files and no Files screen yet: which server?
+            if (sharedUploads.isNotEmpty() && files == null && filesFor == null) {
+                SftpTargetSheet(
+                    count = sharedUploads.size,
+                    sessions = sessions.filter { it.state.value == SshConnection.State.CONNECTED },
+                    hosts = hosts,
+                    onSession = { show(it); files = it },
+                    onHost = { openFiles(it) },
+                    onDismiss = { sharedUploads = emptyList() },
+                )
+            }
 
             if (overview) {
                 SshOverview(
@@ -652,6 +680,8 @@ class SshActivity : OpumComposeActivity() {
 
     companion object {
         const val EXTRA_URI = "ch.opumlabs.opumbrowser.SSH_URI"
+        const val ACTION_UPLOAD = "ch.opumlabs.opumbrowser.SFTP_UPLOAD"
+        const val EXTRA_UPLOADS = "ch.opumlabs.opumbrowser.SFTP_UPLOADS"
 
         /** Opens the SSH screen, at [uri] (`ssh://...`) when given. */
         fun open(context: Context, uri: String? = null) {

@@ -524,8 +524,12 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   kopieren (löschen lassen sich nur leere Ordner). **Hochladen** schickt eine oder mehrere Dateien vom Telefon in den
   gezeigten Ordner; gibt es den Namen schon, fragt es: Ersetzen, Beide behalten oder Überspringen. ⋮ hat Neuer
   Ordner, Versteckte Dateien zeigen und Sortiere nach. Der Fortschritt steht unten und in einer Benachrichtigung, mit
-  Abbrechen, und **Öffnen** für eine heruntergeladene Datei. Es nutzt die Verbindung der Sitzung (keine zweite
-  Anmeldung); wer die Sitzung schließt, stoppt ihre Übertragungen (es fragt vorher).
+  Abbrechen, und **Öffnen** (die Datei) und **Ordner** (der Download-Ordner, in der Dateien-App) für eine
+  heruntergeladene Datei. Es nutzt die Verbindung der Sitzung (keine zweite Anmeldung); wer die Sitzung schließt,
+  stoppt ihre Übertragungen (es fragt vorher).
+- **Mit SFTP hochladen** im Teilen-Menü anderer Apps (solange der SSH-Client an ist): teile eine oder mehrere Dateien,
+  wähle eine offene Sitzung oder einen gespeicherten Server (er verbindet zuerst), öffne den Ordner, in den sie
+  sollen, und tippe auf **Hier hochladen**.
 - **Terminalfarben** (Einstellungen › Allgemein, unter SSH): **Wie das App-Design** (hell oder dunkel mit der App) oder
   ein festes Farbschema, das im hellen und dunklen Modus gleich bleibt: Klassisch, Solarized Dark / Light, Gruvbox
   Dark / Light, Dracula, Nord oder One Dark. Jedes wird mit einem kleinen Terminal in seinen Farben gezeigt; offene

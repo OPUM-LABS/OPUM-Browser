@@ -2150,6 +2150,14 @@
     <string name="sftp_open">فتح</string>
     <string name="sftp_clear">مسح</string>
     <string name="sftp_close_running">لا تزال هناك ملفات قيد النقل. الإغلاق وإيقافها؟</string>
+    <string name="sftp_folder">المجلد</string>
+    <string name="sftp_open_folder">فتح المجلد</string>
+    <string name="sftp_share_label">رفع عبر SFTP</string>
+    <string name="sftp_nothing_shared">لا توجد ملفات للرفع</string>
+    <string name="sftp_upload_here">الرفع هنا</string>
+    <string name="sftp_open_sessions">الجلسات المفتوحة</string>
+    <string name="sftp_saved_servers">الخوادم المحفوظة</string>
+    <string name="sftp_no_servers">لا توجد خوادم بعد. أضف خادمًا أولًا في وضع SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="zero">SSH: لا جلسات مفتوحة</item>
         <item quantity="one">SSH: جلسة واحدة مفتوحة</item>
@@ -2165,5 +2173,21 @@
         <item quantity="few">%d مفتوحة</item>
         <item quantity="many">%d مفتوحة</item>
         <item quantity="other">%d مفتوحة</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="zero">رفع %d ملف إلى…</item>
+        <item quantity="one">رفع %d ملف إلى…</item>
+        <item quantity="two">رفع %d ملف إلى…</item>
+        <item quantity="few">رفع %d ملف إلى…</item>
+        <item quantity="many">رفع %d ملف إلى…</item>
+        <item quantity="other">رفع %d ملف إلى…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="zero">%d ملف: افتح المجلد، ثم الرفع هنا</item>
+        <item quantity="one">%d ملف: افتح المجلد، ثم الرفع هنا</item>
+        <item quantity="two">%d ملف: افتح المجلد، ثم الرفع هنا</item>
+        <item quantity="few">%d ملف: افتح المجلد، ثم الرفع هنا</item>
+        <item quantity="many">%d ملف: افتح المجلد، ثم الرفع هنا</item>
+        <item quantity="other">%d ملف: افتح المجلد، ثم الرفع هنا</item>
     </plurals>
 </resources>

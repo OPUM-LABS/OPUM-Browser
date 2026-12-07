@@ -445,6 +445,14 @@
     <string name="sftp_open">Abrir</string>
     <string name="sftp_clear">Limpar</string>
     <string name="sftp_close_running">Ainda há ficheiros a ser transferidos. Fechar e pará-los?</string>
+    <string name="sftp_folder">Pasta</string>
+    <string name="sftp_open_folder">Abrir pasta</string>
+    <string name="sftp_share_label">Carregar por SFTP</string>
+    <string name="sftp_nothing_shared">Nenhum ficheiro para carregar</string>
+    <string name="sftp_upload_here">Carregar aqui</string>
+    <string name="sftp_open_sessions">Sessões abertas</string>
+    <string name="sftp_saved_servers">Servidores guardados</string>
+    <string name="sftp_no_servers">Ainda não há servidores. Adicione primeiro um no modo SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessão aberta</item>
         <item quantity="many">SSH: %d sessões abertas</item>
@@ -454,5 +462,15 @@
         <item quantity="one">%d aberta</item>
         <item quantity="many">%d abertas</item>
         <item quantity="other">%d abertas</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Carregar %d ficheiro para…</item>
+        <item quantity="many">Carregar %d ficheiros para…</item>
+        <item quantity="other">Carregar %d ficheiros para…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d ficheiro: abra a pasta, depois Carregar aqui</item>
+        <item quantity="many">%d ficheiros: abra a pasta, depois Carregar aqui</item>
+        <item quantity="other">%d ficheiros: abra a pasta, depois Carregar aqui</item>
     </plurals>
 </resources>

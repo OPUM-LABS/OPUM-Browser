@@ -2124,6 +2124,14 @@
     <string name="sftp_open">Відкрити</string>
     <string name="sftp_clear">Очистити</string>
     <string name="sftp_close_running">Файли ще передаються. Закрити й зупинити?</string>
+    <string name="sftp_folder">Тека</string>
+    <string name="sftp_open_folder">Відкрити теку</string>
+    <string name="sftp_share_label">Вивантажити через SFTP</string>
+    <string name="sftp_nothing_shared">Немає файлів для вивантаження</string>
+    <string name="sftp_upload_here">Вивантажити сюди</string>
+    <string name="sftp_open_sessions">Відкриті сеанси</string>
+    <string name="sftp_saved_servers">Збережені сервери</string>
+    <string name="sftp_no_servers">Серверів ще немає. Спершу додайте сервер у режимі SSH.</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: відкрито %d сеанс</item>
         <item quantity="few">SSH: відкрито %d сеанси</item>
@@ -2135,5 +2143,17 @@
         <item quantity="few">%d відкрито</item>
         <item quantity="many">%d відкрито</item>
         <item quantity="other">%d відкрито</item>
+    </plurals>
+    <plurals name="sftp_upload_to">
+        <item quantity="one">Вивантажити %d файл у…</item>
+        <item quantity="few">Вивантажити %d файли у…</item>
+        <item quantity="many">Вивантажити %d файлів у…</item>
+        <item quantity="other">Вивантажити %d файлу у…</item>
+    </plurals>
+    <plurals name="sftp_shared_here">
+        <item quantity="one">%d файл: відкрийте теку, потім Вивантажити сюди</item>
+        <item quantity="few">%d файли: відкрийте теку, потім Вивантажити сюди</item>
+        <item quantity="many">%d файлів: відкрийте теку, потім Вивантажити сюди</item>
+        <item quantity="other">%d файлу: відкрийте теку, потім Вивантажити сюди</item>
     </plurals>
 </resources>
