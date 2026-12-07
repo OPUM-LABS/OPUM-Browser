@@ -216,6 +216,9 @@ fun SshHostForm(
     val login = logins.firstOrNull { it.id == loginId }
     val effUser = if (auth == SshHost.AUTH_LOGIN) login?.user ?: "" else user.trim().ifEmpty { parsed?.user ?: "" }
     val portNumber = if (parsed != null && typed.substringAfterLast(']').substringAfter('@').contains(':')) parsed.port else port.toIntOrNull()
+    // the system found for the server belongs to its address: a copy given another address (or a changed address) shows
+    // Automatic's letter until it is found again (owner, 2026-12-07: a copied Proxmox server kept Proxmox's logo as Debian)
+    val foundOs = initial?.os?.takeIf { effHost.equals(initial.host, ignoreCase = true) && (portNumber ?: 22) == initial.port } ?: ""
     val valid = effHost.isNotBlank() && effUser.isNotBlank() && portNumber != null && portNumber in 1..65535 &&
         (typed.isEmpty() || parsed != null || typed.none { it == '@' || it.isWhitespace() }) &&
         (auth != SshHost.AUTH_KEY || keys.any { it.id == keyId }) &&
@@ -322,7 +325,7 @@ fun SshHostForm(
                 }
             }
         }
-        ServerIconPicker(icon, initial?.os ?: "", color) { icon = it }
+        ServerIconPicker(icon, foundOs, color) { icon = it }
         if (isNew) {
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(connect, role = Role.Checkbox) { connect = it }
@@ -350,7 +353,7 @@ fun SshHostForm(
                         loginId = if (auth == SshHost.AUTH_LOGIN) loginId else 0L,
                         sealedPass = if (auth == SshHost.AUTH_PASSWORD) initial?.sealedPass else null,
                         color = color, sort = initial?.sort ?: 0, last = initial?.last ?: 0L, folder = initial?.folder ?: 0L,
-                        icon = icon, os = initial?.os ?: "",
+                        icon = icon, os = foundOs,
                     )
                     onSave(host, if (auth == SshHost.AUTH_PASSWORD && password.isNotEmpty()) password else null, isNew && connect)
                 },

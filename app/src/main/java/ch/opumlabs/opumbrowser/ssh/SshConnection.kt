@@ -180,17 +180,17 @@ class SshConnection(private val context: Context, val host: SshHost) {
     @Volatile private var exited = false
 
     /**
-     * Finds the server's system for its icon, once, while the icon is on Automatic and nothing was found yet: from the
-     * greeting, then from [OsDetect.PROBE] on a hidden channel of its own (read-only, at most 8 KB and 5 s; the
+     * Finds the server's system for its icon at each connect while the icon is on Automatic (so a copied server, or one
+     * that was set up again with another system, gets its own; owner, 2026-12-07): from the greeting, then from [OsDetect.PROBE] on a hidden channel of its own (read-only, at most 8 KB and 5 s; the
      * session's shell is not touched). Only saved servers.
      */
     private fun detectOs(s: Session) {
-        if (host.id == 0L || host.icon.isNotEmpty() || host.os.isNotEmpty()) return
+        if (host.id == 0L || host.icon.isNotEmpty()) return
         Thread({
             try {
                 val greeting = OsDetect.fromBanner(s.serverVersion)
                 val found = if (OsDetect.bannerIsFinal(greeting)) greeting else probe(s) ?: greeting
-                if (found != null && !closing) DbSsh.setOs(context, host.id, found)
+                if (found != null && found != host.os && !closing) DbSsh.setOs(context, host.id, found)
             } catch (e: Exception) {
                 AppLog.skipped("SshConnection.detectOs", e)
             }

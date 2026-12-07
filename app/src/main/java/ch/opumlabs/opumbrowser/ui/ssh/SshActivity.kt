@@ -550,7 +550,9 @@ class SshActivity : OpumComposeActivity() {
 
         editing?.let { host ->
             fun done() { editing = null; editSaved?.invoke(); editSaved = null }
-            SshHostForm(
+            // its own fields for each server: Duplicate goes from the server's form to the copy's in one step, and the
+            // form's remembered fields kept the server's name (the copy's " 2" was lost)
+            androidx.compose.runtime.key(host) { SshHostForm(
                 initial = host.takeIf { it.id != -1L } ?: host.copy(id = 0),
                 keys = keys, logins = logins,
                 onManageKeys = { startActivity(Intent(this, SshKeysActivity::class.java)) },
@@ -570,7 +572,7 @@ class SshActivity : OpumComposeActivity() {
                     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SSH", host.target.command()))
                     MainUtil.showToast(this@SshActivity, R.string.copied_clipboard)
                 }) else null,
-            )
+            ) }
         }
 
         folderEditing?.let { folder ->

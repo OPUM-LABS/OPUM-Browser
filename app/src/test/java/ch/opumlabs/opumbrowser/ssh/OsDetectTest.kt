@@ -77,6 +77,10 @@ class OsDetectTest {
         assertEquals(0, ServerIcon.drawable("os:unknown"))
         assertEquals(0, ServerIcon.drawable(null))
         assertEquals("Debian", ServerIcon.systemName("os:debian"))
+        // Windows has no free logo: not in the picker, shown as the computer
+        assertTrue(ServerIcon.SYSTEMS.none { it.first == "windows" })
+        assertEquals(ServerIcon.drawable("g:computer"), ServerIcon.drawable("os:windows"))
+        assertEquals("Windows", ServerIcon.systemName("os:windows"))
         // every system OsDetect can answer has an icon
         for (slug in listOf("ubuntu", "debian", "raspberrypi", "redhat", "centos", "almalinux", "arch", "alpine", "manjaro", "mint",
             "opensuse", "kali", "linux", "freebsd", "openbsd", "apple", "windows", "proxmox", "truenas", "unraid", "synology", "qnap",

@@ -505,9 +505,10 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Anmeldung. Ein neuer Server wird nur gespeichert; mit **Nach dem Speichern verbinden** verbindet er sofort. Oder
   gib oben im Feld `user@host` ein, um ohne Speichern zu verbinden.
 - Jeder Server hat ein **Symbol**: Auf **Automatisch** zeigt es das System des Servers (Ubuntu, Debian, Raspberry Pi,
-  Proxmox, TrueNAS, Synology, macOS, Windows und mehr), erkannt an der Begrüssung, die der Server sendet, und nach der
-  Anmeldung an einem kurzen, nur lesenden Befehl (`uname`, `/etc/os-release`), der einmal auf einem eigenen, verborgenen
-  Kanal läuft; bis dahin steht der Anfangsbuchstabe. Oder wähle selbst das Logo eines Systems oder ein Gerät (Server,
+  Proxmox, TrueNAS, Synology, macOS und mehr; ein Windows-Server zeigt den Computer), erkannt an der Begrüßung, die der
+  Server sendet, und nach der Anmeldung an einem kurzen, nur lesenden Befehl (`uname`, `/etc/os-release`) auf einem
+  eigenen, verborgenen Kanal, bei jeder Verbindung neu (ein kopierter Server mit anderer Adresse bekommt sein eigenes);
+  bis dahin steht der Anfangsbuchstabe. Oder wähle selbst das Logo eines Systems oder ein Gerät (Server,
   Computer, NAS, Switch, Router, Firewall …); dann wird nichts abgefragt. Die Logos sind Marken ihrer Inhaber (aus
   Simple Icons).
 - **Gespeicherte Anmeldungen** behalten einen Benutzernamen mit einem Passwort und/oder einem Schlüssel, für mehrere

@@ -468,9 +468,9 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   tick **Connect after saving** to connect at once. Or type `user@host` in the field at the top to connect without
   saving.
 - Each server has an **Icon**: on **Automatic** it shows the server's system (Ubuntu, Debian, Raspberry Pi, Proxmox,
-  TrueNAS, Synology, macOS, Windows and more), found from the greeting the server sends and, once signed in, from a
-  short read-only command (`uname`, `/etc/os-release`) run once on its own hidden channel; until then the first letter
-  shows. Or pick a system's logo or a device (server, computer, NAS, switch, router, firewall…) yourself; then nothing
+  TrueNAS, Synology, macOS and more; a Windows server shows the computer), found from the greeting the server sends
+  and, once signed in, from a short read-only command (`uname`, `/etc/os-release`) on its own hidden channel, looked
+  at again at each connect (a copied server with another address gets its own); until then the first letter shows. Or pick a system's logo or a device (server, computer, NAS, switch, router, firewall…) yourself; then nothing
   is asked. The logos are trademarks of their owners (from Simple Icons).
 - **Saved logins** keep a user name with a password and/or a key, for several servers at once: change the login, and
   all servers that use it change. Deleting a login makes its servers ask for the password.

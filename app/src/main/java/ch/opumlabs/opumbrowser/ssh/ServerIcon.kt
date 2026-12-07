@@ -8,12 +8,16 @@ import ch.opumlabs.opumbrowser.R
  * A saved server's icon (2026-12-06), kept as text in [SshHost.icon]: "" = Automatic (the system [OsDetect] found, kept
  * in [SshHost.os], else the first letter), `os:<slug>` = a system's logo, `g:<name>` = a device. Logos are the systems'
  * own colours (Simple Icons: CC0, Debian's CC BY-SA 3.0) and sit on a light disc; devices (Material Icons) are drawn
- * white on the server's colour. Windows has no logo to use and shows the computer.
+ * white on the server's colour. Windows has no free logo: it is not in the picker, and a Windows server found on
+ * Automatic shows the computer.
  */
 object ServerIcon {
     const val AUTO = ""
     private const val OS = "os:"
     private const val DEVICE = "g:"
+    /** What [OsDetect] answers for Windows: shown as the computer, not offered in the picker (also for an icon chosen
+     *  before 2026-12-07, when the picker had it). */
+    private const val WINDOWS = "windows"
 
     /** The systems in the picker's order: slug, shown name, drawable. */
     val SYSTEMS: List<Triple<String, String, Int>> = listOf(
@@ -33,7 +37,6 @@ object ServerIcon {
         Triple("freebsd", "FreeBSD", R.drawable.ic_os_freebsd),
         Triple("openbsd", "OpenBSD", R.drawable.ic_os_openbsd),
         Triple("apple", "macOS", R.drawable.ic_os_apple),
-        Triple("windows", "Windows", R.drawable.ic_server_computer),
         Triple("proxmox", "Proxmox", R.drawable.ic_os_proxmox),
         Triple("truenas", "TrueNAS", R.drawable.ic_os_truenas),
         Triple("unraid", "Unraid", R.drawable.ic_os_unraid),
@@ -75,17 +78,21 @@ object ServerIcon {
     @DrawableRes
     fun drawable(key: String?): Int = when {
         key == null -> 0
+        key == os(WINDOWS) -> R.drawable.ic_server_computer
         key.startsWith(OS) -> SYSTEMS.firstOrNull { it.first == key.removePrefix(OS) }?.third ?: 0
         key.startsWith(DEVICE) -> DEVICES.firstOrNull { it.first == key.removePrefix(DEVICE) }?.third ?: 0
         else -> 0
     }
 
     /** True for a logo in its own colours (on a light disc); false for a device, drawn white on the server's colour. */
-    fun isLogo(key: String?): Boolean = key != null && key.startsWith(OS) && key != os("windows")
+    fun isLogo(key: String?): Boolean = key != null && key.startsWith(OS) && key != os(WINDOWS)
 
     /** A system's name, or null for a device (its name is a string, [deviceName]). */
-    fun systemName(key: String?): String? =
-        if (key != null && key.startsWith(OS)) SYSTEMS.firstOrNull { it.first == key.removePrefix(OS) }?.second else null
+    fun systemName(key: String?): String? = when {
+        key == os(WINDOWS) -> "Windows"
+        key != null && key.startsWith(OS) -> SYSTEMS.firstOrNull { it.first == key.removePrefix(OS) }?.second
+        else -> null
+    }
 
     @StringRes
     fun deviceName(key: String?): Int =
