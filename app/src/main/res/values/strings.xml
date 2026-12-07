@@ -2067,7 +2067,6 @@
     <string name="ssh_text_size">Text size</string>
     <string name="ssh_text_smaller">Smaller text</string>
     <string name="ssh_text_bigger">Bigger text</string>
-    <string name="ssh_no_sessions">No open sessions</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d session open</item>
         <item quantity="other">SSH: %d sessions open</item>

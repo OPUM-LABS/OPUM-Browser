@@ -2051,7 +2051,6 @@
     <string name="ssh_text_size">ขนาดข้อความ</string>
     <string name="ssh_text_smaller">ข้อความเล็กลง</string>
     <string name="ssh_text_bigger">ข้อความใหญ่ขึ้น</string>
-    <string name="ssh_no_sessions">ไม่มีเซสชันที่เปิดอยู่</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: เปิดอยู่ %d เซสชัน</item>
     </plurals>

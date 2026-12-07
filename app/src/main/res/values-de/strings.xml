@@ -2065,7 +2065,6 @@ Bitte versuche es später noch einmal."</string>
     <string name="ssh_text_size">Textgrösse</string>
     <string name="ssh_text_smaller">Kleinerer Text</string>
     <string name="ssh_text_bigger">Grösserer Text</string>
-    <string name="ssh_no_sessions">Keine offenen Sitzungen</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d Sitzung offen</item>
         <item quantity="other">SSH: %d Sitzungen offen</item>

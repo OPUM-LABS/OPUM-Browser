@@ -2052,7 +2052,6 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_text_size">文字サイズ</string>
     <string name="ssh_text_smaller">文字を小さく</string>
     <string name="ssh_text_bigger">文字を大きく</string>
-    <string name="ssh_no_sessions">開いているセッションはありません</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 件のセッションが開いています</item>
     </plurals>

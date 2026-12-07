@@ -2066,7 +2066,6 @@ Kérlek, próbáld újra később."</string>
     <string name="ssh_text_size">Szövegméret</string>
     <string name="ssh_text_smaller">Kisebb szöveg</string>
     <string name="ssh_text_bigger">Nagyobb szöveg</string>
-    <string name="ssh_no_sessions">Nincs nyitott munkamenet</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d munkamenet nyitva</item>
         <item quantity="other">SSH: %d munkamenet nyitva</item>

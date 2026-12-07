@@ -49,6 +49,9 @@ object SshSessions {
 
     /** A picture of each session's screen, taken when it is left (the cards of the session overview). */
     val pictures = androidx.compose.runtime.mutableStateMapOf<Long, android.graphics.Bitmap>()
+
+    /** A picture of the start screen, taken when the overview opens over it (its card in the overview). */
+    val startPicture = androidx.compose.runtime.mutableStateOf<android.graphics.Bitmap?>(null)
     val prompts = MutableStateFlow<List<SshPrompt>>(emptyList())
 
     /** Changes whenever a session connects, closes or gets a new title (for the tab row and counts). */
@@ -78,6 +81,21 @@ object SshSessions {
         SshService.update(context)
     }
 
+    /**
+     * The shell of [c] ended by itself (`exit`, Ctrl+D): the session goes as a closed tab would, and the screen goes back
+     * to where the user was before it (the start screen, or the session before), as the browser does when a tab closes.
+     * A connection that broke stays as a closed tab with Reconnect instead. Called on the main thread.
+     */
+    fun exited(context: Context, c: SshConnection) {
+        if (c !in list.value) return
+        val wasFront = front.value == c.id
+        list.update { it - c }
+        pictures.remove(c.id)
+        if (wasFront) front.value = SshHistory.sessionOf(history.back(SshHistory.placeOf(c.id)) ?: SshHistory.START)
+        historyTick.value++
+        SshService.update(context)
+    }
+
     /** Moves the session at [from] to [to] (dragging a tab). */
     fun move(from: Int, to: Int): Boolean {
         val now = list.value
@@ -98,6 +116,7 @@ object SshSessions {
     fun closeAll(context: Context) {
         list.value.forEach { it.disconnect() }
         pictures.clear()
+        startPicture.value = null
         list.value = emptyList()
         front.value = null
         history.clear()

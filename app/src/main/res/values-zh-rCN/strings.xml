@@ -2052,7 +2052,6 @@
     <string name="ssh_text_size">文字大小</string>
     <string name="ssh_text_smaller">缩小文字</string>
     <string name="ssh_text_bigger">放大文字</string>
-    <string name="ssh_no_sessions">没有打开的会话</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH：%d 个会话已打开</item>
     </plurals>

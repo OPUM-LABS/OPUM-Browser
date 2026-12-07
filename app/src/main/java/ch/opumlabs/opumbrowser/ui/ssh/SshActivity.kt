@@ -240,9 +240,28 @@ class SshActivity : OpumComposeActivity() {
         val front = sessions.firstOrNull { it.id == frontId }
         val onStart = front == null
 
-        /** A picture of the session in front, for its card in the overview. */
+        // the bars' heights over and under the start screen in pixels (set below), to leave them out of its picture
+        val barsPx = remember { IntArray(2) }
+
+        /** A picture of the session in front, or of the start screen without the bars, for its card in the overview. */
         fun snapshot() {
-            val c = front ?: return
+            if (front == null) {
+                val root = window?.decorView ?: return
+                if (root.width <= 0 || root.height <= 0) return
+                try {
+                    val full = root.drawToBitmap()
+                    val top = barsPx[0].coerceIn(0, full.height - 1)
+                    val height = (full.height - top - barsPx[1]).coerceAtLeast(1)
+                    val page = android.graphics.Bitmap.createBitmap(full, 0, top, full.width, height)
+                    SshSessions.startPicture.value = page.scale(page.width / 2, page.height / 2)
+                    if (page !== full) page.recycle()
+                    full.recycle()
+                } catch (e: Exception) {
+                    AppLog.skipped("SshActivity.snapshot", e)
+                }
+                return
+            }
+            val c = front
             val v = client.view ?: return
             if (v.width <= 0 || v.height <= 0 || !v.isAttachedToWindow) return
             try {
@@ -419,6 +438,8 @@ class SshActivity : OpumComposeActivity() {
         // the bottom bars step aside for the keyboard (the key row then sits on it)
         val bottomFrame = navigation + px(layout.bottomParts.sumOf { partHeight(it) })
         val below = if (imeShown) ime else bottomFrame
+        barsPx[0] = with(density) { topFrame.roundToPx() }
+        barsPx[1] = with(density) { bottomFrame.roundToPx() }
         // the tab count as the tab bar shows it: the sessions, and the start screen as one more tab while it is open (so
         // never 0, as the browser's start page counts as a tab)
         val count = sessions.size + (if (front == null) 1 else 0)
@@ -480,7 +501,7 @@ class SshActivity : OpumComposeActivity() {
                     sessions = sessions, front = frontId, atBottom = layout.cardsAtBottom,
                     topPad = status, bottomPad = navigation,
                     onPick = { overview = false; show(it) },
-                    onClose = { SshSessions.close(context, it) },
+                    onClose = { if (it == null) close(null) else SshSessions.close(context, it) },
                     onNew = { overview = false; show(null) },
                     onCloseAll = { SshSessions.closeAll(context) },
                     onWeb = { overview = false; finish() },

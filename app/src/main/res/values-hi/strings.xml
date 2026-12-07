@@ -2065,7 +2065,6 @@
     <string name="ssh_text_size">टेक्स्ट का आकार</string>
     <string name="ssh_text_smaller">छोटा टेक्स्ट</string>
     <string name="ssh_text_bigger">बड़ा टेक्स्ट</string>
-    <string name="ssh_no_sessions">कोई खुला सत्र नहीं</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d सत्र खुला</item>
         <item quantity="other">SSH: %d सत्र खुले</item>

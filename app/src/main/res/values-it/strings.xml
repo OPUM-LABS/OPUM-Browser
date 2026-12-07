@@ -2079,7 +2079,6 @@ Riprova tra poco."</string>
     <string name="ssh_text_size">Dimensione del testo</string>
     <string name="ssh_text_smaller">Testo più piccolo</string>
     <string name="ssh_text_bigger">Testo più grande</string>
-    <string name="ssh_no_sessions">Nessuna sessione aperta</string>
     <plurals name="ssh_sessions_open">
         <item quantity="one">SSH: %d sessione aperta</item>
         <item quantity="many">SSH: %d sessioni aperte</item>

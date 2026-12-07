@@ -451,10 +451,11 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
 - SSH looks like another workspace: the same bars and buttons as the browser, in the same places. With the tab bar
   on (Settings › Tabs), SSH shows it too, in the same place, one tab per session (and the start screen while it is
   open). The tab-count button shows a small `>_` in its corner, where a workspace shows its colour dot; it opens
-  an overview of the sessions, in the same layout as the tab overview (grid, list, simple, stack or carousel; the
+  an overview of the sessions (and of the start screen while it is open, as the browser's start page), in the same layout as the tab overview (grid, list, simple, stack or carousel; the
   button at its top changes it for both), and the home and new-tab buttons open the SSH start screen. **Back** and
   **Forward** go through the sessions and the start screen in the order you visited them, as through pages, and
-  never close a session. Buttons that only mean something on web pages (bookmarks, reader…) stay where they are, dimmed.
+  never close a session. Ending the shell (`exit`, Ctrl+D) closes the session as closing its tab would and goes back
+  to where you were before; a connection that broke stays as a tab with **Reconnect**. Buttons that only mean something on web pages (bookmarks, reader…) stay where they are, dimmed.
   A button swipe works when its own action means something in SSH, also on a dimmed button; the others show no mark
   and do nothing. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu has New session, Keys, Saved logins and the text size.

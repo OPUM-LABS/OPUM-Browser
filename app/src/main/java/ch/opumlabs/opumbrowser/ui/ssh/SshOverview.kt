@@ -108,6 +108,9 @@ private const val CAROUSEL = 4
  * the server's colour, name and address, an X), the current one outlined; the header at the top and the cards starting
  * where the tab overview's start (its "Tabs start" setting); pinch the grid for bigger or smaller cards (kept). The header has the workspace menu
  * with Web and Workspaces (the way back to the browser), Close all and a + for the start screen.
+ *
+ * The start screen has its own card while it is open (2026-12-07), as the browser's start page is a tab in its overview
+ * and as the tab bar shows it: so the overview is never empty. A place is a session, or null for the start screen.
  */
 @Composable
 fun SshOverview(
@@ -116,8 +119,8 @@ fun SshOverview(
     atBottom: Boolean,
     topPad: Dp,
     bottomPad: Dp,
-    onPick: (SshConnection) -> Unit,
-    onClose: (SshConnection) -> Unit,
+    onPick: (SshConnection?) -> Unit,
+    onClose: (SshConnection?) -> Unit,
     onNew: () -> Unit,
     onCloseAll: () -> Unit,
     onWeb: () -> Unit,
@@ -130,20 +133,20 @@ fun SshOverview(
     // the tab overview's own ground: black in the dark theme, a light grey otherwise
     val ground = if (AppState.darkUi) Color.Black else Color(0xFFF8F8F8)
     val chooseLayout: (Int) -> Unit = { value -> if (value != layout) ZoneSettings.edit(context) { set(ZoneSettings.tabListType, value) } }
+    // the places in the tab bar's order: the sessions, then the start screen while it is open
+    val places: List<SshConnection?> = if (front == null) sessions + null else sessions
+    // the start screen's card can't be closed while it is the only place (there is nothing to show in its stead)
+    val close: (SshConnection?) -> Unit = { if (it != null || sessions.isNotEmpty()) onClose(it) }
+    val closable: (SshConnection?) -> Boolean = { it != null || sessions.isNotEmpty() }
     Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
             // the header stays at the top, as the tab overview's, wherever the cards start
-            Header(sessions.size, layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
+            Header(places.size, sessions.isNotEmpty(), layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (sessions.isEmpty()) {
-                    Text(
-                        stringResource(R.string.ssh_no_sessions), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.align(Alignment.Center).padding(32.dp),
-                    )
-                } else when (layout) {
-                    GRID -> CardGrid(sessions, front, atBottom, onPick, onClose)
-                    STACK, CAROUSEL -> Carousel(sessions, front, layout == STACK, onPick, onClose)
-                    else -> Rows(sessions, front, atBottom, layout == SIMPLE, onPick, onClose)
+                when (layout) {
+                    GRID -> CardGrid(places, front, atBottom, closable, onPick, close)
+                    STACK, CAROUSEL -> Carousel(places, front, layout == STACK, closable, onPick, close)
+                    else -> Rows(places, front, atBottom, layout == SIMPLE, closable, onPick, close)
                 }
             }
         }
@@ -152,7 +155,10 @@ fun SshOverview(
 
 /** The cards in columns (the grid): pinch for bigger or smaller cards. */
 @Composable
-private fun CardGrid(sessions: List<SshConnection>, front: Long?, atBottom: Boolean, onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit) {
+private fun CardGrid(
+    places: List<SshConnection?>, front: Long?, atBottom: Boolean, closable: (SshConnection?) -> Boolean,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit,
+) {
     val context = LocalContext.current
     var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
     val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
@@ -188,8 +194,8 @@ private fun CardGrid(sessions: List<SshConnection>, front: Long?, atBottom: Bool
             verticalArrangement = Arrangement.spacedBy(12.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(sessions, key = { it.id }) { c ->
-                Card(c, c.id == front, Modifier.fillMaxWidth().clickable { onPick(c) }, pictureAspect = 0.85f) { onClose(c) }
+            items(places, key = { keyOf(it) }) { c ->
+                Card(c, c?.id == front, Modifier.fillMaxWidth().clickable { onPick(c) }, pictureAspect = 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null)
             }
         }
     }
@@ -198,8 +204,8 @@ private fun CardGrid(sessions: List<SshConnection>, front: Long?, atBottom: Bool
 /** The list (icon, name and address) and the simple list (name only) as rows; on a wide screen in columns. */
 @Composable
 private fun Rows(
-    sessions: List<SshConnection>, front: Long?, atBottom: Boolean, simple: Boolean,
-    onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit,
+    places: List<SshConnection?>, front: Long?, atBottom: Boolean, simple: Boolean, closable: (SshConnection?) -> Boolean,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = TabOverviewSizes.rowColumns(maxWidth.value)
@@ -211,7 +217,33 @@ private fun Rows(
             verticalArrangement = Arrangement.spacedBy(10.dp, if (atBottom) Alignment.Bottom else Alignment.Top),
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(sessions, key = { it.id }) { c -> SessionRow(c, c.id == front, simple, { onPick(c) }, { onClose(c) }) }
+            items(places, key = { keyOf(it) }) { c ->
+                if (c == null) StartRow(front == null, simple, { onPick(null) }, if (closable(null)) ({ onClose(null) }) else null)
+                else SessionRow(c, c.id == front, simple, { onPick(c) }, { onClose(c) })
+            }
+        }
+    }
+}
+
+/** The start screen's row in the list layouts: the start page's house sign, its name, and X when it can be closed. */
+@Composable
+private fun StartRow(current: Boolean, simple: Boolean, onPick: () -> Unit, onClose: (() -> Unit)?) {
+    val scheme = MaterialTheme.colorScheme
+    val accent = accent()
+    Surface(
+        shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
+        border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(current, accent, 12.dp).clickable(onClick = onPick),
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(if (simple) 28.dp else 36.dp).background(scheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Sym.Home, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(if (simple) 16.dp else 20.dp))
+            }
+            Text(
+                stringResource(R.string.ssh_new_session), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            )
+            if (onClose != null) IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
         }
     }
 }
@@ -259,9 +291,12 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, onPi
  * middle, tap the middle one to open it; throw a card across (sideways in the stack, up in the carousel) to close it.
  */
 @Composable
-private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Boolean, onPick: (SshConnection) -> Unit, onClose: (SshConnection) -> Unit) {
-    val start = sessions.indexOfFirst { it.id == front }.coerceAtLeast(0)
-    val count by rememberUpdatedState(sessions.size)
+private fun Carousel(
+    places: List<SshConnection?>, front: Long?, vertical: Boolean, closable: (SshConnection?) -> Boolean,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit,
+) {
+    val start = places.indexOfFirst { it?.id == front }.coerceAtLeast(0)
+    val count by rememberUpdatedState(places.size)
     val pager = rememberPagerState(initialPage = start) { count }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -270,11 +305,12 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
         val cardWidth = if (vertical) minOf(maxWidth * 0.88f, maxHeight * 0.66f * 0.78f, 480.dp) else minOf(maxWidth * 0.62f, maxHeight * 0.72f * 0.62f, 340.dp)
         val cardHeight = if (vertical) cardWidth / 0.78f else minOf(cardWidth / 0.46f, maxHeight * 0.86f)
         val item: @Composable (Int) -> Unit = item@{ page ->
-            val c = sessions.getOrNull(page) ?: return@item
-            val swipe = remember(c.id) { Animatable(0f) }
+            if (page !in places.indices) return@item
+            val c = places[page]
+            val swipe = remember(keyOf(c)) { Animatable(0f) }
             val distance = { page - pager.currentPage - pager.currentPageOffsetFraction }
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                val gesture = Modifier.pointerInput(c.id, vertical) {
+                val gesture = if (!closable(c)) Modifier else Modifier.pointerInput(keyOf(c), vertical) {
                     val span = (if (vertical) size.width else size.height).toFloat()
                     val onEnd: () -> Unit = {
                         val moved = swipe.value
@@ -298,7 +334,7 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
                         }
                     }
                 }
-                val tap = Modifier.pointerInput(c.id, page) {
+                val tap = Modifier.pointerInput(keyOf(c), page) {
                     detectTapGestures { if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } else onPick(c) }
                 }
                 val transform = Modifier.graphicsLayer {
@@ -321,11 +357,12 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
                     }
                 }
                 Card(
-                    c, c.id == front,
+                    c, c?.id == front,
                     Modifier.width(cardWidth).height(cardHeight).then(transform).then(gesture).then(tap)
                         .semantics { onClick { onPick(c); true } },
                     pictureAspect = null,
-                ) { onClose(c) }
+                    onClose = if (closable(c)) ({ onClose(c) }) else null,
+                )
             }
         }
         val fling = PagerDefaults.flingBehavior(
@@ -336,7 +373,7 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
             VerticalPager(
                 state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = PageSize.Fixed(cardHeight * 0.62f),
                 contentPadding = PaddingValues(vertical = (maxHeight - cardHeight * 0.62f) / 2), beyondViewportPageCount = 4,
-                key = { index -> sessions.getOrNull(index)?.id ?: (-1L - index) },
+                key = { index -> if (index in places.indices) keyOf(places[index]) else (-2L - index) },
             ) { page ->
                 Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredHeight(cardHeight), contentAlignment = Alignment.Center) { item(page) }
             }
@@ -344,7 +381,7 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
             HorizontalPager(
                 state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = PageSize.Fixed(cardWidth * 0.62f),
                 contentPadding = PaddingValues(horizontal = (maxWidth - cardWidth * 0.62f) / 2), beyondViewportPageCount = 3,
-                key = { index -> sessions.getOrNull(index)?.id ?: (-1L - index) },
+                key = { index -> if (index in places.indices) keyOf(places[index]) else (-2L - index) },
             ) { page ->
                 Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredWidth(cardWidth), contentAlignment = Alignment.Center) { item(page) }
             }
@@ -354,7 +391,7 @@ private fun Carousel(sessions: List<SshConnection>, front: Long?, vertical: Bool
 
 @Composable
 private fun Header(
-    count: Int, layout: Int, onLayout: (Int) -> Unit,
+    count: Int, canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit,
     onNew: () -> Unit, onCloseAll: () -> Unit, onWeb: () -> Unit, onWorkspaces: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -398,7 +435,7 @@ private fun Header(
                 }
             }
         }
-        if (count > 0) {
+        if (canCloseAll) {
             val closeAll = stringResource(R.string.delete_all_tab)
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onCloseAll).semantics { contentDescription = closeAll }, contentAlignment = Alignment.Center) {
                 Icon(Sym.Delete, null)
@@ -413,6 +450,9 @@ private fun Header(
 
 /** The app's highlight colour (the current card's outline and glow), as the tab overview's. */
 private fun accent(): Color = Color(PrefEditor.gridArgb or (0xFF shl 24))
+
+/** A place's key in the lists: the session's id, or the start screen's own. */
+private fun keyOf(c: SshConnection?): Long = c?.id ?: ch.opumlabs.opumbrowser.ssh.SshHistory.START
 
 /** The server's colour (blue when none was picked). */
 /** The icon [c]'s server shows ([ch.opumlabs.opumbrowser.ssh.ServerIcon]), read again when servers change (a system found). */
@@ -432,13 +472,13 @@ private fun serverColour(c: SshConnection): Color = if (c.host.color != 0) Color
 /**
  * A session's card, as the tab overview's: its screen's picture with a small X on it, then a strip with the server's
  * colour, name and address; the current one outlined and glowing in the app's highlight colour. [pictureAspect]: the
- * picture's shape in a grid; null fills the card's given height (stack, carousel).
+ * picture's shape in a grid; null fills the card's given height (stack, carousel). [c] null: the start screen's card
+ * (its picture, the house sign, its name); [onClose] null: no X.
  */
 @Composable
-private fun Card(c: SshConnection, current: Boolean, modifier: Modifier, pictureAspect: Float?, onClose: () -> Unit) {
+private fun Card(c: SshConnection?, current: Boolean, modifier: Modifier, pictureAspect: Float?, onClose: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
-    val state by c.state.collectAsState()
-    val picture = SshSessions.pictures[c.id]
+    val picture = if (c == null) SshSessions.startPicture.value else SshSessions.pictures[c.id]
     val shape = RoundedCornerShape(14.dp)
     val accent = accent()
     Column(
@@ -454,17 +494,26 @@ private fun Card(c: SshConnection, current: Boolean, modifier: Modifier, picture
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Icon(SshIcons.Terminal, null, tint = scheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.Center).size(40.dp))
+                Icon(if (c == null) Sym.Home else SshIcons.Terminal, null, tint = scheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.Center).size(40.dp))
             }
             // a small close button on the picture, as on the tab overview's cards
-            val closeLabel = stringResource(R.string.ssh_close_session)
-            Box(
+            val closeLabel = stringResource(if (c == null) R.string.close else R.string.ssh_close_session)
+            if (onClose != null) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).semantics { contentDescription = closeLabel },
                 contentAlignment = Alignment.Center,
             ) { Icon(Sym.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
         }
         Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (c == null) {
+                Icon(Sym.Home, null, tint = scheme.primary, modifier = Modifier.size(20.dp))
+                Text(
+                    stringResource(R.string.ssh_new_session), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                )
+                return@Row
+            }
+            val state by c.state.collectAsState()
             val iconKey = shownIcon(c)
             val iconRes = ch.opumlabs.opumbrowser.ssh.ServerIcon.drawable(iconKey)
             if (iconRes != 0) {

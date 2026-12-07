@@ -52,7 +52,13 @@ class SshConnection(private val context: Context, val host: SshHost) {
         terminal.setSizeListener { columns, rows, w, h ->
             size = intArrayOf(columns, rows, columns * w, rows * h)
             val ch = channel ?: return@setSizeListener
-            sizeExecutor.execute { try { ch.setPtySize(columns, rows, columns * w, rows * h) } catch (_: Exception) {} }
+            // once ended there is no one to tell (the "closed" bar above the terminal makes it smaller right then)
+            if (ended) return@setSizeListener
+            try {
+                sizeExecutor.execute { try { ch.setPtySize(columns, rows, columns * w, rows * h) } catch (_: Exception) {} }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                // ended meanwhile
+            }
         }
         Thread({ run() }, "ssh-$id").start()
     }
@@ -125,8 +131,13 @@ class SshConnection(private val context: Context, val host: SshHost) {
                 if (n < 0) break
                 terminal.receive(buf, 0, n)
             }
+            // the server sends the shell's exit status just after the end of its output: wait for it (a moment at most)
+            val until = System.currentTimeMillis() + EXIT_WAIT_MS
+            while (!ch.isClosed && System.currentTimeMillis() < until) Thread.sleep(20)
             val status = ch.exitStatus
             try { s.disconnect() } catch (_: Exception) {}
+            // the server sent the shell's exit status: it ended by itself (`exit`, Ctrl+D), not a broken connection
+            if (!closing && status >= 0) exited = true
             end(if (closing || status == 0) null else ctx.getString(R.string.ssh_closed))
         } catch (e: JSchException) {
             end(if (closing) null else reasonOf(e))
@@ -161,7 +172,12 @@ class SshConnection(private val context: Context, val host: SshHost) {
         sizeExecutor.shutdown()
         SshSessions.changed()
         SshService.update(context)
+        // a shell that ended by itself closes its tab, as closing it would (a broken one stays, with Reconnect)
+        if (exited) android.os.Handler(android.os.Looper.getMainLooper()).post { SshSessions.exited(context, this) }
     }
+
+    /** The shell ended by itself (`exit`), see [end]. */
+    @Volatile private var exited = false
 
     /**
      * Finds the server's system for its icon, once, while the icon is on Automatic and nothing was found yet: from the
@@ -367,5 +383,7 @@ class SshConnection(private val context: Context, val host: SshHost) {
         const val TRANSCRIPT_ROWS = 3000
         private const val PROBE_MS = 5_000L
         private const val PROBE_MAX = 8192
+        /** How long to wait for the exit status once the shell's output ended. */
+        private const val EXIT_WAIT_MS = 1_000L
     }
 }

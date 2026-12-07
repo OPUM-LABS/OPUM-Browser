@@ -2117,7 +2117,6 @@
     <string name="ssh_text_size">حجم النص</string>
     <string name="ssh_text_smaller">نص أصغر</string>
     <string name="ssh_text_bigger">نص أكبر</string>
-    <string name="ssh_no_sessions">لا توجد جلسات مفتوحة</string>
     <plurals name="ssh_sessions_open">
         <item quantity="zero">SSH: لا جلسات مفتوحة</item>
         <item quantity="one">SSH: جلسة واحدة مفتوحة</item>

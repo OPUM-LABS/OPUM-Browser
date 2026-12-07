@@ -2053,7 +2053,6 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="ssh_text_size">글자 크기</string>
     <string name="ssh_text_smaller">글자 작게</string>
     <string name="ssh_text_bigger">글자 크게</string>
-    <string name="ssh_no_sessions">열린 세션 없음</string>
     <plurals name="ssh_sessions_open">
         <item quantity="other">SSH: 세션 %d개 열림</item>
     </plurals>
