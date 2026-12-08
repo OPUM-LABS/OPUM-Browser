@@ -2017,6 +2017,8 @@ Vui lòng thử lại sau."</string>
     <string name="ssh_passphrase_for">Cụm mật khẩu của khóa %1$s</string>
     <string name="ssh_passphrase_wrong">Sai cụm mật khẩu, thử lại</string>
     <string name="ssh_reconnect">Kết nối lại</string>
+    <string name="ssh_split_sessions">Phiên đang mở</string>
+    <string name="ssh_split_servers">Máy chủ</string>
     <string name="ssh_new_session">Phiên mới</string>
     <string name="ssh_close_session">Đóng phiên</string>
     <string name="ssh_paste">Dán</string>

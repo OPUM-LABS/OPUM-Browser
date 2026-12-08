@@ -205,6 +205,9 @@ class SshActivity : OpumComposeActivity() {
         val scope = rememberCoroutineScope()
         val sessions by SshSessions.list.collectAsState()
         val frontId by SshSessions.front.collectAsState()
+        val splits by SshSessions.splits.collectAsState()
+        // the tabs: a split's two sessions are one tab
+        val tabs = remember(sessions, splits) { SshSessions.tabs(sessions, splits) }
         val prompts by SshSessions.prompts.collectAsState()
         // titles and states of the sessions (the bars and tabs show them)
         SshSessions.tick.collectAsState().value
@@ -237,7 +240,10 @@ class SshActivity : OpumComposeActivity() {
             liveSp = sp
             MainSettings.edit(context) { set(MainSettings.sshFont, sp.toInt()) }
         }
-        val client = remember { SshViewClient(this, sticky, { liveSp }) { sp -> setTextSize(sp) } }
+        // each session's terminal has its own view client (a split shows two terminals at once)
+        val clients = remember { HashMap<Long, SshViewClient>() }
+        fun clientOf(c: SshConnection): SshViewClient = clients.getOrPut(c.id) { SshViewClient(this, sticky, { liveSp }) { sp -> setTextSize(sp) } }
+        LaunchedEffect(sessions) { val ids = sessions.map { it.id }.toSet(); clients.keys.retainAll(ids) }
         val layout = remember(resumed) { SshBarLayout() }
 
         // the servers as the start page's favourites (moved, put into folders) through the start page's own model
@@ -258,13 +264,17 @@ class SshActivity : OpumComposeActivity() {
 
         val front = sessions.firstOrNull { it.id == frontId }
         val onStart = front == null
+        // the split in front, and the tab that stands for it (or for the session) in the tab bar and the overview
+        val frontSplit = splits.firstOrNull { it.has(frontId) }
+        val frontTab = if (frontSplit == null) front else tabs.firstOrNull { frontSplit.has(it.id) }
 
         // the bars' heights over and under the start screen in pixels (set below), to leave them out of its picture
         val barsPx = remember { IntArray(2) }
 
         /** A picture of the session in front, or of the start screen without the bars, for its card in the overview. */
         fun snapshot() {
-            if (front == null) {
+            // the start screen, or a split (both halves): the window between the bars
+            if (front == null || frontSplit != null) {
                 val root = window?.decorView ?: return
                 if (root.width <= 0 || root.height <= 0) return
                 try {
@@ -272,7 +282,8 @@ class SshActivity : OpumComposeActivity() {
                     val top = barsPx[0].coerceIn(0, full.height - 1)
                     val height = (full.height - top - barsPx[1]).coerceAtLeast(1)
                     val page = android.graphics.Bitmap.createBitmap(full, 0, top, full.width, height)
-                    SshSessions.startPicture.value = page.scale(page.width / 2, page.height / 2)
+                    val small = page.scale(page.width / 2, page.height / 2)
+                    if (frontTab == null) SshSessions.startPicture.value = small else SshSessions.pictures[frontTab.id] = small
                     if (page !== full) page.recycle()
                     full.recycle()
                 } catch (e: Exception) {
@@ -281,7 +292,7 @@ class SshActivity : OpumComposeActivity() {
                 return
             }
             val c = front
-            val v = client.view ?: return
+            val v = clientOf(c).view ?: return
             if (v.width <= 0 || v.height <= 0 || !v.isAttachedToWindow) return
             try {
                 val full = v.drawToBitmap()
@@ -293,7 +304,7 @@ class SshActivity : OpumComposeActivity() {
         }
 
         fun show(c: SshConnection?) {
-            if (c?.id == frontId) return
+            if (c?.id == frontId || (c != null && frontSplit?.has(c.id) == true)) return
             snapshot()
             SshSessions.show(c?.id)
         }
@@ -362,12 +373,27 @@ class SshActivity : OpumComposeActivity() {
         fun close(c: SshConnection?) {
             if (c == null) {
                 // the start screen's tab: back to the last session
-                sessions.lastOrNull()?.let { show(it) }
+                tabs.lastOrNull()?.let { show(it) }
                 return
             }
             // files still moving: ask first, closing stops them
             if (SftpTransfers.running(c)) confirm = getString(R.string.sftp_close_running) to { SshSessions.close(context, c) }
             else SshSessions.close(context, c)
+        }
+
+        /** The tab bar's title of [c]'s tab: a split's is its focused half's. */
+        fun titleOf(c: SshConnection): String {
+            val pair = splits.firstOrNull { it.has(c.id) } ?: return c.host.title
+            return sessions.firstOrNull { it.id == pair.focused }?.host?.title ?: c.host.title
+        }
+
+        /** A tab closed (its X, a swipe): a split closes with both its sessions, as the browser's split tab. */
+        fun closeTab(c: SshConnection?) {
+            val pair = SshSessions.splitOf(c?.id)
+            if (c == null || pair == null) { close(c); return }
+            val both = sessions.filter { pair.has(it.id) }
+            val stop = { both.forEach { SshSessions.close(context, it) } }
+            if (both.any { SftpTransfers.running(it) }) confirm = getString(R.string.sftp_close_running) to stop else stop()
         }
 
         fun closeAll() {
@@ -384,17 +410,17 @@ class SshActivity : OpumComposeActivity() {
         }
 
         fun step(by: Int) {
-            if (sessions.isEmpty()) return
-            // the start screen counts as the place after the last session
-            val count = sessions.size + (if (onStart) 1 else 0)
-            val here = sessions.indexOfFirst { it.id == frontId }.let { if (it < 0) sessions.size else it }
-            show(sessions.getOrNull((here + by + count) % count))
+            if (tabs.isEmpty()) return
+            // the start screen counts as the place after the last session; a split is one place
+            val count = tabs.size + (if (onStart) 1 else 0)
+            val here = tabs.indexOfFirst { it.id == frontTab?.id }.let { if (it < 0) tabs.size else it }
+            show(tabs.getOrNull((here + by + count) % count))
         }
 
         /** Scroll-back: 0 to the top, 1 to the bottom, 2 a page up, 3 a page down. */
         fun scroll(to: Int) {
-            val v = client.view ?: return
-            val emulator = front?.terminal?.getEmulator() ?: return
+            val v = front?.let { clientOf(it).view } ?: return
+            val emulator = front.terminal.getEmulator() ?: return
             val top = -emulator.screen.activeTranscriptRows
             val page = emulator.mRows
             val row = when (to) {
@@ -405,6 +431,29 @@ class SshActivity : OpumComposeActivity() {
             }
             v.setTopRow(row)
             v.invalidate()
+        }
+
+        /** Split screen from the menu or a bar button, as in the browser ([SshSplitSheet]). */
+        fun splitSheet() {
+            val c = front ?: return
+            val pair = SshSessions.splitOf(c.id)
+            sheet?.dismiss()
+            sheet = SshSplitSheet(
+                this, pair != null,
+                sessions = tabs.filter { it.id != c.id && SshSessions.splitOf(it.id) == null },
+                hosts = hosts,
+                onSession = { other -> SshSessions.split(c.id, other.id) },
+                onHost = { h ->
+                    snapshot()
+                    askNotifications()
+                    // the server connects in the other half, which gets the keys
+                    val fresh = SshSessions.open(context, h)
+                    SshSessions.split(c.id, fresh.id, focusSecond = true)
+                },
+                onSeparate = { SshSessions.unsplit(c.id) },
+                onCloseSide = { close(c) },
+                onSwap = { SshSessions.changeSplit(c.id) { it.copy(first = it.second, second = it.first, ratio = 1f - it.ratio) } },
+            )
         }
 
         fun textSizeSheet() {
@@ -426,6 +475,7 @@ class SshActivity : OpumComposeActivity() {
                         override fun closeAll() = closeAll()
                         override fun files() { front?.let { if (it.state.value == SshConnection.State.CONNECTED) files = it } }
                         override fun copyCommand() = act(43)
+                        override fun split() = act(84)
                         override fun textSize() = textSizeSheet()
                         override fun colors() { pickingColors = true }
                         override fun keys() = startActivity(Intent(this@SshActivity, SshKeysActivity::class.java))
@@ -436,6 +486,7 @@ class SshActivity : OpumComposeActivity() {
                     })
                 }
                 Action.FONT_SIZE -> textSizeSheet()
+                Action.SPLIT -> splitSheet()
                 Action.START -> show(null)
                 Action.OVERVIEW -> { snapshot(); overview = true }
                 Action.RECONNECT -> front?.let { reconnect(context, it) }
@@ -501,8 +552,8 @@ class SshActivity : OpumComposeActivity() {
         barsPx[1] = with(density) { bottomFrame.roundToPx() }
         // the tab count as the tab bar shows it: the sessions, and the start screen as one more tab while it is open (so
         // never 0, as the browser's start page counts as a tab)
-        val count = sessions.size + (if (front == null) 1 else 0)
-        val index = sessions.indexOfFirst { it.id == frontId }.let { if (it < 0) sessions.size else it }
+        val count = tabs.size + (if (front == null) 1 else 0)
+        val index = tabs.indexOfFirst { it.id == frontTab?.id }.let { if (it < 0) tabs.size else it }
         // the address pill: the session's user@host, or on the start screen what it does there (quick connect)
         val pill = front?.host?.target?.label() ?: stringResource(R.string.ssh_quick_hint)
 
@@ -520,7 +571,7 @@ class SshActivity : OpumComposeActivity() {
                         SshBarView(2, layout.bottomIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward, Modifier.weight(1f))
                     }
                 }
-                else -> SshTabBarView(sessions, frontId, layout.tabHeight, onStart, bottom, { show(it) }, { close(it) })
+                else -> SshTabBarView(tabs, frontTab?.id, layout.tabHeight, onStart, bottom, { show(it) }, { closeTab(it) }, { titleOf(it) })
             }
         }
 
@@ -539,12 +590,28 @@ class SshActivity : OpumComposeActivity() {
                 )
             } else {
                 val textPx = with(density) { liveSp.sp.toPx() }.toInt()
+                val firstHalf = frontSplit?.let { p -> sessions.firstOrNull { it.id == p.first } }
+                val secondHalf = frontSplit?.let { p -> sessions.firstOrNull { it.id == p.second } }
                 Surface(color = scheme.surface, modifier = Modifier.fillMaxSize()) {
-                    SshTerminal(
-                        connection = front, client = client, sticky = sticky, textSizePx = textPx, keepAwake = keepAwake,
-                        onReconnect = { reconnect(context, front) },
-                        modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
-                    )
+                    if (frontSplit != null && firstHalf != null && secondHalf != null) {
+                        SshSplitPane(
+                            split = frontSplit, first = firstHalf, second = secondHalf, clientOf = { clientOf(it) }, sticky = sticky,
+                            textSizePx = textPx, keepAwake = keepAwake,
+                            onReconnect = { reconnect(context, it) },
+                            onFocus = { SshSessions.focus(it) },
+                            onRatio = { r -> SshSessions.changeSplit(frontSplit.first) { it.copy(ratio = r) } },
+                            onSwap = { SshSessions.changeSplit(frontSplit.first) { it.copy(first = it.second, second = it.first, ratio = 1f - it.ratio) } },
+                            onOut = { SshSessions.moveOut(it); MainUtil.showToast(this@SshActivity, R.string.split_moved_out) },
+                            onClose = { id -> sessions.firstOrNull { it.id == id }?.let { close(it) } },
+                            modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
+                        )
+                    } else androidx.compose.runtime.key(front.id) {
+                        SshTerminal(
+                            connection = front, client = clientOf(front), sticky = sticky, textSizePx = textPx, keepAwake = keepAwake,
+                            onReconnect = { reconnect(context, front) },
+                            modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
+                        )
+                    }
                 }
             }
 
@@ -594,16 +661,18 @@ class SshActivity : OpumComposeActivity() {
 
             if (overview) {
                 SshOverview(
-                    sessions = sessions, front = frontId, addressAtBottom = layout.addressAtBottom(),
+                    sessions = tabs, front = frontTab?.id, addressAtBottom = layout.addressAtBottom(),
                     pageTop = barsPx[0], pageBottom = barsPx[1],
                     onPick = { show(it) },
                     onDismiss = { overview = false },
-                    onClose = { close(it) },
+                    onClose = { closeTab(it) },
                     onNew = { overview = false; show(null) },
                     onNewServer = { overview = false; newServer() },
                     onCloseAll = { closeAll() },
                     onWeb = { overview = false; finish() },
                     onWorkspaces = { overview = false; SshSessions.leaveWebAction(74); finish() },
+                    titleOf = { c -> splits.firstOrNull { it.has(c.id) }?.let { p -> listOf(p.first, p.second).mapNotNull { id -> sessions.firstOrNull { it.id == id }?.host?.title }.joinToString(" | ") } ?: c.host.title },
+                    onSplit = { a, b -> SshSessions.split(a.id, b.id) },
                 )
             }
         }
@@ -687,6 +756,11 @@ class SshActivity : OpumComposeActivity() {
         // keep the tab where it was
         SshSessions.list.value = SshSessions.list.value.filter { it !== old && it !== fresh }.toMutableList().apply { add(i.coerceAtMost(size), fresh) }
         SshSessions.pictures.remove(old.id)
+        // a split's half reconnecting stays in its half
+        SshSessions.changeSplit(old.id) { p ->
+            fun swap(id: Long) = if (id == old.id) fresh.id else id
+            p.copy(first = swap(p.first), second = swap(p.second), focused = fresh.id)
+        }
         old.disconnect()
     }
 

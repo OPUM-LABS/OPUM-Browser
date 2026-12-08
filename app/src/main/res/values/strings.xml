@@ -2032,6 +2032,8 @@
     <string name="ssh_passphrase_for">Passphrase of the key %1$s</string>
     <string name="ssh_passphrase_wrong">Wrong passphrase, try again</string>
     <string name="ssh_reconnect">Reconnect</string>
+    <string name="ssh_split_sessions">Open sessions</string>
+    <string name="ssh_split_servers">Servers</string>
     <string name="ssh_new_session">New session</string>
     <string name="ssh_close_session">Close session</string>
     <string name="ssh_paste">Paste</string>

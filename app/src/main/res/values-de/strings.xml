@@ -2030,6 +2030,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="ssh_passphrase_for">Passphrase des Schlüssels %1$s</string>
     <string name="ssh_passphrase_wrong">Falsche Passphrase, versuch es nochmals</string>
     <string name="ssh_reconnect">Neu verbinden</string>
+    <string name="ssh_split_sessions">Offene Sitzungen</string>
+    <string name="ssh_split_servers">Server</string>
     <string name="ssh_new_session">Neue Sitzung</string>
     <string name="ssh_close_session">Sitzung schließen</string>
     <string name="ssh_paste">Einfügen</string>

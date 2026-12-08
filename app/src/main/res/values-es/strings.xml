@@ -2043,6 +2043,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="ssh_passphrase_for">Frase de contraseña de la clave %1$s</string>
     <string name="ssh_passphrase_wrong">Frase de contraseña incorrecta, inténtalo de nuevo</string>
     <string name="ssh_reconnect">Reconectar</string>
+    <string name="ssh_split_sessions">Sesiones abiertas</string>
+    <string name="ssh_split_servers">Servidores</string>
     <string name="ssh_new_session">Nueva sesión</string>
     <string name="ssh_close_session">Cerrar sesión SSH</string>
     <string name="ssh_paste">Pegar</string>

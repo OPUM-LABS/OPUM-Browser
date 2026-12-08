@@ -463,7 +463,9 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   an overview of the sessions (and of the start screen while it is open, as the browser's start page), in the same layout as the tab overview (grid, list, simple, stack or carousel; the
   button at its top changes it for both). It looks and works like the tab overview: the screen zooms into its card, the
   start page's picture can show behind the cards, a card swiped aside closes its session (with Swipe delete on), and
-  its ⋮ menu has the same Outline color, Background picture behind the tabs, Tabs start and Swipe delete. The home and new-tab buttons
+  its ⋮ menu has the same Outline color, Background picture behind the tabs, Tabs start and Swipe delete. Its search
+  finds a session by name or address; hold a card to select sessions, then **Split** (two of them) or **Close**; and
+  **Mini mode** (in ⋮, as in the tab overview) shows it as a small sheet over the terminal. The home and new-tab buttons
   open the SSH start screen. **Back** and
   **Forward** go through the sessions and the start screen in the order you visited them, as through pages, and
   never close a session. Ending the shell (`exit`, Ctrl+D) closes the session as closing its tab would and goes back
@@ -471,7 +473,7 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   A button swipe works when its own action means something in SSH, also on a dimmed button; the others show no mark
   and do nothing. Reload reconnects, the address
   field connects to `user@host[:port]`, and the menu looks like the browser's: Keys,
-  Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Files, Text
+  Saved logins, Workspaces and Settings on top, then New session, Reconnect, Close session, Copy ssh command, Split screen, Files, Text
   size (a slider, as in the browser; pinching the terminal works too), Terminal colours (the schemes below), Screen on,
   Close all and Web.
 - The start screen works like the browser's start page: your saved servers are its favourites, in the same look,
@@ -506,6 +508,14 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   keys into the order you like, from a list of keys, arrows, F1–F12, signs and Ctrl combinations such as ^C, and drag
   them back to the list to take them off. Up to five rows: one or two are always shown, the others open with the arrow
   at the end of the row. **Own keys** type a text you choose (a command, a path), with Enter after it if you like.
+- **Split screen** shows two sessions in one tab, as in the browser: side by side when the screen is wider than tall,
+  else one above the other. **Split screen** in the SSH menu asks what goes in the other half (an open session or a
+  saved server, which connects), or tick two sessions in the overview › **Split**. Tap a half to type into it (a thin
+  coloured line on the divider marks it); the key row under both halves types into that half, and the bars and the
+  menu act on it. The divider snaps at a third, half and two thirds, double tap swaps the halves, and dragged to an
+  edge it moves that session out into a tab of its own. **Split screen** in the menu again offers **Separate tabs**,
+  **Close this side** and **Swap sides**. Closing the split's tab ends both sessions; a session that ends by itself
+  leaves the other one in the tab.
 - **Web** or **Workspaces** in the overview's workspace menu, or **SSH** in the browser's menu, in the tab overview's
   workspace menu and in **Workspaces**, switches between the browser and your sessions. They stay open in the
   background while a notification shows how many are open, with **Disconnect all**.
@@ -533,7 +543,7 @@ encrypted again with the new phone's key. The app connects only to the servers y
   group**. A group shows its tabs on its own page. **Automatic grouping** (**Settings › Tabs › Opening tabs**) puts tabs
   that a site opens in a group with it.
 - **Selecting**: hold a tab in any layout and tick boxes appear, with the held tab ticked; tap more tabs, then
-  **Split** or **Delete**. If you drag the held tab onto another one instead, it makes a group and the boxes go away.
+  **Split** (the split opens at once) or **Delete**. If you drag the held tab onto another one instead, it makes a group and the boxes go away.
   Back ends selecting first.
 - **Tidying up**: tabs you haven't opened for a while can move to **Archived tabs** by themselves (**Settings › Tabs ›
   Closing tabs**). The tab overview also offers to close duplicate tabs. A closed tab can be brought back with Undo.
@@ -547,7 +557,7 @@ wider than tall. Phones and tablets alike; you decide where it helps.
   other half: a new tab or one of your open tabs. Also: hold a link › **Open in split screen**; hold a tab in the tab
   bar › **Split with this tab**; or tick two tabs in the tab overview › **Split**.
 - **Using it**: the bars belong to the half you last touched (a thin coloured line marks it); tap the other half to
-  switch, the tap reaches the page too. Both halves keep running, so a video or a chat goes on next to what you read.
+  switch, the tap reaches the page too. The scroll slider stays in that half. Both halves keep running, so a video or a chat goes on next to what you read.
 - **The divider**: drag it to resize (it snaps at a third, half and two thirds), double-tap it to swap the halves, drag
   it to an edge to move that half out into a tab of its own (nothing is closed). With TalkBack the divider offers
   resizing, swapping and closing a half as actions.

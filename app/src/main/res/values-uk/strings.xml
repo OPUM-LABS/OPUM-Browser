@@ -2056,6 +2056,8 @@
     <string name="ssh_passphrase_for">Парольна фраза ключа %1$s</string>
     <string name="ssh_passphrase_wrong">Неправильна парольна фраза, спробуйте ще раз</string>
     <string name="ssh_reconnect">Перепідключитися</string>
+    <string name="ssh_split_sessions">Відкриті сеанси</string>
+    <string name="ssh_split_servers">Сервери</string>
     <string name="ssh_new_session">Новий сеанс</string>
     <string name="ssh_close_session">Закрити сеанс</string>
     <string name="ssh_paste">Вставити</string>

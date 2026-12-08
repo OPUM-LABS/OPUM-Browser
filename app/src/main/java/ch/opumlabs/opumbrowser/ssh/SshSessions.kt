@@ -19,8 +19,104 @@ object SshSessions {
     /** Changes when Back or Forward may have become possible or not (for dimming their buttons). */
     val historyTick = MutableStateFlow(0)
 
+    /**
+     * Two sessions shown at once as one tab (2026-12-08, split screen as in the browser): [first] at the start (left, or
+     * on top), [second] after it, [ratio] the first one's share; [focused] the half that has the keys and the bars.
+     */
+    data class Split(val first: Long, val second: Long, val ratio: Float = 0.5f, val focused: Long = first) {
+        fun has(id: Long?): Boolean = id == first || id == second
+        fun other(id: Long): Long = if (id == first) second else first
+    }
+
+    /** The splits; a session is in one at most. */
+    val splits = MutableStateFlow<List<Split>>(emptyList())
+
+    fun splitOf(id: Long?): Split? = if (id == null) null else splits.value.firstOrNull { it.has(id) }
+
+    /**
+     * The tabs of the tab bar and the overview: the sessions in order, a split as one (the half further down the list is
+     * left out, the tab stands where the split's earlier half is).
+     */
+    fun tabs(all: List<SshConnection>, pairs: List<Split>): List<SshConnection> {
+        if (pairs.isEmpty()) return all
+        val hidden = HashSet<Long>()
+        for (p in pairs) {
+            val a = all.indexOfFirst { it.id == p.first }
+            val b = all.indexOfFirst { it.id == p.second }
+            if (a < 0 || b < 0) continue
+            hidden.add(if (a < b) p.second else p.first)
+        }
+        return all.filter { it.id !in hidden }
+    }
+
+    /**
+     * Shows [first] and [second] side by side as one tab: [second] moves right after [first] in the list, both leave any
+     * split they were in; [focusSecond] gives the keys to [second].
+     */
+    fun split(first: Long, second: Long, focusSecond: Boolean = false) {
+        if (first == second || get(first) == null || get(second) == null) return
+        splits.update { all -> all.filter { !it.has(first) && !it.has(second) } + Split(first, second, focused = if (focusSecond) second else first) }
+        val now = list.value.toMutableList()
+        val b = now.indexOfFirst { it.id == second }
+        val moved = now.removeAt(b)
+        now.add(now.indexOfFirst { it.id == first } + 1, moved)
+        list.value = now
+        show(if (focusSecond) second else first)
+        changed()
+    }
+
+    /** The split of [id] becomes two tabs again (nothing is closed). */
+    fun unsplit(id: Long) {
+        splits.update { all -> all.filter { !it.has(id) } }
+        changed()
+    }
+
+    /**
+     * The divider dragged to an edge: [id] (the half pushed off) becomes a tab of its own right after the other half,
+     * which keeps the screen and the keys.
+     */
+    fun moveOut(id: Long) {
+        val s = splitOf(id) ?: return
+        val stay = s.other(id)
+        splits.update { all -> all - s }
+        val now = list.value.toMutableList()
+        val i = now.indexOfFirst { it.id == id }
+        if (i >= 0) {
+            val moved = now.removeAt(i)
+            now.add(now.indexOfFirst { it.id == stay } + 1, moved)
+            list.value = now
+        }
+        if (front.value == id) front.value = stay
+        historyTick.value++
+        changed()
+    }
+
+    /** Changes the split of [id] by [change] (the divider's share, the sides swapped). */
+    fun changeSplit(id: Long, change: (Split) -> Split) {
+        splits.update { all -> all.map { if (it.has(id)) change(it) else it } }
+    }
+
+    /** Gives the keys and the bars to the half [id] of its split (a tap on it); no step for Back. */
+    fun focus(id: Long) {
+        val s = splitOf(id) ?: return
+        if (front.value == id) return
+        changeSplit(id) { it.copy(focused = id) }
+        front.value = id
+        historyTick.value++
+    }
+
+    /** A session leaving: its split is undone; the other half if [c] was in front, else null. */
+    private fun leaveSplit(c: SshConnection): Long? {
+        val s = splitOf(c.id) ?: return null
+        splits.update { all -> all - s }
+        return s.other(c.id)
+    }
+
     /** Brings session [id] (null = the start screen) to the front as the user's own move: Back can return from it. */
     fun show(id: Long?) {
+        // a split opens with the half that had the keys last
+        val target = splitOf(id)?.focused ?: id
+        if (target != id) return show(target)
         val from = front.value
         if (from == id) return
         history.moved(SshHistory.placeOf(from), SshHistory.placeOf(id))
@@ -74,9 +170,11 @@ object SshSessions {
         c.disconnect()
         val old = list.value
         val i = old.indexOf(c)
+        val partner = leaveSplit(c)
         list.update { it - c }
         pictures.remove(c.id)
-        if (front.value == c.id) front.value = list.value.getOrNull((i - 1).coerceAtLeast(0))?.id
+        // a split's half closing: the other half stays in front
+        if (front.value == c.id) front.value = partner ?: list.value.getOrNull((i - 1).coerceAtLeast(0))?.id
         historyTick.value++
         SshService.update(context)
     }
@@ -89,9 +187,10 @@ object SshSessions {
     fun exited(context: Context, c: SshConnection) {
         if (c !in list.value) return
         val wasFront = front.value == c.id
+        val partner = leaveSplit(c)
         list.update { it - c }
         pictures.remove(c.id)
-        if (wasFront) front.value = SshHistory.sessionOf(history.back(SshHistory.placeOf(c.id)) ?: SshHistory.START)
+        if (wasFront) front.value = partner ?: SshHistory.sessionOf(history.back(SshHistory.placeOf(c.id)) ?: SshHistory.START)
         historyTick.value++
         SshService.update(context)
     }
@@ -104,11 +203,14 @@ object SshSessions {
         return true
     }
 
-    /** Closes every session but [keep]. */
+    /** Closes every session but [keep] (and the other half of its split). */
     fun closeOthers(context: Context, keep: SshConnection) {
-        list.value.filter { it !== keep }.forEach { it.disconnect(); pictures.remove(it.id) }
-        list.value = listOf(keep)
-        front.value = keep.id
+        val pair = splitOf(keep.id)
+        val stay = list.value.filter { it === keep || pair?.has(it.id) == true }
+        list.value.filter { it !in stay }.forEach { it.disconnect(); pictures.remove(it.id) }
+        list.value = stay
+        splits.value = listOfNotNull(pair)
+        if (front.value !in stay.map { it.id }) front.value = keep.id
         historyTick.value++
         SshService.update(context)
     }
@@ -118,6 +220,7 @@ object SshSessions {
         pictures.clear()
         startPicture.value = null
         list.value = emptyList()
+        splits.value = emptyList()
         front.value = null
         history.clear()
         historyTick.value++

@@ -498,7 +498,10 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide). Sie sieht
   aus und funktioniert wie die Tab-Übersicht: Der Bildschirm zoomt in seine Karte, das Bild der Startseite kann hinter
   den Karten stehen, eine zur Seite gewischte Karte schließt ihre Sitzung (mit „Wischen entfernen“ an), und ihr
-  ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Wischen entfernen. Start und
+  ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Wischen entfernen. Ihre Suche
+  findet eine Sitzung nach Name oder Adresse; halte eine Karte gedrückt, um Sitzungen auszuwählen, dann **Teilen**
+  (zwei davon) oder **Schließen**; und der **Mini-Modus** (im ⋮, wie in der Tab-Übersicht) zeigt sie als kleines Blatt
+  über dem Terminal. Start und
   Neuer Tab öffnen den SSH-Startbildschirm. **Zurück** und **Vorwärts** gehen durch die Sitzungen und den
   Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schließen nie eine Sitzung.
   Endet die Shell (`exit`, Strg+D), schließt sich die Sitzung wie beim Schließen ihres Tabs, und du kommst dorthin
@@ -508,7 +511,7 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   (Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   sieht aus wie das des Browsers: oben Schlüssel, Gespeicherte Anmeldungen, Arbeitsbereiche und Einstellungen, darunter
-  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Dateien, Textgröße (ein Schieberegler wie im Browser;
+  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Geteilter Bildschirm, Dateien, Textgröße (ein Schieberegler wie im Browser;
   das Terminal mit zwei Fingern zu zoomen geht auch), Terminalfarben (die Farbschemas weiter unten), Bildschirm an,
   Alle schließen und Web.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
@@ -552,6 +555,15 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Zeichen und Ctrl-Kombinationen wie ^C, und zurück auf die Liste, um sie zu entfernen. Bis zu fünf Reihen: eine oder
   zwei sind immer zu sehen, die anderen öffnen sich mit dem Pfeil am Ende der Reihe. **Eigene Tasten** tippen einen
   Text deiner Wahl (einen Befehl, einen Pfad), wenn du willst mit Enter danach.
+- **Geteilter Bildschirm** zeigt zwei Sitzungen in einem Tab, wie im Browser: nebeneinander, wenn der Bildschirm
+  breiter als hoch ist, sonst übereinander. **Geteilter Bildschirm** im SSH-Menü fragt, was in die andere Hälfte kommt
+  (eine offene Sitzung oder ein gespeicherter Server, der sich verbindet), oder wähle in der Übersicht zwei Sitzungen
+  aus › **Teilen**. Tippe auf eine Hälfte, um in sie zu tippen (eine dünne farbige Linie an der Trennlinie zeigt sie);
+  die Tastenzeile unter beiden Hälften tippt in diese Hälfte, und Leisten und Menü wirken auf sie. Die Trennlinie
+  rastet bei einem Drittel, der Hälfte und zwei Dritteln ein, doppelt tippen tauscht die Hälften, und an einen Rand
+  gezogen löst sie diese Sitzung als eigenen Tab heraus. **Geteilter Bildschirm** im Menü bietet dann **Tabs
+  trennen**, **Diese Seite schließen** und **Seiten tauschen**. Schließt du den Tab, enden beide Sitzungen; endet eine
+  Sitzung von selbst, bleibt die andere im Tab.
 - **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
   Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen Browser und deinen Sitzungen.
   Sie bleiben im Hintergrund offen, solange eine Benachrichtigung zeigt, wie viele offen sind, mit **Alle trennen**.
@@ -582,7 +594,7 @@ dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es
   **Automatische Gruppierung** (**Einstellungen › Tabs › Tabs öffnen**) steckt Tabs, die eine Seite öffnet, mit ihr in
   eine Gruppe.
 - **Auswählen**: Hältst du in einer beliebigen Ansicht einen Tab gedrückt, erscheinen Auswahlkästchen, der
-  gehaltene Tab ist schon ausgewählt; tippe weitere Tabs an, dann **Teilen** oder **Löschen**. Ziehst du den gehaltenen
+  gehaltene Tab ist schon ausgewählt; tippe weitere Tabs an, dann **Teilen** (der geteilte Bildschirm öffnet sich sofort) oder **Löschen**. Ziehst du den gehaltenen
   Tab stattdessen auf einen anderen, entsteht eine Gruppe und die Kästchen verschwinden. Zurück beendet zuerst das
   Auswählen.
 - **Aufräumen**: Tabs, die du länger nicht geöffnet hast, können von selbst unter **Archivierte Tabs** landen
@@ -599,7 +611,8 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
   **Im geteilten Bildschirm öffnen**; einen Tab in der Tab-Leiste gedrückt halten › **Mit diesem Tab teilen**; oder in
   der Tab-Übersicht zwei Tabs auswählen › **Teilen**.
 - **Benutzen**: Die Leisten gehören zur Hälfte, die du zuletzt berührt hast (eine dünne farbige Linie zeigt sie); tippe
-  auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Beide Hälften laufen weiter, ein Video
+  auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Der Scroll-Regler bleibt in dieser
+  Hälfte. Beide Hälften laufen weiter, ein Video
   oder ein Chat geht also neben dem weiter, was du liest.
 - **Die Trennlinie**: Zieh sie, um die Größe zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
   ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte als eigenen Tab

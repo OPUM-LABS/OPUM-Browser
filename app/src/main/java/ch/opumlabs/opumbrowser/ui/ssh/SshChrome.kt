@@ -199,15 +199,18 @@ fun SshTabBarView(
     bottomFrame: Boolean,
     onPick: (SshConnection?) -> Unit,
     onClose: (SshConnection?) -> Unit,
+    titleOf: (SshConnection) -> String = { it.host.title },
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val startTitle = context.getString(R.string.ssh_new_session)
-    val items = remember(sessions, front, startTitle) {
+    // a split's tab shows the title of its focused half
+    val titles = sessions.map(titleOf)
+    val items = remember(sessions, front, startTitle, titles) {
         ArrayList<WebTabItem?>().apply {
             sessions.forEachIndexed { i, c ->
                 add(WebTabItem().apply {
-                    uid = c.id; position = i; tabUrl = SSH_TAB_PREFIX + c.host.target.label(); tabTitle = c.host.title
+                    uid = c.id; position = i; tabUrl = SSH_TAB_PREFIX + c.host.target.label(); tabTitle = titles[i]
                 })
             }
             if (front == null) add(WebTabItem().apply { uid = -1; position = sessions.size; tabUrl = SSH_START_TAB; tabTitle = startTitle })

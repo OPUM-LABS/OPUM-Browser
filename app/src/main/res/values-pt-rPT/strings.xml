@@ -377,6 +377,8 @@
     <string name="ssh_passphrase_for">Frase secreta da chave %1$s</string>
     <string name="ssh_passphrase_wrong">Frase secreta errada, tente de novo</string>
     <string name="ssh_reconnect">Reconectar</string>
+    <string name="ssh_split_sessions">Sessões abertas</string>
+    <string name="ssh_split_servers">Servidores</string>
     <string name="ssh_new_session">Nova sessão</string>
     <string name="ssh_close_session">Fechar sessão</string>
     <string name="ssh_paste">Colar</string>

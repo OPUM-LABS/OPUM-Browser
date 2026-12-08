@@ -2018,6 +2018,8 @@ Silakan coba lagi nanti."</string>
     <string name="ssh_passphrase_for">Frasa sandi kunci %1$s</string>
     <string name="ssh_passphrase_wrong">Frasa sandi salah, coba lagi</string>
     <string name="ssh_reconnect">Hubungkan ulang</string>
+    <string name="ssh_split_sessions">Sesi terbuka</string>
+    <string name="ssh_split_servers">Server</string>
     <string name="ssh_new_session">Sesi baru</string>
     <string name="ssh_close_session">Tutup sesi</string>
     <string name="ssh_paste">Tempel</string>

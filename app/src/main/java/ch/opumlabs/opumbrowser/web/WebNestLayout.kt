@@ -166,8 +166,12 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         dividerHandle.measure(MeasureSpec.makeMeasureSpec(d[2] - d[0], MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(d[3] - d[1], MeasureSpec.EXACTLY))
     }
 
+    /** Told after every layout (the halves moved, the split began or ended): the scroll slider follows the focused half. */
+    var laidOut: (() -> Unit)? = null
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        laidOut?.let { post(it) }
         val s = split ?: return
         if (!live(s)) return
         val (headBox, sideBox) = bounds(s, width, height)

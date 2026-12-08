@@ -2017,6 +2017,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="ssh_passphrase_for">鍵 %1$s のパスフレーズ</string>
     <string name="ssh_passphrase_wrong">パスフレーズが違います。もう一度お試しください</string>
     <string name="ssh_reconnect">再接続</string>
+    <string name="ssh_split_sessions">開いているセッション</string>
+    <string name="ssh_split_servers">サーバー</string>
     <string name="ssh_new_session">新しいセッション</string>
     <string name="ssh_close_session">セッションを閉じる</string>
     <string name="ssh_paste">貼り付け</string>

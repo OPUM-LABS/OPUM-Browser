@@ -178,6 +178,12 @@ class OverlayStack(private val body: View) {
         coordLeft = left; coordTop = top; coordWidth = width; coordHeight = height
     }
 
+    /** The coordinator's rectangle in window coordinates: left, top, right, bottom. */
+    fun coordInWindow(): IntArray {
+        val at = IntArray(2).also { body.getLocationInWindow(it) }
+        return intArrayOf(at[0] + coordLeft, at[1] + coordTop, at[0] + coordLeft + coordWidth, at[1] + coordTop + coordHeight)
+    }
+
     /** The bars' edges in coordinator coordinates, including their scroll slide. */
     fun setBars(topBarTop: Int, topBarBottom: Int, botBarTop: Int, botBarBottom: Int) {
         this.topBarTop = topBarTop; this.topBarBottom = topBarBottom

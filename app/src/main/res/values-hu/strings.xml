@@ -2031,6 +2031,8 @@ Kérlek, próbáld újra később."</string>
     <string name="ssh_passphrase_for">A(z) %1$s kulcs jelmondata</string>
     <string name="ssh_passphrase_wrong">Hibás jelmondat, próbáld újra</string>
     <string name="ssh_reconnect">Újracsatlakozás</string>
+    <string name="ssh_split_sessions">Nyitott munkamenetek</string>
+    <string name="ssh_split_servers">Szerverek</string>
     <string name="ssh_new_session">Új munkamenet</string>
     <string name="ssh_close_session">Munkamenet bezárása</string>
     <string name="ssh_paste">Beillesztés</string>

@@ -681,7 +681,8 @@ class ComposeTabOverview(
 
     /**
      * The two ticked tabs become one split tab (2026-12-07) at the place of the first; the first is the focused half
-     * and comes first on screen. One undoable step.
+     * and comes first on screen. Opened at once (owner, 2026-12-08: the overview stayed and the browser then showed
+     * another tab); "Separate tabs" in the Split screen menu undoes it.
      */
     private fun splitSelected(pane: Pane) {
         if (!canSplit(pane)) return
@@ -696,8 +697,9 @@ class ComposeTabOverview(
             head.splitTab = side
             head.splitRatio = 0.5f
             head.splitHeadFirst = true
-            if (pane.currentTab === side) pane.currentTab = head
+            pane.currentTab = head
         }
+        select(pane, head)
     }
 
     /** Closes the ticked cards as one step; true when an undo should be offered. */
@@ -1556,17 +1558,16 @@ class ComposeTabOverview(
         val scope = rememberCoroutineScope()
         var confirmAll by remember { mutableStateOf(false) }
         val undoLabel = stringResource(R.string.undelete)
-        val undoSplitLabel = stringResource(R.string.undo_action)
         val pane = panes[page]
         LaunchedEffect(page, pane.loaded) { loadOther() }
         LaunchedEffect(Unit) { archivedCount = withContext(Dispatchers.IO) { DbBookTab.archivedCount(activity) } }
         // the closed tab the bar shows (its favicon and title)
         var undoTab by remember { mutableStateOf<WebTabItem?>(null) }
-        fun offerUndo(forPane: Pane, title: String, split: Boolean = false, tab: WebTabItem? = null) {
+        fun offerUndo(forPane: Pane, title: String, tab: WebTabItem? = null) {
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 undoTab = tab
-                val result = snackbar.showSnackbar(if (tab != null) cardTitle(activity, tab) else title, if (split) undoSplitLabel else undoLabel, duration = SnackbarDuration.Long)
+                val result = snackbar.showSnackbar(if (tab != null) cardTitle(activity, tab) else title, undoLabel, duration = SnackbarDuration.Long)
                 if (result == SnackbarResult.ActionPerformed) restore(forPane) else commitPending(forPane)
             }
         }
@@ -1700,7 +1701,7 @@ class ComposeTabOverview(
                         val rail: @Composable () -> Unit = {
                             SideRail(pane, usable, layoutButton, searchButton, deleteButton, moreButton, onDeleteSelected = {
                                 val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString())
-                            }, onSplitSelected = { splitSelected(pane); offerUndo(pane, activity.getString(R.string.split_screen), split = true) })
+                            }, onSplitSelected = { splitSelected(pane) })
                         }
                         // the rail on the left, or on the right ("Tab overview controls on the right", ZoneSettings.tabRailRight)
                         if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
@@ -1769,7 +1770,7 @@ class ComposeTabOverview(
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (selecting) {
                         // exactly two single tabs: one split tab of them
-                        TextButton(onClick = { splitSelected(pane); offerUndo(pane, activity.getString(R.string.split_screen), split = true) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
+                        TextButton(onClick = { splitSelected(pane) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
                             Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
                             Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
                         }

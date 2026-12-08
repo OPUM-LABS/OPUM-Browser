@@ -24,6 +24,8 @@ object SshBarActions {
         PREVIOUS,
         NEXT,
         COPY_ADDRESS,
+        /** Split screen (84): two sessions at once. */
+        SPLIT,
         SCROLL_TOP,
         SCROLL_BOTTOM,
         PAGE_UP,
@@ -52,6 +54,7 @@ object SshBarActions {
         36 -> Action.PREVIOUS
         37 -> Action.NEXT
         43 -> Action.COPY_ADDRESS
+        84 -> Action.SPLIT
         55 -> Action.SCROLL_TOP
         56 -> Action.SCROLL_BOTTOM
         57 -> Action.PAGE_UP

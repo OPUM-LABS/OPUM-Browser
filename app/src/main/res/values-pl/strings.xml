@@ -2056,6 +2056,8 @@ Spróbuj ponownie później."</string>
     <string name="ssh_passphrase_for">Hasło klucza %1$s</string>
     <string name="ssh_passphrase_wrong">Złe hasło klucza, spróbuj ponownie</string>
     <string name="ssh_reconnect">Połącz ponownie</string>
+    <string name="ssh_split_sessions">Otwarte sesje</string>
+    <string name="ssh_split_servers">Serwery</string>
     <string name="ssh_new_session">Nowa sesja</string>
     <string name="ssh_close_session">Zamknij sesję</string>
     <string name="ssh_paste">Wklej</string>

@@ -2082,6 +2082,8 @@
     <string name="ssh_passphrase_for">عبارة مرور المفتاح %1$s</string>
     <string name="ssh_passphrase_wrong">عبارة مرور خاطئة، حاول مجددًا</string>
     <string name="ssh_reconnect">إعادة الاتصال</string>
+    <string name="ssh_split_sessions">الجلسات المفتوحة</string>
+    <string name="ssh_split_servers">الخوادم</string>
     <string name="ssh_new_session">جلسة جديدة</string>
     <string name="ssh_close_session">إغلاق الجلسة</string>
     <string name="ssh_paste">لصق</string>

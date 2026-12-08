@@ -120,7 +120,11 @@ class SshViewClient(
     }
 }
 
-/** The terminal of [connection], with the reconnect bar once it closed and the key row under it. */
+/**
+ * The terminal of [connection], with the reconnect bar once it closed and the key row under it ([keyRow]; a split
+ * screen shows one key row under both halves, [SshKeys]). [focused]: this terminal takes the keys (a split's other half
+ * doesn't).
+ */
 @Composable
 fun SshTerminal(
     connection: SshConnection,
@@ -130,6 +134,8 @@ fun SshTerminal(
     keepAwake: Boolean,
     onReconnect: () -> Unit,
     modifier: Modifier = Modifier,
+    keyRow: Boolean = true,
+    focused: Boolean = true,
 ) {
     val state by connection.state.collectAsState()
     Column(modifier) {
@@ -166,8 +172,10 @@ fun SshTerminal(
                     if (v.tag != textSizePx) { v.setTextSize(textSizePx); v.tag = textSizePx }
                     if (v.currentSession !== connection.terminal) {
                         v.attachSession(connection.terminal)
-                        v.requestFocus()
+                        if (focused) v.requestFocus()
                     }
+                    // a split's half tapped: the keys go to it
+                    if (focused && !v.hasFocus()) v.requestFocus()
                     connection.client.view = v
                     v.onScreenUpdated()
                 },
@@ -177,9 +185,13 @@ fun SshTerminal(
         DisposableEffect(connection) {
             onDispose { if (connection.client.view === client.view) connection.client.view = null }
         }
-        SshKeyRow(connection, client, sticky)
+        if (keyRow) SshKeyRow(connection, client, sticky)
     }
 }
+
+/** The key row on its own, for the focused half of a split screen. */
+@Composable
+fun SshKeys(connection: SshConnection, client: SshViewClient, sticky: StickyKeys) = SshKeyRow(connection, client, sticky)
 
 /**
  * The keys a phone keyboard lacks (2026-12-06: set in Settings › Toolbars & controls › SSH key row): the rows of

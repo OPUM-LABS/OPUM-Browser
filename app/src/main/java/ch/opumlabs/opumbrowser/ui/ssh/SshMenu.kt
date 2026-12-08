@@ -67,6 +67,8 @@ class SshMenu(context: Context, private val host: Host) : ComposeBottomDialog(co
         fun closeAll()
         /** The session's files (SFTP), [SftpScreen]. */
         fun files()
+        /** Split screen: two sessions at once ([SshSplitSheet]). */
+        fun split()
         fun copyCommand()
         fun textSize()
         /** The terminal's colours ([TerminalColorsSheet]). */
@@ -97,6 +99,7 @@ class SshMenu(context: Context, private val host: Host) : ComposeBottomDialog(co
                     { Tile(it, stringResource(R.string.ssh_reconnect), { MenuActionIcon(35, 28.dp) }, host.inSession) { pick { host.reconnect() } } },
                     { Tile(it, stringResource(R.string.ssh_close_session), { MenuActionIcon(38, 28.dp) }, host.inSession) { pick { host.closeSession() } } },
                     { Tile(it, stringResource(R.string.ssh_copy_command), { MenuActionIcon(43, 28.dp) }, host.inSession) { pick { host.copyCommand() } } },
+                    { Tile(it, stringResource(R.string.split_screen), { MenuActionIcon(84, 28.dp) }, host.inSession) { pick { host.split() } } },
                     { Tile(it, stringResource(R.string.sftp_files), { Drawn(R.drawable.outline_folder_black_24, R.drawable.outline_folder_dark_24) }, host.inSession) { pick { host.files() } } },
                     { Tile(it, stringResource(R.string.ssh_text_size), { MenuActionIcon(19, 28.dp) }) { pick { host.textSize() } } },
                     { Tile(it, stringResource(R.string.ssh_colors), { Drawn(R.drawable.outline_palette_black_24, R.drawable.outline_palette_dark_24) }) { pick { host.colors() } } },

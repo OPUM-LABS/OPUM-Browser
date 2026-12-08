@@ -6,6 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
@@ -116,6 +118,52 @@ import androidx.compose.foundation.verticalScroll
 /** Height of the title strip under a card's picture (as the tab overview's). */
 private val CARD_STRIP = 46.dp
 
+/**
+ * Select mode (2026-12-08, as the tab overview's): a long press on a session's card or row starts it, a tap ticks or
+ * unticks; the start screen's card is not ticked.
+ */
+private class Choice {
+    var selecting by mutableStateOf(false)
+    val chosen = androidx.compose.runtime.mutableStateListOf<Long>()
+    fun toggle(id: Long) { if (id in chosen) chosen.remove(id) else chosen.add(id) }
+    fun end() { selecting = false; chosen.clear() }
+}
+
+private val LocalChoice = androidx.compose.runtime.staticCompositionLocalOf { Choice() }
+
+/** A card's title: the server's, or for a split both halves' ("A | B"). */
+private val LocalTitle = androidx.compose.runtime.staticCompositionLocalOf<(SshConnection) -> String> { { it.host.title } }
+
+/**
+ * A card's or row's tap and long press: opens it, or in select mode ticks it; a long press starts select mode
+ * (sessions only).
+ */
+@Composable
+private fun Modifier.pickOrTick(c: SshConnection?, onPick: (SshConnection?) -> Unit): Modifier {
+    val choice = LocalChoice.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    return combinedClickable(
+        onClick = { if (choice.selecting) { if (c != null) choice.toggle(c.id) } else onPick(c) },
+        onLongClick = if (c == null) null else ({
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            if (!choice.selecting) { choice.selecting = true; choice.chosen.clear() }
+            choice.toggle(c.id)
+        }),
+    )
+}
+
+/** The tick of a card or row in select mode: a filled circle with a check when ticked, else an empty ring. */
+@Composable
+private fun Tick(ticked: Boolean, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier.size(24.dp).clip(CircleShape)
+            .background(if (ticked) scheme.primary else Color.Black.copy(alpha = 0.25f))
+            .border(2.dp, if (ticked) scheme.primary else Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { if (ticked) Icon(Sym.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp)) }
+}
+
 /** The tab overview's view types (`ZoneSettings.tabListType`, shared with the browser): grid, list, simple, stack, carousel. */
 private const val GRID = 0
 private const val SIMPLE = 2
@@ -156,6 +204,8 @@ fun SshOverview(
     onCloseAll: () -> Unit,
     onWeb: () -> Unit,
     onWorkspaces: () -> Unit,
+    titleOf: (SshConnection) -> String = { it.host.title },
+    onSplit: (SshConnection, SshConnection) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -170,19 +220,56 @@ fun SshOverview(
     val ground = if (AppState.darkUi) Color.Black else Color(0xFFF8F8F8)
     val chooseLayout: (Int) -> Unit = { value -> if (value != layout) ZoneSettings.edit(context) { set(ZoneSettings.tabListType, value) } }
     // the places in the tab bar's order: the sessions, then the start screen while it is open
-    val places: List<SshConnection?> = if (front == null) sessions + null else sessions
+    val allPlaces: List<SshConnection?> = if (front == null) sessions + null else sessions
+    // the search (as the tab overview's): the server's name, its address, or a split's titles
+    var query by remember { mutableStateOf<String?>(null) }
+    val newSessionLabel = stringResource(R.string.ssh_new_session)
+    val places = query?.trim()?.takeIf { it.isNotEmpty() }?.let { q ->
+        allPlaces.filter { c ->
+            if (c == null) newSessionLabel.contains(q, true)
+            else titleOf(c).contains(q, true) || c.host.title.contains(q, true) || c.host.target.label().contains(q, true)
+        }
+    } ?: allPlaces
+    val choice = remember { Choice() }
+    val ticked = sessions.filter { it.id in choice.chosen }
+    // two sessions, neither in a split already: Split puts them in one
+    val canSplit = ticked.size == 2 && ticked.all { ch.opumlabs.opumbrowser.ssh.SshSessions.splitOf(it.id) == null }
+    val splitTicked = {
+        if (canSplit) { val (a, b) = ticked; choice.end(); onSplit(a, b); onDismiss() }
+    }
+    val closeTicked = { val gone = ticked; choice.end(); gone.forEach { onClose(it) } }
+    // "Mini mode" (the tab overview's setting): a sheet over the lower two thirds, without the zoom
+    val mini = remember { ZoneSettings.tabMiniMode.value }
     // the start screen's card can't be closed while it is the only place (there is nothing to show in its stead)
     val close: (SshConnection?) -> Unit = { if (it != null || sessions.isNotEmpty()) onClose(it) }
     val closable: (SshConnection?) -> Boolean = { it != null || sessions.isNotEmpty() }
 
     // the zoom (as the tab overview's): the card pictures' places on screen, the one opening, the overview's fade
     val current = places.firstOrNull { it?.id == front }
-    val zoom = remember { ZoomState(entering = pictureOf(current) != null) }
+    val zoom = remember { ZoomState(entering = !mini && pictureOf(current) != null, off = mini) }
     val pick: (SshConnection?) -> Unit = { c -> if (!zoom.open(c)) { onPick(c); onDismiss() } }
-    BackHandler { if (zoom.opening == null && !zoom.open(current)) onDismiss() }
+    // Back ends select mode first, then the search
+    BackHandler {
+        when {
+            choice.selecting -> choice.end()
+            query != null -> query = null
+            zoom.opening == null && !zoom.open(current) -> onDismiss()
+        }
+    }
 
-    Box(Modifier.fillMaxSize()) {
-    Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = zoom.behind.value }) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalChoice provides choice, LocalTitle provides titleOf) {
+    val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(
+        Modifier.fillMaxSize().then(
+            if (mini) Modifier.background(Color.Black.copy(alpha = 0.32f)).clickable(interactionSource = none, indication = null) { onDismiss() } else Modifier,
+        ),
+    ) {
+    Surface(
+        color = ground, contentColor = scheme.onSurface,
+        shape = if (mini) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp) else androidx.compose.ui.graphics.RectangleShape,
+        modifier = (if (mini) Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.66f).clickable(interactionSource = none, indication = null) { } else Modifier.fillMaxSize())
+            .graphicsLayer { alpha = zoom.behind.value },
+    ) {
         // the start page's picture behind the cards, as in the tab overview
         StartPictureBackdrop()
         // a card in the page's own shape on a wide screen (a phone on its side), as in the tab overview: the terminal's
@@ -204,31 +291,51 @@ fun SshOverview(
             }
         }
         val back = { if (zoom.opening == null && !zoom.open(current)) onDismiss() }
+        val toggleSearch = { query = if (query == null) "" else null }
+        val toggleMini = { ZoneSettings.edit(context) { set(ZoneSettings.tabMiniMode, !ZoneSettings.tabMiniMode.value) }; onDismiss() }
+        val searchField: @Composable () -> Unit = {
+            val q = query
+            if (q != null && !choice.selecting) {
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(Unit) { try { focus.requestFocus() } catch (_: Exception) { } }
+                androidx.compose.material3.OutlinedTextField(
+                    value = q, onValueChange = { query = it }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).focusRequester(focus),
+                    label = { Text(stringResource(R.string.search_url)) },
+                )
+            }
+        }
         val onStartPos: (Int) -> Unit = { startPos = it; ZtwoSettings.edit(context) { set(ZtwoSettings.tabCurrentPos, it); set(ZtwoSettings.tabDown, it == 2) } }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // a phone on its side: the header and the buttons move to a rail at the side, so the cards keep the height
             // (as the tab overview's side rail, on the left or on the right as its "controls on the right" says)
             if (maxWidth > maxHeight && maxHeight < TabOverviewSizes.RAIL_MAX_HEIGHT.dp) {
                 val railRight by ZoneSettings.tabRailRight.flow.collectAsState()
-                Row(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding()) {
+                Row(Modifier.fillMaxSize().then(if (mini) Modifier else Modifier.statusBarsPadding()).navigationBarsPadding().displayCutoutPadding()) {
                     val rail: @Composable () -> Unit = {
                         SideRail(
                             sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ },
-                            places.size, onWeb, onWorkspaces, onNewServer, onNew,
+                            allPlaces.size, onWeb, onWorkspaces, onNewServer, onNew, toggleSearch, toggleMini,
+                            sessions, canSplit, splitTicked, closeTicked,
                         )
                     }
                     if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
-                    cards(Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        searchField()
+                        cards(Modifier.weight(1f).fillMaxWidth())
+                    }
                     if (railRight) { androidx.compose.material3.VerticalDivider(); rail() }
                 }
             } else {
-        Column(Modifier.fillMaxSize().padding(top = topPadOf(), bottom = bottomPadOf())) {
-            Header(sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ })
-            SpaceRow(places.size, onWeb, onWorkspaces)
+        Column(Modifier.fillMaxSize().padding(top = if (mini) 8.dp else topPadOf(), bottom = bottomPadOf())) {
+            if (choice.selecting) SelectHeader(sessions) else Header(sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ }, toggleSearch, toggleMini)
+            searchField()
+            if (!choice.selecting) SpaceRow(allPlaces.size, onWeb, onWorkspaces)
             cards(Modifier.weight(1f).fillMaxWidth())
             androidx.compose.material3.HorizontalDivider()
             ch.opumlabs.opumbrowser.ui.components.CapFontScale {
-                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (choice.selecting) SelectButtons(canSplit, ticked.isNotEmpty(), splitTicked, closeTicked)
+                else Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
                     androidx.compose.material3.OutlinedButton(
                         onClick = onNewServer, modifier = Modifier.weight(1f).padding(start = 12.dp, end = 6.dp),
@@ -251,6 +358,40 @@ fun SshOverview(
     EnterZoom(zoom, current, front, pageTop, pageBottom, closable(current))
     OpenZoom(zoom, front, pageTop, pageBottom, closable, onPick, onDismiss)
     }
+    }
+}
+
+/** The header in select mode, as the tab overview's: X, how many are ticked, and "All". */
+@Composable
+private fun SelectHeader(sessions: List<SshConnection>) {
+    val choice = LocalChoice.current
+    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { choice.end() }) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
+        Text(
+            ch.opumlabs.opumbrowser.main.TextFormat.countLabel(choice.chosen.size, sessions.size), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(stringResource(R.string.all), style = MaterialTheme.typography.labelLarge)
+        androidx.compose.material3.Checkbox(
+            checked = sessions.isNotEmpty() && choice.chosen.size == sessions.size,
+            onCheckedChange = { all -> choice.chosen.clear(); if (all) choice.chosen.addAll(sessions.map { it.id }) },
+        )
+    }
+}
+
+/** The bottom row in select mode: Split (two sessions) and Close, as the tab overview's Split and Delete. */
+@Composable
+private fun SelectButtons(canSplit: Boolean, any: Boolean, onSplit: () -> Unit, onClose: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.TextButton(onClick = onSplit, enabled = canSplit, modifier = Modifier.weight(1f)) {
+            Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+        }
+        androidx.compose.material3.TextButton(onClick = onClose, enabled = any, modifier = Modifier.weight(1f)) {
+            Icon(Sym.Close, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.close), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
 }
 
 @Composable
@@ -264,11 +405,11 @@ private fun bottomPadOf(): Dp = androidx.compose.foundation.layout.WindowInsets.
  * on screen (by [keyOf]); [opening]: the place whose card is growing into the screen; [behind]: the overview's
  * opacity (it fades once the picture fills the screen, so the bars show around it); [entered]: the opening zoom is over.
  */
-private class ZoomState(entering: Boolean) {
+private class ZoomState(entering: Boolean, val off: Boolean = false) {
     val rects = HashMap<Long, androidx.compose.ui.geometry.Rect>()
     var opening by mutableStateOf<Holder?>(null)
     var entered by mutableStateOf(false)
-    val animated = android.animation.ValueAnimator.areAnimatorsEnabled()
+    val animated = !off && android.animation.ValueAnimator.areAnimatorsEnabled()
     // with an opening zoom the overview stays hidden until the screen's picture covers the page (the screen shows
     // through meanwhile), so the overview never flashes up for a frame before the zoom starts
     val behind = Animatable(if (animated && entering) 0f else 1f)
@@ -420,7 +561,7 @@ private fun CardGrid(
                 Card(
                     c, c?.id == front,
                     // swipe a card aside to close it, as in the tab overview ("Swipe delete")
-                    Modifier.fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).clickable { onPick(c) },
+                    Modifier.fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).pickOrTick(c, onPick),
                     // on a wide screen the picture in the page's own shape (as the tab overview's cards)
                     pictureAspect = wide ?: 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null,
                     onPictureAt = { zoomState.rects[keyOf(c)] = it },
@@ -448,8 +589,8 @@ private fun Rows(
         ) {
             items(places, key = { keyOf(it) }) { c ->
                 val swipe = if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier
-                if (c == null) StartRow(front == null, simple, swipe, { onPick(null) }, if (closable(null)) ({ onClose(null) }) else null)
-                else SessionRow(c, c.id == front, simple, swipe, { onPick(c) }, { onClose(c) })
+                if (c == null) StartRow(front == null, simple, swipe.pickOrTick(null, onPick), if (closable(null)) ({ onClose(null) }) else null)
+                else SessionRow(c, c.id == front, simple, swipe.pickOrTick(c, onPick), { onClose(c) })
             }
         }
     }
@@ -457,13 +598,13 @@ private fun Rows(
 
 /** The start screen's row in the list layouts: the start page's house sign, its name, and X when it can be closed. */
 @Composable
-private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onPick: () -> Unit, onClose: (() -> Unit)?) {
+private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onClose: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val accent = accent()
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).then(swipe).halo(current, accent, 12.dp).clickable(onClick = onPick),
+        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(current, accent, 12.dp).then(swipe),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(if (simple) 28.dp else 36.dp).background(scheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
@@ -480,7 +621,8 @@ private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onPick:
 
 /** A row of the list layouts, as the tab overview's: the server's colour as the icon, its name (and address), X. */
 @Composable
-private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swipe: Modifier, onPick: () -> Unit, onClose: () -> Unit) {
+private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swipe: Modifier, onClose: () -> Unit) {
+    val choice = LocalChoice.current
     val scheme = MaterialTheme.colorScheme
     val state by c.state.collectAsState()
     val accent = accent()
@@ -488,7 +630,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swip
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(rowHeight).then(swipe).halo(current, accent, 12.dp).clickable(onClick = onPick),
+        modifier = Modifier.fillMaxWidth().height(rowHeight).halo(current, accent, 12.dp).then(swipe),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             // the server's icon as on the start screen, else the terminal sign on its colour
@@ -504,13 +646,14 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swip
                 contentAlignment = Alignment.Center,
             ) { Icon(SshIcons.Terminal, null, tint = Color.White, modifier = Modifier.size(if (simple) 16.dp else 20.dp)) }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(c.host.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+                Text(LocalTitle.current(c), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
                 if (!simple) Text(
                     if (state == SshConnection.State.CLOSED) stringResource(R.string.ssh_closed) else c.host.target.label(),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
+            if (choice.selecting) Tick(c.id in choice.chosen, Modifier.padding(12.dp))
+            else IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
         }
     }
 }
@@ -525,6 +668,7 @@ private fun Carousel(
     places: List<SshConnection?>, front: Long?, vertical: Boolean, closable: (SshConnection?) -> Boolean,
     onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState, wide: Float?,
 ) {
+    val choice = LocalChoice.current
     val start = places.indexOfFirst { it?.id == front }.coerceAtLeast(0)
     val count by rememberUpdatedState(places.size)
     val pager = rememberPagerState(initialPage = start) { count }
@@ -570,7 +714,15 @@ private fun Carousel(
                     }
                 }
                 val tap = Modifier.pointerInput(keyOf(c), page) {
-                    detectTapGestures { if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } else onPick(c) }
+                    detectTapGestures(
+                        onLongPress = { if (c != null) { if (!choice.selecting) { choice.selecting = true; choice.chosen.clear() }; choice.toggle(c.id) } },
+                    ) {
+                        when {
+                            page != pager.currentPage -> scope.launch { pager.animateScrollToPage(page) }
+                            choice.selecting -> if (c != null) choice.toggle(c.id)
+                            else -> onPick(c)
+                        }
+                    }
                 }
                 val transform = Modifier.graphicsLayer {
                     val d = distance()
@@ -633,16 +785,21 @@ private fun Carousel(
 @Composable
 private fun Header(
     canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit, onBack: () -> Unit, onCloseAll: () -> Unit,
-    startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
+    startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit, onSearch: () -> Unit, onMini: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
         Box(Modifier.weight(1f))
         LayoutButton(layout, onLayout)
+        SearchButton(onSearch)
         IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
-        MoreButton(startPos, onStartPos, onOutline, inRail = false)
+        MoreButton(startPos, onStartPos, onOutline, onMini, inRail = false)
     }
 }
+
+@Composable
+private fun SearchButton(onSearch: () -> Unit) =
+    IconButton(onClick = onSearch) { Icon(Sym.Search, contentDescription = stringResource(R.string.search_action)) }
 
 /**
  * The side rail on a phone held sideways, as the tab overview's (2026-12-08): the header's buttons, the "SSH" switch
@@ -653,30 +810,58 @@ private fun SideRail(
     canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit, onBack: () -> Unit, onCloseAll: () -> Unit,
     startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
     count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit, onNewServer: () -> Unit, onNew: () -> Unit,
+    onSearch: () -> Unit, onMini: () -> Unit,
+    sessions: List<SshConnection>, canSplit: Boolean, onSplit: () -> Unit, onCloseTicked: () -> Unit,
 ) {
+    val choice = LocalChoice.current
     // the top part scrolls when the screen is very short; Add server / New session keep their place at the bottom
     Column(Modifier.width(140.dp).fillMaxHeight().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Row {
-                IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
-                MoreButton(startPos, onStartPos, onOutline, inRail = true)
-            }
-            Row {
-                LayoutButton(layout, onLayout)
+            if (choice.selecting) {
+                IconButton(onClick = { choice.end() }) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
+                Text(
+                    ch.opumlabs.opumbrowser.main.TextFormat.countLabel(choice.chosen.size, sessions.size),
+                    style = MaterialTheme.typography.titleSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.all), style = MaterialTheme.typography.labelLarge)
+                    androidx.compose.material3.Checkbox(
+                        checked = sessions.isNotEmpty() && choice.chosen.size == sessions.size,
+                        onCheckedChange = { all -> choice.chosen.clear(); if (all) choice.chosen.addAll(sessions.map { it.id }) },
+                    )
+                }
+            } else {
+                Row {
+                    IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
+                    MoreButton(startPos, onStartPos, onOutline, onMini, inRail = true)
+                }
+                Row {
+                    LayoutButton(layout, onLayout)
+                    SearchButton(onSearch)
+                }
                 IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
+                SpaceRow(count, onWeb, onWorkspaces, inRail = true)
             }
-            SpaceRow(count, onWeb, onWorkspaces, inRail = true)
         }
         // the rail is narrow: icons, with the names for TalkBack
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            androidx.compose.material3.OutlinedIconButton(onClick = onNewServer) {
-                Icon(SshIcons.Terminal, contentDescription = stringResource(R.string.ssh_add_host))
-            }
-            androidx.compose.material3.FilledIconButton(onClick = onNew) {
-                Icon(Sym.Add, contentDescription = stringResource(R.string.ssh_new_session))
+            if (choice.selecting) {
+                IconButton(onClick = onSplit, enabled = canSplit) {
+                    Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_action))
+                }
+                IconButton(onClick = onCloseTicked, enabled = choice.chosen.isNotEmpty()) {
+                    Icon(Sym.Close, contentDescription = stringResource(R.string.close))
+                }
+            } else {
+                androidx.compose.material3.OutlinedIconButton(onClick = onNewServer) {
+                    Icon(SshIcons.Terminal, contentDescription = stringResource(R.string.ssh_add_host))
+                }
+                androidx.compose.material3.FilledIconButton(onClick = onNew) {
+                    Icon(Sym.Add, contentDescription = stringResource(R.string.ssh_new_session))
+                }
             }
         }
     }
@@ -707,7 +892,7 @@ private fun LayoutButton(layout: Int, onLayout: (Int) -> Unit) {
  * in the side rail also "Tab overview controls on the right", as the tab overview offers it only there.
  */
 @Composable
-private fun MoreButton(startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit, inRail: Boolean) {
+private fun MoreButton(startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit, onMini: () -> Unit, inRail: Boolean) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var posMenu by remember { mutableStateOf(false) }
@@ -726,6 +911,11 @@ private fun MoreButton(startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -
                         }).setOnDismissListener { onOutline() }
                     }
                 },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.mini_mode)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_center_focus_weak_black_24) },
+                onClick = { menu = false; onMini() },
+                trailingIcon = { if (ZoneSettings.tabMiniMode.value) Icon(Sym.Check, contentDescription = null) },
             )
             if (inRail) {
                 val railRight by ZoneSettings.tabRailRight.flow.collectAsState()
@@ -861,9 +1051,12 @@ private fun Card(
             } else {
                 Icon(if (c == null) Sym.Home else SshIcons.Terminal, null, tint = scheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.Center).size(40.dp))
             }
+            // select mode: the tick in the corner instead of the close button
+            val choice = LocalChoice.current
+            if (choice.selecting && c != null && k >= 1f) Tick(c.id in choice.chosen, Modifier.align(Alignment.TopStart).padding(8.dp))
             // a small close button on the picture, as on the tab overview's cards
             val closeLabel = stringResource(if (c == null) R.string.close else R.string.ssh_close_session)
-            if (onClose != null) Box(
+            if (onClose != null && !choice.selecting) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp)
                     .graphicsLayer { alpha = ((k - 0.7f) / 0.3f).coerceIn(0f, 1f) }
                     .clip(CircleShape)
@@ -894,7 +1087,7 @@ private fun Card(
                 WorkspaceDot(c.host.color, 10.dp)
             }
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(c.host.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(LocalTitle.current(c), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (state == SshConnection.State.CLOSED) stringResource(R.string.ssh_closed) else c.host.target.label(),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,

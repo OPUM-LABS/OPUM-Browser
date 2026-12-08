@@ -2030,6 +2030,8 @@
     <string name="ssh_passphrase_for">कुंजी %1$s का पासफ़्रेज़</string>
     <string name="ssh_passphrase_wrong">गलत पासफ़्रेज़, फिर से कोशिश करें</string>
     <string name="ssh_reconnect">फिर से जुड़ें</string>
+    <string name="ssh_split_sessions">खुले सत्र</string>
+    <string name="ssh_split_servers">सर्वर</string>
     <string name="ssh_new_session">नया सत्र</string>
     <string name="ssh_close_session">सत्र बंद करें</string>
     <string name="ssh_paste">चिपकाएँ</string>

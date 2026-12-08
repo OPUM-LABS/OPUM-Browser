@@ -2030,6 +2030,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="ssh_passphrase_for">%1$s anahtarının parola ifadesi</string>
     <string name="ssh_passphrase_wrong">Yanlış parola ifadesi, tekrar deneyin</string>
     <string name="ssh_reconnect">Yeniden bağlan</string>
+    <string name="ssh_split_sessions">Açık oturumlar</string>
+    <string name="ssh_split_servers">Sunucular</string>
     <string name="ssh_new_session">Yeni oturum</string>
     <string name="ssh_close_session">Oturumu kapat</string>
     <string name="ssh_paste">Yapıştır</string>

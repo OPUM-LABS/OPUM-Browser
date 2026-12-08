@@ -68,6 +68,7 @@ internal fun WebViewActivity.layoutSplit(curFrame: WebNestFrame?) {
     if (head == null || side == null || curFrame == null) {
         layout.split?.side?.splitSide = false
         layout.split = null
+        fitScrollBarToSplit()
         return
     }
     try {
@@ -99,9 +100,34 @@ internal fun WebViewActivity.layoutSplit(curFrame: WebNestFrame?) {
         layout.setSplitColors(theme, splitAccent())
         if (layout.splitListener == null) layout.splitListener = splitDividerListener(this)
         if (layout.splitCovered == null) layout.splitCovered = { splitCoveredBottom(layout) }
+        if (layout.laidOut == null) layout.laidOut = { fitScrollBarToSplit() }
     } catch (e: Exception) {
         AppLog.skipped("PageSplit.layoutSplit", e)
     }
+}
+
+/**
+ * The page's scroll slider stays in the focused half (owner, 2026-12-08: over both halves it looked like a glitch and
+ * it wasn't clear which half it scrolls): its margins are set to that half's edges, and back to 0 without a split.
+ */
+internal fun WebViewActivity.fitScrollBarToSplit() {
+    val bar = floatingState.scrollBar ?: return
+    val params = floatingState.overlays?.params(bar) ?: return
+    val s = pageLayout?.split
+    var l = 0; var t = 0; var r = 0; var b = 0
+    val overlays = floatingState.overlays ?: return
+    if (s != null && s.head.isLaidOut && s.head.width > 0) {
+        // the area the slider is laid out in (the coordinator's), and the focused half, both in window coordinates
+        val area = overlays.coordInWindow()
+        val at = IntArray(2).also { s.head.getLocationInWindow(it) }
+        l = (at[0] - area[0]).coerceAtLeast(0)
+        t = (at[1] - area[1]).coerceAtLeast(0)
+        r = (area[2] - (at[0] + s.head.width)).coerceAtLeast(0)
+        b = (area[3] - (at[1] + s.head.height)).coerceAtLeast(0)
+    }
+    if (params.topMargin == t && params.bottomMargin == b && params.leftMargin == l && params.rightMargin == r) return
+    params.topMargin = t; params.bottomMargin = b; params.leftMargin = l; params.rightMargin = r
+    overlays.relayout(bar)
 }
 
 /** The other half's page: settings and scripts like any page, the browser's clients (quiet for the bars), running. */
