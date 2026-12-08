@@ -108,7 +108,7 @@ class ScrollNavi(context: Context) : ComposeOverlay(context) {
             if (res != 0) {
                 val radius = with(LocalDensity.current) { MainApp.dp16.toDp() }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(radius * 2).background(Color(0xE1A6A9EA), CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(radius * 2).background(Color(ch.opumlabs.opumbrowser.pref.ButtonTint.soft()).copy(alpha = 0xE1 / 255f), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(painterResource(res), null, tint = Color.White)
                     }
                 }

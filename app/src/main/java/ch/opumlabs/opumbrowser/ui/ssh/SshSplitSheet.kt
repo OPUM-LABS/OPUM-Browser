@@ -110,7 +110,7 @@ private fun ServerRow(host: SshHost, address: String, onClick: () -> Unit) {
             ch.opumlabs.opumbrowser.start.TileBadge.Icon(res, ch.opumlabs.opumbrowser.ssh.ServerIcon.isLogo(key), host.color, false, Modifier.size(32.dp))
         } else {
             Box(
-                Modifier.size(32.dp).background(if (host.color != 0) Color(host.color or (0xFF shl 24)) else Color(0xFF1E66C8), CircleShape),
+                Modifier.size(32.dp).background(if (host.color != 0) Color(host.color or (0xFF shl 24)) else Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(SshIcons.Terminal, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
         }

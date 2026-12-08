@@ -184,7 +184,7 @@ class DialogInfo(mainActivity: android.app.Activity?, listType: Int, childItem: 
         lp2.marginStart = MainApp.dp16
         lp2.marginEnd = MainApp.dp16
         previewHost.addView(preview, lp2)
-        val cover = LoadCover(ctx, if (AppState.darkUi) MainConst.TEXT_LIGHT else 0xFF3949AB.toInt(), dpToPx(ctx, 2.0f).toInt(), MainApp.dp24)
+        val cover = LoadCover(ctx, if (AppState.darkUi) MainConst.TEXT_LIGHT else ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false), dpToPx(ctx, 2.0f).toInt(), MainApp.dp24)
         cover.visibility = View.GONE
         val lp3 = FrameLayout.LayoutParams(MainApp.dp48, MainApp.dp48)
         lp3.gravity = Gravity.CENTER

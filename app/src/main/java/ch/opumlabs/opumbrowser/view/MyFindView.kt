@@ -182,6 +182,7 @@ class MyFindView(context: Context) : ComposeOverlay(context) {
         colors = newColors
         editField?.setTextColor(content)
         editField?.setHintTextColor(newColors.hint)
+        editField?.let { ch.opumlabs.opumbrowser.pref.ButtonTint.tintCursor(it, barColor, content) }
     }
 
     /** Puts the cursor in the field and shows the keyboard; fills in [startText] first when there is one. */

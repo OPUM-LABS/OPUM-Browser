@@ -559,13 +559,13 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                             Modifier.fillMaxWidth().height(with(density) { MainApp.dp48.toDp() }).clickable { press(false) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(stringResource(buttonOne), color = if (dark) Color(MainConst.TEXT_LIGHT) else Color(0xFF1E66C8), fontSize = 14.sp)
+                            Text(stringResource(buttonOne), color = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark)), fontSize = 14.sp)
                         }
                         3, 4 -> SiteBar(textColor, dark, density, ::press)
                         5 -> Column(Modifier.fillMaxWidth().padding(start = with(density) { MainApp.dp16.toDp() }, top = with(density) { MainApp.dp8.toDp() }, end = with(density) { MainApp.dp8.toDp() })) {
                             Text(stringResource(messageRes), color = textColor, fontSize = 14.sp, modifier = Modifier.padding(top = with(density) { MainApp.dp8.toDp() }, end = with(density) { MainApp.dp8.toDp() }))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                val accent = if (dark) Color(MainConst.TEXT_LIGHT) else Color(0xFF1E66C8)
+                                val accent = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark))
                                 if (buttonTwo != 0) TextButton(onClick = { press(true) }) { Text(stringResource(buttonTwo), color = accent, fontSize = 14.sp) }
                                 if (buttonOne != 0) TextButton(onClick = { press(false) }) { Text(stringResource(buttonOne), color = accent, fontSize = 14.sp) }
                             }
@@ -610,7 +610,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                 modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp),
             )
             TextButton(onClick = onUndo) {
-                Text(stringResource(buttonOne), color = if (dark) Color(MainConst.TEXT_LIGHT) else Color(0xFF1E66C8), fontSize = 14.sp)
+                Text(stringResource(buttonOne), color = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark)), fontSize = 14.sp)
             }
         }
     }

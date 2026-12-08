@@ -397,8 +397,7 @@ private fun NaviBarPicture(res: Int, dark: Boolean, modifier: Modifier) {
 internal fun TabStripPicture(tabs: PreviewTabs, height: Dp, modifier: Modifier = Modifier) {
     val dark = AppState.darkUi
     val base = if (dark) MyBarFrameColors.dark else MyBarFrameColors.light
-    val style = if (tabs.color in MainConst.tabColors.indices) tabs.color else 5
-    val accent = Color(if (tabs.outline) MainConst.tabColors[style] else MainConst.tabColorsFill[style])
+    val accent = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.tabAccent(tabs.color, !tabs.outline, dark))
     val tabW = 144.dp * PreviewSize.SCALE * (tabs.widthPct / 100f)
     val ink = MaterialTheme.colorScheme.onSurface
     val addW = 40.dp * PreviewSize.SCALE

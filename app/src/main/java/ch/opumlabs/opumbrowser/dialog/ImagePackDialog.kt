@@ -270,7 +270,7 @@ abstract class ImagePackDialog(
     // ---- colours
 
     protected val normalColor: Int get() = if (AppState.darkUi) 0xFFFAFAFA.toInt() else 0xFF000000.toInt()
-    protected val accentColor: Int get() = if (AppState.darkUi) 0xFFFAFAFA.toInt() else 0xFF1E66C8.toInt()
+    protected val accentColor: Int get() = ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(AppState.darkUi)
     protected val failColor: Int = 0xFFF44336.toInt()
 
     // ---- sheet

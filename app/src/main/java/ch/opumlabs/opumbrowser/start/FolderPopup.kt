@@ -160,7 +160,7 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
         }
         if (model.folderEditing) {
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(48.dp).background(bar)) {
-                val action = if (dark) Color(MainConst.TEXT_LIGHT) else Color(0xFF1E66C8)
+                val action = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark))
                 val off = if (dark) Color(0xFF808080) else Color(0xFFDADADA)
                 val count = model.folderChecked.size
                 ActionText(stringResource(R.string.delete), if (count > 0) action else off, Modifier.weight(1f)) {

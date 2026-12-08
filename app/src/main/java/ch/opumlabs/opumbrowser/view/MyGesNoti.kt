@@ -39,7 +39,7 @@ class MyGesNoti(webViewActivity: WebViewActivity) : ComposeOverlay(webViewActivi
         setPage({ true }) {
             val corner = with(LocalDensity.current) { MainApp.dp16.toDp() }
             val iconSize = with(LocalDensity.current) { MainApp.dp48.toDp() }
-            Box(Modifier.fillMaxSize().background(Color(0xE1A6A9EA.toInt()), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(Color(ch.opumlabs.opumbrowser.pref.ButtonTint.soft()).copy(alpha = 0xE1 / 255f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
                 val (sx, sy) = when (direction) {
                     1 -> -1f to -1f
                     2 -> 1f to -1f

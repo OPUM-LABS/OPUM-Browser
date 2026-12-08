@@ -53,7 +53,7 @@ fun EditBarsContent(
     val density = LocalDensity.current
     val barColor = if (night) Color.Black else Color(0xFFF8F8F8)
     val textColor = if (night) Color(0xFFFAFAFA) else Color.Black
-    val action = if (night) Color(0xFFFAFAFA) else Color(0xFF1E66C8)
+    val action = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(night))
     val actionOff = if (night) Color(0xFF808080) else Color(0xFFDADADA)
     val barH = with(density) { MainApp.dp48.toDp() }
     val corner = with(density) { MainApp.dp16.toDp() }
@@ -79,7 +79,7 @@ fun EditBarsContent(
             IconButton(onClick = onToggleAll, modifier = Modifier.size(button)) {
                 Icon(
                     painterResource(if (all) R.drawable.baseline_check_circle_black_24 else R.drawable.outline_radio_button_unchecked_black_24),
-                    contentDescription = null, tint = if (all && !night) Color(0xFF1E66C8) else textColor,
+                    contentDescription = null, tint = if (all) Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(night)) else textColor,
                 )
             }
         }

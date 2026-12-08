@@ -1079,7 +1079,7 @@ internal fun DialogViewRead.applyColors() {
     if (dark) {
         progressBar?.applyColors(0xC8FFFFFF.toInt(), 0xFF000000.toInt())
     } else {
-        progressBar?.applyColors(0xFF3949AB.toInt(), MainConst.ICON_LIGHT)
+        progressBar?.applyColors(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false), MainConst.ICON_LIGHT)
     }
     scrollBar?.setPreColor(if (dark) 0xFF3F3F3F.toInt() else 0xFFDADADA.toInt())
     loadCover?.setBackColor(if (dark) 0xA1000000.toInt() else 0xA1FFFFFF.toInt())

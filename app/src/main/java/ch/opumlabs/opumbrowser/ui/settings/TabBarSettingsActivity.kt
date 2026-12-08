@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +76,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         val context: Context = this
         val tabBar = rememberPref({ BrowserSettings.tabBar.value }) { BrowserSettings.edit(context) { set(BrowserSettings.tabBar, it) } }
         val outline = rememberPref({ BrowserSettings.tabAccent.value }) { BrowserSettings.edit(context) { set(BrowserSettings.tabAccent, it) } }
-        val color = rememberPref({ BrowserSettings.tabColor.value.let { if (it in MainConst.tabColors.indices) it else 5 } }) {
+        val color = rememberPref({ BrowserSettings.tabColor.value.let { if (it in MainConst.tabColors.indices) it else ch.opumlabs.opumbrowser.pref.ButtonTint.TAB_THEME } }) {
             BrowserSettings.edit(context) { set(BrowserSettings.tabColor, it) }
         }
         val add = rememberPref({ PdfSettings.tabAdd.value }) { PdfSettings.edit(context) { set(PdfSettings.tabAdd, it) } }
@@ -330,11 +331,24 @@ class TabBarSettingsActivity : OpumComposeActivity() {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun TabColorRow(title: String, selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
+        val theme = ch.opumlabs.opumbrowser.pref.ButtonTint.TAB_THEME
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(
-                title, style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-            )
+            // until a colour is picked the current tab takes the theme's colour; Reset goes back to it (2026-12-08)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title, style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                    )
+                    if (enabled && selected == theme) Text(
+                        stringResource(R.string.button_color_theme), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                androidx.compose.material3.TextButton(onClick = { onSelect(theme) }, enabled = enabled && selected != theme) {
+                    Text(stringResource(R.string.reset))
+                }
+            }
             FlowRow(
                 Modifier.padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -369,7 +383,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         fun resetToDefaults(context: Context) {
             if (BrowserSettings.tabBar.value != 0) BrowserSettings.reset(context, listOf(BrowserSettings.tabBar))
             if (!BrowserSettings.tabAccent.value) BrowserSettings.reset(context, listOf(BrowserSettings.tabAccent))
-            if (BrowserSettings.tabColor.value != 5) BrowserSettings.reset(context, listOf(BrowserSettings.tabColor))
+            if (!BrowserSettings.tabColor.isDefault) BrowserSettings.reset(context, listOf(BrowserSettings.tabColor))
             if (PdfSettings.tabAdd.value != 3 || !PdfSettings.tabClose.value || PdfSettings.tabWidth.value != MainApp.dp144 || PdfSettings.tabHeight.value != MainApp.dp40) {
                 PdfSettings.reset(context, listOf(PdfSettings.tabAdd, PdfSettings.tabClose, PdfSettings.tabWidth, PdfSettings.tabHeight))
             }

@@ -658,6 +658,7 @@ class PageBars(val wa: WebViewActivity) {
                             barsState.editorBar?.applyColors(topTint, pageLight, darkBars, singleBar)
                             this.dialogsState.editAuto?.setTextColor(BarFace.pressColorFor(topTint, false))
                             this.dialogsState.editAuto?.setHintTextColor(BarFace.pressColorFor(topTint, true))
+                            this.dialogsState.editAuto?.let { ch.opumlabs.opumbrowser.pref.ButtonTint.tintCursor(it, topTint, BarFace.pressColorFor(topTint, false)) }
                             val addrLeftIcon = barsState.addrLeftIcon
                             if (topTint == 0) {
                                 addrLeftIcon?.setImageResource(AppR.drawable.outline_cancel_black_18)

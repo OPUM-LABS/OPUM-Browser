@@ -188,9 +188,9 @@ class MyProgressBar : ComposeOverlay {
             this.trackPaint?.setColor(trackTint)
             return
         }
-        barColor = 0xFF3949AB.toInt()
+        barColor = ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false)
         trackTint = 0xFFECECEC.toInt()
-        this.barPaint?.setColor(0xFF3949AB.toInt())
+        this.barPaint?.setColor(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false))
         this.barPaint?.setAlpha(200)
         this.trackPaint?.setColor(trackTint)
     }
@@ -212,7 +212,7 @@ class MyProgressBar : ComposeOverlay {
     fun applyColors(barColor: Int, trackTint: Int) {
         var barColor = barColor
         val found: Boolean
-        if (!fixedColor && AppState.darkUi && barColor == 0xFF3949AB.toInt()) {
+        if (!fixedColor && AppState.darkUi && barColor == ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false)) {
             barColor = MainConst.TEXT_LIGHT
         }
         var tinted = true

@@ -603,7 +603,7 @@ class DialogWebView(
         if (AppState.darkUi) {
             progress.applyColors(0xC8FFFFFF.toInt(), 0xFF000000.toInt())
         } else {
-            progress.applyColors(0xFF3949AB.toInt(), MainConst.ICON_LIGHT)
+            progress.applyColors(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false), MainConst.ICON_LIGHT)
         }
         webFrame.setBackgroundColor(if (AppState.darkWeb) 0xFF212121.toInt() else -1)
         leftNavi.setup(layoutRtl, true)

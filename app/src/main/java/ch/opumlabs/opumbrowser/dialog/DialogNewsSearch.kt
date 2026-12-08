@@ -87,6 +87,7 @@ class DialogNewsSearch(activity: Activity?, view: View?, editTextListener: EditT
         edit.background = null
         edit.setPadding(0, 0, 0, 0)
         edit.setTextColor(textColor)
+        ch.opumlabs.opumbrowser.pref.ButtonTint.tintCursor(edit, if (ch.opumlabs.opumbrowser.ui.state.AppState.darkUi) 1 else 0, textColor)
         edit.threshold = 1
         edit.dropDownAnchor = AppR.id.item_frame_view
         // the field's real width (MATCH_PARENT inside Compose resolved to a huge popup that could not be drawn)

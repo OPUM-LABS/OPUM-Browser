@@ -314,7 +314,7 @@ class MyScrollBar : MyFadeView {
             return
         }
         val darkUi = AppState.darkUi
-        val thumbColor = if (darkUi) MainConst.TEXT_LIGHT else 0xFFA6A9EA.toInt()
+        val thumbColor = if (darkUi) MainConst.TEXT_LIGHT else ch.opumlabs.opumbrowser.pref.ButtonTint.soft()
         this.thumbColor = thumbColor
         haloColor = if (darkUi) 0xFF3F3F3F.toInt() else 0xFFDADADA.toInt()
         paint.setColor(thumbColor)
@@ -701,7 +701,7 @@ class MyScrollBar : MyFadeView {
         if (compact) {
             thumbColor = 0xA1A5A5A5.toInt()
         } else {
-            thumbColor = if (AppState.darkUi) MainConst.TEXT_LIGHT else 0xFFA6A9EA.toInt()
+            thumbColor = if (AppState.darkUi) MainConst.TEXT_LIGHT else ch.opumlabs.opumbrowser.pref.ButtonTint.soft()
         }
         haloColor = if (AppState.darkUi) 0xFF3F3F3F.toInt() else 0xFFDADADA.toInt()
         thumbAlphaFull = 161

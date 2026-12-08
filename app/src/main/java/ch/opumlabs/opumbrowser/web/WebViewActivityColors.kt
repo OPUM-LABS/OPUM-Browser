@@ -190,7 +190,7 @@ fun WebViewActivity.tintProgressBar(pressed: Int) {
             progressBar?.applyColors(0xC8FFFFFF.toInt(), 0xFF000000.toInt())
             return
         } else {
-            progressBar?.applyColors(0xFF3949AB.toInt(), -1)
+            progressBar?.applyColors(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false), -1)
             return
         }
     }

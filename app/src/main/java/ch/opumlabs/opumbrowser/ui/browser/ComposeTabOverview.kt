@@ -2101,7 +2101,7 @@ class ComposeTabOverview(
      */
     @Composable
     private fun ThumbBar(held: Boolean, modifier: Modifier, vertical: Boolean) {
-        val color = if (held) MaterialTheme.colorScheme.primary else Color(if (AppState.darkUi) 0xFFFAFAFA else 0xFFA6A9EA).copy(alpha = 161f / 255f)
+        val color = if (held) MaterialTheme.colorScheme.primary else (if (AppState.darkUi) Color(0xFFFAFAFA) else Color(ch.opumlabs.opumbrowser.pref.ButtonTint.soft())).copy(alpha = 161f / 255f)
         val thick = if (held) 14.dp else 12.dp
         Box(
             modifier.size(width = if (vertical) thick else 32.dp, height = if (vertical) 32.dp else thick)

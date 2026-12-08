@@ -51,9 +51,12 @@ Tippe oben auf der Seite **Einstellungen** auf die Lupe und gib einen Teil des N
 Speichere mit dem Häkchen oben rechts.
 
 Die Schaltflächen auf der Seite (schwebende Schaltflächen, Vorlesen, Textzoom, Übersetzen, Passwörter, News,
-Videoverwaltung) und das Leuchten um den aktuellen Tab in der Tab-Übersicht haben die Farbe des Designs, bis du eine
-andere wählst. Eine gewählte Farbe bleibt, wenn sich das Design ändert; **Zurücksetzen** neben den Farben (für das
-Leuchten: ⋮ der Tab-Übersicht › Umrissfarbe › Zurücksetzen) holt die Farbe des Designs zurück.
+Videoverwaltung), das Leuchten um den aktuellen Tab in der Tab-Übersicht und der aktuelle Tab in der Tab-Leiste
+(**Einstellungen › Tabs › Tableiste und Tab-Schaltfläche › Farbe**) haben die Farbe des Designs, bis du eine andere
+wählst. Eine gewählte Farbe bleibt, wenn sich das Design ändert; **Zurücksetzen** neben den Farben (für das Leuchten:
+⋮ der Tab-Übersicht › Umrissfarbe › Zurücksetzen) holt die Farbe des Designs zurück. Auch die übrigen Akzente der App
+folgen dem Design: Ladebalken, Scroll-Griffe, der Textcursor, die Aktionen in Meldungen unten und die Markierung der
+Download-Schaltfläche.
 
 ### Was kann ich auf die Startseite legen?
 

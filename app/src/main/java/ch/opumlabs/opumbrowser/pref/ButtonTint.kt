@@ -52,13 +52,76 @@ object ButtonTint {
         PrefFloat.flt3Argb = argb(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value)
     }
 
-    private fun themeAccent(context: Context?): Int {
+    private fun themeAccent(context: Context?): Int = primary(context, false)
+
+    /**
+     * The theme's colour for things drawn in the app's own chrome (loading bars, the text cursor, snackbar and dialog
+     * actions, the download button…): the primary of the light or [dark] scheme, so it reads on that background — a
+     * pale theme colour gets its darker shade by day, every colour its light shade at night.
+     */
+    @JvmStatic
+    fun accentFor(dark: Boolean): Int = primary(app, dark)
+
+    /** Text and icons on [accentFor]: white or black, whichever reads better. */
+    @JvmStatic
+    fun onAccentFor(dark: Boolean): Int {
+        val bg = accentFor(dark)
+        return if (AppColor.contrast(-1, bg) >= AppColor.contrast(0xFF000000.toInt(), bg)) -1 else 0xFF000000.toInt()
+    }
+
+    /**
+     * A soft tone of the theme's colour (HCT tone 72, chroma up to 48) for the light theme's scroll handles, where the
+     * old fixed lavender was: visible on a page without shouting.
+     */
+    @JvmStatic
+    fun soft(): Int {
+        val hct = com.google.android.material.color.utilities.Hct.fromInt(primary(app, false))
+        return com.google.android.material.color.utilities.Hct.from(hct.hue, minOf(hct.chroma, 48.0), 72.0).toInt()
+    }
+
+    private fun primary(context: Context?, dark: Boolean): Int {
         val choice = AppColor.choiceFor(BrowserSettings.colorTheme.value, BrowserSettings.themeColor.value, BrowserSettings.systemColors())
         if (choice == null && context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Android's own light scheme from the wallpaper: its primary
-            try { return context.getColor(android.R.color.system_accent1_600) } catch (_: Exception) {}
+            // Android's own scheme from the wallpaper: its primary
+            try { return context.getColor(if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600) } catch (_: Exception) {}
         }
-        val roles = AppColor.roles(choice?.seed ?: AppColor.NEUTRAL_SEED, false, choice?.style ?: AppColor.Style.NEUTRAL)
+        val roles = AppColor.roles(choice?.seed ?: AppColor.NEUTRAL_SEED, dark, choice?.style ?: AppColor.Style.NEUTRAL)
         return roles[AppColor.Role.PRIMARY]
+    }
+
+    /** The tab bar's "Tab color" while none is picked (Settings › Tabs › Tab bar): the theme's colour (2026-12-08). */
+    const val TAB_THEME = -1
+
+    /**
+     * The current tab's colour in the tab bar for the picked [style] (an index of [MainConst.tabColors]) or [TAB_THEME]:
+     * the filled tab ([fill], white text on it) or its outline, on a [darkBar] or a light one.
+     */
+    @JvmStatic
+    fun tabAccent(style: Int, fill: Boolean, darkBar: Boolean): Int = when {
+        style in ch.opumlabs.opumbrowser.main.MainConst.tabColors.indices ->
+            if (fill) ch.opumlabs.opumbrowser.main.MainConst.tabColorsFill[style] else ch.opumlabs.opumbrowser.main.MainConst.tabColors[style]
+        fill -> accentFor(false)
+        else -> accentFor(darkBar)
+    }
+
+    /**
+     * The text cursor and the selection of a typing field on a bar (2026-12-08; was a fixed light blue): the theme's
+     * colour on a light ([bar] 0) or dark (1) bar; on a coloured bar, which may be the theme's colour itself, the
+     * field's [text] colour.
+     */
+    @JvmStatic
+    fun tintCursor(edit: android.widget.TextView, bar: Int, text: Int) {
+        val colour = when (bar) { 0 -> accentFor(false); 1 -> accentFor(true); else -> text } or 0xFF000000.toInt()
+        val cursor = android.graphics.drawable.GradientDrawable()
+        cursor.setColor(colour)
+        cursor.setSize(Math.round(2 * edit.resources.displayMetrics.density), -1)
+        edit.setTextCursorDrawable(cursor)
+        edit.highlightColor = (colour and 0x00FFFFFF) or 0x66000000
+    }
+
+    /** Remembers the app's context for the wallpaper colours (for code that runs before [refresh]). */
+    @JvmStatic
+    fun attach(context: Context?) {
+        if (context != null && app == null) app = context.applicationContext
     }
 }

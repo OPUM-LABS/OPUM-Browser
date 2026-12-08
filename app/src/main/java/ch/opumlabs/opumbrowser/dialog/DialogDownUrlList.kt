@@ -298,11 +298,7 @@ internal fun DialogDownUrl.updateList(refresh: Boolean) {
             if (!refUrl.isNullOrEmpty()) {
                 checkName = true
                 msgActive = true
-                if (AppState.darkUi) {
-                    msgText?.setTextColor(MainConst.TEXT_LIGHT)
-                } else {
-                    msgText?.setTextColor(0xFF1E66C8.toInt())
-                }
+                msgText?.setTextColor(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(AppState.darkUi))
                 msgText?.visibility = View.VISIBLE
                 msgText?.setText(AppR.string.download)
                 mainButton.setText(AppR.string.link)

@@ -47,10 +47,12 @@ The results show the page each setting is on; tap one to go there.
 
 Save with the tick at the top right.
 
-The buttons on the page (floating buttons, read aloud, text zoom, translate, passwords, news, video manager) and the
-glow around the current tab in the tab overview take the theme's colour until you pick another one. A colour you
-picked stays when the theme changes; **Reset** next to the colours (for the glow: the tab overview's ⋮ › Outline
-color › Reset) goes back to the theme's colour.
+The buttons on the page (floating buttons, read aloud, text zoom, translate, passwords, news, video manager), the
+glow around the current tab in the tab overview and the current tab in the tab bar (**Settings › Tabs › Tab bar and
+tab button › Color**) take the theme's colour until you pick another one. A colour you picked stays when the theme
+changes; **Reset** next to the colours (for the glow: the tab overview's ⋮ › Outline color › Reset) goes back to the
+theme's colour. The rest of the app's accents follow the theme too: loading bars, scroll handles, the text cursor,
+the actions in messages at the bottom and the download button's mark.
 
 ### What can I put on the start page?
 

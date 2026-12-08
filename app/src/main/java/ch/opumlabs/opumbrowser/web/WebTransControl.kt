@@ -144,8 +144,8 @@ class WebTransControl(context: Context) : ComposeOverlay(context) {
                 ctrlListener?.onClose()
             }
         }
-        val originalColor = Color(if (translated) (if (dark) 0xFFC1C1C1.toInt() else 0xFF616161.toInt()) else (if (dark) MainConst.TEXT_LIGHT else 0xFF1E66C8.toInt()))
-        val translateColor = Color(if (translated) (if (dark) MainConst.TEXT_LIGHT else 0xFF1E66C8.toInt()) else (if (dark) 0xFFC1C1C1.toInt() else 0xFF616161.toInt()))
+        val originalColor = Color(if (translated) (if (dark) 0xFFC1C1C1.toInt() else 0xFF616161.toInt()) else ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark))
+        val translateColor = Color(if (translated) ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark) else (if (dark) 0xFFC1C1C1.toInt() else 0xFF616161.toInt()))
         val iconColor = Color(if (dark) MainConst.TEXT_LIGHT else 0xFF000000.toInt())
         val logoRes = if (dark) R.drawable.trans_logo_regular_white else R.drawable.trans_logo_regular_color
         val cornerDp = with(density) { MainApp.dp16.toDp() }

@@ -999,7 +999,7 @@ private fun shownIcon(c: SshConnection): String? {
     return icon
 }
 
-private fun serverColour(c: SshConnection): Color = if (c.host.color != 0) Color(c.host.color or (0xFF shl 24)) else Color(0xFF1E66C8)
+private fun serverColour(c: SshConnection): Color = if (c.host.color != 0) Color(c.host.color or (0xFF shl 24)) else Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(false))
 
 /**
  * A session's card, as the tab overview's: its screen's picture with a small X on it, then a strip with the server's

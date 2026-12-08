@@ -39,7 +39,8 @@ object BrowserSettings : SettingStore() {
     /** Tab bar position. */
     val tabBar = int("mTabBar2") { 0 }
     val tabAccent = bool("mTabAccent") { true }
-    val tabColor = int("mTabColor") { 5 }
+    /** The current tab's colour in the tab bar: an index of `MainConst.tabColors`, or -1 the theme's colour (`ButtonTint.TAB_THEME`). */
+    val tabColor = int("mTabColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.TAB_THEME }
     val tabRestore = bool("mTabRestore") { true }
     val tabKeypad = bool("mTabKeypad") { false }
     val tabSwipeUp = int("mTabSwipeUp3") { 30 }

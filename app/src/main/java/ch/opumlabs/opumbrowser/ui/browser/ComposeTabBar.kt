@@ -206,8 +206,8 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
         // here: without it a tab switch left the border on the tab that was current at the last full redraw.
         val selected = version >= 0 && position == model.selectedPos
         val onFill = selected && !outline
-        if (style < 0 || style >= MainConst.tabColors.size) style = 5
-        val accent = if (selected) (if (onFill) MainConst.tabColorsFill[style] else MainConst.tabColors[style]) else 0
+        // a picked colour, or the theme's (2026-12-08)
+        val accent = if (selected) ch.opumlabs.opumbrowser.pref.ButtonTint.tabAccent(style, onFill, tintMode == 1) else 0
         val group = tab.groupTabs
         val flatIndex = WebTabBar.groupColor(tab)
         val head = model.shownAt(flatIndex)

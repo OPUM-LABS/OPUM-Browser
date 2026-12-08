@@ -77,13 +77,20 @@ object DownState {
         return context.resources.getIdentifier(name, "string", context.packageName)
     }
 
-    /** The app's main colour (the Material 3 primary: the system accent; the app runs from Android 12). */
+    /**
+     * The app's main colour: the theme's primary, light or [dark] — the own colour, Light / Dark's or the wallpaper's
+     * (was always the wallpaper's until 2026-12-08).
+     */
     @JvmStatic
-    fun accent(context: Context, dark: Boolean): Int =
-        context.getColor(if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600)
+    fun accent(context: Context, dark: Boolean): Int {
+        ch.opumlabs.opumbrowser.pref.ButtonTint.attach(context)
+        return ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark)
+    }
 
     /** Text / icon colour on [accent]. */
     @JvmStatic
-    fun onAccent(context: Context, dark: Boolean): Int =
-        context.getColor(if (dark) android.R.color.system_accent1_800 else android.R.color.system_accent1_0)
+    fun onAccent(context: Context, dark: Boolean): Int {
+        ch.opumlabs.opumbrowser.pref.ButtonTint.attach(context)
+        return ch.opumlabs.opumbrowser.pref.ButtonTint.onAccentFor(dark)
+    }
 }
