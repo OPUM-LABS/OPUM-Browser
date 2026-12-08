@@ -175,12 +175,12 @@ class DialogLockReset(activity: Activity?, resetTypeParam: Int, dialogApplyListe
                     }
                     val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
                     val passPos = MainConst.presetPositions[5]
-                    if (EditorSettings.passAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.passColor.value != color || (EditorSettings.passPos.value).compareTo(passPos) != 0
+                    if (EditorSettings.passAlpha.value != ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME || EditorSettings.passColor.value != color || (EditorSettings.passPos.value).compareTo(passPos) != 0
                     ) {
-                        EditorSettings.editLocal { set(EditorSettings.passAlpha, MainConst.BUTTON_ALPHA) }
+                        EditorSettings.editLocal { set(EditorSettings.passAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }
                         EditorSettings.editLocal { set(EditorSettings.passColor, color) }
                         EditorSettings.editLocal { set(EditorSettings.passPos, passPos) }
-                        PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+                        PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
                         val prefEditor = PrefEditor.get(context)
                         prefEditor.removeKey("mPassAlpha")
                         prefEditor.removeKey("mPassColor")

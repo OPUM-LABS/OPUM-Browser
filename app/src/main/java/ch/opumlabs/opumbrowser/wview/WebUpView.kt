@@ -148,7 +148,7 @@ class WebUpView(context: Context) : FloatFaceView(context) {
     /** Colours for a light or dark page ([dark] goes through `ColorUtil.isDarkPage`), with the user's button alpha. */
     fun setBgColors(dark: Boolean) {
         val night = ColorUtil.isDarkPage(dark)
-        val bg = PrefEditor.withAlpha(if (night) 0xFF000000.toInt() else -1, EditorSettings.upAlpha.value)
+        val bg = PrefEditor.withAlpha(if (night) 0xFF000000.toInt() else -1, ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(EditorSettings.upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE))
         val res = if (night) ch.opumlabs.opumbrowser.R.drawable.outline_arrow_upward_dark_24 else ch.opumlabs.opumbrowser.R.drawable.outline_arrow_upward_black_24
         val press = if (night) 0xFF3F3F3F.toInt() else 0xFFE0E0E0.toInt()
         val ring = if (night) 0xC0757575.toInt() else 0x80757575.toInt()

@@ -737,6 +737,7 @@ Silakan coba lagi nanti."</string>
     <string name="reserved">Dicadangkan</string>
     <string name="reset">Reset</string>
     <string name="button_color_theme">Mengikuti warna tema</string>
+    <string name="button_alpha_theme">Mengikuti transparansi tema</string>
     <string name="reset_confirm">Reset kerja?</string>
     <string name="reset_noti">Diinisialisasi</string>
     <string name="reset_setting">Apakah Anda ingin mengatur ulang pengaturan?</string>
@@ -1925,7 +1926,7 @@ Silakan coba lagi nanti."</string>
     <string name="look_icons">Ikon</string>
     <string name="look_cards">Kartu</string>
     <string name="look_large">Besar</string>
-    <string name="transparency_summary">Bilah; dengan Kaca juga kartu buram di halaman awal dan, sedikit, menu</string>
+    <string name="transparency_summary">Bilah dan tombol mengambang; dengan Kaca juga kartu buram di halaman awal dan, sedikit, menu</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Klien SSH</string>
     <string name="ssh_setting_summary">Hubungkan ke server Anda dari browser: menu › SSH, atau ketik ssh://user@host</string>

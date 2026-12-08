@@ -281,7 +281,7 @@
     <string name="look_icons">Icônes</string>
     <string name="look_cards">Cartes</string>
     <string name="look_large">Grand</string>
-    <string name="transparency_summary">Les barres; avec Verre, aussi les cartes givrées de la page d\'accueil et, un peu, les menus</string>
+    <string name="transparency_summary">Les barres et les boutons flottants; avec Verre, aussi les cartes givrées de la page d\'accueil et, un peu, les menus</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Client SSH</string>
     <string name="ssh_setting_summary">Connectez-vous à vos serveurs depuis le navigateur: menu › SSH, ou tapez ssh://user@host</string>
@@ -496,4 +496,5 @@
     <string name="split_close_first">Fermer le premier côté</string>
     <string name="split_close_second">Fermer le second côté</string>
     <string name="button_color_theme">Suit la couleur du thème</string>
+    <string name="button_alpha_theme">Suit la transparence du thème</string>
 </resources>

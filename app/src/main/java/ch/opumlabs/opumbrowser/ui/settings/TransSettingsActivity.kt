@@ -79,12 +79,12 @@ class TransSettingsActivity : OpumComposeActivity() {
             }
             PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.trnsColor.value, EditorSettings.trnsAlpha.value)
         }
-        val alpha = rememberPref({ EditorSettings.trnsAlpha.value.coerceIn(0, 90) }) {
+        val alpha = rememberPref({ EditorSettings.trnsAlpha.value }) {
             EditorSettings.edit(context) { set(EditorSettings.trnsAlpha, it) }
             PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.trnsColor.value, EditorSettings.trnsAlpha.value)
         }
         var locale by remember { mutableStateOf(AlbumSettings.transPick.value ?: "") }
-        var liveAlpha by remember { mutableIntStateOf(alpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)) }
         var flash by remember { mutableStateOf(false) }
         LaunchedEffect(flash) { if (flash) { kotlinx.coroutines.delay(1800); flash = false } }
         var jump by remember { mutableStateOf<SettingsJump?>(null) }
@@ -181,10 +181,10 @@ class TransSettingsActivity : OpumComposeActivity() {
                 ) { flash = true; color.set(it) }
             }
             item {
-                SettingSliderRow(
-                    title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
-                    onValueChange = { alpha.set(it); liveAlpha = it }, enabled = onPage.value && !hidden.value,
-                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                ButtonAlphaRow(
+                    title = stringResource(R.string.color_alpha),
+                    alpha.value, enabled = onPage.value && !hidden.value,
+                    onSet = { alpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it) }, onLive = { liveAlpha = it },
                 )
             }
             item {
@@ -203,7 +203,7 @@ class TransSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     mode.reload(AlbumSettings.transMode.value); recent.reload(ZtwoSettings.recentTrans.value)
                     iconAlways.reload(AlbumSettings.transIcon.value); onPage.reload(AlbumSettings.transPage.value); hidden.reload(AlbumSettings.transHide.value)
-                    color.reload(EditorSettings.trnsColor.value); alpha.reload(EditorSettings.trnsAlpha.value); liveAlpha = alpha.value
+                    color.reload(EditorSettings.trnsColor.value); alpha.reload(EditorSettings.trnsAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -301,8 +301,8 @@ class TransSettingsActivity : OpumComposeActivity() {
             if (AlbumSettings.transIcon.value) AlbumSettings.reset(context, listOf(AlbumSettings.transIcon))
             if (AlbumSettings.transPage.value) AlbumSettings.reset(context, listOf(AlbumSettings.transPage))
             if (AlbumSettings.transHide.value) AlbumSettings.reset(context, listOf(AlbumSettings.transHide))
-            if (EditorSettings.trnsAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.trnsColor.value != color || EditorSettings.trnsPos.value.compareTo(pos) != 0) {
-                EditorSettings.editLocal { set(EditorSettings.trnsAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.trnsColor, color) }; EditorSettings.editLocal { set(EditorSettings.trnsPos, pos) }; PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+            if (EditorSettings.trnsAlpha.value != ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME || EditorSettings.trnsColor.value != color || EditorSettings.trnsPos.value.compareTo(pos) != 0) {
+                EditorSettings.editLocal { set(EditorSettings.trnsAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }; EditorSettings.editLocal { set(EditorSettings.trnsColor, color) }; EditorSettings.editLocal { set(EditorSettings.trnsPos, pos) }; PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
                 val p = PrefEditor.get(context)
                 p.removeKey("mTrnsAlpha"); p.removeKey("mTrnsColor"); p.removeKey("mTrnsPos"); p.save()
             }

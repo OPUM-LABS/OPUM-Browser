@@ -92,7 +92,7 @@ class WebTtsView(context: Context) : FloatButton(context) {
         val clear = EditorSettings.ttsPos.value > 0.9
         var changed = false
         if (bgColor != color) { bgColor = color; changed = true }
-        val ring = if (clear) 0xC0757575.toInt() else 0
+        val ring = ch.opumlabs.opumbrowser.pref.ButtonTint.ringFor(bgColor, clear)
         if (ringColor != ring) { ringColor = ring; changed = true }
         if (setIconAlpha(if (clear && AppState.darkWeb) 176 else 255)) changed = true
         if (changed) invalidate()

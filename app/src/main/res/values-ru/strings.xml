@@ -742,6 +742,7 @@
     <string name="reserved">Зарезервировано</string>
     <string name="reset">Сбросить</string>
     <string name="button_color_theme">Следует цвету темы</string>
+    <string name="button_alpha_theme">Следует прозрачности темы</string>
     <string name="reset_confirm">Вы уверены, что хотите сбросить свои изменения?</string>
     <string name="reset_noti">Сброшено</string>
     <string name="reset_setting">Вы уверены, что хотите сбросить настройки?</string>
@@ -1960,7 +1961,7 @@
     <string name="look_icons">Значки</string>
     <string name="look_cards">Карточки</string>
     <string name="look_large">Крупно</string>
-    <string name="transparency_summary">Панели; со Стеклом также матовые карточки стартовой страницы и немного меню</string>
+    <string name="transparency_summary">Панели и плавающие кнопки; со Стеклом также матовые карточки стартовой страницы и немного меню</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH-клиент</string>
     <string name="ssh_setting_summary">Подключайтесь к своим серверам из браузера: меню › SSH или введите ssh://user@host</string>

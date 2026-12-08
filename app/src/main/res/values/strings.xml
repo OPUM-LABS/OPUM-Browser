@@ -754,6 +754,7 @@
     <string name="reserved">Reserved</string>
     <string name="reset">Reset</string>
     <string name="button_color_theme">Follows the theme colour</string>
+    <string name="button_alpha_theme">Follows the theme\'s transparency</string>
     <string name="reset_confirm">Reset work?</string>
     <string name="reset_noti">Initialized</string>
     <string name="reset_setting">Do you want to reset settings?</string>
@@ -1939,7 +1940,7 @@
     <string name="look_icons">Icons</string>
     <string name="look_cards">Cards</string>
     <string name="look_large">Large</string>
-    <string name="transparency_summary">The bars; with Glass also the start page\'s frosted cards and, a little, the menus</string>
+    <string name="transparency_summary">The bars and floating buttons; with Glass also the start page\'s frosted cards and, a little, the menus</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH client</string>
     <string name="ssh_setting_summary">Connect to your servers from the browser: menu › SSH, or type ssh://user@host</string>

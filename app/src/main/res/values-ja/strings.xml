@@ -736,6 +736,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="reserved">予約済み</string>
     <string name="reset">初期化</string>
     <string name="button_color_theme">テーマの色に合わせる</string>
+    <string name="button_alpha_theme">テーマの透明度に合わせる</string>
     <string name="reset_confirm">作業内容を初期化したいですか？</string>
     <string name="reset_noti">初期化された。</string>
     <string name="reset_setting">設定を初期化しますか？</string>
@@ -1924,7 +1925,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="look_icons">アイコン</string>
     <string name="look_cards">カード</string>
     <string name="look_large">大</string>
-    <string name="transparency_summary">バー。ガラスがオンならスタートページのすりガラスのカードも、メニューも少しだけ</string>
+    <string name="transparency_summary">バーとフローティングボタン。ガラスがオンならスタートページのすりガラスのカードも、メニューも少しだけ</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH クライアント</string>
     <string name="ssh_setting_summary">ブラウザからサーバーに接続：メニュー › SSH、または ssh://user@host と入力</string>

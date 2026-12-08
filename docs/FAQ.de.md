@@ -58,6 +58,11 @@ wählst. Eine gewählte Farbe bleibt, wenn sich das Design ändert; **Zurückset
 folgen dem Design: Ladebalken, Scroll-Griffe, der Textcursor, die Aktionen in Meldungen unten und die Markierung der
 Download-Schaltfläche.
 
+Dieselben Schaltflächen und die Schaltfläche „Nach oben“ übernehmen auch die Transparenz vom Design: Der Regler
+**Transparenz** unter **Einstellungen › Darstellung › Design und Farben** macht sie zusammen mit den Leisten
+durchsichtiger, bis du auf ihrer Seite eine eigene Transparenz einstellst (**Zurücksetzen** dort holt die des Designs
+zurück). Mit **Glas** bekommen die schwebenden Schaltflächen denselben hellen Rand wie die Leisten.
+
 ### Was kann ich auf die Startseite legen?
 
 Tippe auf der Startseite auf **Kachel hinzufügen** und wähle eine Kachel: Wetter, Notiz, To-do-Liste, Rechner,

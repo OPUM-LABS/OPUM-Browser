@@ -89,7 +89,7 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
         val volScroll = rememberPref({ ZoneSettings.volScroll.value }) { ZoneSettings.edit(context) { set(ZoneSettings.volScroll, it) } }
         val scrollAnim = rememberPref({ ZtwoSettings.scrollAnim.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.scrollAnim, it) } }
         val upPlace = rememberPref({ ZoneSettings.showUpPos.value }) { ZoneSettings.edit(context) { set(ZoneSettings.showUpPos, it) } }
-        val upAlpha = rememberPref({ EditorSettings.upAlpha.value.let { if (it < 0 || it > 90) 25 else it } }) {
+        val upAlpha = rememberPref({ EditorSettings.upAlpha.value.let { if (it > 90) ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME else it } }) {
             EditorSettings.edit(context) { set(EditorSettings.upAlpha, it) }
         }
         // read again when coming back from the bar editor or the floating buttons page
@@ -105,7 +105,7 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
             FloatSettings.flt3Icon.value to ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value),
         ).filter { it.first != 0 }
         // the transparency while its slider is dragged, so the preview follows the finger
-        var liveAlpha by remember { mutableIntStateOf(upAlpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE)) }
         var selected by remember { mutableStateOf<Part?>(null) }
         // the outline only marks the part for a moment
         LaunchedEffect(selected) { if (selected != null) { kotlinx.coroutines.delay(1800); selected = null } }
@@ -169,14 +169,10 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
                 )
             }
             item {
-                SettingSliderRow(
+                ButtonAlphaRow(
                     title = stringResource(R.string.color_alpha),
-                    value = upAlpha.value,
-                    range = 0..90,
-                    onValueChange = { upAlpha.set(it); liveAlpha = it },
-                    label = { "$it%" },
-                    enabled = upPlace.value != 0,
-                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                    upAlpha.value, enabled = upPlace.value != 0, base = ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE,
+                    onSet = { upAlpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE) }, onLive = { liveAlpha = it },
                 )
             }
             // glide instead of jump: the back to top button, page up / down and the start page grid
@@ -218,7 +214,7 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
                     ZtwoSettings.reset(context, listOf(ZtwoSettings.scrollAnim)); scrollAnim.reload(ZtwoSettings.scrollAnim.value)
                     showStatus.reload(BrowserSettings.showStatus.value); showNavi.reload(BrowserSettings.showNavi.value)
                     fixTop.reload(BrowserSettings.fixTop.value); fixBot.reload(BrowserSettings.fixBot.value)
-                    upPlace.reload(ZoneSettings.showUpPos.value); upAlpha.reload(EditorSettings.upAlpha.value); liveAlpha = upAlpha.value
+                    upPlace.reload(ZoneSettings.showUpPos.value); upAlpha.reload(EditorSettings.upAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE)
                 },
                 onDismiss = { resetting = false },
             )

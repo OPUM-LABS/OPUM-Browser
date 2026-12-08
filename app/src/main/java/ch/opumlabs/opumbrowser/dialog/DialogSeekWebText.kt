@@ -266,7 +266,7 @@ class DialogSeekWebText(
         textSize = 100
         pageZoomAtOpen = textSize
         page?.settings?.textZoom = textSize
-        colourAlpha = MainConst.BUTTON_ALPHA
+        colourAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME
         colourValue = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
         colourPos = MainConst.presetPositions[5]
         if (colourDiffers(colourAlpha, colourValue, colourPos)) {

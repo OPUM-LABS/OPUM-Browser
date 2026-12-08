@@ -239,7 +239,7 @@ class WebFltView(context: Context, kindCode: Int) : FloatButton(context) {
         val newBgColor = if (downAccent()) ch.opumlabs.opumbrowser.down.DownState.accent(context, AppState.darkUi) else color()
         var changed = false
         if (bgColor != newBgColor) { bgColor = newBgColor; changed = true }
-        val ring = if (colorPos() > 0.9) 0xC0757575.toInt() else 0
+        val ring = ch.opumlabs.opumbrowser.pref.ButtonTint.ringFor(bgColor, colorPos() > 0.9)
         if (ringColor != ring) { ringColor = ring; changed = true }
         if (setIconAlpha(wantedAlpha())) changed = true
         if (changed) invalidate()

@@ -746,6 +746,7 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="reserved">Reserviert</string>
     <string name="reset">Zurücksetzen</string>
     <string name="button_color_theme">Folgt der Designfarbe</string>
+    <string name="button_alpha_theme">Folgt der Transparenz des Designs</string>
     <string name="reset_confirm">Möchten Sie die Einstellungen zurücksetzen?</string>
     <string name="reset_noti">Initialisiert</string>
     <string name="reset_setting">Möchten Sie die Einstellungen zurücksetzen?</string>
@@ -1936,7 +1937,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="look_icons">Symbole</string>
     <string name="look_cards">Karten</string>
     <string name="look_large">Groß</string>
-    <string name="transparency_summary">Die Leisten; mit Glas auch die Milchglas-Karten der Startseite und, ein wenig, die Menüs</string>
+    <string name="transparency_summary">Die Leisten und schwebenden Schaltflächen; mit Glas auch die Milchglas-Karten der Startseite und, ein wenig, die Menüs</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH-Client</string>
     <string name="ssh_setting_summary">Verbinde dich aus dem Browser mit deinen Servern: Menü › SSH, oder tippe ssh://user@host</string>

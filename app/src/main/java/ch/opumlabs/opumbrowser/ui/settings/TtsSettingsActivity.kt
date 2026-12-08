@@ -97,11 +97,11 @@ class TtsSettingsActivity : OpumComposeActivity() {
             }
             PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
         }
-        val alpha = rememberPref({ EditorSettings.ttsAlpha.value.coerceIn(0, 90) }) {
+        val alpha = rememberPref({ EditorSettings.ttsAlpha.value }) {
             EditorSettings.edit(context) { set(EditorSettings.ttsAlpha, it) }
             PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
         }
-        var liveAlpha by remember { mutableIntStateOf(alpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)) }
         var languages by remember { mutableStateOf<List<Locale>?>(null) }
         var picking by remember { mutableStateOf(false) }
         var flash by remember { mutableStateOf(false) }
@@ -244,10 +244,10 @@ class TtsSettingsActivity : OpumComposeActivity() {
                 ) { flash = true; color.set(it) }
             }
             item {
-                SettingSliderRow(
-                    title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
-                    onValueChange = { alpha.set(it); liveAlpha = it }, enabled = stopIcon.value,
-                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                ButtonAlphaRow(
+                    title = stringResource(R.string.color_alpha),
+                    alpha.value, enabled = stopIcon.value,
+                    onSet = { alpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it) }, onLive = { liveAlpha = it },
                 )
             }
             settingsFooter(getString(R.string.stop_icon_info) + " " + getString(R.string.drag_move_guide))
@@ -270,7 +270,7 @@ class TtsSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     on.reload(TtsSettings.ttsMode.value); stopIcon.reload(TtsSettings.ttsIcon.value)
                     lang.reload(TtsSettings.ttsLang.value ?: ""); rate.reload(10); pitch.reload(10)
-                    color.reload(EditorSettings.ttsColor.value); alpha.reload(EditorSettings.ttsAlpha.value); liveAlpha = alpha.value
+                    color.reload(EditorSettings.ttsColor.value); alpha.reload(EditorSettings.ttsAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -332,11 +332,11 @@ class TtsSettingsActivity : OpumComposeActivity() {
                 prefs.removeKey("mTtsLang"); prefs.removeKey("mTtsRate"); prefs.removeKey("mTtsPitch"); prefs.save()
             }
             if (!TtsSettings.ttsIcon.value) TtsSettings.reset(context, listOf(TtsSettings.ttsIcon))
-            if (EditorSettings.ttsAlpha.value == MainConst.BUTTON_ALPHA && EditorSettings.ttsColor.value == color && EditorSettings.ttsPos.value.compareTo(pos) == 0) return
-            EditorSettings.editLocal { set(EditorSettings.ttsAlpha, MainConst.BUTTON_ALPHA) }
+            if (EditorSettings.ttsAlpha.value == ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME && EditorSettings.ttsColor.value == color && EditorSettings.ttsPos.value.compareTo(pos) == 0) return
+            EditorSettings.editLocal { set(EditorSettings.ttsAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }
             EditorSettings.editLocal { set(EditorSettings.ttsColor, color) }
             EditorSettings.editLocal { set(EditorSettings.ttsPos, pos) }
-            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
             val prefs = PrefEditor.get(context)
             prefs.removeKey("mTtsAlpha"); prefs.removeKey("mTtsColor"); prefs.removeKey("mTtsPos"); prefs.save()
         }

@@ -159,7 +159,7 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
             ) {
                 if (color.value != MainConst.OLD_LAVENDER) return
                 val solid = alpha.value == 0
-                store.edit(context) { set(color, theme); if (solid) set(alpha, MainConst.BUTTON_ALPHA) }
+                store.edit(context) { set(color, theme); if (solid) set(alpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }
                 apply(ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color.value, alpha.value))
             }
             fix(EditorSettings, EditorSettings.ttsColor, EditorSettings.ttsAlpha) { PrefEditor.color = it }
@@ -219,12 +219,12 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                     EditorSettings.iconAlpha, EditorSettings.iconColor, EditorSettings.iconPos,
                 ),
             )
-            PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.trnsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.iconColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.trnsColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
+            PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
+            PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
+            PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.iconColor.value, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
             AlbumSettings.reset(context, listOf(AlbumSettings.transIcon, AlbumSettings.transPage, AlbumSettings.transHide))
             TtsSettings.reset(context, listOf(TtsSettings.ttsIcon))
             ZtriSettings.reset(context, listOf(ZtriSettings.zoomIcon, ZtriSettings.passIcon, ZtriSettings.newsIcon))

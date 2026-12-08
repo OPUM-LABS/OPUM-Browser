@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.pref
 
 import android.content.Context
 import android.os.Build
+import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
@@ -28,9 +29,39 @@ object ButtonTint {
     @JvmStatic
     fun of(color: Int): Int = if (color == THEME) accent else color
 
-    /** [color] ([THEME] or a colour) with the transparency [alpha] (0–90 %), as the buttons are drawn. */
+    /**
+     * Stored instead of a transparency: follow the theme's transparency slider (Settings › Appearance › Theme, the one of
+     * the bars), 2026-12-08 (owner). Transparencies are 0–90 %, so -1 is free.
+     */
+    const val ALPHA_THEME = -1
+
+    /**
+     * How see-through (%) a button is for its stored [alpha]: itself, or for [ALPHA_THEME] the theme's slider (0–90)
+     * mapped onto [base] (the button's old default, at the slider's 0) up to [base] + 45, so a button never gets
+     * harder to see than it was and gets clearer with the bars.
+     */
     @JvmStatic
-    fun argb(color: Int, alpha: Int): Int = PrefEditor.withAlpha(of(color), alpha)
+    @JvmOverloads
+    fun alphaOf(alpha: Int, base: Int = MainConst.BUTTON_ALPHA): Int =
+        if (alpha >= 0) alpha else (base + EditorSettings.topAlpha.value.coerceIn(0, 90) / 2).coerceAtMost(90)
+
+    /** The back to top button's transparency at the slider's 0 (its old default). */
+    const val UP_BASE = 25
+
+    /** [color] ([THEME] or a colour) with the transparency [alpha] (0–90 % or [ALPHA_THEME]), as the buttons are drawn. */
+    @JvmStatic
+    fun argb(color: Int, alpha: Int): Int = PrefEditor.withAlpha(of(color), alphaOf(alpha))
+
+    /**
+     * The outline of a floating button: the grey ring of a see-through ("clear") colour, else with Glass on its light
+     * glass edge ([ch.opumlabs.opumbrowser.main.Glass.edgeFor] of the opaque colour), else none.
+     */
+    @JvmStatic
+    fun ringFor(bg: Int, clear: Boolean): Int = when {
+        clear -> 0xC0757575.toInt()
+        ch.opumlabs.opumbrowser.main.Glass.on() -> ch.opumlabs.opumbrowser.main.Glass.edgeFor(bg or (0xFF shl 24))
+        else -> 0
+    }
 
     /**
      * Works out the theme's colour — the theme's own colour, the wallpaper's (System colours, Android 12+) or the

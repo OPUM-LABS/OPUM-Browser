@@ -123,10 +123,15 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
     private val minSize = if (filter) 20 else 0
     private val maxSize = if (filter) 100 else 90
     // the buttons on a page start a little see-through (2026-11-26); the reading view, grid and outline stay solid
-    private val defaultSize = when { filter -> 60; type == 4 || type == 6 || type == SPACE_OUTLINE -> 0; else -> MainConst.BUTTON_ALPHA }
+    // and since 2026-12-08 they follow the theme's transparency slider until one is set ([ButtonTint.ALPHA_THEME])
+    private val themed = !(filter || type == 4 || type == 6 || type == SPACE_OUTLINE)
+    private val defaultSize = when { filter -> 60; !themed -> 0; else -> ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
 
-    // transparency in percent, colour (opaque) and its place on the palette strip
-    private var sizeValue by mutableIntStateOf(spec.size().let { if (it < minSize || it > maxSize) defaultSize else it })
+    // transparency in percent (or the theme's for a button), colour (opaque) and its place on the palette strip
+    private var sizeValue by mutableIntStateOf(spec.size().let { if ((it < minSize && !(themed && it == defaultSize)) || it > maxSize) defaultSize else it })
+
+    /** The transparency shown and drawn: the theme's while a button follows it. */
+    private val shownSize: Int get() = if (themed) ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(sizeValue) else sizeValue
     private var colorValue by mutableIntStateOf(spec.color())
     private var posValue by mutableFloatStateOf(spec.pos())
     private var confirmReset by mutableStateOf(false)
@@ -235,15 +240,21 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
         androidx.compose.foundation.layout.Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(AppR.string.color_alpha), style = MaterialTheme.typography.bodyLarge)
-                Text("$sizeValue%", style = MaterialTheme.typography.bodyLarge)
+                Text("$shownSize%", style = MaterialTheme.typography.bodyLarge)
+            }
+            if (themed && sizeValue < 0) {
+                Text(
+                    stringResource(AppR.string.button_alpha_theme), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp),
+                )
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { if (sizeValue > minSize) sizeValue-- }) { Text("\u2212", style = MaterialTheme.typography.titleLarge) }
+                IconButton(onClick = { if (shownSize > minSize) sizeValue = shownSize - 1 }) { Text("\u2212", style = MaterialTheme.typography.titleLarge) }
                 AppSlider(
-                    value = sizeValue.toFloat(), onValueChange = { sizeValue = it.roundToInt().coerceIn(minSize, maxSize) },
+                    value = shownSize.toFloat(), onValueChange = { sizeValue = it.roundToInt().coerceIn(minSize, maxSize) },
                     valueRange = minSize.toFloat()..maxSize.toFloat(), modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { if (sizeValue < maxSize) sizeValue++ }) { Icon(Sym.Add, contentDescription = null) }
+                IconButton(onClick = { if (shownSize < maxSize) sizeValue = shownSize + 1 }) { Icon(Sym.Add, contentDescription = null) }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 swatches.forEachIndexed { index, argb ->

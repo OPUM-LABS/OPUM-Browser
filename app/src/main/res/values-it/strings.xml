@@ -741,6 +741,7 @@ Riprova più tardi."</string>
     <string name="reserved">Riservato</string>
     <string name="reset">Reset</string>
     <string name="button_color_theme">Segue il colore del tema</string>
+    <string name="button_alpha_theme">Segue la trasparenza del tema</string>
     <string name="reset_confirm">Vuoi davvero procedere?</string>
     <string name="reset_noti">Eliminazione riuscita.</string>
     <string name="reset_setting">Vuoi ripristinare le impostazioni?</string>
@@ -1949,7 +1950,7 @@ Riprova tra poco."</string>
     <string name="look_icons">Icone</string>
     <string name="look_cards">Schede</string>
     <string name="look_large">Grande</string>
-    <string name="transparency_summary">Le barre; con Vetro anche le schede smerigliate della pagina iniziale e, un po\', i menu</string>
+    <string name="transparency_summary">Le barre e i pulsanti mobili; con Vetro anche le schede smerigliate della pagina iniziale e, un po\', i menu</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Client SSH</string>
     <string name="ssh_setting_summary">Connettiti ai tuoi server dal browser: menu › SSH, oppure digita ssh://user@host</string>

@@ -85,7 +85,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
         val context: Context = this
         val pos = rememberPref({ ZoneSettings.downPos.value }) { ZoneSettings.edit(context) { set(ZoneSettings.downPos, it) } }
         val color = rememberPref({ EditorSettings.iconColor.value }) { storeColor(it) }
-        val alpha = rememberPref({ EditorSettings.iconAlpha.value.coerceIn(0, 90) }) { storeAlpha(it) }
+        val alpha = rememberPref({ EditorSettings.iconAlpha.value }) { storeAlpha(it) }
         val pip = rememberPref({ ZoneSettings.showPip.value }) { ZoneSettings.edit(context) { set(ZoneSettings.showPip, it) } }
         val full = rememberPref({ ZoneSettings.showFull.value }) { ZoneSettings.edit(context) { set(ZoneSettings.showFull, it) } }
         val down = rememberPref({ ZoneSettings.showDown.value }) { ZoneSettings.edit(context) { set(ZoneSettings.showDown, it) } }
@@ -102,7 +102,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
         val screenOff = rememberPref({ ZoneSettings.backPlayScreenOff.value }) { ZoneSettings.edit(context) { set(ZoneSettings.backPlayScreenOff, it) } }
         var playerName by remember { mutableStateOf(AlbumSettings.playName.value) }
         var choosingPlayer by remember { mutableStateOf(false) }
-        var liveAlpha by remember { mutableIntStateOf(alpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)) }
         var flash by remember { mutableStateOf(false) }
         LaunchedEffect(flash) { if (flash) { kotlinx.coroutines.delay(1800); flash = false } }
         var jump by remember { mutableStateOf<SettingsJump?>(null) }
@@ -136,10 +136,10 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
             }
             item { ButtonColorCircles(stringResource(R.string.icon_color), shown, stringResource(R.string.media_btn_off), color.value, liveAlpha) { flash = true; color.set(it) } }
             item {
-                SettingSliderRow(
-                    title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
-                    onValueChange = { alpha.set(it); liveAlpha = it }, enabled = shown,
-                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                ButtonAlphaRow(
+                    title = stringResource(R.string.color_alpha),
+                    alpha.value, enabled = shown,
+                    onSet = { alpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it) }, onLive = { liveAlpha = it },
                 )
             }
             settingsFooter(getString(R.string.video_down_guide_1))
@@ -204,7 +204,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
                 onConfirm = {
                     resetToDefaults(context)
                     pos.reload(ZoneSettings.downPos.value); color.reload(EditorSettings.iconColor.value)
-                    alpha.reload(EditorSettings.iconAlpha.value); liveAlpha = alpha.value
+                    alpha.reload(EditorSettings.iconAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)
                     pip.reload(ZoneSettings.showPip.value); full.reload(ZoneSettings.showFull.value); down.reload(ZoneSettings.showDown.value)
                     backPlay.reload(ZoneSettings.backPlay.value); screenOff.reload(ZoneSettings.backPlayScreenOff.value); playerName = AlbumSettings.playName.value
                     speed.reload(ZoneSettings.youRate.value); autoPlay.reload(ZtwoSettings.autoPlay.value); unmute.reload(ZtwoSettings.youUnmute.value)
@@ -330,8 +330,8 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
             val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             val pos = MainConst.presetPositions[5]
             if (ZoneSettings.downPos.value != 3) ZoneSettings.reset(context, listOf(ZoneSettings.downPos))
-            if (EditorSettings.iconAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.iconColor.value != color || EditorSettings.iconPos.value.compareTo(pos) != 0) {
-                EditorSettings.editLocal { set(EditorSettings.iconAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.iconColor, color) }; EditorSettings.editLocal { set(EditorSettings.iconPos, pos) }; PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+            if (EditorSettings.iconAlpha.value != ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME || EditorSettings.iconColor.value != color || EditorSettings.iconPos.value.compareTo(pos) != 0) {
+                EditorSettings.editLocal { set(EditorSettings.iconAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }; EditorSettings.editLocal { set(EditorSettings.iconColor, color) }; EditorSettings.editLocal { set(EditorSettings.iconPos, pos) }; PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
                 val p = PrefEditor.get(context)
                 p.removeKey("mIconAlpha"); p.removeKey("mIconColor"); p.removeKey("mIconPos"); p.save()
             }

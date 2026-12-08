@@ -739,6 +739,7 @@ Kérlek próbáld újra később."</string>
     <string name="reserved">Foglalt</string>
     <string name="reset">Visszaállítás</string>
     <string name="button_color_theme">A téma színét követi</string>
+    <string name="button_alpha_theme">A téma átlátszóságát követi</string>
     <string name="reset_confirm">Visszaállítás működik?</string>
     <string name="reset_noti">Inicializálva</string>
     <string name="reset_setting">Biztosan visszaállítod a beállításokat?</string>
@@ -1937,7 +1938,7 @@ Kérlek, próbáld újra később."</string>
     <string name="look_icons">Ikonok</string>
     <string name="look_cards">Kártyák</string>
     <string name="look_large">Nagy</string>
-    <string name="transparency_summary">A sávok; Üveggel a kezdőlap matt kártyái is, és kissé a menük</string>
+    <string name="transparency_summary">A sávok és a lebegő gombok; Üveggel a kezdőlap matt kártyái is, és kissé a menük</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH-kliens</string>
     <string name="ssh_setting_summary">Csatlakozz a szervereidhez a böngészőből: menü › SSH, vagy írd be: ssh://user@host</string>

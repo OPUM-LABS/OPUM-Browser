@@ -462,6 +462,27 @@ internal fun PreviewRoundButton(x: Float, y: Float, size: Dp, argb: Int, icon: I
 }
 
 /**
+ * A floating button's transparency row ([title], the settings search finds it by it; [stored]: 0–90 % or [ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME]): until one
+ * is set it follows the theme's transparency slider (said under the title, [base] at the slider's 0); Reset goes back
+ * to it (2026-12-08). [onLive] follows the finger for the previews.
+ */
+@Composable
+internal fun ButtonAlphaRow(
+    title: String, stored: Int, enabled: Boolean, onSet: (Int) -> Unit, onLive: (Int) -> Unit,
+    base: Int = MainConst.BUTTON_ALPHA,
+) {
+    val follows = stored < 0
+    ch.opumlabs.opumbrowser.ui.components.SettingSliderRow(
+        title = title,
+        value = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(stored, base), range = 0..90, label = { "$it%" },
+        summary = if (follows && enabled) androidx.compose.ui.res.stringResource(ch.opumlabs.opumbrowser.R.string.button_alpha_theme) else null,
+        onValueChange = onSet, enabled = enabled,
+        below = { v -> androidx.compose.runtime.LaunchedEffect(v) { onLive(v) } },
+        onReset = { onSet(ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }, resetEnabled = !follows,
+    )
+}
+
+/**
  * A floating button's colour as circles (the preset colours) at its [transparency], the chosen one ticked; greyed
  * with [reason] while not [enabled]. Until a colour is picked the button follows the theme's colour
  * ([ch.opumlabs.opumbrowser.pref.ButtonTint.THEME], said under the title); Reset goes back to it (2026-12-08).

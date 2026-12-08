@@ -736,6 +736,7 @@
     <string name="reserved">已预留</string>
     <string name="reset">初始化</string>
     <string name="button_color_theme">跟随主题颜色</string>
+    <string name="button_alpha_theme">跟随主题透明度</string>
     <string name="reset_confirm">你想重置你的工作吗？</string>
     <string name="reset_noti">已初始化</string>
     <string name="reset_setting">您要重置设置吗？</string>
@@ -1924,7 +1925,7 @@
     <string name="look_icons">图标</string>
     <string name="look_cards">卡片</string>
     <string name="look_large">大</string>
-    <string name="transparency_summary">栏；开启玻璃后还包括起始页的磨砂卡片，以及少许菜单</string>
+    <string name="transparency_summary">栏和悬浮按钮；开启玻璃后还包括起始页的磨砂卡片，以及少许菜单</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH 客户端</string>
     <string name="ssh_setting_summary">从浏览器连接到你的服务器：菜单 › SSH，或输入 ssh://user@host</string>

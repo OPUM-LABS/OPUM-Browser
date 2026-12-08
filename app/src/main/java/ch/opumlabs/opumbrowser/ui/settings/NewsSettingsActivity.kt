@@ -88,11 +88,11 @@ class NewsSettingsActivity : OpumComposeActivity() {
             }
             PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
         }
-        val alpha = rememberPref({ EditorSettings.newsAlpha.value.coerceIn(0, 90) }) {
+        val alpha = rememberPref({ EditorSettings.newsAlpha.value }) {
             EditorSettings.edit(context) { set(EditorSettings.newsAlpha, it) }
             PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
         }
-        var liveAlpha by remember { mutableIntStateOf(alpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)) }
         var choosing by remember { mutableIntStateOf(0) } // 2 url, 3 open with, 6 local recent, 8 title language, 9 title recent
         var resetting by remember { mutableStateOf(false) }
 
@@ -179,10 +179,10 @@ class NewsSettingsActivity : OpumComposeActivity() {
                 )
             }
             item {
-                SettingSliderRow(
-                    title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
-                    onValueChange = { alpha.set(it); liveAlpha = it }, enabled = icon.value,
-                    below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                ButtonAlphaRow(
+                    title = stringResource(R.string.color_alpha),
+                    alpha.value, enabled = icon.value,
+                    onSet = { alpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it) }, onLive = { liveAlpha = it },
                 )
             }
             settingsFooter(getString(R.string.drag_move_guide))
@@ -230,7 +230,7 @@ class NewsSettingsActivity : OpumComposeActivity() {
                 onConfirm = {
                     resetToDefaults(context)
                     use.reload(ZtwoSettings.newsUse.value); homeButton.reload(ZtwoSettings.newsButton.value); openWith.reload(ZtwoSettings.newsOpen.value); icon.reload(ZtriSettings.newsIcon.value)
-                    color.reload(EditorSettings.newsColor.value); alpha.reload(EditorSettings.newsAlpha.value); liveAlpha = alpha.value
+                    color.reload(EditorSettings.newsColor.value); alpha.reload(EditorSettings.newsAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)
                     tick++
                 },
                 onDismiss = { resetting = false },
@@ -258,8 +258,8 @@ class NewsSettingsActivity : OpumComposeActivity() {
             if (!ZtwoSettings.newsTitle.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.newsTitle))
             if (ZtwoSettings.newsOpen.value != 0) ZtwoSettings.reset(context, listOf(ZtwoSettings.newsOpen))
             if (!ZtriSettings.newsIcon.value) ZtriSettings.reset(context, listOf(ZtriSettings.newsIcon))
-            if (EditorSettings.newsAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.newsColor.value != color || EditorSettings.newsPos.value.compareTo(pos) != 0) {
-                EditorSettings.editLocal { set(EditorSettings.newsAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.newsColor, color) }; EditorSettings.editLocal { set(EditorSettings.newsPos, pos) }; PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+            if (EditorSettings.newsAlpha.value != ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME || EditorSettings.newsColor.value != color || EditorSettings.newsPos.value.compareTo(pos) != 0) {
+                EditorSettings.editLocal { set(EditorSettings.newsAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }; EditorSettings.editLocal { set(EditorSettings.newsColor, color) }; EditorSettings.editLocal { set(EditorSettings.newsPos, pos) }; PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
                 val p = PrefEditor.get(context)
                 p.removeKey("mNewsAlpha"); p.removeKey("mNewsColor"); p.removeKey("mNewsPos"); p.save()
             }

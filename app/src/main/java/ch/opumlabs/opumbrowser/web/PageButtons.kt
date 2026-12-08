@@ -737,7 +737,7 @@ class PageButtons(val wa: WebViewActivity) {
                 var upButtonHidden = false
                 if (webUpView != null) {
                     val darkPage = ColorUtil.isDarkPage(onStartPage)
-                    val alpha = EditorSettings.upAlpha.value
+                    val alpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(EditorSettings.upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE)
                     if (darkPage) {
                         fillColor = withAlpha(0xFF000000.toInt(), alpha)
                         arrowIcon = AppR.drawable.outline_arrow_upward_dark_24

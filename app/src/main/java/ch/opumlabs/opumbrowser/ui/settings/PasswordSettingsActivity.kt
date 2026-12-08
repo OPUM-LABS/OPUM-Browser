@@ -74,11 +74,11 @@ class PasswordSettingsActivity : OpumComposeActivity() {
             }
             PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
         }
-        val alpha = rememberPref({ EditorSettings.passAlpha.value.coerceIn(0, 90) }) {
+        val alpha = rememberPref({ EditorSettings.passAlpha.value }) {
             EditorSettings.edit(context) { set(EditorSettings.passAlpha, it) }
             PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
         }
-        var liveAlpha by remember { mutableIntStateOf(alpha.value) }
+        var liveAlpha by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)) }
         var choosingLock by remember { mutableStateOf(false) }
         var lockGuide by remember { mutableIntStateOf(0) } // 1 login lock needs a lock type, 2 list needs a lock type
         var resetting by remember { mutableStateOf(false) }
@@ -87,7 +87,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
             lockType = SecretSettings.passLockType.value
             ownLock = SecretSettings.ownLock(1)
             loginLock = SecretSettings.loginLock.value && SecretSettings.guardType(1) != 0
-            color.reload(EditorSettings.passColor.value); alpha.reload(EditorSettings.passAlpha.value); liveAlpha = alpha.value
+            color.reload(EditorSettings.passColor.value); alpha.reload(EditorSettings.passAlpha.value); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(alpha.value)
         }
 
         OnScreenResume { refresh() }
@@ -178,10 +178,10 @@ class PasswordSettingsActivity : OpumComposeActivity() {
                     )
                 }
                 item {
-                    SettingSliderRow(
-                        title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
-                        onValueChange = { alpha.set(it); liveAlpha = it }, enabled = button.value,
-                        below = { v -> LaunchedEffect(v) { liveAlpha = v } },
+                    ButtonAlphaRow(
+                        title = stringResource(R.string.color_alpha),
+                        alpha.value, enabled = button.value,
+                        onSet = { alpha.set(it); liveAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(it) }, onLive = { liveAlpha = it },
                     )
                 }
                 settingsFooter(getString(R.string.drag_move_guide))
@@ -326,11 +326,11 @@ class PasswordSettingsActivity : OpumComposeActivity() {
             if (!ZtriSettings.passIcon.value) ZtriSettings.reset(context, listOf(ZtriSettings.passIcon))
             if (!ZtriSettings.passBar.value) ZtriSettings.reset(context, listOf(ZtriSettings.passBar))
             if (ZtriSettings.passOwner.value != 0) ZtriSettings.reset(context, listOf(ZtriSettings.passOwner))
-            if (EditorSettings.passAlpha.value == MainConst.BUTTON_ALPHA && EditorSettings.passColor.value == color && EditorSettings.passPos.value.compareTo(pos) == 0) return
-            EditorSettings.editLocal { set(EditorSettings.passAlpha, MainConst.BUTTON_ALPHA) }
+            if (EditorSettings.passAlpha.value == ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME && EditorSettings.passColor.value == color && EditorSettings.passPos.value.compareTo(pos) == 0) return
+            EditorSettings.editLocal { set(EditorSettings.passAlpha, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) }
             EditorSettings.editLocal { set(EditorSettings.passColor, color) }
             EditorSettings.editLocal { set(EditorSettings.passPos, pos) }
-            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME)
             val prefs = PrefEditor.get(context)
             prefs.removeKey("mPassAlpha"); prefs.removeKey("mPassColor"); prefs.removeKey("mPassPos"); prefs.save()
         }

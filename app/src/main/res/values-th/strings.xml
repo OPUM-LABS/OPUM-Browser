@@ -735,6 +735,7 @@
     <string name="reserved">ลิขสิทธิ์</string>
     <string name="reset">รีเซ็ต</string>
     <string name="button_color_theme">ใช้สีตามธีม</string>
+    <string name="button_alpha_theme">ใช้ความโปร่งใสตามธีม</string>
     <string name="reset_confirm">รีเซ็ตการทำงานหรือไม่</string>
     <string name="reset_noti">มันได้รับการล้าง</string>
     <string name="reset_setting">คุณต้องการรีเซ็ตการตั้งค่าหรือไม่?</string>
@@ -1923,7 +1924,7 @@
     <string name="look_icons">ไอคอน</string>
     <string name="look_cards">การ์ด</string>
     <string name="look_large">ใหญ่</string>
-    <string name="transparency_summary">แถบ และเมื่อเปิดกระจก การ์ดฝ้าในหน้าเริ่มต้นและเมนูเล็กน้อยด้วย</string>
+    <string name="transparency_summary">แถบและปุ่มลอย และเมื่อเปิดกระจก การ์ดฝ้าในหน้าเริ่มต้นและเมนูเล็กน้อยด้วย</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">ไคลเอนต์ SSH</string>
     <string name="ssh_setting_summary">เชื่อมต่อเซิร์ฟเวอร์ของคุณจากเบราว์เซอร์: เมนู › SSH หรือพิมพ์ ssh://user@host</string>

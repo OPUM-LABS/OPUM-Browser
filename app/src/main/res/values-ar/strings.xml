@@ -746,6 +746,7 @@
     <string name="reserved">محجوز</string>
     <string name="reset">إعادة تعيين</string>
     <string name="button_color_theme">يتبع لون السمة</string>
+    <string name="button_alpha_theme">يتبع شفافية السمة</string>
     <string name="reset_confirm">إعادة تعيين العمل؟</string>
     <string name="reset_noti">تمت التهيئة</string>
     <string name="reset_setting">هل تريد إعادة تعيين الإعدادات؟</string>
@@ -1984,7 +1985,7 @@
     <string name="look_icons">أيقونات</string>
     <string name="look_cards">بطاقات</string>
     <string name="look_large">كبير</string>
-    <string name="transparency_summary">الأشرطة؛ ومع الزجاج أيضًا البطاقات المصنفرة في صفحة البدء، وقليلًا القوائم</string>
+    <string name="transparency_summary">الأشرطة والأزرار العائمة؛ ومع الزجاج أيضًا البطاقات المصنفرة في صفحة البدء، وقليلًا القوائم</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">عميل SSH</string>
     <string name="ssh_setting_summary">اتصل بخوادمك من المتصفح: القائمة › SSH، أو اكتب ssh://user@host</string>

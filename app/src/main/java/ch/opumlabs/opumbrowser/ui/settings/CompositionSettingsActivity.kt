@@ -104,7 +104,7 @@ class CompositionSettingsActivity : OpumComposeActivity() {
             AddressBarSettingsActivity.resetToDefaults(context)
             if (!ZoneSettings.pullRefresh.value) ZoneSettings.reset(context, listOf(ZoneSettings.pullRefresh))
             if (ZoneSettings.showUpPos.value != 2) ZoneSettings.reset(context, listOf(ZoneSettings.showUpPos))
-            if (EditorSettings.upAlpha.value != 25) EditorSettings.reset(context, listOf(EditorSettings.upAlpha))
+            if (EditorSettings.upAlpha.value != ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME) EditorSettings.reset(context, listOf(EditorSettings.upAlpha))
             val scroll = if (ScreenUtil.isRtl(context)) 1 else 3
             if (ZoneSettings.scrollPos.value != scroll) { ZoneSettings.editLocal { set(ZoneSettings.scrollPos, scroll) }; PrefSet.removeNow(context, 15, "mScrollPos") }
             if (ZoneSettings.volScroll.value) ZoneSettings.reset(context, listOf(ZoneSettings.volScroll))

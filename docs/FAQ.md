@@ -54,6 +54,11 @@ changes; **Reset** next to the colours (for the glow: the tab overview's ⋮ ›
 theme's colour. The rest of the app's accents follow the theme too: loading bars, scroll handles, the text cursor,
 the actions in messages at the bottom and the download button's mark.
 
+The same buttons, and the back to top button, also take their transparency from the theme: the **Transparency** slider
+in **Settings › Appearance › Theme and colours** makes them clearer together with the bars, until you set a button's own
+transparency on its page (**Reset** there goes back to the theme's). With **Glass** on, the floating buttons get the
+same light edge as the bars.
+
 ### What can I put on the start page?
 
 Tap **Add tile** on the start page and pick a tile: weather, note, to-do list, calculator, countdown, timer, world clock,

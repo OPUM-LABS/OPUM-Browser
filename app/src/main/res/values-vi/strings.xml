@@ -736,6 +736,7 @@ Vui lòng thử lại sau."</string>
     <string name="reserved">Dành riêng</string>
     <string name="reset">Đặt lại</string>
     <string name="button_color_theme">Theo màu chủ đề</string>
+    <string name="button_alpha_theme">Theo độ trong suốt của chủ đề</string>
     <string name="reset_confirm">Bạn có muốn thiết lập lại công việc của bạn?</string>
     <string name="reset_noti">Đã khởi tạo</string>
     <string name="reset_setting">Bạn có muốn đặt lại cài đặt không?</string>
@@ -1924,7 +1925,7 @@ Vui lòng thử lại sau."</string>
     <string name="look_icons">Biểu tượng</string>
     <string name="look_cards">Thẻ</string>
     <string name="look_large">Lớn</string>
-    <string name="transparency_summary">Các thanh; khi bật Kính, cả các thẻ mờ của trang bắt đầu và một chút các menu</string>
+    <string name="transparency_summary">Các thanh và nút nổi; khi bật Kính, cả các thẻ mờ của trang bắt đầu và một chút các menu</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Ứng dụng SSH</string>
     <string name="ssh_setting_summary">Kết nối tới máy chủ của bạn từ trình duyệt: menu › SSH, hoặc gõ ssh://user@host</string>

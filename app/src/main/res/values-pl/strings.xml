@@ -742,6 +742,7 @@ Spróbuj ponownie później."</string>
     <string name="reserved">Zarezerwowany</string>
     <string name="reset">Resetuj</string>
     <string name="button_color_theme">Ma kolor motywu</string>
+    <string name="button_alpha_theme">Ma przezroczystość motywu</string>
     <string name="reset_confirm">Zresetować pracę?</string>
     <string name="reset_noti">Zainicjowany</string>
     <string name="reset_setting">Czy chcesz zresetować ustawienia?</string>
@@ -1960,7 +1961,7 @@ Spróbuj ponownie później."</string>
     <string name="look_icons">Ikony</string>
     <string name="look_cards">Karty</string>
     <string name="look_large">Duże</string>
-    <string name="transparency_summary">Paski; ze Szkłem także matowe karty strony startowej i, w niewielkim stopniu, menu</string>
+    <string name="transparency_summary">Paski i pływające przyciski; ze Szkłem także matowe karty strony startowej i, w niewielkim stopniu, menu</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Klient SSH</string>
     <string name="ssh_setting_summary">Łącz się ze swoimi serwerami z przeglądarki: menu › SSH lub wpisz ssh://user@host</string>

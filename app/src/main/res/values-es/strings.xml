@@ -740,6 +740,7 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="reserved">Reservado</string>
     <string name="reset">Restablecer</string>
     <string name="button_color_theme">Sigue el color del tema</string>
+    <string name="button_alpha_theme">Sigue la transparencia del tema</string>
     <string name="reset_confirm">¿Quieres reiniciar tu trabajo?</string>
     <string name="reset_noti">Inicializado</string>
     <string name="reset_setting">¿Quieres restablecer la configuración?</string>
@@ -1948,7 +1949,7 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="look_icons">Iconos</string>
     <string name="look_cards">Tarjetas</string>
     <string name="look_large">Grande</string>
-    <string name="transparency_summary">Las barras; con Cristal también las tarjetas esmeriladas de la página de inicio y, un poco, los menús</string>
+    <string name="transparency_summary">Las barras y los botones flotantes; con Cristal también las tarjetas esmeriladas de la página de inicio y, un poco, los menús</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Cliente SSH</string>
     <string name="ssh_setting_summary">Conéctate a tus servidores desde el navegador: menú › SSH, o escribe ssh://user@host</string>

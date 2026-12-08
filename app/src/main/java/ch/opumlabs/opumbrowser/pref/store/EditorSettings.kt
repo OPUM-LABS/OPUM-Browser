@@ -11,13 +11,13 @@ import ch.opumlabs.opumbrowser.pref.PrefEditor
 object EditorSettings : SettingStore() {
     override fun open(context: Context): PrefCore? = PrefEditor.get(context)
 
-    val iconAlpha = int("mIconAlpha") { MainConst.BUTTON_ALPHA }
+    val iconAlpha = int("mIconAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val iconColor = int("mIconColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val iconPos = float("mIconPos") { MainConst.presetPositions[5] }
-    val ttsAlpha = int("mTtsAlpha") { MainConst.BUTTON_ALPHA }
+    val ttsAlpha = int("mTtsAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val ttsColor = int("mTtsColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val ttsPos = float("mTtsPos") { MainConst.presetPositions[5] }
-    val zoomAlpha = int("mZoomAlpha") { MainConst.BUTTON_ALPHA }
+    val zoomAlpha = int("mZoomAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val zoomColor = int("mZoomColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val zoomPos = float("mZoomPos") { MainConst.presetPositions[5] }
     val scrFilUse = int("mScrFilUse") { 0 }
@@ -30,17 +30,17 @@ object EditorSettings : SettingStore() {
     val botAlpha = int("mBotAlpha") { 0 }
     /** Top bar transparency 0–90 % (added 2026-11-19); since 2026-12-03 one slider on Appearance › Theme sets it and [botAlpha] together. */
     val topAlpha = int("mTopAlpha") { 0 }
-    val upAlpha = int("mUpAlpha") { 25 }
-    val newsAlpha = int("mNewsAlpha") { MainConst.BUTTON_ALPHA }
+    val upAlpha = int("mUpAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
+    val newsAlpha = int("mNewsAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val newsColor = int("mNewsColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val newsPos = float("mNewsPos") { MainConst.presetPositions[5] }
     val handAlpha = int("mHandAlpha") { 0 }
     val handColor = int("mHandColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val handPos = float("mHandPos") { MainConst.presetPositions[5] }
-    val passAlpha = int("mPassAlpha") { MainConst.BUTTON_ALPHA }
+    val passAlpha = int("mPassAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val passColor = int("mPassColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val passPos = float("mPassPos") { MainConst.presetPositions[5] }
-    val trnsAlpha = int("mTrnsAlpha") { MainConst.BUTTON_ALPHA }
+    val trnsAlpha = int("mTrnsAlpha") { ch.opumlabs.opumbrowser.pref.ButtonTint.ALPHA_THEME }
     val trnsColor = int("mTrnsColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.THEME }
     val trnsPos = float("mTrnsPos") { MainConst.presetPositions[5] }
 

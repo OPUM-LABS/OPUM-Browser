@@ -530,6 +530,8 @@ fun SettingSliderRow(
     enabled: Boolean = true,
     warnAbove: Int? = null,
     below: (@Composable (Int) -> Unit)? = null,
+    onReset: (() -> Unit)? = null,
+    resetEnabled: Boolean = true,
 ) {
     val highlight = focusBackground(title)
     var current by remember(value) { mutableIntStateOf(value.coerceIn(range.first, range.last)) }
@@ -547,6 +549,11 @@ fun SettingSliderRow(
                 style = MaterialTheme.typography.labelLarge,
                 color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             )
+            if (onReset != null) {
+                androidx.compose.material3.TextButton(onClick = onReset, enabled = enabled && resetEnabled) {
+                    Text(androidx.compose.ui.res.stringResource(ch.opumlabs.opumbrowser.R.string.reset))
+                }
+            }
         }
         if (!summary.isNullOrEmpty()) {
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

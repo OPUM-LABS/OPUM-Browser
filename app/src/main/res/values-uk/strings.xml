@@ -742,6 +742,7 @@
     <string name="reserved">Зарезервовано</string>
     <string name="reset">Скинути</string>
     <string name="button_color_theme">Має колір теми</string>
+    <string name="button_alpha_theme">Має прозорість теми</string>
     <string name="reset_confirm">Ви впевнені, що хочете скинути свої зміни?</string>
     <string name="reset_noti">Скинуто</string>
     <string name="reset_setting">Ви впевнені, що хочете скинути налаштування?</string>
@@ -1960,7 +1961,7 @@
     <string name="look_icons">Значки</string>
     <string name="look_cards">Картки</string>
     <string name="look_large">Великі</string>
-    <string name="transparency_summary">Панелі; зі Склом також матові картки стартової сторінки й трохи меню</string>
+    <string name="transparency_summary">Панелі та плаваючі кнопки; зі Склом також матові картки стартової сторінки й трохи меню</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH-клієнт</string>
     <string name="ssh_setting_summary">Підключайтеся до своїх серверів із браузера: меню › SSH або введіть ssh://user@host</string>

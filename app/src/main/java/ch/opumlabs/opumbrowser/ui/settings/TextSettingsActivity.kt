@@ -53,7 +53,7 @@ class TextSettingsActivity : OpumComposeActivity() {
             }
             PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(c, EditorSettings.zoomAlpha.value)
         }
-        val zoomAlpha = rememberPref({ EditorSettings.zoomAlpha.value.coerceIn(0, 90) }) {
+        val zoomAlpha = rememberPref({ EditorSettings.zoomAlpha.value }) {
             EditorSettings.edit(context) { set(EditorSettings.zoomAlpha, it) }
             PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, it)
         }
@@ -86,14 +86,11 @@ class TextSettingsActivity : OpumComposeActivity() {
             item {
                 ButtonColorCircles(
                     title = stringResource(R.string.icon_color), enabled = zoomOn.value, reason = stringResource(R.string.btn_off_reason),
-                    selected = zoomColor.value, transparency = zoomAlpha.value, onPick = zoomColor::set,
+                    selected = zoomColor.value, transparency = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(zoomAlpha.value), onPick = zoomColor::set,
                 )
             }
             item {
-                SettingSliderRow(
-                    title = stringResource(R.string.color_alpha), value = zoomAlpha.value, range = 0..90, label = { "$it%" },
-                    onValueChange = zoomAlpha::set, enabled = zoomOn.value,
-                )
+                ButtonAlphaRow(title = stringResource(R.string.color_alpha), stored = zoomAlpha.value, enabled = zoomOn.value, onSet = zoomAlpha::set, onLive = {})
             }
             settingsFooter(getString(R.string.drag_move_guide))
             settingsHeader(getString(R.string.font))

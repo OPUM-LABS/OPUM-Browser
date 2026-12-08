@@ -122,7 +122,7 @@ fun WebViewActivity.snapshotPrefs() {
     savedSettings.savedAddrType = PdfSettings.addrType.value
     savedSettings.savedScrollPos = ZoneSettings.scrollPos.value
     savedSettings.savedBarAlphas = barLookKey()
-    savedSettings.savedUpAlpha = EditorSettings.upAlpha.value
+    savedSettings.savedUpAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(EditorSettings.upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE)
     savedSettings.savedShowUpPos = ZoneSettings.showUpPos.value
     savedSettings.savedAddPage = ZtwoSettings.addPage.value
     savedSettings.savedHideImage = ZoneSettings.hideImage.value
@@ -453,9 +453,16 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
                 pageBars.tintBarFrames(themeColor)
                 // the glass look decides whether the page runs under the navigation bar
                 reapplyInsetPadding()
+                // the floating buttons' glass edge, and their transparency while it follows the theme's slider (2026-12-08)
+                val f = floatingState
+                f.imageButton?.refreshColors()
+                speechState.ttsButton?.refreshColors()
+                for (button in listOf(f.lockButton, f.translateButton, f.zoomButton, f.userButton1, f.userButton2, f.userButton3, f.fullscreenButton, f.rssButton)) {
+                    button?.refreshColors()
+                }
             }
             val oldUpAlpha = savedSettings.savedUpAlpha
-            val upAlpha = EditorSettings.upAlpha.value
+            val upAlpha = ch.opumlabs.opumbrowser.pref.ButtonTint.alphaOf(EditorSettings.upAlpha.value, ch.opumlabs.opumbrowser.pref.ButtonTint.UP_BASE)
             if (oldUpAlpha != upAlpha) {
                 savedSettings.savedUpAlpha = upAlpha
                 floatingState.upButton?.setBgColors(onStartPage)

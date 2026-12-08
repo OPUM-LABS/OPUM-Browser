@@ -738,6 +738,7 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="reserved">Rezerve</string>
     <string name="reset">Sıfırla</string>
     <string name="button_color_theme">Tema rengini izler</string>
+    <string name="button_alpha_theme">Tema şeffaflığını izler</string>
     <string name="reset_confirm">Sıfırlansın mı?</string>
     <string name="reset_noti">Bu temizlendi.</string>
     <string name="reset_setting">Ayarları sıfırlamak istiyor musunuz?</string>
@@ -1936,7 +1937,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="look_icons">Simgeler</string>
     <string name="look_cards">Kartlar</string>
     <string name="look_large">Büyük</string>
-    <string name="transparency_summary">Çubuklar; Cam açıkken başlangıç sayfasının buzlu kartları ve biraz da menüler</string>
+    <string name="transparency_summary">Çubuklar ve kayan düğmeler; Cam açıkken başlangıç sayfasının buzlu kartları ve biraz da menüler</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">SSH istemcisi</string>
     <string name="ssh_setting_summary">Tarayıcıdan sunucularınıza bağlanın: menü › SSH veya ssh://user@host yazın</string>

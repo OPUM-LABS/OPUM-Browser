@@ -59,7 +59,7 @@ class WebDownView(context: Context) : FloatButton(context) {
         val color = PrefEditor.iconArgb
         var changed = false
         if (bgColor != color) { bgColor = color; changed = true }
-        val ring = if (colorPos() > 0.9) 0xC0757575.toInt() else 0
+        val ring = ch.opumlabs.opumbrowser.pref.ButtonTint.ringFor(bgColor, colorPos() > 0.9)
         if (ringColor != ring) { ringColor = ring; changed = true }
         if (icon != null && setIconAlpha(if (clearOverLight()) 176 else 255)) changed = true
         if (changed) invalidate()
