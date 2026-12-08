@@ -170,8 +170,8 @@ fun SshOverview(
     val closable: (SshConnection?) -> Boolean = { it != null || sessions.isNotEmpty() }
 
     // the zoom (as the tab overview's): the card pictures' places on screen, the one opening, the overview's fade
-    val zoom = remember { ZoomState() }
     val current = places.firstOrNull { it?.id == front }
+    val zoom = remember { ZoomState(entering = pictureOf(current) != null) }
     val pick: (SshConnection?) -> Unit = { c -> if (!zoom.open(c)) { onPick(c); onDismiss() } }
     BackHandler { if (zoom.opening == null && !zoom.open(current)) onDismiss() }
 
@@ -231,12 +231,14 @@ private fun bottomPadOf(): Dp = androidx.compose.foundation.layout.WindowInsets.
  * on screen (by [keyOf]); [opening]: the place whose card is growing into the screen; [behind]: the overview's
  * opacity (it fades once the picture fills the screen, so the bars show around it); [entered]: the opening zoom is over.
  */
-private class ZoomState {
+private class ZoomState(entering: Boolean) {
     val rects = HashMap<Long, androidx.compose.ui.geometry.Rect>()
     var opening by mutableStateOf<Holder?>(null)
     var entered by mutableStateOf(false)
-    val behind = Animatable(1f)
     val animated = android.animation.ValueAnimator.areAnimatorsEnabled()
+    // with an opening zoom the overview stays hidden until the screen's picture covers the page (the screen shows
+    // through meanwhile), so the overview never flashes up for a frame before the zoom starts
+    val behind = Animatable(if (animated && entering) 0f else 1f)
 
     /** A place in a box (null is the start screen, so it can't be the box itself). */
     class Holder(val place: SshConnection?)
@@ -263,7 +265,7 @@ private fun pageRect(size: androidx.compose.ui.unit.IntSize, top: Int, bottom: I
 private fun EnterZoom(zoom: ZoomState, current: SshConnection?, front: Long?, top: Int, bottom: Int, withX: Boolean) {
     if (zoom.entered) return
     val picture = remember { pictureOf(current) }
-    if (!zoom.animated || picture == null) { LaunchedEffect(Unit) { zoom.entered = true }; return }
+    if (!zoom.animated || picture == null) { LaunchedEffect(Unit) { zoom.behind.snapTo(1f); zoom.entered = true }; return }
     val progress = remember { Animatable(0f) }
     var card by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     LaunchedEffect(Unit) {
@@ -271,8 +273,10 @@ private fun EnterZoom(zoom: ZoomState, current: SshConnection?, front: Long?, to
         var frames = 0
         while (zoom.rects[keyOf(current)].let { it == null || it.isEmpty } && frames++ < 30) androidx.compose.runtime.withFrameNanos { }
         val target = zoom.rects[keyOf(current)]
-        if (target == null || target.isEmpty) { zoom.entered = true; return@LaunchedEffect }
+        if (target == null || target.isEmpty) { zoom.behind.snapTo(1f); zoom.entered = true; return@LaunchedEffect }
         card = target
+        // the picture covers the whole page now, so the overview can be there at once and shows around it as it shrinks
+        zoom.behind.snapTo(1f)
         progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         zoom.entered = true
     }
@@ -293,18 +297,20 @@ private fun OpenZoom(zoom: ZoomState, front: Long?, top: Int, bottom: Int, withX
     val picture = remember(open) { pictureOf(c) }
     val from = remember(open) { zoom.rects[keyOf(c)] }
     val progress = remember(open) { Animatable(0f) }
+    val fade = remember(open) { Animatable(1f) }
     LaunchedEffect(open) {
         progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         onPick(c)
         zoom.behind.animateTo(0f, androidx.compose.animation.core.tween(140))
-        // a moment for the screen below to draw before the picture goes
+        // a moment for the screen below to draw, then the picture fades into it (as the tab overview's) instead of vanishing
         delay(60)
+        fade.animateTo(0f, androidx.compose.animation.core.tween(180))
         onDismiss()
     }
     if (picture == null || from == null) return
     ZoomLayer { size ->
         val r = androidx.compose.ui.geometry.lerp(from, pageRect(size, top, bottom), progress.value)
-        ZoomCard(c, c?.id == front, picture, r, 1f - progress.value, withX(c))
+        ZoomCard(c, c?.id == front, picture, r, 1f - progress.value, withX(c), fade.value)
     }
 }
 
@@ -323,13 +329,14 @@ private fun ZoomLayer(content: @Composable (androidx.compose.ui.unit.IntSize) ->
 
 /** [c]'s card on its way between the screen ([cardness] 0, the picture at [r]) and the overview (1, exactly the card). */
 @Composable
-private fun ZoomCard(c: SshConnection?, current: Boolean, picture: android.graphics.Bitmap, r: androidx.compose.ui.geometry.Rect, cardness: Float, withX: Boolean) {
+private fun ZoomCard(c: SshConnection?, current: Boolean, picture: android.graphics.Bitmap, r: androidx.compose.ui.geometry.Rect, cardness: Float, withX: Boolean, alpha: Float = 1f) {
     val density = LocalDensity.current
     with(density) {
         Card(
             c, current,
             Modifier.offset { androidx.compose.ui.unit.IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
-                .width(r.width.toDp()).height(r.height.toDp() + CARD_STRIP),
+                .width(r.width.toDp()).height(r.height.toDp() + CARD_STRIP)
+                .graphicsLayer { this.alpha = alpha },
             pictureAspect = null, onClose = if (withX) ({}) else null, cardness = cardness, shownPicture = picture,
         )
     }
