@@ -735,6 +735,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="report_error">エラーを報告</string>
     <string name="reserved">予約済み</string>
     <string name="reset">初期化</string>
+    <string name="button_color_theme">テーマの色に合わせる</string>
     <string name="reset_confirm">作業内容を初期化したいですか？</string>
     <string name="reset_noti">初期化された。</string>
     <string name="reset_setting">設定を初期化しますか？</string>

@@ -740,6 +740,7 @@ Riprova più tardi."</string>
     <string name="report_error">Segnala errore</string>
     <string name="reserved">Riservato</string>
     <string name="reset">Reset</string>
+    <string name="button_color_theme">Segue il colore del tema</string>
     <string name="reset_confirm">Vuoi davvero procedere?</string>
     <string name="reset_noti">Eliminazione riuscita.</string>
     <string name="reset_setting">Vuoi ripristinare le impostazioni?</string>

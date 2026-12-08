@@ -745,6 +745,7 @@
     <string name="report_error">الإبلاغ عن خطأ</string>
     <string name="reserved">محجوز</string>
     <string name="reset">إعادة تعيين</string>
+    <string name="button_color_theme">يتبع لون السمة</string>
     <string name="reset_confirm">إعادة تعيين العمل؟</string>
     <string name="reset_noti">تمت التهيئة</string>
     <string name="reset_setting">هل تريد إعادة تعيين الإعدادات؟</string>

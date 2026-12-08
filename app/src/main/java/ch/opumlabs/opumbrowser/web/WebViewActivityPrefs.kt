@@ -173,6 +173,8 @@ fun WebViewActivity.snapshotPrefs() {
 }
 
 fun WebViewActivity.applyChangedPrefs(themeColor: Int, themeLight: Int) {
+    // buttons that follow the theme take its colour now (the theme may have changed in Settings)
+    ch.opumlabs.opumbrowser.pref.ButtonTint.refresh(this)
     val found: kotlin.Boolean
     val barChanged: kotlin.Boolean
     val needRebuild: kotlin.Boolean

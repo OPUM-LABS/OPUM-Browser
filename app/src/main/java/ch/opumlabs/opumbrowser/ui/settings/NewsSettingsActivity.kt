@@ -86,11 +86,11 @@ class NewsSettingsActivity : OpumComposeActivity() {
                 set(EditorSettings.newsColor, c)
                 if (at >= 0) set(EditorSettings.newsPos, MainConst.presetPositions[at])
             }
-            PrefEditor.newsArgb = PrefEditor.withAlpha(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
+            PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
         }
         val alpha = rememberPref({ EditorSettings.newsAlpha.value.coerceIn(0, 90) }) {
             EditorSettings.edit(context) { set(EditorSettings.newsAlpha, it) }
-            PrefEditor.newsArgb = PrefEditor.withAlpha(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
+            PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
         }
         var liveAlpha by remember { mutableIntStateOf(alpha.value) }
         var choosing by remember { mutableIntStateOf(0) } // 2 url, 3 open with, 6 local recent, 8 title language, 9 title recent
@@ -248,7 +248,7 @@ class NewsSettingsActivity : OpumComposeActivity() {
         /** Restores the defaults of this page. */
         @JvmStatic
         fun resetToDefaults(context: Context) {
-            val color = MainConst.gradientColors[5]
+            val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             val pos = MainConst.presetPositions[5]
             if (ZtwoSettings.newsUse.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.newsUse))
             if (!ZtwoSettings.newsButton.value) ZtwoSettings.reset(context, listOf(ZtwoSettings.newsButton))
@@ -259,7 +259,7 @@ class NewsSettingsActivity : OpumComposeActivity() {
             if (ZtwoSettings.newsOpen.value != 0) ZtwoSettings.reset(context, listOf(ZtwoSettings.newsOpen))
             if (!ZtriSettings.newsIcon.value) ZtriSettings.reset(context, listOf(ZtriSettings.newsIcon))
             if (EditorSettings.newsAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.newsColor.value != color || EditorSettings.newsPos.value.compareTo(pos) != 0) {
-                EditorSettings.editLocal { set(EditorSettings.newsAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.newsColor, color) }; EditorSettings.editLocal { set(EditorSettings.newsPos, pos) }; PrefEditor.newsArgb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+                EditorSettings.editLocal { set(EditorSettings.newsAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.newsColor, color) }; EditorSettings.editLocal { set(EditorSettings.newsPos, pos) }; PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
                 val p = PrefEditor.get(context)
                 p.removeKey("mNewsAlpha"); p.removeKey("mNewsColor"); p.removeKey("mNewsPos"); p.save()
             }

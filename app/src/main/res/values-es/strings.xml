@@ -739,6 +739,7 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="report_error">Informar error</string>
     <string name="reserved">Reservado</string>
     <string name="reset">Restablecer</string>
+    <string name="button_color_theme">Sigue el color del tema</string>
     <string name="reset_confirm">¿Quieres reiniciar tu trabajo?</string>
     <string name="reset_noti">Inicializado</string>
     <string name="reset_setting">¿Quieres restablecer la configuración?</string>

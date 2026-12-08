@@ -747,6 +747,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="report_error">Reportar erro</string>
     <string name="reserved">Reservado</string>
     <string name="reset">Redefinir</string>
+    <string name="button_color_theme">Segue a cor do tema</string>
     <string name="reset_confirm">Deseja redefinir seu trabalho?</string>
     <string name="reset_noti">Redefinição concluída</string>
     <string name="reset_setting">Deseja redefinir as configurações?</string>

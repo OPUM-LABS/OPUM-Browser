@@ -119,7 +119,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
             onReset = { resetting = true },
             jumpTo = jump,
             above = {
-                ManagerPreview(pos.value, PrefEditor.withAlpha(color.value, liveAlpha), flash) {
+                ManagerPreview(pos.value, ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color.value, liveAlpha), flash) {
                     flash = true
                     jump = SettingsJump(getString(R.string.video_manager))
                 }
@@ -134,7 +134,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
                     onSelect = { flash = true; pos.set(MediaSettingsActivity.positionValues[it]) },
                 )
             }
-            item { ColorCircles(title = stringResource(R.string.icon_color), shown = shown, selected = color.value, transparency = liveAlpha) { flash = true; color.set(it) } }
+            item { ButtonColorCircles(stringResource(R.string.icon_color), shown, stringResource(R.string.media_btn_off), color.value, liveAlpha) { flash = true; color.set(it) } }
             item {
                 SettingSliderRow(
                     title = stringResource(R.string.color_alpha), value = alpha.value, range = 0..90, label = { "$it%" },
@@ -243,27 +243,6 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
         )
     }
 
-    /** The button colours as circles at the chosen transparency, the chosen one ticked; greyed with a reason when not [shown]. */
-    @OptIn(ExperimentalLayoutApi::class)
-    @Composable
-    private fun ColorCircles(title: String, shown: Boolean, selected: Int, transparency: Int, onPick: (Int) -> Unit) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (shown) 1f else 0.38f))
-            if (!shown) Text(stringResource(R.string.media_btn_off), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MainConst.gradientColors.forEach { argb ->
-                    Box(
-                        Modifier.size(34.dp)
-                            .background(Color(argb).copy(alpha = (100 - transparency) / 100f * (if (shown) 1f else 0.38f)), CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            .clickable(enabled = shown) { onPick(argb) },
-                        contentAlignment = Alignment.Center,
-                    ) { if (argb == selected) Icon(Sym.Check, contentDescription = null, tint = Color.White) }
-                }
-            }
-        }
-    }
-
     /** Stores the button's colour (and its place on the old colour strip, when it is one of the presets). */
     private fun storeColor(c: Int) {
         val at = MainConst.gradientColors.indexOf(c)
@@ -271,12 +250,12 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
             set(EditorSettings.iconColor, c)
             if (at >= 0) set(EditorSettings.iconPos, MainConst.presetPositions[at])
         }
-        PrefEditor.iconArgb = PrefEditor.withAlpha(EditorSettings.iconColor.value, EditorSettings.iconAlpha.value)
+        PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.iconColor.value, EditorSettings.iconAlpha.value)
     }
 
     private fun storeAlpha(a: Int) {
         EditorSettings.edit(this) { set(EditorSettings.iconAlpha, a) }
-        PrefEditor.iconArgb = PrefEditor.withAlpha(EditorSettings.iconColor.value, EditorSettings.iconAlpha.value)
+        PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.iconColor.value, EditorSettings.iconAlpha.value)
     }
 
     /**
@@ -348,11 +327,11 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
         /** Restores the defaults of this page. */
         @JvmStatic
         fun resetToDefaults(context: Context) {
-            val color = MainConst.gradientColors[5]
+            val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             val pos = MainConst.presetPositions[5]
             if (ZoneSettings.downPos.value != 3) ZoneSettings.reset(context, listOf(ZoneSettings.downPos))
             if (EditorSettings.iconAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.iconColor.value != color || EditorSettings.iconPos.value.compareTo(pos) != 0) {
-                EditorSettings.editLocal { set(EditorSettings.iconAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.iconColor, color) }; EditorSettings.editLocal { set(EditorSettings.iconPos, pos) }; PrefEditor.iconArgb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+                EditorSettings.editLocal { set(EditorSettings.iconAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.iconColor, color) }; EditorSettings.editLocal { set(EditorSettings.iconPos, pos) }; PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
                 val p = PrefEditor.get(context)
                 p.removeKey("mIconAlpha"); p.removeKey("mIconColor"); p.removeKey("mIconPos"); p.save()
             }

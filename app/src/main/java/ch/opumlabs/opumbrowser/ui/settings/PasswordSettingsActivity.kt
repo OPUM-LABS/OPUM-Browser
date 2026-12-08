@@ -72,11 +72,11 @@ class PasswordSettingsActivity : OpumComposeActivity() {
                 set(EditorSettings.passColor, c)
                 if (at >= 0) set(EditorSettings.passPos, MainConst.presetPositions[at])
             }
-            PrefEditor.passArgb = PrefEditor.withAlpha(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
         }
         val alpha = rememberPref({ EditorSettings.passAlpha.value.coerceIn(0, 90) }) {
             EditorSettings.edit(context) { set(EditorSettings.passAlpha, it) }
-            PrefEditor.passArgb = PrefEditor.withAlpha(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
         }
         var liveAlpha by remember { mutableIntStateOf(alpha.value) }
         var choosingLock by remember { mutableStateOf(false) }
@@ -320,7 +320,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
         /** Restores the defaults of this page. */
         @JvmStatic
         fun resetToDefaults(context: Context) {
-            val color = MainConst.gradientColors[5]
+            val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             val pos = MainConst.presetPositions[5]
             if (!SecretSettings.savePass.isDefault) SecretSettings.reset(context, listOf(SecretSettings.savePass))
             if (!ZtriSettings.passIcon.value) ZtriSettings.reset(context, listOf(ZtriSettings.passIcon))
@@ -330,7 +330,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
             EditorSettings.editLocal { set(EditorSettings.passAlpha, MainConst.BUTTON_ALPHA) }
             EditorSettings.editLocal { set(EditorSettings.passColor, color) }
             EditorSettings.editLocal { set(EditorSettings.passPos, pos) }
-            PrefEditor.passArgb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
             val prefs = PrefEditor.get(context)
             prefs.removeKey("mPassAlpha"); prefs.removeKey("mPassColor"); prefs.removeKey("mPassPos"); prefs.save()
         }

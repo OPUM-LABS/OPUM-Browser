@@ -735,6 +735,7 @@ Vui lòng thử lại sau."</string>
     <string name="report_error">Báo lỗi</string>
     <string name="reserved">Dành riêng</string>
     <string name="reset">Đặt lại</string>
+    <string name="button_color_theme">Theo màu chủ đề</string>
     <string name="reset_confirm">Bạn có muốn thiết lập lại công việc của bạn?</string>
     <string name="reset_noti">Đã khởi tạo</string>
     <string name="reset_setting">Bạn có muốn đặt lại cài đặt không?</string>

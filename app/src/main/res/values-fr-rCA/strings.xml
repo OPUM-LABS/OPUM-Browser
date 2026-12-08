@@ -495,4 +495,5 @@
     <string name="split_first_larger">Agrandir le premier côté</string>
     <string name="split_close_first">Fermer le premier côté</string>
     <string name="split_close_second">Fermer le second côté</string>
+    <string name="button_color_theme">Suit la couleur du thème</string>
 </resources>

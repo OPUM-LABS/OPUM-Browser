@@ -885,26 +885,18 @@ class MainApp : Application() {
         fun loadEarlySettings(context: Context?) {
             if (context != null) {
                 ch.opumlabs.opumbrowser.pref.store.EditorSettings.load(context)
-                PrefEditor.iconArgb = PrefEditor.withAlpha(EditorSettings.iconColor.value, EditorSettings.iconAlpha.value)
-                PrefEditor.color = PrefEditor.withAlpha(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
-                PrefEditor.zoomArgb = PrefEditor.withAlpha(EditorSettings.zoomColor.value, EditorSettings.zoomAlpha.value)
                 PrefEditor.scrFilArgb = PrefEditor.withAlpha(EditorSettings.scrFilColor.value, EditorSettings.scrFilAlpha.value)
-                PrefEditor.gridArgb = PrefEditor.withAlpha(EditorSettings.gridColor.value, EditorSettings.gridAlpha.value)
-                PrefEditor.newsArgb = PrefEditor.withAlpha(EditorSettings.newsColor.value, EditorSettings.newsAlpha.value)
-                PrefEditor.passArgb = PrefEditor.withAlpha(EditorSettings.passColor.value, EditorSettings.passAlpha.value)
-                PrefEditor.trnsArgb = PrefEditor.withAlpha(EditorSettings.trnsColor.value, EditorSettings.trnsAlpha.value)
             }
             if (context != null) {
                 ch.opumlabs.opumbrowser.pref.store.FloatSettings.load(context)
-                PrefFloat.flt1Argb = PrefEditor.withAlpha(FloatSettings.flt1Color.value, FloatSettings.flt1Alpha.value)
-                PrefFloat.flt2Argb = PrefEditor.withAlpha(FloatSettings.flt2Color.value, FloatSettings.flt2Alpha.value)
-                PrefFloat.flt3Argb = PrefEditor.withAlpha(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value)
             }
             PrefMain.load(context, false)
             PrefPdf.load(context, false)
             PrefSecret.load(context, false)
             PrefTts.load(context, false)
             PrefWeb.load(context, false)
+            // the button colours that follow the theme need the theme settings (PrefWeb) loaded
+            ch.opumlabs.opumbrowser.pref.ButtonTint.refresh(context)
         }
 
         @JvmStatic

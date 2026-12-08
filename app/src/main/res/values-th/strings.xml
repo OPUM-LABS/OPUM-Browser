@@ -734,6 +734,7 @@
     <string name="report_error">รายงานข้อผิดพลาด</string>
     <string name="reserved">ลิขสิทธิ์</string>
     <string name="reset">รีเซ็ต</string>
+    <string name="button_color_theme">ใช้สีตามธีม</string>
     <string name="reset_confirm">รีเซ็ตการทำงานหรือไม่</string>
     <string name="reset_noti">มันได้รับการล้าง</string>
     <string name="reset_setting">คุณต้องการรีเซ็ตการตั้งค่าหรือไม่?</string>

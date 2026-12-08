@@ -736,6 +736,7 @@ Silakan coba lagi nanti."</string>
     <string name="report_error">Laporan kesalahan</string>
     <string name="reserved">Dicadangkan</string>
     <string name="reset">Reset</string>
+    <string name="button_color_theme">Mengikuti warna tema</string>
     <string name="reset_confirm">Reset kerja?</string>
     <string name="reset_noti">Diinisialisasi</string>
     <string name="reset_setting">Apakah Anda ingin mengatur ulang pengaturan?</string>

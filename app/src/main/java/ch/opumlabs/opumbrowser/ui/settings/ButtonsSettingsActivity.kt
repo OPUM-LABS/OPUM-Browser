@@ -148,19 +148,19 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
 
     companion object {
         /**
-         * Every start, cheap (2026-11-26): lavender is no longer a button colour. A button still in lavender becomes slate,
+         * Every start, cheap (2026-11-26): lavender is no longer a button colour. A button still in lavender follows the theme's colour,
          * and one that was also fully solid (the old default) gets the new default transparency.
          */
         @JvmStatic
         fun replaceLavender(context: Context) {
-            val slate = MainConst.gradientColors[5]
+            val theme = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             fun <S : ch.opumlabs.opumbrowser.pref.store.SettingStore> fix(
                 store: S, color: ch.opumlabs.opumbrowser.pref.store.Setting<Int>, alpha: ch.opumlabs.opumbrowser.pref.store.Setting<Int>, apply: (Int) -> Unit,
             ) {
                 if (color.value != MainConst.OLD_LAVENDER) return
                 val solid = alpha.value == 0
-                store.edit(context) { set(color, slate); if (solid) set(alpha, MainConst.BUTTON_ALPHA) }
-                apply(PrefEditor.withAlpha(color.value, alpha.value))
+                store.edit(context) { set(color, theme); if (solid) set(alpha, MainConst.BUTTON_ALPHA) }
+                apply(ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color.value, alpha.value))
             }
             fix(EditorSettings, EditorSettings.ttsColor, EditorSettings.ttsAlpha) { PrefEditor.color = it }
             fix(EditorSettings, EditorSettings.zoomColor, EditorSettings.zoomAlpha) { PrefEditor.zoomArgb = it }
@@ -219,12 +219,12 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                     EditorSettings.iconAlpha, EditorSettings.iconColor, EditorSettings.iconPos,
                 ),
             )
-            PrefEditor.trnsArgb = PrefEditor.withAlpha(EditorSettings.trnsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.color = PrefEditor.withAlpha(EditorSettings.ttsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.zoomArgb = PrefEditor.withAlpha(EditorSettings.zoomColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.passArgb = PrefEditor.withAlpha(EditorSettings.passColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.newsArgb = PrefEditor.withAlpha(EditorSettings.newsColor.value, MainConst.BUTTON_ALPHA)
-            PrefEditor.iconArgb = PrefEditor.withAlpha(EditorSettings.iconColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.trnsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.trnsColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.passArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.passColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.newsArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.newsColor.value, MainConst.BUTTON_ALPHA)
+            PrefEditor.iconArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.iconColor.value, MainConst.BUTTON_ALPHA)
             AlbumSettings.reset(context, listOf(AlbumSettings.transIcon, AlbumSettings.transPage, AlbumSettings.transHide))
             TtsSettings.reset(context, listOf(TtsSettings.ttsIcon))
             ZtriSettings.reset(context, listOf(ZtriSettings.zoomIcon, ZtriSettings.passIcon, ZtriSettings.newsIcon))

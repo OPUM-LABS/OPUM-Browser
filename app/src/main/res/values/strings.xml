@@ -753,6 +753,7 @@
     <string name="report_error">Report error</string>
     <string name="reserved">Reserved</string>
     <string name="reset">Reset</string>
+    <string name="button_color_theme">Follows the theme colour</string>
     <string name="reset_confirm">Reset work?</string>
     <string name="reset_noti">Initialized</string>
     <string name="reset_setting">Do you want to reset settings?</string>

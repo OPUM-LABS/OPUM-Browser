@@ -95,11 +95,11 @@ class TtsSettingsActivity : OpumComposeActivity() {
                 set(EditorSettings.ttsColor, c)
                 if (at >= 0) set(EditorSettings.ttsPos, MainConst.presetPositions[at])
             }
-            PrefEditor.color = PrefEditor.withAlpha(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
         }
         val alpha = rememberPref({ EditorSettings.ttsAlpha.value.coerceIn(0, 90) }) {
             EditorSettings.edit(context) { set(EditorSettings.ttsAlpha, it) }
-            PrefEditor.color = PrefEditor.withAlpha(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.ttsColor.value, EditorSettings.ttsAlpha.value)
         }
         var liveAlpha by remember { mutableIntStateOf(alpha.value) }
         var languages by remember { mutableStateOf<List<Locale>?>(null) }
@@ -193,7 +193,7 @@ class TtsSettingsActivity : OpumComposeActivity() {
             onReset = { resetting = true },
             jumpTo = jump,
             above = {
-                StopPreview(stopIcon.value, PrefEditor.withAlpha(color.value, liveAlpha), flash) {
+                StopPreview(stopIcon.value, ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color.value, liveAlpha), flash) {
                     flash = true
                     jump = SettingsJump(getString(R.string.stop_icon))
                 }
@@ -323,7 +323,7 @@ class TtsSettingsActivity : OpumComposeActivity() {
         /** Restores the defaults of this page. */
         @JvmStatic
         fun resetToDefaults(context: Context) {
-            val color = MainConst.gradientColors[5]
+            val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
             val pos = MainConst.presetPositions[5]
             if (TtsSettings.ttsMode.value) TtsSettings.reset(context, listOf(TtsSettings.ttsMode))
             if (!TtsSettings.ttsLang.value.isNullOrEmpty() || TtsSettings.ttsRate.value.compareTo(1.0f) != 0 || TtsSettings.ttsPitch.value.compareTo(1.0f) != 0) {
@@ -336,7 +336,7 @@ class TtsSettingsActivity : OpumComposeActivity() {
             EditorSettings.editLocal { set(EditorSettings.ttsAlpha, MainConst.BUTTON_ALPHA) }
             EditorSettings.editLocal { set(EditorSettings.ttsColor, color) }
             EditorSettings.editLocal { set(EditorSettings.ttsPos, pos) }
-            PrefEditor.color = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+            PrefEditor.color = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
             val prefs = PrefEditor.get(context)
             prefs.removeKey("mTtsAlpha"); prefs.removeKey("mTtsColor"); prefs.removeKey("mTtsPos"); prefs.save()
         }

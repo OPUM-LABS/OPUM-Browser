@@ -70,7 +70,7 @@ internal fun fontName(context: Context): String {
 
 /** Restores the defaults of [TextSettingsActivity] (text size, the zoom button, the font). */
 fun resetTextFont(context: Context) {
-    val color = MainConst.gradientColors[5]
+    val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
     val pos = MainConst.presetPositions[5]
     if (ZtriSettings.zoomIcon.value || ZtriSettings.zoomSize.value != 200) {
         ZtriSettings.editLocal { set(ZtriSettings.zoomIcon, false) }; ZtriSettings.editLocal { set(ZtriSettings.zoomSize, 200) }
@@ -79,7 +79,7 @@ fun resetTextFont(context: Context) {
     }
     if (ZoneSettings.textSize.value != 100) ZoneSettings.reset(context, listOf(ZoneSettings.textSize))
     if (EditorSettings.zoomAlpha.value != MainConst.BUTTON_ALPHA || EditorSettings.zoomColor.value != color || EditorSettings.zoomPos.value.compareTo(pos) != 0) {
-        EditorSettings.editLocal { set(EditorSettings.zoomAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.zoomColor, color) }; EditorSettings.editLocal { set(EditorSettings.zoomPos, pos) }; PrefEditor.zoomArgb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+        EditorSettings.editLocal { set(EditorSettings.zoomAlpha, MainConst.BUTTON_ALPHA) }; EditorSettings.editLocal { set(EditorSettings.zoomColor, color) }; EditorSettings.editLocal { set(EditorSettings.zoomPos, pos) }; PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
         val p = PrefEditor.get(context)
         p.removeKey("mZoomAlpha"); p.removeKey("mZoomColor"); p.removeKey("mZoomPos"); p.save()
     }

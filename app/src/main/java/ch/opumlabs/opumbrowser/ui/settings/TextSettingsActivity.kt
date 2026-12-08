@@ -51,11 +51,11 @@ class TextSettingsActivity : OpumComposeActivity() {
                 set(EditorSettings.zoomColor, c)
                 if (at >= 0) set(EditorSettings.zoomPos, MainConst.presetPositions[at])
             }
-            PrefEditor.zoomArgb = PrefEditor.withAlpha(c, EditorSettings.zoomAlpha.value)
+            PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(c, EditorSettings.zoomAlpha.value)
         }
         val zoomAlpha = rememberPref({ EditorSettings.zoomAlpha.value.coerceIn(0, 90) }) {
             EditorSettings.edit(context) { set(EditorSettings.zoomAlpha, it) }
-            PrefEditor.zoomArgb = PrefEditor.withAlpha(EditorSettings.zoomColor.value, it)
+            PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, it)
         }
         var tick by remember { mutableIntStateOf(0) }
         OnScreenResume { tick++ }

@@ -741,6 +741,7 @@ Spróbuj ponownie później."</string>
     <string name="report_error">Zgłoś błąd</string>
     <string name="reserved">Zarezerwowany</string>
     <string name="reset">Resetuj</string>
+    <string name="button_color_theme">Ma kolor motywu</string>
     <string name="reset_confirm">Zresetować pracę?</string>
     <string name="reset_noti">Zainicjowany</string>
     <string name="reset_setting">Czy chcesz zresetować ustawienia?</string>

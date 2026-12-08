@@ -741,6 +741,7 @@
     <string name="report_error">Сообщить об ошибке</string>
     <string name="reserved">Зарезервировано</string>
     <string name="reset">Сбросить</string>
+    <string name="button_color_theme">Следует цвету темы</string>
     <string name="reset_confirm">Вы уверены, что хотите сбросить свои изменения?</string>
     <string name="reset_noti">Сброшено</string>
     <string name="reset_setting">Вы уверены, что хотите сбросить настройки?</string>

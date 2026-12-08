@@ -131,7 +131,7 @@ class DialogSeekWebText(
         EditorSettings.editLocal { set(EditorSettings.zoomAlpha, alpha) }
         EditorSettings.editLocal { set(EditorSettings.zoomColor, colour) }
         EditorSettings.editLocal { set(EditorSettings.zoomPos, pos) }
-        PrefEditor.zoomArgb = PrefEditor.withAlpha(colour, alpha)
+        PrefEditor.zoomArgb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(colour, alpha)
         val core = PrefEditor.get(context)
         core.putInt(EditorSettings.zoomAlpha.value, "mZoomAlpha")
         core.putInt(EditorSettings.zoomColor.value, "mZoomColor")
@@ -172,7 +172,7 @@ class DialogSeekWebText(
                     Text(stringResource(R.string.icon_color), style = MaterialTheme.typography.titleMedium)
                     colourTick.let {
                         Box(
-                            Modifier.size(48.dp).background(Color(PrefEditor.withAlpha(EditorSettings.zoomColor.value, EditorSettings.zoomAlpha.value)), RoundedCornerShape(12.dp))
+                            Modifier.size(48.dp).background(Color(ch.opumlabs.opumbrowser.pref.ButtonTint.argb(EditorSettings.zoomColor.value, EditorSettings.zoomAlpha.value)), RoundedCornerShape(12.dp))
                                 .border(1.dp, Color.Gray, RoundedCornerShape(12.dp)),
                         )
                     }
@@ -267,7 +267,7 @@ class DialogSeekWebText(
         pageZoomAtOpen = textSize
         page?.settings?.textZoom = textSize
         colourAlpha = MainConst.BUTTON_ALPHA
-        colourValue = MainConst.gradientColors[5]
+        colourValue = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
         colourPos = MainConst.presetPositions[5]
         if (colourDiffers(colourAlpha, colourValue, colourPos)) {
             storeColour(colourAlpha, colourValue, colourPos)

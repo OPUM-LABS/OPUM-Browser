@@ -745,6 +745,7 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="report_error">Fehler melden</string>
     <string name="reserved">Reserviert</string>
     <string name="reset">Zurücksetzen</string>
+    <string name="button_color_theme">Folgt der Designfarbe</string>
     <string name="reset_confirm">Möchten Sie die Einstellungen zurücksetzen?</string>
     <string name="reset_noti">Initialisiert</string>
     <string name="reset_setting">Möchten Sie die Einstellungen zurücksetzen?</string>

@@ -166,6 +166,8 @@ class SshActivity : OpumComposeActivity() {
     override fun onResume() {
         super.onResume()
         resumed++
+        // the divider's accent and the overview's outline may follow a theme changed in Settings
+        ch.opumlabs.opumbrowser.pref.ButtonTint.refresh(this)
         topBar?.refreshSwipes(); bottomBar?.refreshSwipes()
         // the picture of the day, a new one when due (as the browser does when it comes back)
         startActions?.refreshDaily()

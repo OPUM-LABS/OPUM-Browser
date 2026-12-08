@@ -58,9 +58,9 @@ class FloatSettingsActivity : OpumComposeActivity() {
 
     private fun action(n: Int) = when (n) { 1 -> FloatSettings.flt1Icon.value; 2 -> FloatSettings.flt2Icon.value; else -> FloatSettings.flt3Icon.value }
     private fun color(n: Int) = when (n) {
-        1 -> PrefEditor.withAlpha(FloatSettings.flt1Color.value, FloatSettings.flt1Alpha.value)
-        2 -> PrefEditor.withAlpha(FloatSettings.flt2Color.value, FloatSettings.flt2Alpha.value)
-        else -> PrefEditor.withAlpha(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value)
+        1 -> ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt1Color.value, FloatSettings.flt1Alpha.value)
+        2 -> ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt2Color.value, FloatSettings.flt2Alpha.value)
+        else -> ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value)
     }
 
     @Composable
@@ -106,7 +106,7 @@ class FloatSettingsActivity : OpumComposeActivity() {
             rememberPref({ a.value.coerceIn(0, 90) }) { v -> FloatSettings.edit(context) { set(a, v) }; storeArgb(i + 1) }
         }
         val liveAlphas = remember { listOf(mutableIntStateOf(alphas[0].value), mutableIntStateOf(alphas[1].value), mutableIntStateOf(alphas[2].value)) }
-        val colors = (0..2).map { PrefEditor.withAlpha(baseColors[it].value, liveAlphas[it].intValue) }
+        val colors = (0..2).map { ch.opumlabs.opumbrowser.pref.ButtonTint.argb(baseColors[it].value, liveAlphas[it].intValue) }
         var pickerFor by remember { mutableIntStateOf(0) } // button number whose action picker is open
         var resetting by remember { mutableStateOf(false) }
 
@@ -312,9 +312,9 @@ class FloatSettingsActivity : OpumComposeActivity() {
                 }
             }
             when (free) {
-                0 -> PrefFloat.flt1Argb = PrefEditor.withAlpha(handColor, handAlpha)
-                1 -> PrefFloat.flt2Argb = PrefEditor.withAlpha(handColor, handAlpha)
-                else -> PrefFloat.flt3Argb = PrefEditor.withAlpha(handColor, handAlpha)
+                0 -> PrefFloat.flt1Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(handColor, handAlpha)
+                1 -> PrefFloat.flt2Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(handColor, handAlpha)
+                else -> PrefFloat.flt3Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(handColor, handAlpha)
             }
         }
         ch.opumlabs.opumbrowser.pref.store.ZtriSettings.edit(context) { set(ch.opumlabs.opumbrowser.pref.store.ZtriSettings.handIcon, false) }
@@ -323,7 +323,7 @@ class FloatSettingsActivity : OpumComposeActivity() {
     /** Restores the defaults of this page; also used by the reset of the Custom page. */
     @JvmStatic
     fun resetToDefaults(context: Context) {
-        val color = MainConst.gradientColors[5]
+        val color = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
         val pos = MainConst.presetPositions[5]
         if (ch.opumlabs.opumbrowser.pref.store.TtsSettings.handTop.value != 60) {
             ch.opumlabs.opumbrowser.pref.store.TtsSettings.reset(context, listOf(ch.opumlabs.opumbrowser.pref.store.TtsSettings.handTop))
@@ -332,17 +332,17 @@ class FloatSettingsActivity : OpumComposeActivity() {
         if (FloatSettings.flt2Icon.value != 0) FloatSettings.reset(context, listOf(FloatSettings.flt2Icon))
         if (FloatSettings.flt3Icon.value != 0) FloatSettings.reset(context, listOf(FloatSettings.flt3Icon))
         if (FloatSettings.flt1Alpha.value != MainConst.BUTTON_ALPHA || FloatSettings.flt1Color.value != color || FloatSettings.flt1Pos.value.compareTo(pos) != 0) {
-            FloatSettings.editLocal { set(FloatSettings.flt1Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt1Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt1Pos, pos) }; PrefFloat.flt1Argb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+            FloatSettings.editLocal { set(FloatSettings.flt1Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt1Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt1Pos, pos) }; PrefFloat.flt1Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
             val p = PrefFloat.get(context)
             p.removeKey("mFlt1Alpha"); p.removeKey("mFlt1Color"); p.removeKey("mFlt1Pos"); p.save()
         }
         if (FloatSettings.flt2Alpha.value != MainConst.BUTTON_ALPHA || FloatSettings.flt2Color.value != color || FloatSettings.flt2Pos.value.compareTo(pos) != 0) {
-            FloatSettings.editLocal { set(FloatSettings.flt2Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt2Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt2Pos, pos) }; PrefFloat.flt2Argb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+            FloatSettings.editLocal { set(FloatSettings.flt2Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt2Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt2Pos, pos) }; PrefFloat.flt2Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
             val p = PrefFloat.get(context)
             p.removeKey("mFlt2Alpha"); p.removeKey("mFlt2Color"); p.removeKey("mFlt2Pos"); p.save()
         }
         if (FloatSettings.flt3Alpha.value != MainConst.BUTTON_ALPHA || FloatSettings.flt3Color.value != color || FloatSettings.flt3Pos.value.compareTo(pos) != 0) {
-            FloatSettings.editLocal { set(FloatSettings.flt3Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt3Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt3Pos, pos) }; PrefFloat.flt3Argb = PrefEditor.withAlpha(color, MainConst.BUTTON_ALPHA)
+            FloatSettings.editLocal { set(FloatSettings.flt3Alpha, MainConst.BUTTON_ALPHA) }; FloatSettings.editLocal { set(FloatSettings.flt3Color, color) }; FloatSettings.editLocal { set(FloatSettings.flt3Pos, pos) }; PrefFloat.flt3Argb = ch.opumlabs.opumbrowser.pref.ButtonTint.argb(color, MainConst.BUTTON_ALPHA)
             val p = PrefFloat.get(context)
             p.removeKey("mFlt3Alpha"); p.removeKey("mFlt3Color"); p.removeKey("mFlt3Pos"); p.save()
         }

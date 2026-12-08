@@ -735,6 +735,7 @@
     <string name="report_error">报告错误</string>
     <string name="reserved">已预留</string>
     <string name="reset">初始化</string>
+    <string name="button_color_theme">跟随主题颜色</string>
     <string name="reset_confirm">你想重置你的工作吗？</string>
     <string name="reset_noti">已初始化</string>
     <string name="reset_setting">您要重置设置吗？</string>

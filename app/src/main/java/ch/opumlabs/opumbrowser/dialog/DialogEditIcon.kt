@@ -99,7 +99,7 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
             fun now() = workspaces.all().firstOrNull { it.number == number }
             Spec(
                 { now()?.takeIf { it.outline != 0 }?.outlineAlpha ?: 0 },
-                { (workspaces.outlineOf(now()) ?: EditorSettings.gridColor.value) or (0xFF shl 24) },
+                { (workspaces.outlineOf(now()) ?: ch.opumlabs.opumbrowser.pref.ButtonTint.of(EditorSettings.gridColor.value)) or (0xFF shl 24) },
                 { now()?.takeIf { it.outline != 0 }?.outlinePos ?: EditorSettings.gridPos.value },
                 { a, c, p, _ -> workspaces.setOutline(appContext, number, c, a, p) },
                 emptyArray(),
@@ -135,7 +135,7 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
     private val stops: IntArray = if (type == 4) MainConst.gradientColorsAlt else MainConst.gradientColors
     private val poses: FloatArray = MainConst.presetPositions
 
-    private fun derived(): Int = if (filter) ColorUtil.alphaColor(colorValue, sizeValue) else PrefEditor.withAlpha(colorValue, sizeValue)
+    private fun derived(): Int = if (filter) ColorUtil.alphaColor(colorValue, sizeValue) else ch.opumlabs.opumbrowser.pref.ButtonTint.argb(colorValue, sizeValue)
 
     override val scrimAlpha: Float get() = if (filter) 0f else 0.32f
 
@@ -190,7 +190,9 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
         }
         val index = when { type == 4 -> 3; filter -> 7; else -> 5 }
         sizeValue = defaultSize
-        colorValue = (if (type == 4) MainConst.gradientColorsAlt else MainConst.gradientColors).getOrElse(index) { colorValue }
+        // the buttons and the tab outline go back to the theme's colour (2026-12-08); the reader and the filter to theirs
+        colorValue = if (type == 4 || filter) (if (type == 4) MainConst.gradientColorsAlt else MainConst.gradientColors).getOrElse(index) { colorValue }
+        else ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
         posValue = MainConst.presetPositions.getOrElse(index) { posValue }
         commit(false)
     }
@@ -288,6 +290,8 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
             val stopPairs = Array(stops.size) { poses[it] to Color(stops[it] or (0xFF shl 24)) }
             drawRect(Brush.horizontalGradient(colorStops = stopPairs), size = size)
             drawRect(outline, size = size, style = androidx.compose.ui.graphics.drawscope.Stroke(2f))
+            // no marker while the colour follows the theme: it is not on the strip
+            if (colorValue == ch.opumlabs.opumbrowser.pref.ButtonTint.THEME) return@Canvas
             val markerX = (posValue.coerceIn(0f, 1f)) * size.width
             val half = 6.dp.toPx()
             drawRect(Color.Black, Offset(markerX - half, -2.dp.toPx()), Size(half * 2, size.height + 4.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))

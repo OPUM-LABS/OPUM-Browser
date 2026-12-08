@@ -737,6 +737,7 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="report_error">Hata bildir</string>
     <string name="reserved">Rezerve</string>
     <string name="reset">Sıfırla</string>
+    <string name="button_color_theme">Tema rengini izler</string>
     <string name="reset_confirm">Sıfırlansın mı?</string>
     <string name="reset_noti">Bu temizlendi.</string>
     <string name="reset_setting">Ayarları sıfırlamak istiyor musunuz?</string>

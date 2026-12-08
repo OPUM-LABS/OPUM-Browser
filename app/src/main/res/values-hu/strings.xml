@@ -738,6 +738,7 @@ Kérlek próbáld újra később."</string>
     <string name="report_error">Hiba jelentése</string>
     <string name="reserved">Foglalt</string>
     <string name="reset">Visszaállítás</string>
+    <string name="button_color_theme">A téma színét követi</string>
     <string name="reset_confirm">Visszaállítás működik?</string>
     <string name="reset_noti">Inicializálva</string>
     <string name="reset_setting">Biztosan visszaállítod a beállításokat?</string>

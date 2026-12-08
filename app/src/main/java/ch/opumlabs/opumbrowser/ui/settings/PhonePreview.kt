@@ -464,16 +464,29 @@ internal fun PreviewRoundButton(x: Float, y: Float, size: Dp, argb: Int, icon: I
 
 /**
  * A floating button's colour as circles (the preset colours) at its [transparency], the chosen one ticked; greyed
- * with [reason] while not [enabled].
+ * with [reason] while not [enabled]. Until a colour is picked the button follows the theme's colour
+ * ([ch.opumlabs.opumbrowser.pref.ButtonTint.THEME], said under the title); Reset goes back to it (2026-12-08).
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun ButtonColorCircles(title: String, enabled: Boolean, reason: String?, selected: Int, transparency: Int, onPick: (Int) -> Unit) {
+    val theme = ch.opumlabs.opumbrowser.pref.ButtonTint.THEME
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        androidx.compose.material3.Text(
-            title, style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                androidx.compose.material3.Text(
+                    title, style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                )
+                if (enabled && selected == theme) androidx.compose.material3.Text(
+                    androidx.compose.ui.res.stringResource(ch.opumlabs.opumbrowser.R.string.button_color_theme),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            androidx.compose.material3.TextButton(onClick = { onPick(theme) }, enabled = enabled && selected != theme) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(ch.opumlabs.opumbrowser.R.string.reset))
+            }
+        }
         if (!enabled && reason != null) {
             androidx.compose.material3.Text(reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

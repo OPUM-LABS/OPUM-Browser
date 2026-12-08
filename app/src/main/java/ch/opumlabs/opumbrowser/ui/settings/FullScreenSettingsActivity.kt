@@ -100,9 +100,9 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
         val topIds = ch.opumlabs.opumbrowser.main.TextFormat.parseIntList(MainSettings.topItems.value)?.toList().orEmpty()
         val botIds = ch.opumlabs.opumbrowser.main.TextFormat.parseIntList(MainSettings.botItems.value)?.toList().orEmpty()
         val floats = listOf(
-            FloatSettings.flt1Icon.value to PrefEditor.withAlpha(FloatSettings.flt1Color.value, FloatSettings.flt1Alpha.value),
-            FloatSettings.flt2Icon.value to PrefEditor.withAlpha(FloatSettings.flt2Color.value, FloatSettings.flt2Alpha.value),
-            FloatSettings.flt3Icon.value to PrefEditor.withAlpha(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value),
+            FloatSettings.flt1Icon.value to ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt1Color.value, FloatSettings.flt1Alpha.value),
+            FloatSettings.flt2Icon.value to ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt2Color.value, FloatSettings.flt2Alpha.value),
+            FloatSettings.flt3Icon.value to ch.opumlabs.opumbrowser.pref.ButtonTint.argb(FloatSettings.flt3Color.value, FloatSettings.flt3Alpha.value),
         ).filter { it.first != 0 }
         // the transparency while its slider is dragged, so the preview follows the finger
         var liveAlpha by remember { mutableIntStateOf(upAlpha.value) }

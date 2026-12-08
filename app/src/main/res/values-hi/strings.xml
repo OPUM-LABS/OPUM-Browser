@@ -737,6 +737,7 @@
     <string name="report_error">त्रुटि की रिपोर्ट करें</string>
     <string name="reserved">सुरक्षित</string>
     <string name="reset">रीसेट</string>
+    <string name="button_color_theme">थीम के रंग का पालन करता है</string>
     <string name="reset_confirm">काम रीसेट करें?</string>
     <string name="reset_noti">प्रारंभ</string>
     <string name="reset_setting">क्या आप सेटिंग रीसेट करना चाहते हैं?</string>
