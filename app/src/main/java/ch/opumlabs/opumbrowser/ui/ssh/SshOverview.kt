@@ -104,6 +104,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.ui.browser.StartMark
+import ch.opumlabs.opumbrowser.ui.browser.SelectTick
 import ch.opumlabs.opumbrowser.ui.browser.StartPictureBackdrop
 import ch.opumlabs.opumbrowser.ui.browser.swipeToClose
 import kotlin.math.roundToInt
@@ -150,18 +151,6 @@ private fun Modifier.pickOrTick(c: SshConnection?, onPick: (SshConnection?) -> U
             choice.toggle(c.id)
         }),
     )
-}
-
-/** The tick of a card or row in select mode: a filled circle with a check when ticked, else an empty ring. */
-@Composable
-private fun Tick(ticked: Boolean, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier.size(24.dp).clip(CircleShape)
-            .background(if (ticked) scheme.primary else Color.Black.copy(alpha = 0.25f))
-            .border(2.dp, if (ticked) scheme.primary else Color.White, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { if (ticked) Icon(Sym.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp)) }
 }
 
 /** The tab overview's view types (`ZoneSettings.tabListType`, shared with the browser): grid, list, simple, stack, carousel. */
@@ -652,7 +641,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swip
                     maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                 )
             }
-            if (choice.selecting) Tick(c.id in choice.chosen, Modifier.padding(12.dp))
+            if (choice.selecting) SelectTick(c.id in choice.chosen, Modifier.padding(12.dp))
             else IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
         }
     }
@@ -1053,7 +1042,7 @@ private fun Card(
             }
             // select mode: the tick in the corner instead of the close button
             val choice = LocalChoice.current
-            if (choice.selecting && c != null && k >= 1f) Tick(c.id in choice.chosen, Modifier.align(Alignment.TopStart).padding(8.dp))
+            if (choice.selecting && c != null && k >= 1f) SelectTick(c.id in choice.chosen, Modifier.align(Alignment.TopStart).padding(8.dp))
             // a small close button on the picture, as on the tab overview's cards
             val closeLabel = stringResource(if (c == null) R.string.close else R.string.ssh_close_session)
             if (onClose != null && !choice.selecting) Box(

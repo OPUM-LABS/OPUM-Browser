@@ -29,6 +29,7 @@ import android.view.View
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -2207,7 +2208,7 @@ class ComposeTabOverview(
                     )
                 }
                 if (checked != null) {
-                    Checkbox(checked = checked, onCheckedChange = null)
+                    SelectTick(checked, Modifier.padding(12.dp))
                 } else if (entry.group) {
                     var menu by remember { mutableStateOf(false) }
                     Box {
@@ -2705,7 +2706,7 @@ class ComposeTabOverview(
                 Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { cardBounds[tab.uid] = it.boundsInWindow() }) {
                     CardPicture(tab, token, pane.secret, tab.splitTab)
                     if (checked != null) {
-                        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+                        SelectTick(checked, Modifier.align(Alignment.TopStart).padding(8.dp))
                     } else {
                         // a small close button on the picture instead of a wide header bar
                         Box(
@@ -2773,7 +2774,7 @@ class ComposeTabOverview(
             Column {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Box(Modifier.fillMaxSize()) { frontTab(entry).let { front -> CardPicture(front, token, pane.secret, front.splitTab) } }
-                    if (checked != null) Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+                    if (checked != null) SelectTick(checked, Modifier.align(Alignment.TopStart).padding(8.dp))
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).background(groupColor.copy(alpha = 0.16f)).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     // icon, name and count take all the room up to the menu (the name no longer shares it with a spacer)
@@ -3297,4 +3298,20 @@ private data class GroupFields(val parentId: Long, val groupId: Long, val groupN
     companion object {
         fun of(tab: WebTabItem) = GroupFields(tab.parentId, tab.groupId, tab.groupName, tab.groupColor)
     }
+}
+
+/**
+ * The tick of a selected card or row (2026-12-08, owner liked it over the square checkbox): a round mark, filled with
+ * the theme's colour and a check when ticked, a see-through ring that shows on any picture when not. Tab overview and
+ * SSH mode's session overview alike.
+ */
+@Composable
+internal fun SelectTick(ticked: Boolean, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier.size(24.dp).clip(CircleShape)
+            .background(if (ticked) scheme.primary else Color.Black.copy(alpha = 0.25f))
+            .border(2.dp, if (ticked) scheme.primary else Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { if (ticked) Icon(Sym.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp)) }
 }
