@@ -495,7 +495,10 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Stellen. Ist die Tab-Leiste an (Einstellungen › Tabs), zeigt SSH sie auch, an derselben Stelle, ein
   Tab pro Sitzung (und der Startbildschirm, solange er offen ist). Die Tab-Zähler-Schaltfläche zeigt in ihrer Ecke ein
   kleines `>_`, wo ein Arbeitsbereich seinen Farbpunkt zeigt; sie öffnet eine Übersicht der Sitzungen (und des Startbildschirms, solange er offen ist, wie die Startseite im Browser), in derselben Ansicht wie die
-  Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide), Start und
+  Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide). Sie sieht
+  aus und funktioniert wie die Tab-Übersicht: Der Bildschirm zoomt in seine Karte, das Bild der Startseite kann hinter
+  den Karten stehen, eine zur Seite gewischte Karte schließt ihre Sitzung (mit „Wischen entfernen“ an), und ihr
+  ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Wischen entfernen. Start und
   Neuer Tab öffnen den SSH-Startbildschirm. **Zurück** und **Vorwärts** gehen durch die Sitzungen und den
   Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schließen nie eine Sitzung.
   Endet die Shell (`exit`, Strg+D), schließt sich die Sitzung wie beim Schließen ihres Tabs, und du kommst dorthin

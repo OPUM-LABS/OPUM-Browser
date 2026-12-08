@@ -1260,30 +1260,6 @@ class ComposeTabOverview(
     }
 
     /**
-     * The house over a start page's picture (2026-12-03): a watermark that tells the start page apart from a site,
-     * light on any picture (a soft dark halo around it). [alpha] fades it with the card during a zoom.
-     */
-    @Composable
-    private fun StartMark(modifier: Modifier, alpha: Float = 1f) {
-        if (alpha <= 0f) return
-        // a soft halo, strongest behind the house and gone at the edge, so the house shows on any picture: a white house
-        // on a dark halo for a dark start page, a dark house on a light halo for a light one (the white house was hard
-        // to see in the light theme, owner 2026-12-03)
-        val dark = ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(true)
-        val glow = if (dark) Color.Black else Color.White
-        val halo = androidx.compose.ui.graphics.Brush.radialGradient(
-            0f to glow.copy(alpha = if (dark) 0.5f else 0.75f), 0.6f to glow.copy(alpha = if (dark) 0.35f else 0.55f), 1f to Color.Transparent,
-        )
-        Box(modifier.size(120.dp).graphicsLayer { this.alpha = alpha }.background(halo, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(R.drawable.outline_home_white_24), contentDescription = null,
-                tint = if (dark) Color.White.copy(alpha = 0.75f) else Color(0xFF202124).copy(alpha = 0.8f),
-                modifier = Modifier.size(80.dp),
-            )
-        }
-    }
-
-    /**
      * The page on its way into or out of its card (2026-11-27): the picture at [r] (the card's picture area, in the
      * zoom box's pixels) with the card itself around it, as [TabCard] draws it: the surface, the corners rounding from
      * square to 14 dp and the outline growing in as [cardness] goes from 0 (page) to 1 (card), the title row below the
@@ -1569,31 +1545,7 @@ class ComposeTabOverview(
      * Only when the start page has a picture (the mode in use: secret mode keeps its own).
      */
     @Composable
-    private fun TabBackdrop(share: () -> Float) {
-        val on by ZoneSettings.tabPicture.flow.collectAsState()
-        val quickBack by BrowserSettings.quickBack.flow.collectAsState()
-        val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
-        val secret by SyncSettings.secretMode.flow.collectAsState()
-        if (!on || !(if (secret) quickBackSecret else quickBack)) return
-        val configuration = LocalConfiguration.current
-        val landscape = configuration.screenWidthDp > configuration.screenHeightDp
-        var picture by remember(landscape, secret) {
-            mutableStateOf(ImageUtil.backupBitmap(activity, landscape)?.takeIf { ImageUtil.isBitmapOk(it) })
-        }
-        LaunchedEffect(landscape, secret) {
-            if (picture == null) {
-                val app = activity.applicationContext
-                picture = withContext(Dispatchers.IO) { ImageUtil.backupBitmapCopy(app, landscape) }?.takeIf { ImageUtil.isBitmapOk(it) }
-            }
-        }
-        val bitmap = picture ?: return
-        val image = remember(bitmap) { bitmap.asImageBitmap() }
-        val scrim = if (AppState.darkUi) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.6f)
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = share() }) {
-            Image(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(scrim))
-        }
-    }
+    private fun TabBackdrop(share: () -> Float) = StartPictureBackdrop(share)
 
     @Composable
     private fun Page() {
@@ -3177,7 +3129,7 @@ private fun Modifier.pinchColumns(enabled: Boolean, active: () -> Boolean, onSca
  * delete" setting on; a vertical move leaves the touch to the scrolling, a second finger to the pinch.
  */
 @Composable
-private fun Modifier.swipeToClose(key: Any, onClose: () -> Unit): Modifier {
+internal fun Modifier.swipeToClose(key: Any, onClose: () -> Unit): Modifier {
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = rememberCoroutineScope()
     val offset = remember(key) { mutableFloatStateOf(0f) }
@@ -3224,6 +3176,65 @@ private fun Modifier.swipeToClose(key: Any, onClose: () -> Unit): Modifier {
         }
         // after the touch handling, so the finger is measured against the card's place, not the moved card
         .graphicsLayer { translationX = offset.floatValue; alpha = (1f - abs(offset.floatValue) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f) }
+}
+
+/**
+ * The house over a start page's picture (2026-12-03): a watermark that tells the start page apart from a site,
+ * light on any picture (a soft dark halo around it). [alpha] fades it with the card during a zoom. Also on SSH mode's
+ * start screen card (2026-12-08).
+ */
+@Composable
+internal fun StartMark(modifier: Modifier, alpha: Float = 1f) {
+    if (alpha <= 0f) return
+    // a soft halo, strongest behind the house and gone at the edge, so the house shows on any picture: a white house
+    // on a dark halo for a dark start page, a dark house on a light halo for a light one (the white house was hard
+    // to see in the light theme, owner 2026-12-03)
+    val dark = ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(true)
+    val glow = if (dark) Color.Black else Color.White
+    val halo = androidx.compose.ui.graphics.Brush.radialGradient(
+        0f to glow.copy(alpha = if (dark) 0.5f else 0.75f), 0.6f to glow.copy(alpha = if (dark) 0.35f else 0.55f), 1f to Color.Transparent,
+    )
+    Box(modifier.size(120.dp).graphicsLayer { this.alpha = alpha }.background(halo, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(
+            painterResource(R.drawable.outline_home_white_24), contentDescription = null,
+            tint = if (dark) Color.White.copy(alpha = 0.75f) else Color(0xFF202124).copy(alpha = 0.8f),
+            modifier = Modifier.size(80.dp),
+        )
+    }
+}
+
+/**
+ * The start page's background picture behind a tab overview (ZoneSettings.tabPicture, 2026-12-04), dimmed towards the
+ * theme's colour so the cards and the buttons stay readable; [share] fades it (on the way to Incognito). Only when the
+ * start page has a picture (the mode in use: secret mode keeps its own). The browser's overview and SSH mode's
+ * session overview (2026-12-08) both draw it.
+ */
+@Composable
+internal fun StartPictureBackdrop(share: () -> Float = { 1f }) {
+    val context = LocalContext.current
+    val on by ZoneSettings.tabPicture.flow.collectAsState()
+    val quickBack by BrowserSettings.quickBack.flow.collectAsState()
+    val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
+    val secret by SyncSettings.secretMode.flow.collectAsState()
+    if (!on || !(if (secret) quickBackSecret else quickBack)) return
+    val configuration = LocalConfiguration.current
+    val landscape = configuration.screenWidthDp > configuration.screenHeightDp
+    var picture by remember(landscape, secret) {
+        mutableStateOf(ImageUtil.backupBitmap(context, landscape)?.takeIf { ImageUtil.isBitmapOk(it) })
+    }
+    LaunchedEffect(landscape, secret) {
+        if (picture == null) {
+            val app = context.applicationContext
+            picture = withContext(Dispatchers.IO) { ImageUtil.backupBitmapCopy(app, landscape) }?.takeIf { ImageUtil.isBitmapOk(it) }
+        }
+    }
+    val bitmap = picture ?: return
+    val image = remember(bitmap) { bitmap.asImageBitmap() }
+    val scrim = if (AppState.darkUi) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.6f)
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = share() }) {
+        Image(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(scrim))
+    }
 }
 
 /** The host of [url] without "www.", or null (blank page, files, the start page). */

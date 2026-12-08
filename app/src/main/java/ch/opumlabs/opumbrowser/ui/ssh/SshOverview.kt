@@ -91,6 +91,21 @@ import ch.opumlabs.opumbrowser.ui.state.AppState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
+import ch.opumlabs.opumbrowser.ui.browser.StartMark
+import ch.opumlabs.opumbrowser.ui.browser.StartPictureBackdrop
+import ch.opumlabs.opumbrowser.ui.browser.swipeToClose
+import kotlin.math.roundToInt
+import androidx.compose.material3.SegmentedButton
 
 /** Height of the title strip under a card's picture (as the tab overview's). */
 private val CARD_STRIP = 46.dp
@@ -105,23 +120,33 @@ private const val CAROUSEL = 4
  * The session overview of SSH mode (2026-12-06), opened from the tab-count button like the browser's tab overview and
  * laid out the same way: its view type (grid, list, simple, stack, carousel; the browser's own setting, so both change
  * together) is picked with the header's button. A card per session (a picture of its screen taken when it was left,
- * the server's colour, name and address, an X), the current one outlined; the header at the top and the cards starting
- * where the tab overview's start (its "Tabs start" setting); pinch the grid for bigger or smaller cards (kept). The header has the workspace menu
- * with Web and Workspaces (the way back to the browser), Close all and a + for the start screen.
+ * the server's colour, name and address, an X), the current one outlined; the cards starting where the tab overview's
+ * start (its "Tabs start" setting); pinch the grid for bigger or smaller cards (kept).
+ *
+ * Since 2026-12-08 it looks and acts like the tab overview (owner: "the look and feel from web mode, just other
+ * content"): the header row (back, view type, close all, ⋮ with the tab overview's own outline colour, background
+ * picture, "Tabs start" and swipe delete), the "SSH" switch on its own row (the workspace menu with Web and
+ * Workspaces), "Add server" and "New session" at the bottom, the start page's picture behind the cards, swipe a card
+ * aside to close it, and the zoom: the screen shrinks into its card when the overview opens, a tapped card grows into
+ * the screen, Back zooms into the current card.
  *
  * The start screen has its own card while it is open (2026-12-07), as the browser's start page is a tab in its overview
  * and as the tab bar shows it: so the overview is never empty. A place is a session, or null for the start screen.
+ * [pageTop] / [pageBottom]: the bars' heights in pixels (the page area the zoom starts from and ends in). [onPick]
+ * brings a place to the front under the overview; [onDismiss] closes the overview.
  */
 @Composable
 fun SshOverview(
     sessions: List<SshConnection>,
     front: Long?,
-    atBottom: Boolean,
-    topPad: Dp,
-    bottomPad: Dp,
+    addressAtBottom: Boolean,
+    pageTop: Int,
+    pageBottom: Int,
     onPick: (SshConnection?) -> Unit,
+    onDismiss: () -> Unit,
     onClose: (SshConnection?) -> Unit,
     onNew: () -> Unit,
+    onNewServer: () -> Unit,
     onCloseAll: () -> Unit,
     onWeb: () -> Unit,
     onWorkspaces: () -> Unit,
@@ -130,6 +155,11 @@ fun SshOverview(
     val scheme = MaterialTheme.colorScheme
     val layoutNow by ZoneSettings.tabListType.flow.collectAsState()
     val layout = layoutNow.coerceIn(0, 4)
+    // "Tabs start" (shared with the tab overview): 0 follows the address bar, 1 top, 2 bottom
+    var startPos by remember { mutableIntStateOf(ZtwoSettings.tabCurrentPos.value) }
+    val atBottom = when (startPos) { 1 -> false; 2 -> true; else -> addressAtBottom }
+    // bumped when the outline colour changed, so the cards draw it at once
+    var outlineTick by remember { mutableIntStateOf(0) }
     // the tab overview's own ground: black in the dark theme, a light grey otherwise
     val ground = if (AppState.darkUi) Color.Black else Color(0xFFF8F8F8)
     val chooseLayout: (Int) -> Unit = { value -> if (value != layout) ZoneSettings.edit(context) { set(ZoneSettings.tabListType, value) } }
@@ -138,18 +168,170 @@ fun SshOverview(
     // the start screen's card can't be closed while it is the only place (there is nothing to show in its stead)
     val close: (SshConnection?) -> Unit = { if (it != null || sessions.isNotEmpty()) onClose(it) }
     val closable: (SshConnection?) -> Boolean = { it != null || sessions.isNotEmpty() }
-    Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-            // the header stays at the top, as the tab overview's, wherever the cards start
-            Header(places.size, sessions.isNotEmpty(), layout, chooseLayout, onNew, onCloseAll, onWeb, onWorkspaces)
+
+    // the zoom (as the tab overview's): the card pictures' places on screen, the one opening, the overview's fade
+    val zoom = remember { ZoomState() }
+    val current = places.firstOrNull { it?.id == front }
+    val pick: (SshConnection?) -> Unit = { c -> if (!zoom.open(c)) { onPick(c); onDismiss() } }
+    BackHandler { if (zoom.opening == null && !zoom.open(current)) onDismiss() }
+
+    Box(Modifier.fillMaxSize()) {
+    Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = zoom.behind.value }) {
+        // the start page's picture behind the cards, as in the tab overview
+        StartPictureBackdrop()
+        Column(Modifier.fillMaxSize().padding(top = topPadOf(), bottom = bottomPadOf())) {
+            Header(
+                sessions.isNotEmpty(), layout, chooseLayout, { if (zoom.opening == null && !zoom.open(current)) onDismiss() }, onCloseAll,
+                startPos, { startPos = it; ZtwoSettings.edit(context) { set(ZtwoSettings.tabCurrentPos, it); set(ZtwoSettings.tabDown, it == 2) } },
+                { outlineTick++ },
+            )
+            SpaceRow(places.size, onWeb, onWorkspaces)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (layout) {
-                    GRID -> CardGrid(places, front, atBottom, closable, onPick, close)
-                    STACK, CAROUSEL -> Carousel(places, front, layout == STACK, closable, onPick, close)
-                    else -> Rows(places, front, atBottom, layout == SIMPLE, closable, onPick, close)
+                androidx.compose.runtime.key(outlineTick) {
+                    when (layout) {
+                        GRID -> CardGrid(places, front, atBottom, closable, pick, close, zoom)
+                        STACK, CAROUSEL -> Carousel(places, front, layout == STACK, closable, pick, close, zoom)
+                        else -> Rows(places, front, atBottom, layout == SIMPLE, closable, pick, close)
+                    }
+                }
+            }
+            androidx.compose.material3.HorizontalDivider()
+            ch.opumlabs.opumbrowser.ui.components.CapFontScale {
+                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onNewServer, modifier = Modifier.weight(1f).padding(start = 12.dp, end = 6.dp),
+                        // on the background picture the outlined button gets a ground of its own (as the tab overview's)
+                        colors = if (tabPicture) androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = scheme.surface.copy(alpha = 0.9f)) else androidx.compose.material3.ButtonDefaults.outlinedButtonColors(),
+                    ) {
+                        Icon(SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.ssh_add_host), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+                    }
+                    androidx.compose.material3.Button(onClick = onNew, modifier = Modifier.weight(1f).padding(start = 6.dp, end = 12.dp)) {
+                        Icon(Sym.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.ssh_new_session), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }
+    }
+    EnterZoom(zoom, current, front, pageTop, pageBottom, closable(current))
+    OpenZoom(zoom, front, pageTop, pageBottom, closable, onPick, onDismiss)
+    }
+}
+
+@Composable
+private fun topPadOf(): Dp = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
+@Composable
+private fun bottomPadOf(): Dp = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+/**
+ * The zoom between the screen and its card, as the tab overview's (2026-12-08). [rects]: where each card's picture is
+ * on screen (by [keyOf]); [opening]: the place whose card is growing into the screen; [behind]: the overview's
+ * opacity (it fades once the picture fills the screen, so the bars show around it); [entered]: the opening zoom is over.
+ */
+private class ZoomState {
+    val rects = HashMap<Long, androidx.compose.ui.geometry.Rect>()
+    var opening by mutableStateOf<Holder?>(null)
+    var entered by mutableStateOf(false)
+    val behind = Animatable(1f)
+    val animated = android.animation.ValueAnimator.areAnimatorsEnabled()
+
+    /** A place in a box (null is the start screen, so it can't be the box itself). */
+    class Holder(val place: SshConnection?)
+
+    /** Starts the zoom of [c]'s card into the screen; false when it can't (no picture, card not on screen, no animations). */
+    fun open(c: SshConnection?): Boolean {
+        if (!animated || opening != null || !entered) return false
+        val r = rects[keyOf(c)] ?: return false
+        if (r.isEmpty || pictureOf(c) == null) return false
+        opening = Holder(c)
+        return true
+    }
+}
+
+/** The picture of [c]'s screen (null: the start screen's), as its card shows it. */
+private fun pictureOf(c: SshConnection?): android.graphics.Bitmap? = if (c == null) SshSessions.startPicture.value else SshSessions.pictures[c.id]
+
+/** The page area between the bars, in the overview's pixels. */
+private fun pageRect(size: androidx.compose.ui.unit.IntSize, top: Int, bottom: Int) =
+    androidx.compose.ui.geometry.Rect(0f, top.toFloat(), size.width.toFloat(), (size.height - bottom).toFloat().coerceAtLeast(top + 1f))
+
+/** The screen shrinking into the current card as the overview opens; takes every touch while it runs. */
+@Composable
+private fun EnterZoom(zoom: ZoomState, current: SshConnection?, front: Long?, top: Int, bottom: Int, withX: Boolean) {
+    if (zoom.entered) return
+    val picture = remember { pictureOf(current) }
+    if (!zoom.animated || picture == null) { LaunchedEffect(Unit) { zoom.entered = true }; return }
+    val progress = remember { Animatable(0f) }
+    var card by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    LaunchedEffect(Unit) {
+        // the card's place is known after the first layout (the carousel brings the current card to the middle first)
+        var frames = 0
+        while (zoom.rects[keyOf(current)].let { it == null || it.isEmpty } && frames++ < 30) androidx.compose.runtime.withFrameNanos { }
+        val target = zoom.rects[keyOf(current)]
+        if (target == null || target.isEmpty) { zoom.entered = true; return@LaunchedEffect }
+        card = target
+        progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        zoom.entered = true
+    }
+    ZoomLayer { size ->
+        val page = pageRect(size, top, bottom)
+        val p = progress.value
+        // until the card's place is known the picture covers the page, so nothing jumps
+        val r = androidx.compose.ui.geometry.lerp(page, card ?: page, if (card == null) 0f else p)
+        ZoomCard(current, current?.id == front, picture, r, p, withX)
+    }
+}
+
+/** A tapped card (or Back's current one) growing into the screen; then the place is brought to the front and the overview fades. */
+@Composable
+private fun OpenZoom(zoom: ZoomState, front: Long?, top: Int, bottom: Int, withX: (SshConnection?) -> Boolean, onPick: (SshConnection?) -> Unit, onDismiss: () -> Unit) {
+    val open = zoom.opening ?: return
+    val c = open.place
+    val picture = remember(open) { pictureOf(c) }
+    val from = remember(open) { zoom.rects[keyOf(c)] }
+    val progress = remember(open) { Animatable(0f) }
+    LaunchedEffect(open) {
+        progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        onPick(c)
+        zoom.behind.animateTo(0f, androidx.compose.animation.core.tween(140))
+        // a moment for the screen below to draw before the picture goes
+        delay(60)
+        onDismiss()
+    }
+    if (picture == null || from == null) return
+    ZoomLayer { size ->
+        val r = androidx.compose.ui.geometry.lerp(from, pageRect(size, top, bottom), progress.value)
+        ZoomCard(c, c?.id == front, picture, r, 1f - progress.value, withX(c))
+    }
+}
+
+/** A full-size layer over the overview for a zoom: takes every touch, and gives its size to [content]. */
+@Composable
+private fun ZoomLayer(content: @Composable (androidx.compose.ui.unit.IntSize) -> Unit) {
+    var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    Box(
+        Modifier.fillMaxSize()
+            .onSizeChanged { size = it }
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
+    ) {
+        if (size != androidx.compose.ui.unit.IntSize.Zero) content(size)
+    }
+}
+
+/** [c]'s card on its way between the screen ([cardness] 0, the picture at [r]) and the overview (1, exactly the card). */
+@Composable
+private fun ZoomCard(c: SshConnection?, current: Boolean, picture: android.graphics.Bitmap, r: androidx.compose.ui.geometry.Rect, cardness: Float, withX: Boolean) {
+    val density = LocalDensity.current
+    with(density) {
+        Card(
+            c, current,
+            Modifier.offset { androidx.compose.ui.unit.IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
+                .width(r.width.toDp()).height(r.height.toDp() + CARD_STRIP),
+            pictureAspect = null, onClose = if (withX) ({}) else null, cardness = cardness, shownPicture = picture,
+        )
     }
 }
 
@@ -157,7 +339,7 @@ fun SshOverview(
 @Composable
 private fun CardGrid(
     places: List<SshConnection?>, front: Long?, atBottom: Boolean, closable: (SshConnection?) -> Boolean,
-    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState,
 ) {
     val context = LocalContext.current
     var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
@@ -195,7 +377,13 @@ private fun CardGrid(
             modifier = Modifier.fillMaxSize(),
         ) {
             items(places, key = { keyOf(it) }) { c ->
-                Card(c, c?.id == front, Modifier.fillMaxWidth().clickable { onPick(c) }, pictureAspect = 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null)
+                Card(
+                    c, c?.id == front,
+                    // swipe a card aside to close it, as in the tab overview ("Swipe delete")
+                    Modifier.fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).clickable { onPick(c) },
+                    pictureAspect = 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null,
+                    onPictureAt = { zoomState.rects[keyOf(c)] = it },
+                )
             }
         }
     }
@@ -218,8 +406,9 @@ private fun Rows(
             modifier = Modifier.fillMaxSize(),
         ) {
             items(places, key = { keyOf(it) }) { c ->
-                if (c == null) StartRow(front == null, simple, { onPick(null) }, if (closable(null)) ({ onClose(null) }) else null)
-                else SessionRow(c, c.id == front, simple, { onPick(c) }, { onClose(c) })
+                val swipe = if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier
+                if (c == null) StartRow(front == null, simple, swipe, { onPick(null) }, if (closable(null)) ({ onClose(null) }) else null)
+                else SessionRow(c, c.id == front, simple, swipe, { onPick(c) }, { onClose(c) })
             }
         }
     }
@@ -227,13 +416,13 @@ private fun Rows(
 
 /** The start screen's row in the list layouts: the start page's house sign, its name, and X when it can be closed. */
 @Composable
-private fun StartRow(current: Boolean, simple: Boolean, onPick: () -> Unit, onClose: (() -> Unit)?) {
+private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onPick: () -> Unit, onClose: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val accent = accent()
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(current, accent, 12.dp).clickable(onClick = onPick),
+        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).then(swipe).halo(current, accent, 12.dp).clickable(onClick = onPick),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(if (simple) 28.dp else 36.dp).background(scheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
@@ -250,7 +439,7 @@ private fun StartRow(current: Boolean, simple: Boolean, onPick: () -> Unit, onCl
 
 /** A row of the list layouts, as the tab overview's: the server's colour as the icon, its name (and address), X. */
 @Composable
-private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, onPick: () -> Unit, onClose: () -> Unit) {
+private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swipe: Modifier, onPick: () -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val state by c.state.collectAsState()
     val accent = accent()
@@ -258,7 +447,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, onPi
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(rowHeight).halo(current, accent, 12.dp).clickable(onClick = onPick),
+        modifier = Modifier.fillMaxWidth().height(rowHeight).then(swipe).halo(current, accent, 12.dp).clickable(onClick = onPick),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             // the server's icon as on the start screen, else the terminal sign on its colour
@@ -293,7 +482,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, onPi
 @Composable
 private fun Carousel(
     places: List<SshConnection?>, front: Long?, vertical: Boolean, closable: (SshConnection?) -> Boolean,
-    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState,
 ) {
     val start = places.indexOfFirst { it?.id == front }.coerceAtLeast(0)
     val count by rememberUpdatedState(places.size)
@@ -362,6 +551,8 @@ private fun Carousel(
                         .semantics { onClick { onPick(c); true } },
                     pictureAspect = null,
                     onClose = if (closable(c)) ({ onClose(c) }) else null,
+                    // only the card in the middle zooms (the others are turned and shrunk)
+                    onPictureAt = { r -> if (page == pager.currentPage && abs(pager.currentPageOffsetFraction) < 0.01f) zoomState.rects[keyOf(c)] = r else zoomState.rects.remove(keyOf(c)) },
                 )
             }
         }
@@ -389,36 +580,19 @@ private fun Carousel(
     }
 }
 
+/**
+ * The header row, as the tab overview's: back, then the view type, close all and ⋮ (the tab overview's own outline
+ * colour, background picture, "Tabs start" and swipe delete: the same settings, so both overviews follow them).
+ */
 @Composable
 private fun Header(
-    count: Int, canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit,
-    onNew: () -> Unit, onCloseAll: () -> Unit, onWeb: () -> Unit, onWorkspaces: () -> Unit,
+    canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit, onBack: () -> Unit, onCloseAll: () -> Unit,
+    startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    var menu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // the workspace menu, as in the tab overview: SSH is the one in use, Web and the workspaces lead back
-        Box(Modifier.weight(1f)) {
-            Row(
-                Modifier.clip(RoundedCornerShape(20.dp)).clickable { menu = true }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(SshIcons.Terminal, null, tint = scheme.primary)
-                Text(
-                    stringResource(R.string.ssh_title) + "  ·  " + count, style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-                Icon(Sym.ArrowDropDown, null)
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.ssh_web)) }, leadingIcon = { Icon(SshIcons.Web, null) }, onClick = { menu = false; onWeb() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.workspaces)) }, leadingIcon = { Icon(painterResource(ch.opumlabs.opumbrowser.main.ImageUtil.iconResFor(74, 0)), null) }, onClick = { menu = false; onWorkspaces() })
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.ssh_title)) }, leadingIcon = { Icon(SshIcons.Terminal, null) },
-                    trailingIcon = { Icon(Sym.Check, null) }, onClick = { menu = false },
-                )
-            }
-        }
+    val context = LocalContext.current
+    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
+        Box(Modifier.weight(1f))
         // the view type, as the tab overview's button: the icon shows the current one
         var layoutMenu by remember { mutableStateOf(false) }
         Box {
@@ -435,15 +609,88 @@ private fun Header(
                 }
             }
         }
-        if (canCloseAll) {
-            val closeAll = stringResource(R.string.delete_all_tab)
-            Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onCloseAll).semantics { contentDescription = closeAll }, contentAlignment = Alignment.Center) {
-                Icon(Sym.Delete, null)
+        IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
+        var menu by remember { mutableStateOf(false) }
+        var posMenu by remember { mutableStateOf(false) }
+        val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
+        val swipeDelete by ZoneSettings.swipeDelete.flow.collectAsState()
+        Box {
+            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
+            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.outline_color)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_palette_black_24) },
+                    onClick = {
+                        menu = false
+                        (context as? android.app.Activity)?.let { activity ->
+                            ch.opumlabs.opumbrowser.dialog.DialogEditIcon(activity, 6, object : ch.opumlabs.opumbrowser.dialog.DialogEditorText.EditorSetListener {
+                                override fun onApply(color: Int, label: String?) = onOutline()
+                            }).setOnDismissListener { onOutline() }
+                        }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tab_picture)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_wallpaper_black_24) },
+                    onClick = { menu = false; ZoneSettings.edit(context) { set(ZoneSettings.tabPicture, !ZoneSettings.tabPicture.value) } },
+                    trailingIcon = { if (tabPicture) Icon(Sym.Check, contentDescription = null) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tab_current_pos)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
+                    onClick = { menu = false; posMenu = true },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.swipe_delete)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_swipe_down_black_24) },
+                    onClick = {
+                        menu = false
+                        // as the tab overview's switch: the setting and its old preference together
+                        val value = !ZoneSettings.swipeDelete.value
+                        ZoneSettings.editLocal { set(ZoneSettings.swipeDelete, value) }
+                        ch.opumlabs.opumbrowser.pref.PrefSet.putBool(15, context, "mSwipeDelete", value)
+                    },
+                    trailingIcon = { if (swipeDelete) Icon(Sym.Check, contentDescription = null) },
+                )
+            }
+            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = posMenu, onDismiss = { posMenu = false }) {
+                for ((value, label) in listOf(0 to R.string.pos_like_address, 1 to R.string.at_top, 2 to R.string.at_bottom)) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(label)) }, onClick = { posMenu = false; onStartPos(value) },
+                        trailingIcon = { if (startPos == value) Icon(Sym.Check, contentDescription = null) },
+                    )
+                }
             }
         }
-        val newLabel = stringResource(R.string.ssh_new_session)
-        Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onNew).semantics { contentDescription = newLabel }, contentAlignment = Alignment.Center) {
-            Icon(Sym.Add, null)
+    }
+}
+
+/**
+ * "SSH" with the count on a row of its own, as the tab overview's Tabs | Incognito switch (SSH has no incognito, so it
+ * is the one button): a tap opens the workspace menu, where Web and the workspaces lead back to the browser.
+ */
+@Composable
+private fun SpaceRow(count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    ch.opumlabs.opumbrowser.ui.components.CapFontScale {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = true, onClick = { menu = true },
+                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(0, 1),
+                    icon = { Icon(SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    label = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${stringResource(R.string.ssh_title)} $count", maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                            Icon(Sym.ArrowDropDown, contentDescription = null)
+                        }
+                    },
+                )
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.ssh_web)) }, leadingIcon = { Icon(SshIcons.Web, null) }, onClick = { menu = false; onWeb() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.workspaces)) }, leadingIcon = { Icon(painterResource(ch.opumlabs.opumbrowser.main.ImageUtil.iconResFor(74, 0)), null) }, onClick = { menu = false; onWorkspaces() })
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.ssh_title)) }, leadingIcon = { Icon(SshIcons.Terminal, null) },
+                    trailingIcon = { Icon(Sym.Check, null) }, onClick = { menu = false },
+                )
+            }
         }
     }
 }
@@ -473,38 +720,55 @@ private fun serverColour(c: SshConnection): Color = if (c.host.color != 0) Color
  * A session's card, as the tab overview's: its screen's picture with a small X on it, then a strip with the server's
  * colour, name and address; the current one outlined and glowing in the app's highlight colour. [pictureAspect]: the
  * picture's shape in a grid; null fills the card's given height (stack, carousel). [c] null: the start screen's card
- * (its picture, the house sign, its name); [onClose] null: no X.
+ * (its picture, the house sign, its name); [onClose] null: no X. [cardness] below 1: on its way to or from the screen in
+ * a zoom (square corners and no outline at 0, the strip and the X fading in near 1), [shownPicture] the zoom's picture;
+ * [onPictureAt] gets where the picture is on screen (for the zoom).
  */
 @Composable
-private fun Card(c: SshConnection?, current: Boolean, modifier: Modifier, pictureAspect: Float?, onClose: (() -> Unit)?) {
+private fun Card(
+    c: SshConnection?, current: Boolean, modifier: Modifier, pictureAspect: Float?, onClose: (() -> Unit)?,
+    cardness: Float = 1f, shownPicture: android.graphics.Bitmap? = null, onPictureAt: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
-    val picture = if (c == null) SshSessions.startPicture.value else SshSessions.pictures[c.id]
-    val shape = RoundedCornerShape(14.dp)
+    val picture = shownPicture ?: pictureOf(c)
+    val k = cardness.coerceIn(0f, 1f)
+    val shape = RoundedCornerShape(14.dp * k)
     val accent = accent()
     Column(
-        modifier.halo(current, accent, 14.dp).clip(shape)
-            .border(if (current) BorderStroke(2.5.dp, accent) else BorderStroke(1.dp, scheme.outlineVariant), shape)
-            .background(scheme.surfaceContainer),
+        modifier.then(if (k >= 1f) Modifier.halo(current, accent, 14.dp) else Modifier).clip(shape)
+            .border(if (current) BorderStroke(2.5.dp * k, accent) else BorderStroke(1.dp * k, scheme.outlineVariant), shape)
+            .background(scheme.surfaceContainer.copy(alpha = (k / 0.3f).coerceIn(0f, 1f))),
     ) {
         val pictureBox = if (pictureAspect != null) Modifier.fillMaxWidth().aspectRatio(pictureAspect) else Modifier.fillMaxWidth().weight(1f)
-        Box(pictureBox.background(scheme.surface)) {
+        Box(
+            pictureBox.background(scheme.surface)
+                .then(if (onPictureAt != null) Modifier.onGloballyPositioned { onPictureAt(it.boundsInRoot()) } else Modifier),
+        ) {
             if (picture != null) {
+                val image = remember(picture) { picture.asImageBitmap() }
                 Image(
-                    picture.asImageBitmap(), null, contentScale = ContentScale.Crop, alignment = Alignment.TopStart,
+                    image, null, contentScale = ContentScale.Crop, alignment = Alignment.TopStart,
                     modifier = Modifier.fillMaxSize(),
                 )
+                // the start screen's card: the start page's house over its picture, as the tab overview's start page card
+                if (c == null) StartMark(Modifier.align(Alignment.Center), k)
             } else {
                 Icon(if (c == null) Sym.Home else SshIcons.Terminal, null, tint = scheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.Center).size(40.dp))
             }
             // a small close button on the picture, as on the tab overview's cards
             val closeLabel = stringResource(if (c == null) R.string.close else R.string.ssh_close_session)
             if (onClose != null) Box(
-                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape)
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp)
+                    .graphicsLayer { alpha = ((k - 0.7f) / 0.3f).coerceIn(0f, 1f) }
+                    .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).semantics { contentDescription = closeLabel },
                 contentAlignment = Alignment.Center,
             ) { Icon(Sym.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
         }
-        Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().height(CARD_STRIP).graphicsLayer { alpha = (k / 0.3f).coerceIn(0f, 1f) }.padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (c == null) {
                 Icon(Sym.Home, null, tint = scheme.primary, modifier = Modifier.size(20.dp))
                 Text(

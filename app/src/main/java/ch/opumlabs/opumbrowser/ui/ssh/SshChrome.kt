@@ -54,7 +54,8 @@ class SshBarLayout {
     /** 1 above the top bar, 2 below it, 3 above the bottom bars, 4 below them, 0 off (Settings › Tab bar). */
     val tabPlace: Int = BrowserSettings.tabBar.value.takeIf { it in 1..4 } ?: 0
 
-    private fun addressAtBottom(): Boolean {
+    /** The address bar is at the bottom (in the bottom bar, or in the top bar shown at the bottom). */
+    fun addressAtBottom(): Boolean {
         val inTop = topIds.contains(1)
         return (inTop && topAtBottom) || (!inTop && bottomIds.contains(1))
     }

@@ -476,6 +476,7 @@ class SshActivity : OpumComposeActivity() {
 
         // back: the overview closes; then back through the places visited, as the Back button; with none left, back to
         // the browser
+        // (Back in the overview: its own handler zooms into the current card first)
         BackHandler(enabled = overview) { overview = false }
         BackHandler(enabled = !overview) { if (canBack) back() else finish() }
         // the start page's editing and folder pop-up go first, as on the browser's start page
@@ -584,11 +585,13 @@ class SshActivity : OpumComposeActivity() {
 
             if (overview) {
                 SshOverview(
-                    sessions = sessions, front = frontId, atBottom = layout.cardsAtBottom,
-                    topPad = status, bottomPad = navigation,
-                    onPick = { overview = false; show(it) },
+                    sessions = sessions, front = frontId, addressAtBottom = layout.addressAtBottom(),
+                    pageTop = barsPx[0], pageBottom = barsPx[1],
+                    onPick = { show(it) },
+                    onDismiss = { overview = false },
                     onClose = { close(it) },
                     onNew = { overview = false; show(null) },
+                    onNewServer = { overview = false; newServer() },
                     onCloseAll = { closeAll() },
                     onWeb = { overview = false; finish() },
                     onWorkspaces = { overview = false; SshSessions.leaveWebAction(74); finish() },
