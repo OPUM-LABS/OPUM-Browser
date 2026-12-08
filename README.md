@@ -17,10 +17,10 @@
 </p>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_start.png" width="200" alt="The start page with the picture of the day, favourites and tiles">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_page.png" width="200" alt="A web page with the glass bars at the top and the bottom">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_tabs.png" width="200" alt="Tab overview as a grid">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_dark.png" width="200" alt="A web page in dark mode">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_start.png" width="200" alt="The start page with a picture, favourites and tiles">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_split.png" width="200" alt="Split screen: Wikipedia and a translator in one tab">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_tabs.png" width="200" alt="Tab overview with a split tab and a tab group">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_dark.png" width="200" alt="A web page in dark mode">
 </p>
 
 ## Why OPUM Browser
@@ -103,10 +103,12 @@ archive themselves when you stop using them.
 </table>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_menu.png" width="200" alt="The menu">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_reader.png" width="200" alt="Reader mode">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_block.png" width="200" alt="A site blocked by the Web Filter">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_workspaces.png" width="200" alt="Workspaces">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_page.png" width="200" alt="A web page with the glass bars at the top and the bottom">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_reader.png" width="200" alt="Reader mode with a highlight and a note">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_block.png" width="200" alt="A site blocked by the Web Filter">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_ssh.png" width="200" alt="The SSH client's start screen with saved servers">
+  <img src=".github/assets/screenshots/workspaces.png" width="200" alt="Workspaces">
+  <img src=".github/assets/screenshots/menu.png" width="200" alt="The menu">
 </p>
 
 Works on phones and tablets, in portrait and landscape, with large text, right-to-left languages and screen readers.
