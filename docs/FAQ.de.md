@@ -602,8 +602,9 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
   auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Beide Hälften laufen weiter, ein Video
   oder ein Chat geht also neben dem weiter, was du liest.
 - **Die Trennlinie**: Zieh sie, um die Größe zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
-  ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte zu schließen. Mit
-  TalkBack bietet die Trennlinie dasselbe als Aktionen an.
+  ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte als eigenen Tab
+  herauszulösen (es wird nichts geschlossen). Mit TalkBack bietet die Trennlinie Größe ändern, Tauschen und das
+  Schließen einer Hälfte als Aktionen an.
 - **Links auf der anderen Seite**: Mit **Einstellungen › Tabs › Tabs öffnen › Links auf der anderen Seite öffnen**
   öffnet sich ein angetippter Link in der anderen Hälfte, so bleibt eine Liste auf der einen Seite und ihre Seiten
   öffnen sich auf der anderen.

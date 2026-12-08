@@ -325,6 +325,23 @@ fun WebViewActivity.closeSplitHalf(focused: Boolean) {
     pageTabs.reloadTabViews(splitShownListener())
 }
 
+/**
+ * The half pushed off by the divider becomes a tab of its own, right after the split's tab (2026-12-08; it was closed
+ * before): [focused] the half with the focus, else the other one. The half that stays keeps the screen and the focus.
+ */
+fun WebViewActivity.splitOutHalf(focused: Boolean) {
+    if (focused) {
+        if (!focusSplitSide()) return
+        // the focus moved: the half to move out is now the other one; wait for the views to settle
+        tabsState.selectTabJob = startJob {
+            tabsState.reloadTabViewsJob?.join()
+            separateSplit()
+        }
+        return
+    }
+    separateSplit()
+}
+
 /** Ends the current split: both halves become normal tabs, next to each other (the other half right after). */
 fun WebViewActivity.separateSplit() {
     val tabs = tabsState.tabItems ?: return
@@ -356,5 +373,9 @@ private fun splitDividerListener(wa: WebViewActivity) = object : WebNestLayout.S
         val head = wa.currentSplit() ?: return
         // the first half on screen is the focused one when it comes first
         wa.closeSplitHalf(focused = first == head.splitHeadFirst)
+    }
+    override fun onSplitOut(first: Boolean) {
+        val head = wa.currentSplit() ?: return
+        wa.splitOutHalf(focused = first == head.splitHeadFirst)
     }
 }

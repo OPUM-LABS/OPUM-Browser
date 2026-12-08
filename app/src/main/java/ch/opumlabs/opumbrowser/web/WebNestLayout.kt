@@ -31,8 +31,13 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
     interface SplitListener {
         /** The divider was let go at [ratio] (snapped). */
         fun onSplitRatio(ratio: Float)
-        /** The divider was dragged to an edge: [first] true closes the first half (left / top), else the second. */
+        /** [first] true closes the first half (left / top), else the second (the divider's TalkBack actions). */
         fun onSplitClose(first: Boolean)
+        /**
+         * The divider was dragged to an edge: the half pushed off ([first] true: the first, left / top) becomes a tab
+         * of its own, so nothing is lost by a drag that went too far (2026-12-08).
+         */
+        fun onSplitOut(first: Boolean)
         /** Double tap on the divider. */
         fun onSplitSwap()
         /** A touch starts on the other half: it gets the focus before the touch goes on to its page. */
@@ -300,8 +305,8 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
                 dragRatio = null
                 if (dragging && raw != null && event.actionMasked == MotionEvent.ACTION_UP) {
                     when (SplitMath.closes(raw)) {
-                        1 -> splitListener?.onSplitClose(true)
-                        2 -> splitListener?.onSplitClose(false)
+                        1 -> splitListener?.onSplitOut(true)
+                        2 -> splitListener?.onSplitOut(false)
                         else -> {
                             s.ratio = SplitMath.snapped(raw)
                             splitListener?.onSplitRatio(s.ratio)

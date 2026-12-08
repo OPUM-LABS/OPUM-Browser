@@ -549,7 +549,8 @@ wider than tall. Phones and tablets alike; you decide where it helps.
 - **Using it**: the bars belong to the half you last touched (a thin coloured line marks it); tap the other half to
   switch, the tap reaches the page too. Both halves keep running, so a video or a chat goes on next to what you read.
 - **The divider**: drag it to resize (it snaps at a third, half and two thirds), double-tap it to swap the halves, drag
-  it to an edge to close that half. With TalkBack the divider offers the same as actions.
+  it to an edge to move that half out into a tab of its own (nothing is closed). With TalkBack the divider offers
+  resizing, swapping and closing a half as actions.
 - **Links on the other side**: with **Settings › Tabs › Opening tabs › Links open on the other side** a link you tap
   opens in the other half, so a list stays on one side and its pages open on the other.
 - **Ending it**: **Split screen** in the menu again offers **Separate tabs**, **Close this side** and **Swap sides**.
