@@ -3,7 +3,9 @@ package ch.opumlabs.opumbrowser.web
 import android.view.View
 import android.webkit.WebView
 import ch.opumlabs.opumbrowser.db.book.DbBookTab
+import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.AppLog
+import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.ScreenUtil.detachFromParent
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 
@@ -328,6 +330,7 @@ fun WebViewActivity.closeSplitHalf(focused: Boolean) {
 /**
  * The half pushed off by the divider becomes a tab of its own, right after the split's tab (2026-12-08; it was closed
  * before): [focused] the half with the focus, else the other one. The half that stays keeps the screen and the focus.
+ * A short hint says where the half went, since it leaves the screen.
  */
 fun WebViewActivity.splitOutHalf(focused: Boolean) {
     if (focused) {
@@ -335,18 +338,21 @@ fun WebViewActivity.splitOutHalf(focused: Boolean) {
         // the focus moved: the half to move out is now the other one; wait for the views to settle
         tabsState.selectTabJob = startJob {
             tabsState.reloadTabViewsJob?.join()
-            separateSplit()
+            if (separateSplit()) showToast(this@splitOutHalf, R.string.split_moved_out)
         }
         return
     }
-    separateSplit()
+    if (separateSplit()) showToast(this, R.string.split_moved_out)
 }
 
-/** Ends the current split: both halves become normal tabs, next to each other (the other half right after). */
-fun WebViewActivity.separateSplit() {
-    val tabs = tabsState.tabItems ?: return
-    val head = currentSplit() ?: return
-    val side = head.splitTab ?: return
+/**
+ * Ends the current split: both halves become normal tabs, next to each other (the other half right after). False when
+ * there was no split to end.
+ */
+fun WebViewActivity.separateSplit(): Boolean {
+    val tabs = tabsState.tabItems ?: return false
+    val head = currentSplit() ?: return false
+    val side = head.splitTab ?: return false
     head.splitTab = null
     head.webFrame?.splitPartner = null
     pageLayout?.split = null
@@ -363,6 +369,7 @@ fun WebViewActivity.separateSplit() {
     val sideRow = TabWrites.rowOf(side)
     TabWrites.run(appContext, "PageSplit.separate") { context -> DbBookTab.clearSplit(context, headRow, sideRow) }
     pageTabs.reloadTabViews(splitShownListener())
+    return true
 }
 
 private fun splitDividerListener(wa: WebViewActivity) = object : WebNestLayout.SplitListener {

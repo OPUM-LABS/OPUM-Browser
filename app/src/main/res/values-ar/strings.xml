@@ -2195,6 +2195,7 @@
     <string name="split_new_tab">علامة تبويب جديدة</string>
     <string name="split_open_tabs">علامات التبويب المفتوحة</string>
     <string name="split_separate">فصل علامات التبويب</string>
+    <string name="split_moved_out">نُقل إلى علامة تبويب مستقلة</string>
     <string name="split_close_side">إغلاق هذا الجانب</string>
     <string name="split_swap">تبديل الجانبين</string>
     <string name="split_open_link">فتح في شاشة مقسّمة</string>
