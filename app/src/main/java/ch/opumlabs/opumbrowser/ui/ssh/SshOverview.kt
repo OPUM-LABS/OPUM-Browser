@@ -106,6 +106,12 @@ import ch.opumlabs.opumbrowser.ui.browser.StartPictureBackdrop
 import ch.opumlabs.opumbrowser.ui.browser.swipeToClose
 import kotlin.math.roundToInt
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /** Height of the title strip under a card's picture (as the tab overview's). */
 private val CARD_STRIP = 46.dp
@@ -179,22 +185,47 @@ fun SshOverview(
     Surface(color = ground, contentColor = scheme.onSurface, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = zoom.behind.value }) {
         // the start page's picture behind the cards, as in the tab overview
         StartPictureBackdrop()
-        Column(Modifier.fillMaxSize().padding(top = topPadOf(), bottom = bottomPadOf())) {
-            Header(
-                sessions.isNotEmpty(), layout, chooseLayout, { if (zoom.opening == null && !zoom.open(current)) onDismiss() }, onCloseAll,
-                startPos, { startPos = it; ZtwoSettings.edit(context) { set(ZtwoSettings.tabCurrentPos, it); set(ZtwoSettings.tabDown, it == 2) } },
-                { outlineTick++ },
-            )
-            SpaceRow(places.size, onWeb, onWorkspaces)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+        // a card in the page's own shape on a wide screen (a phone on its side), as in the tab overview: the terminal's
+        // picture then fills its card instead of being cut to a tall portrait one
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+        val wide = remember(window, pageTop, pageBottom) {
+            val h = window.height - pageTop - pageBottom
+            if (h > 0 && window.width > h) window.width.toFloat() / h else null
+        }
+        val cards: @Composable (Modifier) -> Unit = { m ->
+            Box(m) {
                 androidx.compose.runtime.key(outlineTick) {
                     when (layout) {
-                        GRID -> CardGrid(places, front, atBottom, closable, pick, close, zoom)
-                        STACK, CAROUSEL -> Carousel(places, front, layout == STACK, closable, pick, close, zoom)
+                        GRID -> CardGrid(places, front, atBottom, closable, pick, close, zoom, wide)
+                        STACK, CAROUSEL -> Carousel(places, front, layout == STACK, closable, pick, close, zoom, wide)
                         else -> Rows(places, front, atBottom, layout == SIMPLE, closable, pick, close)
                     }
                 }
             }
+        }
+        val back = { if (zoom.opening == null && !zoom.open(current)) onDismiss() }
+        val onStartPos: (Int) -> Unit = { startPos = it; ZtwoSettings.edit(context) { set(ZtwoSettings.tabCurrentPos, it); set(ZtwoSettings.tabDown, it == 2) } }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // a phone on its side: the header and the buttons move to a rail at the side, so the cards keep the height
+            // (as the tab overview's side rail, on the left or on the right as its "controls on the right" says)
+            if (maxWidth > maxHeight && maxHeight < TabOverviewSizes.RAIL_MAX_HEIGHT.dp) {
+                val railRight by ZoneSettings.tabRailRight.flow.collectAsState()
+                Row(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding()) {
+                    val rail: @Composable () -> Unit = {
+                        SideRail(
+                            sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ },
+                            places.size, onWeb, onWorkspaces, onNewServer, onNew,
+                        )
+                    }
+                    if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
+                    cards(Modifier.weight(1f).fillMaxHeight())
+                    if (railRight) { androidx.compose.material3.VerticalDivider(); rail() }
+                }
+            } else {
+        Column(Modifier.fillMaxSize().padding(top = topPadOf(), bottom = bottomPadOf())) {
+            Header(sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ })
+            SpaceRow(places.size, onWeb, onWorkspaces)
+            cards(Modifier.weight(1f).fillMaxWidth())
             androidx.compose.material3.HorizontalDivider()
             ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                 Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -212,6 +243,8 @@ fun SshOverview(
                         Text(stringResource(R.string.ssh_new_session), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
+            }
+        }
             }
         }
     }
@@ -346,7 +379,7 @@ private fun ZoomCard(c: SshConnection?, current: Boolean, picture: android.graph
 @Composable
 private fun CardGrid(
     places: List<SshConnection?>, front: Long?, atBottom: Boolean, closable: (SshConnection?) -> Boolean,
-    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState, wide: Float?,
 ) {
     val context = LocalContext.current
     var zoom by remember { mutableIntStateOf(MainSettings.sshZoom.value.coerceIn(TabOverviewSizes.ZOOM_MIN, TabOverviewSizes.ZOOM_MAX)) }
@@ -388,7 +421,8 @@ private fun CardGrid(
                     c, c?.id == front,
                     // swipe a card aside to close it, as in the tab overview ("Swipe delete")
                     Modifier.fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).clickable { onPick(c) },
-                    pictureAspect = 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null,
+                    // on a wide screen the picture in the page's own shape (as the tab overview's cards)
+                    pictureAspect = wide ?: 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null,
                     onPictureAt = { zoomState.rects[keyOf(c)] = it },
                 )
             }
@@ -489,7 +523,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swip
 @Composable
 private fun Carousel(
     places: List<SshConnection?>, front: Long?, vertical: Boolean, closable: (SshConnection?) -> Boolean,
-    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState,
+    onPick: (SshConnection?) -> Unit, onClose: (SshConnection?) -> Unit, zoomState: ZoomState, wide: Float?,
 ) {
     val start = places.indexOfFirst { it?.id == front }.coerceAtLeast(0)
     val count by rememberUpdatedState(places.size)
@@ -497,9 +531,14 @@ private fun Carousel(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // the tab overview's card shapes: squarer in the stack, tall in the carousel
-        val cardWidth = if (vertical) minOf(maxWidth * 0.88f, maxHeight * 0.66f * 0.78f, 480.dp) else minOf(maxWidth * 0.62f, maxHeight * 0.72f * 0.62f, 340.dp)
-        val cardHeight = if (vertical) cardWidth / 0.78f else minOf(cardWidth / 0.46f, maxHeight * 0.86f)
+        // the tab overview's card shapes: squarer in the stack, tall in the carousel; on a wide screen (a phone on its
+        // side) the picture in the page's own shape with the title strip under it, so the screen's picture fills it
+        val aspect = wide ?: if (vertical) 0.78f else 0.62f
+        val stripRoom = if (wide != null) CARD_STRIP else 0.dp
+        val cardWidth = if (vertical) minOf(maxWidth * 0.88f, (maxHeight * 0.66f - stripRoom) * aspect, if (wide != null) 720.dp else 480.dp)
+            else minOf(maxWidth * 0.62f, (maxHeight * 0.72f - stripRoom) * aspect, if (wide != null) 640.dp else 340.dp)
+        val cardHeight = if (wide != null) cardWidth / aspect + CARD_STRIP
+            else if (vertical) cardWidth / aspect else minOf(cardWidth / 0.46f, maxHeight * 0.86f)
         val item: @Composable (Int) -> Unit = item@{ page ->
             if (page !in places.indices) return@item
             val c = places[page]
@@ -596,73 +635,133 @@ private fun Header(
     canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit, onBack: () -> Unit, onCloseAll: () -> Unit,
     startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
 ) {
-    val context = LocalContext.current
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
         Box(Modifier.weight(1f))
-        // the view type, as the tab overview's button: the icon shows the current one
-        var layoutMenu by remember { mutableStateOf(false) }
-        Box {
-            IconButton(onClick = { layoutMenu = true }) {
-                Icon(painterResource(TAB_LAYOUTS.first { it.first == layout }.third), contentDescription = stringResource(R.string.type))
+        LayoutButton(layout, onLayout)
+        IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
+        MoreButton(startPos, onStartPos, onOutline, inRail = false)
+    }
+}
+
+/**
+ * The side rail on a phone held sideways, as the tab overview's (2026-12-08): the header's buttons, the "SSH" switch
+ * and the Add server / New session buttons in a narrow column beside the cards, so the cards keep the height.
+ */
+@Composable
+private fun SideRail(
+    canCloseAll: Boolean, layout: Int, onLayout: (Int) -> Unit, onBack: () -> Unit, onCloseAll: () -> Unit,
+    startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
+    count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit, onNewServer: () -> Unit, onNew: () -> Unit,
+) {
+    // the top part scrolls when the screen is very short; Add server / New session keep their place at the bottom
+    Column(Modifier.width(140.dp).fillMaxHeight().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row {
+                IconButton(onClick = onBack) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
+                MoreButton(startPos, onStartPos, onOutline, inRail = true)
             }
-            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = layoutMenu, onDismiss = { layoutMenu = false }) {
-                for ((value, label, icon) in TAB_LAYOUTS) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(icon) },
-                        onClick = { layoutMenu = false; onLayout(value) },
-                        trailingIcon = { if (layout == value) Icon(Sym.Check, contentDescription = null) },
-                    )
-                }
+            Row {
+                LayoutButton(layout, onLayout)
+                IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
+            }
+            SpaceRow(count, onWeb, onWorkspaces, inRail = true)
+        }
+        // the rail is narrow: icons, with the names for TalkBack
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+            androidx.compose.material3.OutlinedIconButton(onClick = onNewServer) {
+                Icon(SshIcons.Terminal, contentDescription = stringResource(R.string.ssh_add_host))
+            }
+            androidx.compose.material3.FilledIconButton(onClick = onNew) {
+                Icon(Sym.Add, contentDescription = stringResource(R.string.ssh_new_session))
             }
         }
-        IconButton(onClick = onCloseAll, enabled = canCloseAll) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all_tab)) }
-        var menu by remember { mutableStateOf(false) }
-        var posMenu by remember { mutableStateOf(false) }
-        val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
-        val swipeDelete by ZoneSettings.swipeDelete.flow.collectAsState()
-        Box {
-            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
-            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+    }
+}
+
+/** The view type button, as the tab overview's: the icon shows the current one. */
+@Composable
+private fun LayoutButton(layout: Int, onLayout: (Int) -> Unit) {
+    var layoutMenu by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { layoutMenu = true }) {
+            Icon(painterResource(TAB_LAYOUTS.first { it.first == layout }.third), contentDescription = stringResource(R.string.type))
+        }
+        ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = layoutMenu, onDismiss = { layoutMenu = false }) {
+            for ((value, label, icon) in TAB_LAYOUTS) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.outline_color)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_palette_black_24) },
-                    onClick = {
-                        menu = false
-                        (context as? android.app.Activity)?.let { activity ->
-                            ch.opumlabs.opumbrowser.dialog.DialogEditIcon(activity, 6, object : ch.opumlabs.opumbrowser.dialog.DialogEditorText.EditorSetListener {
-                                override fun onApply(color: Int, label: String?) = onOutline()
-                            }).setOnDismissListener { onOutline() }
-                        }
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.tab_picture)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_wallpaper_black_24) },
-                    onClick = { menu = false; ZoneSettings.edit(context) { set(ZoneSettings.tabPicture, !ZoneSettings.tabPicture.value) } },
-                    trailingIcon = { if (tabPicture) Icon(Sym.Check, contentDescription = null) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.tab_current_pos)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
-                    onClick = { menu = false; posMenu = true },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.swipe_delete)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_swipe_down_black_24) },
-                    onClick = {
-                        menu = false
-                        // as the tab overview's switch: the setting and its old preference together
-                        val value = !ZoneSettings.swipeDelete.value
-                        ZoneSettings.editLocal { set(ZoneSettings.swipeDelete, value) }
-                        ch.opumlabs.opumbrowser.pref.PrefSet.putBool(15, context, "mSwipeDelete", value)
-                    },
-                    trailingIcon = { if (swipeDelete) Icon(Sym.Check, contentDescription = null) },
+                    text = { Text(stringResource(label)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(icon) },
+                    onClick = { layoutMenu = false; onLayout(value) },
+                    trailingIcon = { if (layout == value) Icon(Sym.Check, contentDescription = null) },
                 )
             }
-            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = posMenu, onDismiss = { posMenu = false }) {
-                for ((value, label) in listOf(0 to R.string.pos_like_address, 1 to R.string.at_top, 2 to R.string.at_bottom)) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) }, onClick = { posMenu = false; onStartPos(value) },
-                        trailingIcon = { if (startPos == value) Icon(Sym.Check, contentDescription = null) },
-                    )
-                }
+        }
+    }
+}
+
+/**
+ * ⋮ of the header: the tab overview's outline colour, background picture, "Tabs start" and swipe delete; [inRail]:
+ * in the side rail also "Tab overview controls on the right", as the tab overview offers it only there.
+ */
+@Composable
+private fun MoreButton(startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit, inRail: Boolean) {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    var posMenu by remember { mutableStateOf(false) }
+    val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
+    val swipeDelete by ZoneSettings.swipeDelete.flow.collectAsState()
+    Box {
+        IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
+        ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.outline_color)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_palette_black_24) },
+                onClick = {
+                    menu = false
+                    (context as? android.app.Activity)?.let { activity ->
+                        ch.opumlabs.opumbrowser.dialog.DialogEditIcon(activity, 6, object : ch.opumlabs.opumbrowser.dialog.DialogEditorText.EditorSetListener {
+                            override fun onApply(color: Int, label: String?) = onOutline()
+                        }).setOnDismissListener { onOutline() }
+                    }
+                },
+            )
+            if (inRail) {
+                val railRight by ZoneSettings.tabRailRight.flow.collectAsState()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tab_rail_right)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
+                    onClick = { menu = false; ZoneSettings.edit(context) { set(ZoneSettings.tabRailRight, !ZoneSettings.tabRailRight.value) } },
+                    trailingIcon = { if (railRight) Icon(Sym.Check, contentDescription = null) },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tab_picture)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_wallpaper_black_24) },
+                onClick = { menu = false; ZoneSettings.edit(context) { set(ZoneSettings.tabPicture, !ZoneSettings.tabPicture.value) } },
+                trailingIcon = { if (tabPicture) Icon(Sym.Check, contentDescription = null) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tab_current_pos)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_tab_move_black_24) },
+                onClick = { menu = false; posMenu = true },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.swipe_delete)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_swipe_down_black_24) },
+                onClick = {
+                    menu = false
+                    // as the tab overview's switch: the setting and its old preference together
+                    val value = !ZoneSettings.swipeDelete.value
+                    ZoneSettings.editLocal { set(ZoneSettings.swipeDelete, value) }
+                    ch.opumlabs.opumbrowser.pref.PrefSet.putBool(15, context, "mSwipeDelete", value)
+                },
+                trailingIcon = { if (swipeDelete) Icon(Sym.Check, contentDescription = null) },
+            )
+        }
+        ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = posMenu, onDismiss = { posMenu = false }) {
+            for ((value, label) in listOf(0 to R.string.pos_like_address, 1 to R.string.at_top, 2 to R.string.at_bottom)) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) }, onClick = { posMenu = false; onStartPos(value) },
+                    trailingIcon = { if (startPos == value) Icon(Sym.Check, contentDescription = null) },
+                )
             }
         }
     }
@@ -673,10 +772,10 @@ private fun Header(
  * is the one button): a tap opens the workspace menu, where Web and the workspaces lead back to the browser.
  */
 @Composable
-private fun SpaceRow(count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit) {
+private fun SpaceRow(count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit, inRail: Boolean = false) {
     var menu by remember { mutableStateOf(false) }
     ch.opumlabs.opumbrowser.ui.components.CapFontScale {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = if (inRail) 0.dp else 12.dp, vertical = 4.dp)) {
             androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 SegmentedButton(
                     selected = true, onClick = { menu = true },

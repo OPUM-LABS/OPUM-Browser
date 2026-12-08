@@ -73,18 +73,39 @@ class SshBarLayout {
         if (tabPlace == 2) add(TABS)
     }
 
-    /** Things in the bottom frame, top to bottom. */
-    val bottomParts: List<String> = buildList {
+    /** "Bars side by side in landscape" (Settings › Layout), as the browser's (`MainActivity.updateSplitLand`). */
+    private val barsSide: Boolean = PdfSettings.barsSide.value
+
+    /**
+     * The top bar shown at the bottom and the bottom bar share one row ([BOTH]) on a phone on its side, as in the
+     * browser ([MyBarFrame] with `MainActivity.splitLand`): [landscape] is the screen held sideways, not in split screen.
+     */
+    fun sideBySide(landscape: Boolean): Boolean = landscape && barsSide && topAtBottom && topIds.isNotEmpty() && bottomIds.isNotEmpty()
+
+    /** Things in the bottom frame, top to bottom; [side]: the two bars in one row ([sideBySide]). */
+    fun bottomParts(side: Boolean): List<String> = buildList {
         if (tabPlace == 3) add(TABS)
-        if (topAtBottom && topIds.isNotEmpty()) add(TOP)
-        if (bottomIds.isNotEmpty()) add(BOTTOM)
+        if (side) add(BOTH) else {
+            if (topAtBottom && topIds.isNotEmpty()) add(TOP)
+            if (bottomIds.isNotEmpty()) add(BOTTOM)
+        }
         if (tabPlace == 4) add(TABS)
+    }
+
+    /** Height of a part in pixels; the shared row is as high as the higher of its two bars. */
+    fun partHeight(part: String): Int = when (part) {
+        TOP -> topHeight
+        BOTTOM -> bottomHeight
+        BOTH -> maxOf(topHeight, bottomHeight)
+        else -> tabHeight
     }
 
     companion object {
         const val TOP = "top"
         const val BOTTOM = "bottom"
         const val TABS = "tabs"
+        /** The top bar and the bottom bar side by side in one row ([sideBySide]). */
+        const val BOTH = "both"
     }
 }
 
@@ -129,6 +150,7 @@ fun SshBarView(
     onView: (MyBarView, Boolean) -> Unit,
     canBack: Boolean = false,
     canForward: Boolean = false,
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val context = LocalContext.current
     val handler by rememberUpdatedState(onItem)
@@ -159,7 +181,7 @@ fun SshBarView(
             bar.dim { id -> SshBarActions.dimmed(id, canBack, canForward) }
             bar.swipeAllowed = swipeFilter
         },
-        modifier = Modifier.fillMaxWidth().height(with(density) { heightPx.toDp() }),
+        modifier = modifier.height(with(density) { heightPx.toDp() }),
     )
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
@@ -488,14 +489,13 @@ class SshActivity : OpumComposeActivity() {
         val navigation = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val imeShown = WindowInsets.isImeVisible
         val ime = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-        fun partHeight(part: String): Int = when (part) {
-            SshBarLayout.TOP -> layout.topHeight
-            SshBarLayout.BOTTOM -> layout.bottomHeight
-            else -> layout.tabHeight
-        }
-        val topFrame = status + px(layout.topParts.sumOf { partHeight(it) })
+        // a phone on its side (not in split screen): the top bar at the bottom and the bottom bar share one row, as in
+        // the browser with "Bars side by side in landscape"
+        val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val bottomParts = layout.bottomParts(layout.sideBySide(landscape && !isInMultiWindowMode))
+        val topFrame = status + px(layout.topParts.sumOf { layout.partHeight(it) })
         // the bottom bars step aside for the keyboard (the key row then sits on it)
-        val bottomFrame = navigation + px(layout.bottomParts.sumOf { partHeight(it) })
+        val bottomFrame = navigation + px(bottomParts.sumOf { layout.partHeight(it) })
         val below = if (imeShown) ime else bottomFrame
         barsPx[0] = with(density) { topFrame.roundToPx() }
         barsPx[1] = with(density) { bottomFrame.roundToPx() }
@@ -511,6 +511,15 @@ class SshActivity : OpumComposeActivity() {
             when (part) {
                 SshBarLayout.TOP -> SshBarView(1, layout.topIds, layout.topHeight, pill, count, index, onStart, bottom, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack, canForward)
                 SshBarLayout.BOTTOM -> SshBarView(2, layout.bottomIds, layout.bottomHeight, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward)
+                // the two bars in one row: the top bar at the start, as wide as the browser gives it (MyBarView.splitWidth)
+                SshBarLayout.BOTH -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val height = layout.partHeight(part)
+                    val first = MyBarView.splitWidth(constraints.maxWidth, true).coerceAtLeast(0)
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
+                        SshBarView(1, layout.topIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack, canForward, Modifier.width(px(first)))
+                        SshBarView(2, layout.bottomIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward, Modifier.weight(1f))
+                    }
+                }
                 else -> SshTabBarView(sessions, frontId, layout.tabHeight, onStart, bottom, { show(it) }, { close(it) })
             }
         }
@@ -547,7 +556,7 @@ class SshActivity : OpumComposeActivity() {
             }
             if (!imeShown) {
                 BarFrame(sshFrameColor(true, onStart), glassBehind, Modifier.align(Alignment.BottomCenter)) {
-                    for (part in layout.bottomParts) Part(part, true)
+                    for (part in bottomParts) Part(part, true)
                     Box(Modifier.fillMaxWidth().height(navigation))
                 }
             }
