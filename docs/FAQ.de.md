@@ -578,6 +578,10 @@ dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es
   zu gruppieren, oder du tippst auf **Neue Gruppe**. Eine Gruppe zeigt ihre Tabs auf einer eigenen Seite.
   **Automatische Gruppierung** (**Einstellungen › Tabs › Tabs öffnen**) steckt Tabs, die eine Seite öffnet, mit ihr in
   eine Gruppe.
+- **Auswählen**: Hältst du in einer beliebigen Ansicht einen Tab gedrückt, erscheinen Auswahlkästchen, der
+  gehaltene Tab ist schon ausgewählt; tippe weitere Tabs an, dann **Teilen** oder **Löschen**. Ziehst du den gehaltenen
+  Tab stattdessen auf einen anderen, entsteht eine Gruppe und die Kästchen verschwinden. Zurück beendet zuerst das
+  Auswählen.
 - **Aufräumen**: Tabs, die du länger nicht geöffnet hast, können von selbst unter **Archivierte Tabs** landen
   (**Einstellungen › Tabs › Tabs schließen**). Die Tab-Übersicht bietet auch an, doppelte Tabs zu schließen. Einen
   geschlossenen Tab holst du mit Rückgängig zurück.

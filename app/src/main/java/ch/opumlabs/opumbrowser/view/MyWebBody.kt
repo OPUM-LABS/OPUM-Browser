@@ -273,12 +273,19 @@ class MyWebBody(context: Context?) : RelativeLayout(context) {
                 }
                 var heightChanged = false
                 var redraw = true
+                // the colour is kept even while the stored status-bar height is 0 (it is 0 for a moment after returning
+                // from another screen): it returned before storing it, so a live switch to dark mode right after left
+                // the strip light until a restart (2026-12-08). The drawing measures the height itself (syncTopStrip).
+                if (statusHeight == 0) {
+                    if (this.topBarColor != i) {
+                        this.topBarColor = i
+                        this.topPaint?.setColor(i)
+                    }
+                    invalidate()
+                    return
+                }
                 if (this.topHeight != statusHeight) {
                     this.topHeight = statusHeight
-                    if (statusHeight == 0) {
-                        invalidate()
-                        return
-                    }
                     val width = getWidth()
                     val height = getHeight()
                     val barHeight = this.topHeight

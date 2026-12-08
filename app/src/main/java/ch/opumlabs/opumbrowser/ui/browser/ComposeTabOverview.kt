@@ -289,6 +289,12 @@ class ComposeTabOverview(
     private var edit: DialogTabEdit? = null
     /** Multi-select: the cards ticked so far. */
     private var selecting by mutableStateOf(false)
+    /**
+     * A long press on a card started selecting and the finger is still down (owner, 2026-12-08): the ticks show, but
+     * the rows that selecting hides (Tabs | Incognito, hints, search) stay until it lifts, so the held card does not
+     * jump under the finger when it is dragged on to make a group.
+     */
+    private var holdSelect by mutableStateOf(false)
     /** Card layout: 0 thumbnails (grid), 1 list, 2 simple list (`ZoneSettings.tabListType.value`). */
     private var layout by mutableIntStateOf(ZoneSettings.tabListType.value.coerceIn(0, 4))
     /** Columns added or taken away by pinching the cards (TabOverviewSizes), kept for the next time. */
@@ -652,7 +658,14 @@ class ComposeTabOverview(
         }
     }
 
-    private fun endSelection() { selecting = false; selected.clear() }
+    private fun endSelection() { selecting = false; holdSelect = false; selected.clear() }
+
+    /** A long press on [entry]: selecting starts with it ticked (any layout, owner 2026-12-08). */
+    private fun startSelection(entry: Entry) {
+        openGroup = null
+        if (!selecting) { selecting = true; selected.clear() }
+        if (!selected.contains(entry)) selected.add(entry)
+    }
 
     /** A card's title: the tab's, or for a split tab both halves' in their screen order ("A | B"). */
     private fun cardTitle(context: android.content.Context, tab: WebTabItem): String {
@@ -894,11 +907,12 @@ class ComposeTabOverview(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         if (selecting) {
-                            TextButton(onClick = onSplitSelected, enabled = canSplit(pane)) {
-                                Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium)
+                            // the rail is narrow: icons, with the names for TalkBack
+                            IconButton(onClick = onSplitSelected, enabled = canSplit(pane)) {
+                                Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_action))
                             }
-                            TextButton(onClick = onDeleteSelected, enabled = selected.isNotEmpty()) {
-                                Text(stringResource(R.string.delete), style = MaterialTheme.typography.titleMedium)
+                            IconButton(onClick = onDeleteSelected, enabled = selected.isNotEmpty()) {
+                                Icon(Sym.Delete, contentDescription = stringResource(R.string.delete))
                             }
                         } else {
                             // a new group gets its tabs added right away, so only on the page of the current mode
@@ -1694,7 +1708,7 @@ class ComposeTabOverview(
             }
             val searchField: @Composable () -> Unit = {
             val search = query
-            if (search != null && !selecting) {
+            if (search != null && (!selecting || holdSelect)) {
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { try { focus.requestFocus() } catch (e: Exception) { AppLog.skipped("ComposeTabOverview.offerUndo", e) } }
                 OutlinedTextField(
@@ -1769,7 +1783,7 @@ class ComposeTabOverview(
                 }
                 searchField()
                 // Tabs | Incognito with their counts on a row of their own, so two- and three-digit counts fit
-                if (!selecting) ch.opumlabs.opumbrowser.ui.components.CapFontScale {
+                if (!selecting || holdSelect) ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
                         for (index in 0..1) {
                             val item = panes[index]
@@ -1795,8 +1809,8 @@ class ComposeTabOverview(
                         }
                     }
                 }
-                if (!selecting) CleanUpHint(pane)
-                if (!selecting) ArchivedRow(pane)
+                if (!selecting || holdSelect) CleanUpHint(pane)
+                if (!selecting || holdSelect) ArchivedRow(pane)
                 pages(Modifier.weight(1f).fillMaxWidth())
                 HorizontalDivider()
                 ch.opumlabs.opumbrowser.ui.components.CapFontScale {
@@ -1804,10 +1818,12 @@ class ComposeTabOverview(
                     if (selecting) {
                         // exactly two single tabs: one split tab of them
                         TextButton(onClick = { splitSelected(pane); offerUndo(pane, activity.getString(R.string.split_screen), split = true) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium)
+                            Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
                         }
                         TextButton(onClick = { val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString()) }, enabled = selected.isNotEmpty(), modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.delete), style = MaterialTheme.typography.titleMedium)
+                            Icon(Sym.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(stringResource(R.string.delete), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
                         }
                     } else {
                         // a new group gets its tabs added right away, so only on the page of the current mode
@@ -2052,7 +2068,13 @@ class ComposeTabOverview(
                         }
                     }
                     val tap = Modifier.pointerInput(entry, page) {
-                        detectTapGestures {
+                        detectTapGestures(
+                            // a long press starts selecting with this card ticked, as in the other layouts (2026-12-08)
+                            onLongPress = {
+                                if (selecting) onCardTap(pane, entry)
+                                else if (query.isNullOrBlank()) { ch.opumlabs.opumbrowser.ui.components.Haptics.longPress(window?.decorView); startSelection(entry) }
+                            },
+                        ) {
                             if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } else onCardTap(pane, entry)
                         }
                     }
@@ -2315,7 +2337,7 @@ class ComposeTabOverview(
         val cols = if (rows != 0) TabOverviewSizes.rowColumns(maxWidth.value) else TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)
         LazyVerticalGrid(
             columns = GridCells.Fixed(cols), state = state, userScrollEnabled = drag == null, reverseLayout = reversed,
-            modifier = Modifier.fillMaxSize().pinchColumns(rows == 0 && drag == null) { pinch(it) },
+            modifier = Modifier.fillMaxSize().pinchColumns(rows == 0, { drag == null }) { pinch(it) },
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(if (rows != 0) 10.dp else 12.dp, if (reversed) Alignment.Bottom else Alignment.Top),
@@ -2485,10 +2507,16 @@ class ComposeTabOverview(
                 null -> {
                     if (selecting) { onCardTap(pane, entry); return@awaitEachGesture }
                     if (!query.isNullOrBlank()) return@awaitEachGesture
+                    // the long press starts selecting with this card ticked (owner, 2026-12-08); moving on picks the
+                    // card up as before, and once it is let go after a move the ticks go again
+                    holdSelect = true
+                    startSelection(entry)
+                    var moved = false
                     val held = GridDrag(entry)
                     set(held)
                     // the card is picked up
                     ch.opumlabs.opumbrowser.ui.components.Haptics.longPress(window?.decorView)
+                    try {
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -2496,6 +2524,7 @@ class ComposeTabOverview(
                         held.dx = change.position.x - down.position.x
                         held.dy = change.position.y - down.position.y
                         change.consume()
+                        if (!moved && (abs(held.dx) > slop || abs(held.dy) > slop)) moved = true
                         val all = slots()
                         val heldIndex = pane.entries.indexOf(held.entry)
                         val slot = all.firstOrNull { it.index == heldIndex } ?: continue
@@ -2517,6 +2546,10 @@ class ComposeTabOverview(
                         } else {
                             held.hover = pane.entries.getOrNull(target.index)
                         }
+                    }
+                    } finally {
+                        holdSelect = false
+                        if (moved) endSelection()
                     }
                     val over = held.hover
                     set(null)
@@ -2629,7 +2662,7 @@ class ComposeTabOverview(
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(TabOverviewSizes.cardColumns(maxWidth.value, tablet, zoom)), state = groupState, reverseLayout = reversed,
-                modifier = Modifier.fillMaxSize().pinchColumns(true) { pinch(it) }, contentPadding = PaddingValues(12.dp),
+                modifier = Modifier.fillMaxSize().pinchColumns(true, { true }) { pinch(it) }, contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp, if (reversed) Alignment.Bottom else Alignment.Top),
             ) {
                 items(entry.tabs, key = { it.uid }) { tab ->
@@ -2984,12 +3017,14 @@ class ComposeTabOverview(
     private val groupShown get() = openGroup != null || draftGroup != null
 
     // no shrinking preview when back zooms into the current tab instead
-    override fun backCloses(): Boolean = !holding && !groupShown && backZoomTab() == null
+    override fun backCloses(): Boolean = !holding && !selecting && !groupShown && backZoomTab() == null
 
     /** Back (key and edge gesture, through the dialog's default back callback) closes a group's page first. */
     @Deprecated("Dialog back callback")
     override fun onBackPressed() {
         if (holding) { close(); return }
+        // selecting ends first; the next Back leaves the overview (owner, 2026-12-08)
+        if (selecting) { endSelection(); return }
         if (groupShown) { openGroup = null; draftGroup = null; return }
         backZoomTab()?.let { open(activePane, it); return }
         @Suppress("DEPRECATION") super.onBackPressed()
@@ -3112,9 +3147,12 @@ private fun Modifier.gestureExclusion(): Modifier {
  * Two fingers spread or pinched over the cards: [onScale] gets how far, once both are lifted (2026-12-03). The fingers'
  * moves are taken before the cards and the scrolling see them, so a pinch neither moves a card nor scrolls.
  */
-private fun Modifier.pinchColumns(enabled: Boolean, onScale: (Float) -> Unit): Modifier = if (!enabled) this else pointerInput(Unit) {
+private fun Modifier.pinchColumns(enabled: Boolean, active: () -> Boolean, onScale: (Float) -> Unit): Modifier = if (!enabled) this else pointerInput(Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        // not while a card is held: [active] is read here instead of the modifier coming and going, since taking it off
+        // the grid in the middle of a touch cut the held card off from the finger (swipe delete never closed a card)
+        if (!active()) return@awaitEachGesture
         var scale = 1f
         var pinching = false
         while (true) {
