@@ -2666,8 +2666,10 @@ class ComposeTabOverview(
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp, if (reversed) Alignment.Bottom else Alignment.Top),
             ) {
                 items(entry.tabs, key = { it.uid }) { tab ->
+                    val ctx = LocalContext.current
                     TabCard(
-                        pane, tab, token, Modifier.clickable { open(pane, tab) },
+                        pane, tab, token,
+                        Modifier.swipeToClose(tab) { onCloseMember(cardTitle(ctx, tab), entry, tab) }.clickable { open(pane, tab) },
                         onClose = { t -> onCloseMember(t, entry, tab) },
                         extra = { dismissMenu -> DropdownMenuItem(text = { Text(stringResource(R.string.group_none)) }, onClick = { dismissMenu(); removeFromGroup(pane, entry, tab) }) },
                     )
@@ -3167,6 +3169,61 @@ private fun Modifier.pinchColumns(enabled: Boolean, active: () -> Boolean, onSca
         }
         if (pinching) onScale(scale)
     }
+}
+
+/**
+ * Swipe a card sideways to close it, as on the overview's main page (owner, 2026-12-08: the group page had none): past
+ * 40 % of the card's width or thrown, it flies off and [onClose] runs; otherwise it slides back. Only with the "Swipe to
+ * delete" setting on; a vertical move leaves the touch to the scrolling, a second finger to the pinch.
+ */
+@Composable
+private fun Modifier.swipeToClose(key: Any, onClose: () -> Unit): Modifier {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val scope = rememberCoroutineScope()
+    val offset = remember(key) { mutableFloatStateOf(0f) }
+    val close by androidx.compose.runtime.rememberUpdatedState(onClose)
+    return this
+        .pointerInput(key) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (!ZoneSettings.swipeDelete.value) return@awaitEachGesture
+                val slop = viewConfiguration.touchSlop
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (event.changes.count { it.pressed } > 1) return@awaitEachGesture
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                    if (!change.pressed || change.isConsumed) return@awaitEachGesture
+                    val d = change.position - down.position
+                    if (abs(d.y) > slop && abs(d.y) >= abs(d.x)) return@awaitEachGesture
+                    if (abs(d.x) > slop && abs(d.x) > abs(d.y)) break
+                }
+                val width = size.width.toFloat()
+                val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                var past = false
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) { change.consume(); break }
+                    offset.floatValue = change.position.x - down.position.x
+                    tracker.addPosition(change.uptimeMillis, androidx.compose.ui.geometry.Offset(offset.floatValue, 0f))
+                    change.consume()
+                    val nowPast = abs(offset.floatValue) > width * 0.4f
+                    if (nowPast != past) ch.opumlabs.opumbrowser.ui.components.Haptics.tick(view)
+                    past = nowPast
+                }
+                val v = tracker.calculateVelocity().x
+                val dx = offset.floatValue
+                val commit = abs(dx) > width * 0.4f || (abs(v) > 900.dp.toPx() && sign(v) == sign(dx))
+                scope.launch {
+                    val target = if (commit) (if (dx < 0f) -1f else 1f) * width * 1.3f else 0f
+                    androidx.compose.animation.core.animate(dx, target, v, androidx.compose.animation.core.tween(160)) { value, _ -> offset.floatValue = value }
+                    // back in place in case the tab stays (closing refused); a closed card leaves the list in the same frame
+                    if (commit) { close(); offset.floatValue = 0f }
+                }
+            }
+        }
+        // after the touch handling, so the finger is measured against the card's place, not the moved card
+        .graphicsLayer { translationX = offset.floatValue; alpha = (1f - abs(offset.floatValue) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f) }
 }
 
 /** The host of [url] without "www.", or null (blank page, files, the start page). */
