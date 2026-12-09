@@ -75,6 +75,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
@@ -682,6 +683,18 @@ class ComposeTabOverview(
             for (tab in tabs) { tab.groupId = id; tab.groupName = name; tab.groupColor = colour }
             pane.entries.removeAt(from)
             pane.entries[pane.entries.indexOf(target)] = Entry(tabs)
+        }
+    }
+
+    /**
+     * [content] with its room kept but unseen and untouchable while [hidden] (also for TalkBack), so what is below it
+     * doesn't move.
+     */
+    @Composable
+    private fun KeepRoom(hidden: Boolean, content: @Composable () -> Unit) {
+        Box(if (hidden) Modifier.clearAndSetSemantics {} else Modifier) {
+            Box(Modifier.graphicsLayer { alpha = if (hidden) 0f else 1f }) { content() }
+            if (hidden) Box(Modifier.matchParentSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } })
         }
     }
 
@@ -1802,7 +1815,10 @@ class ComposeTabOverview(
                 }
                 searchField()
                 // Tabs | Incognito with their counts on a row of their own, so two- and three-digit counts fit
-                if (!selecting || holdSelect) ch.opumlabs.opumbrowser.ui.components.CapFontScale {
+                // while selecting these rows keep their room, unseen, so the cards stay where they are (owner 2026-12-09:
+                // the whole view jumped up when the Tabs | Incognito row went away)
+                val hideTop = selecting && !holdSelect
+                KeepRoom(hideTop) { ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
                         for (index in 0..1) {
                             val item = panes[index]
@@ -1827,9 +1843,9 @@ class ComposeTabOverview(
                             )
                         }
                     }
-                }
-                if (!selecting || holdSelect) CleanUpHint(pane)
-                if (!selecting || holdSelect) ArchivedRow(pane)
+                } }
+                KeepRoom(hideTop) { CleanUpHint(pane) }
+                KeepRoom(hideTop) { ArchivedRow(pane) }
                 pages(Modifier.weight(1f).fillMaxWidth())
                 HorizontalDivider()
                 ch.opumlabs.opumbrowser.ui.components.CapFontScale {
