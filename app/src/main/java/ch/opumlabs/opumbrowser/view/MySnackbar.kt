@@ -6,7 +6,6 @@ import ch.opumlabs.opumbrowser.list.ListKind
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.Gravity
-import ch.opumlabs.opumbrowser.main.MainConst
 import androidx.compose.material3.TextButton
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -479,11 +478,13 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
             hideRequest++
         }
 
-        val surfaceColor = if (dark) Color(0xFF212121) else Color.White
-        val textColor = if (dark) Color(MainConst.TEXT_LIGHT) else Color.Black
-        // the first-use hint in the tip look (theme inverse colours) instead of fixed green (2026-11-20)
-        val guideColor = MaterialTheme.colorScheme.inverseSurface
-        val guideInk = MaterialTheme.colorScheme.inverseOnSurface
+        // the bar in the theme's colours like the overview's Undo bar and the menus (2026-12-09; was fixed white / dark grey)
+        val scheme = MaterialTheme.colorScheme
+        val surfaceColor = scheme.surfaceContainerHigh
+        val textColor = scheme.onSurface
+        // the first-use hint in the tip look (theme colours, like the tip and guide cards)
+        val guideColor = scheme.primaryContainer
+        val guideInk = scheme.onPrimaryContainer
         val corner = with(density) { MainApp.dp8.toDp() }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
@@ -548,7 +549,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                 }
                 Surface(
                     shape = RoundedCornerShape(corner), color = surfaceColor,
-                    border = BorderStroke(if (guide) 2.dp else 1.dp, if (guide) guideColor else Color(0xFF757575)),
+                    border = BorderStroke(if (guide) 2.dp else 1.dp, if (guide) scheme.primary else scheme.outlineVariant), shadowElevation = 6.dp,
                 ) {
                     when (type) {
                         1 -> Text(

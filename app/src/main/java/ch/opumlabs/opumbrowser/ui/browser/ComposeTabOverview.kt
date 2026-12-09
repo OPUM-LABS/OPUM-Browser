@@ -729,6 +729,36 @@ class ComposeTabOverview(
         select(pane, head)
     }
 
+    /** Group from the select bar: two or more ticked cards of the current mode (tabs, groups or both). */
+    private fun canGroup(pane: Pane): Boolean = pane.active && selected.size >= 2
+
+    /**
+     * The ticked cards become one group (owner 2026-12-09: grouping by tapping, not only drag and drop) at the place of
+     * the first. The first ticked group takes the others in (its name and colour stay); with only single tabs ticked a
+     * new group is made and its name dialog opens at once. One undoable step like a drop.
+     */
+    private fun groupSelected(pane: Pane) {
+        if (!canGroup(pane)) return
+        val chosen = selected.sortedBy { pane.entries.indexOf(it) }.filter { pane.entries.contains(it) }
+        endSelection()
+        if (chosen.size < 2) return
+        val host = chosen.firstOrNull { it.group }
+        var made: Entry? = null
+        edit(pane) {
+            val id = host?.tabs?.get(0)?.groupId ?: System.currentTimeMillis()
+            val name = host?.tabs?.get(0)?.groupName
+            val colour = host?.tabs?.get(0)?.groupColor ?: NEW_GROUP_COLOR
+            val tabs = chosen.flatMap { it.tabs }
+            for (tab in tabs) { tab.groupId = id; tab.groupName = name; tab.groupColor = colour }
+            val at = pane.entries.indexOf(chosen[0])
+            pane.entries.removeAll(chosen.toSet())
+            val entry = Entry(tabs)
+            made = entry
+            pane.entries.add(at.coerceIn(0, pane.entries.size), entry)
+        }
+        if (host == null) made?.let { editGroup(pane, it) }
+    }
+
     /** Closes the ticked cards as one step; true when an undo should be offered. */
     private fun deleteSelected(pane: Pane): Boolean {
         val chosen = selected.toList()
@@ -753,8 +783,13 @@ class ComposeTabOverview(
             head.groupName?.takeIf { it.isNotEmpty() } ?: activity.getString(R.string.group_title), head.groupColor,
             object : DialogApplyListener {
                 override fun onApply() {
-                    // the dialog wrote the new name and colour into the tabs and the database
-                    for (tab in entry.tabs) pane.original[tab.uid] = GroupFields.of(tab)
+                    // the dialog wrote the new name and colour into the tabs and the database, only those: a group made
+                    // here and not saved yet still needs its id and order written (2026-12-09: marking the whole fields as
+                    // saved lost a dragged-together group that was renamed before leaving the overview)
+                    for (tab in entry.tabs) {
+                        val saved = pane.original[tab.uid] ?: continue
+                        pane.original[tab.uid] = saved.copy(groupName = tab.groupName, groupColor = tab.groupColor)
+                    }
                     pane.tick++
                     dialog?.dismiss()
                 }
@@ -858,6 +893,7 @@ class ComposeTabOverview(
         deleteButton: @Composable () -> Unit, moreButton: @Composable () -> Unit,
         onDeleteSelected: () -> Unit,
         onSplitSelected: () -> Unit,
+        onGroupSelected: () -> Unit,
     ) {
         // the top part scrolls when the screen is short; New group / New tab keep their place at the bottom
         // 140 dp: at 112 the workspace switch cut "Private" to "Pri… · 14" (2026-11-27)
@@ -939,6 +975,9 @@ class ComposeTabOverview(
                             // the rail is narrow: icons, with the names for TalkBack
                             IconButton(onClick = onSplitSelected, enabled = canSplit(pane)) {
                                 Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_action))
+                            }
+                            IconButton(onClick = onGroupSelected, enabled = canGroup(pane)) {
+                                Icon(painterResource(R.drawable.outline_create_new_folder_black_20), contentDescription = stringResource(R.string.group_action))
                             }
                             IconButton(onClick = onDeleteSelected, enabled = selected.isNotEmpty()) {
                                 Icon(Sym.Delete, contentDescription = stringResource(R.string.delete))
@@ -1728,7 +1767,7 @@ class ComposeTabOverview(
                         val rail: @Composable () -> Unit = {
                             SideRail(pane, usable, layoutButton, searchButton, deleteButton, moreButton, onDeleteSelected = {
                                 val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString())
-                            }, onSplitSelected = { splitSelected(pane) })
+                            }, onSplitSelected = { splitSelected(pane) }, onGroupSelected = { groupSelected(pane) })
                         }
                         // the rail on the left, or on the right ("Tab overview controls on the right", ZoneSettings.tabRailRight)
                         if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
@@ -1800,6 +1839,11 @@ class ComposeTabOverview(
                         TextButton(onClick = { splitSelected(pane) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
                             Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
                             Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+                        }
+                        // two or more cards: one group of them
+                        TextButton(onClick = { groupSelected(pane) }, enabled = canGroup(pane), modifier = Modifier.weight(1f)) {
+                            Icon(painterResource(R.drawable.outline_create_new_folder_black_20), contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(stringResource(R.string.group_action), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
                         }
                         TextButton(onClick = { val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString()) }, enabled = selected.isNotEmpty(), modifier = Modifier.weight(1f)) {
                             Icon(Sym.Delete, contentDescription = null, modifier = Modifier.size(20.dp))

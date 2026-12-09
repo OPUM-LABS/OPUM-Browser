@@ -2171,6 +2171,10 @@
     <string name="split_open_link">Открыть на разделённом экране</string>
     <string name="split_with_tab">Разделить экран с этой вкладкой</string>
     <string name="split_action">Разделить</string>
+    <string name="group_action">Сгруппировать</string>
+    <string name="bg_same_as_portrait">Как в портретном</string>
+    <string name="bg_same_as_landscape">Как в альбомном</string>
+    <string name="bg_hint">Нажмите на изображение, чтобы сдвинуть или увеличить его. Пустая сторона использует другое изображение.</string>
     <string name="split_back_closes">Нажмите «Назад» ещё раз, чтобы закрыть эту сторону.</string>
     <string name="split_links">Открывать ссылки на другой стороне</string>
     <string name="split_links_info">На разделённом экране нажатая ссылка открывается в другой половине: список остаётся на одной стороне, его страницы открываются на другой.</string>

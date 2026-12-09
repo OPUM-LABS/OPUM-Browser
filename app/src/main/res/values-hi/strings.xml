@@ -2137,6 +2137,10 @@
     <string name="split_open_link">स्प्लिट स्क्रीन में खोलें</string>
     <string name="split_with_tab">इस टैब के साथ स्प्लिट करें</string>
     <string name="split_action">स्प्लिट</string>
+    <string name="group_action">ग्रुप बनाएँ</string>
+    <string name="bg_same_as_portrait">पोर्ट्रेट जैसा</string>
+    <string name="bg_same_as_landscape">लैंडस्केप जैसा</string>
+    <string name="bg_hint">किसी चित्र को खिसकाने या ज़ूम करने के लिए उस पर टैप करें। खाली ओर दूसरा चित्र इस्तेमाल होता है।</string>
     <string name="split_back_closes">इस ओर को बंद करने के लिए फिर से वापस दबाएँ।</string>
     <string name="split_links">लिंक दूसरी ओर खोलें</string>
     <string name="split_links_info">स्प्लिट स्क्रीन में टैप किया गया लिंक दूसरे आधे हिस्से में खुलता है: सूची एक ओर रहती है, उसके पेज दूसरी ओर खुलते हैं।</string>

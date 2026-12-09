@@ -3,7 +3,6 @@ package ch.opumlabs.opumbrowser.ui.settings
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +44,6 @@ import ch.opumlabs.opumbrowser.main.FileNames
 class InfoSettingsActivity : OpumComposeActivity() {
     private var logoTaps = 0
     private var lastLogoTap = 0L
-    private var countdown: Toast? = null
 
     /** Opens [url] in a new tab of the browser. */
     private fun openInBrowser(url: String) {
@@ -65,18 +63,17 @@ class InfoSettingsActivity : OpumComposeActivity() {
         val now = android.os.SystemClock.elapsedRealtime()
         logoTaps = if (now - lastLogoTap < 1500) logoTaps + 1 else 1
         lastLogoTap = now
-        countdown?.cancel()
-        countdown = null
         if (logoTaps >= TAPS) {
             logoTaps = 0
+            ch.opumlabs.opumbrowser.ui.components.OpumMessage.hide()
             ch.opumlabs.opumbrowser.ui.game.IbexGameActivity.open(this)
         } else if (logoTaps >= 3) {
-            countdown = Toast.makeText(this, getString(R.string.taps_to_go, TAPS - logoTaps), Toast.LENGTH_SHORT).also { it.show() }
+            ch.opumlabs.opumbrowser.ui.components.OpumMessage.show(this, getString(R.string.taps_to_go, TAPS - logoTaps))
         }
     }
 
     override fun onPause() {
-        countdown?.cancel()
+        ch.opumlabs.opumbrowser.ui.components.OpumMessage.hide()
         super.onPause()
     }
 

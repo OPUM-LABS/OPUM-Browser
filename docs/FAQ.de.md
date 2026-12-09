@@ -609,7 +609,9 @@ dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es
   **Automatische Gruppierung** (**Einstellungen › Tabs › Tabs öffnen**) steckt Tabs, die eine Seite öffnet, mit ihr in
   eine Gruppe.
 - **Auswählen**: Hältst du in einer beliebigen Ansicht einen Tab gedrückt, erscheinen Auswahlkästchen, der
-  gehaltene Tab ist schon ausgewählt; tippe weitere Tabs an, dann **Teilen** (der geteilte Bildschirm öffnet sich sofort) oder **Löschen**. Ziehst du den gehaltenen
+  gehaltene Tab ist schon ausgewählt; tippe weitere Tabs an, dann **Teilen** (zwei Tabs; der geteilte Bildschirm öffnet sich sofort),
+  **Gruppieren** (zwei oder mehr; eine ausgewählte Gruppe nimmt die anderen auf, sonst entsteht eine neue Gruppe, die du
+  gleich benennst) oder **Löschen**. Ziehst du den gehaltenen
   Tab stattdessen auf einen anderen, entsteht eine Gruppe und die Kästchen verschwinden. Zurück beendet zuerst das
   Auswählen.
 - **Aufräumen**: Tabs, die du länger nicht geöffnet hast, können von selbst unter **Archivierte Tabs** landen

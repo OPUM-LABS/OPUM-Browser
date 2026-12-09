@@ -2171,6 +2171,10 @@ Spróbuj ponownie później."</string>
     <string name="split_open_link">Otwórz na podzielonym ekranie</string>
     <string name="split_with_tab">Podziel ekran z tą kartą</string>
     <string name="split_action">Podziel</string>
+    <string name="group_action">Grupuj</string>
+    <string name="bg_same_as_portrait">Jak w pionie</string>
+    <string name="bg_same_as_landscape">Jak w poziomie</string>
+    <string name="bg_hint">Dotknij obrazu, aby go przesunąć lub powiększyć. Pusta strona używa drugiego obrazu.</string>
     <string name="split_back_closes">Naciśnij Wstecz ponownie, aby zamknąć tę stronę.</string>
     <string name="split_links">Otwieraj linki po drugiej stronie</string>
     <string name="split_links_info">Na podzielonym ekranie dotknięty link otwiera się w drugiej połowie: lista zostaje po jednej stronie, jej strony otwierają się po drugiej.</string>

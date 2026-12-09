@@ -556,7 +556,8 @@ encrypted again with the new phone's key. The app connects only to the servers y
   group**. A group shows its tabs on its own page. **Automatic grouping** (**Settings › Tabs › Opening tabs**) puts tabs
   that a site opens in a group with it.
 - **Selecting**: hold a tab in any layout and tick boxes appear, with the held tab ticked; tap more tabs, then
-  **Split** (the split opens at once) or **Delete**. If you drag the held tab onto another one instead, it makes a group and the boxes go away.
+  **Split** (two tabs; the split opens at once), **Group** (two or more; ticked groups take the others in, otherwise a new
+  group is made and you name it) or **Delete**. If you drag the held tab onto another one instead, it makes a group and the boxes go away.
   Back ends selecting first.
 - **Tidying up**: tabs you haven't opened for a while can move to **Archived tabs** by themselves (**Settings › Tabs ›
   Closing tabs**). The tab overview also offers to close duplicate tabs. A closed tab can be brought back with Undo.

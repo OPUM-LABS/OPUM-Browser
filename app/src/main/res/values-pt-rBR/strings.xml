@@ -1823,6 +1823,10 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_open_link">Abrir em tela dividida</string>
     <string name="split_with_tab">Dividir com esta guia</string>
     <string name="split_action">Dividir</string>
+    <string name="group_action">Agrupar</string>
+    <string name="bg_same_as_portrait">Igual ao retrato</string>
+    <string name="bg_same_as_landscape">Igual à paisagem</string>
+    <string name="bg_hint">Toque em uma imagem para movê-la ou ampliá-la. Um lado vazio usa a outra imagem.</string>
     <string name="split_back_closes">Toque em Voltar de novo para fechar este lado.</string>
     <string name="split_links">Abrir links no outro lado</string>
     <string name="split_links_info">Na tela dividida, um link que você toca abre na outra metade: uma lista fica de um lado e as páginas dela abrem do outro.</string>

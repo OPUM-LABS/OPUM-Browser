@@ -2120,6 +2120,10 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="split_open_link">分割画面で開く</string>
     <string name="split_with_tab">このタブと画面分割</string>
     <string name="split_action">分割</string>
+    <string name="group_action">グループ化</string>
+    <string name="bg_same_as_portrait">縦向きと同じ</string>
+    <string name="bg_same_as_landscape">横向きと同じ</string>
+    <string name="bg_hint">画像をタップすると移動・拡大できます。空いている側はもう一方の画像を使います。</string>
     <string name="split_back_closes">もう一度「戻る」を押すとこちら側を閉じます。</string>
     <string name="split_links">リンクを反対側で開く</string>
     <string name="split_links_info">画面分割中、タップしたリンクはもう一方で開きます。一覧を片側に残したまま、そのページを反対側で開けます。</string>

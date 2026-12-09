@@ -18,7 +18,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,7 +47,7 @@ import kotlinx.coroutines.delay
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 
 /**
- * OPUM's one message (2026-11-20): a pill in the snackbar colours, centred above the
+ * OPUM's one message (2026-11-20): a pill in the theme's colours, centred above the
  * browser's bottom bars (or the navigation bar / keyboard on other screens), replacing the system toast for every
  * `MainUtil.showToast` / `showToastText`. It lives in its own small window of the visible OPUM screen, added when shown,
  * so it also sits above an open sheet or dialog; it takes no touches. With no OPUM screen in front (e.g. a download
@@ -56,18 +55,28 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil
  */
 // the activity references are dropped when it pauses (`resumed`) or is destroyed (`host`), see the lifecycle callbacks
 @android.annotation.SuppressLint("StaticFieldLeak")
-/** The look of an OPUM message: a rounded pill in the snackbar colours, text centred. Also used for one-time hints. */
+/**
+ * The look of an OPUM message: a rounded pill, text centred. Also used for one-time hints. In the theme's colours
+ * since 2026-12-09 (primary container, like the tip and guide cards; it was the neutral dark snackbar grey), with a
+ * small shadow so a light pill still stands out on a white page.
+ */
 @androidx.compose.runtime.Composable
 fun MessagePill(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier.widthIn(max = 560.dp)
-            .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(24.dp))
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        style = MaterialTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center,
-    )
+    val scheme = MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(
+        modifier.widthIn(max = 560.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = scheme.primaryContainer,
+        contentColor = scheme.onPrimaryContainer,
+        shadowElevation = 4.dp,
+    ) {
+        Text(
+            text,
+            Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 object OpumMessage {

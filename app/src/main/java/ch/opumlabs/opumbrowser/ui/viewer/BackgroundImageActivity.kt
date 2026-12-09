@@ -37,7 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -73,6 +72,7 @@ import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.ImageUtil
@@ -81,7 +81,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
 /**
  * The browser's background pictures: one for portrait, one for landscape. Each card shows the current picture; tap an
  * empty card to choose a picture (gallery, camera or web address) or a filled card to move / zoom it again, then
- * "Crop and save" keeps what the frame shows. "Apply" asks for the size (original or reduced), writes the files the
+ * "Crop and save" keeps what the frame shows. An empty side shows the other picture faded: Apply copies it there. The size
+ * (reduced or original) is chosen on the page (2026-12-09; it was a second sheet). "Apply" writes the files the
  * browser reads (`FileNames.backupDirPath2`), copies one orientation to the other when only one was set, and returns `EXTRA_PATH`.
  * With `EXTRA_PATH` (a picture to use, with `EXTRA_REFERER`) it opens straight in the crop. Replaces `MainImageQuick`.
  */
@@ -231,7 +232,7 @@ class BackgroundImageActivity : OpumComposeActivity() {
         val context = this
         var sourceMenu by remember { mutableStateOf<Boolean?>(null) } // which card's source menu is open (landscape flag)
         var urlDialog by remember { mutableStateOf<Boolean?>(null) }
-        var sizeSheet by remember { mutableStateOf(false) }
+        var reduced by remember { mutableStateOf(true) }
         val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
                 AppIntents.keepUriPermission(applicationContext, uri)
@@ -277,8 +278,11 @@ class BackgroundImageActivity : OpumComposeActivity() {
                         Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        Text(stringResource(R.string.bg_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         for (land in listOf(false, true)) {
                             val bitmap = if (land) landscape else portrait
+                            // an empty side takes the other picture on Apply: shown faded, so it is clear what will happen
+                            val borrowed = if (bitmap == null && !loadingStored) (if (land) portrait else landscape) else null
                             Text(stringResource(if (land) R.string.view_land else R.string.view_port), style = MaterialTheme.typography.titleMedium)
                             Box(
                                 Modifier.fillMaxWidth(if (land) 1f else 0.5f).aspectRatio(if (land) screenLong / screenShort.toFloat() else screenShort / screenLong.toFloat())
@@ -291,9 +295,17 @@ class BackgroundImageActivity : OpumComposeActivity() {
                             ) {
                                 if (bitmap != null) {
                                     Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                    IconButton(onClick = { sourceMenu = land }, modifier = Modifier.align(Alignment.TopEnd)) {
-                                        Icon(Sym.Edit, contentDescription = stringResource(R.string.image), tint = Color.White)
-                                    }
+                                    EditBadge(Modifier.align(Alignment.TopEnd)) { sourceMenu = land }
+                                } else if (borrowed != null) {
+                                    Image(borrowed.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alpha = 0.35f)
+                                    EditBadge(Modifier.align(Alignment.TopEnd)) { sourceMenu = land }
+                                    Text(
+                                        stringResource(if (land) R.string.bg_same_as_portrait else R.string.bg_same_as_landscape),
+                                        Modifier.align(Alignment.Center).padding(12.dp)
+                                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
+                                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
+                                    )
                                 } else if (loadingStored) {
                                     CircularProgressIndicator(Modifier.align(Alignment.Center))
                                 } else {
@@ -312,17 +324,44 @@ class BackgroundImageActivity : OpumComposeActivity() {
                                         else cameraPermission.launch(Manifest.permission.CAMERA)
                                     })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.url)) }, onClick = { sourceMenu = null; urlDialog = land })
+                                    if (bitmap != null) {
+                                        // the side then takes the other picture (or stays empty when there is none)
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.delete)) },
+                                            leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_delete_black_20) },
+                                            colors = ch.opumlabs.opumbrowser.ui.components.destructiveItemColors(),
+                                            onClick = {
+                                                sourceMenu = null
+                                                if (land) { landscape = null; landscapeChanged = true } else { portrait = null; portraitChanged = true }
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        // the size on the page itself (2026-12-09): it was a second sheet with its own Apply, easy to miss
+                        Text(stringResource(R.string.size), style = MaterialTheme.typography.titleMedium)
+                        Column {
+                            Row(Modifier.fillMaxWidth().selectable(selected = reduced, onClick = { reduced = true }), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = reduced, onClick = null)
+                                Text(stringResource(R.string.reduced_size), Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                            }
+                            Row(Modifier.fillMaxWidth().selectable(selected = !reduced, onClick = { reduced = false }), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = !reduced, onClick = null)
+                                Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
+                                    Text(stringResource(R.string.original_size), style = MaterialTheme.typography.bodyLarge)
+                                    Text(stringResource(R.string.memory_warning_1), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
-                        TextButton(onClick = { finish() }, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.cancel)) }
-                        TextButton(
-                            onClick = { sizeSheet = true },
+                    ch.opumlabs.opumbrowser.ui.components.DialogButtonRow(Modifier.navigationBarsPadding()) {
+                        DialogButton(stringResource(R.string.cancel), onClick = { finish() }, filled = false)
+                        DialogButton(
+                            stringResource(R.string.apply), onClick = { apply(reduced) },
+                            // with both deleted there is nothing to apply: "Not used" in the start page's menu removes the picture
                             enabled = (portrait != null || landscape != null) && !working,
-                            modifier = Modifier.weight(1f).height(56.dp),
-                        ) { Text(stringResource(R.string.apply)) }
+                        )
                     }
                 }
             }
@@ -344,29 +383,19 @@ class BackgroundImageActivity : OpumComposeActivity() {
             )
         }
 
-        if (sizeSheet) {
-            var reduced by remember { mutableStateOf(true) }
-            ModalBottomSheet(onDismissRequest = { sizeSheet = false }) {
-                Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                    Row(Modifier.fillMaxWidth().selectable(selected = !reduced, onClick = { reduced = false }), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = !reduced, onClick = null)
-                        Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
-                            Text(stringResource(R.string.original_size), style = MaterialTheme.typography.bodyLarge)
-                            Text(stringResource(R.string.memory_warning_1), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth().selectable(selected = reduced, onClick = { reduced = true }), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = reduced, onClick = null)
-                        Text(stringResource(R.string.reduced_size), Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyLarge)
-                    }
-                    TextButton(onClick = { sizeSheet = false; apply(reduced) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.apply)) }
-                }
-            }
-        }
-
         if (working) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTransformGestures { _, _, _, _ -> } }) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
+            }
+        }
+    }
+
+    /** The pencil on a picture card, on a small dark round so it shows on light pictures too; opens the card's source menu. */
+    @Composable
+    private fun EditBadge(modifier: Modifier, onClick: () -> Unit) {
+        IconButton(onClick = onClick, modifier = modifier.padding(4.dp)) {
+            Box(Modifier.background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape).padding(6.dp)) {
+                Icon(Sym.Edit, contentDescription = stringResource(R.string.image), tint = Color.White)
             }
         }
     }

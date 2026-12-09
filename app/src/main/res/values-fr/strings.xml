@@ -2154,6 +2154,10 @@ Veuillez réessayer plus tard."</string>
     <string name="split_open_link">Ouvrir en écran partagé</string>
     <string name="split_with_tab">Partager l\'écran avec cet onglet</string>
     <string name="split_action">Partager</string>
+    <string name="group_action">Grouper</string>
+    <string name="bg_same_as_portrait">Comme en portrait</string>
+    <string name="bg_same_as_landscape">Comme en paysage</string>
+    <string name="bg_hint">Touchez une image pour la déplacer ou la zoomer. Un côté vide utilise l\'autre image.</string>
     <string name="split_back_closes">Appuyez de nouveau sur Retour pour fermer ce côté.</string>
     <string name="split_links">Ouvrir les liens de l’autre côté</string>
     <string name="split_links_info">En écran partagé, un lien touché s’ouvre dans l’autre moitié : une liste reste d’un côté, ses pages s’ouvrent de l’autre.</string>

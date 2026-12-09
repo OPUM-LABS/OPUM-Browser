@@ -2138,6 +2138,10 @@ Kérlek, próbáld újra később."</string>
     <string name="split_open_link">Megnyitás osztott képernyőn</string>
     <string name="split_with_tab">Osztott képernyő ezzel a lappal</string>
     <string name="split_action">Osztás</string>
+    <string name="group_action">Csoportosítás</string>
+    <string name="bg_same_as_portrait">Mint álló nézetben</string>
+    <string name="bg_same_as_landscape">Mint fekvő nézetben</string>
+    <string name="bg_hint">Koppints egy képre a mozgatáshoz vagy nagyításhoz. Az üres oldal a másik képet használja.</string>
     <string name="split_back_closes">Nyomd meg újra a Vissza gombot az oldal bezárásához.</string>
     <string name="split_links">Linkek megnyitása a másik oldalon</string>
     <string name="split_links_info">Osztott képernyőn a megérintett link a másik felében nyílik meg: a lista az egyik oldalon marad, az oldalai a másikon nyílnak meg.</string>

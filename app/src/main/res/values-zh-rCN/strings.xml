@@ -2120,6 +2120,10 @@
     <string name="split_open_link">在分屏中打开</string>
     <string name="split_with_tab">与此标签页分屏</string>
     <string name="split_action">分屏</string>
+    <string name="group_action">分组</string>
+    <string name="bg_same_as_portrait">与竖屏相同</string>
+    <string name="bg_same_as_landscape">与横屏相同</string>
+    <string name="bg_hint">点按图片可移动或缩放。空白的一侧使用另一张图片。</string>
     <string name="split_back_closes">再按一次返回即可关闭这一侧。</string>
     <string name="split_links">在另一侧打开链接</string>
     <string name="split_links_info">分屏时，点按的链接会在另一半打开：列表留在一侧，其页面在另一侧打开。</string>

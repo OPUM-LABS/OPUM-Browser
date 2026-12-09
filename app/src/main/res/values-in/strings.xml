@@ -2121,6 +2121,10 @@ Silakan coba lagi nanti."</string>
     <string name="split_open_link">Buka di layar terpisah</string>
     <string name="split_with_tab">Pisahkan layar dengan tab ini</string>
     <string name="split_action">Pisahkan</string>
+    <string name="group_action">Kelompokkan</string>
+    <string name="bg_same_as_portrait">Sama dengan potret</string>
+    <string name="bg_same_as_landscape">Sama dengan lanskap</string>
+    <string name="bg_hint">Ketuk gambar untuk memindahkan atau memperbesarnya. Sisi yang kosong memakai gambar lainnya.</string>
     <string name="split_back_closes">Tekan Kembali lagi untuk menutup sisi ini.</string>
     <string name="split_links">Buka tautan di sisi lain</string>
     <string name="split_links_info">Di layar terpisah, tautan yang Anda ketuk terbuka di separuh lainnya: daftar tetap di satu sisi, halamannya terbuka di sisi lain.</string>

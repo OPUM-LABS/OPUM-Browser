@@ -2154,6 +2154,10 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_open_link">Abrir em ecrã dividido</string>
     <string name="split_with_tab">Dividir com este separador</string>
     <string name="split_action">Dividir</string>
+    <string name="group_action">Agrupar</string>
+    <string name="bg_same_as_portrait">Igual ao retrato</string>
+    <string name="bg_same_as_landscape">Igual à paisagem</string>
+    <string name="bg_hint">Toque numa imagem para a mover ou ampliar. Um lado vazio usa a outra imagem.</string>
     <string name="split_back_closes">Prima Voltar novamente para fechar este lado.</string>
     <string name="split_links">Abrir ligações no outro lado</string>
     <string name="split_links_info">No ecrã dividido, uma ligação que toca abre-se na outra metade: uma lista fica de um lado e as suas páginas abrem-se do outro.</string>

@@ -2120,6 +2120,10 @@ Vui lòng thử lại sau."</string>
     <string name="split_open_link">Mở trong chế độ chia đôi</string>
     <string name="split_with_tab">Chia đôi với thẻ này</string>
     <string name="split_action">Chia đôi</string>
+    <string name="group_action">Nhóm lại</string>
+    <string name="bg_same_as_portrait">Giống chế độ dọc</string>
+    <string name="bg_same_as_landscape">Giống chế độ ngang</string>
+    <string name="bg_hint">Chạm vào ảnh để di chuyển hoặc thu phóng. Bên còn trống dùng ảnh kia.</string>
     <string name="split_back_closes">Nhấn Quay lại lần nữa để đóng bên này.</string>
     <string name="split_links">Mở liên kết ở bên kia</string>
     <string name="split_links_info">Khi chia đôi màn hình, liên kết bạn nhấn sẽ mở ở nửa còn lại: danh sách ở một bên, các trang của nó mở ở bên kia.</string>

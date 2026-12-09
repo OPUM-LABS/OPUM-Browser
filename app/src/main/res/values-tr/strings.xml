@@ -2137,6 +2137,10 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="split_open_link">Bölünmüş ekranda aç</string>
     <string name="split_with_tab">Bu sekmeyle ekranı böl</string>
     <string name="split_action">Böl</string>
+    <string name="group_action">Grupla</string>
+    <string name="bg_same_as_portrait">Dikeyle aynı</string>
+    <string name="bg_same_as_landscape">Yatayla aynı</string>
+    <string name="bg_hint">Taşımak veya yakınlaştırmak için bir resme dokunun. Boş taraf diğer resmi kullanır.</string>
     <string name="split_back_closes">Bu tarafı kapatmak için Geri\'ye tekrar basın.</string>
     <string name="split_links">Bağlantıları diğer tarafta aç</string>
     <string name="split_links_info">Bölünmüş ekranda dokunduğunuz bağlantı diğer yarıda açılır: liste bir tarafta kalır, sayfaları diğer tarafta açılır.</string>

@@ -2205,6 +2205,10 @@
     <string name="split_open_link">فتح في شاشة مقسّمة</string>
     <string name="split_with_tab">تقسيم مع علامة التبويب هذه</string>
     <string name="split_action">تقسيم</string>
+    <string name="group_action">تجميع</string>
+    <string name="bg_same_as_portrait">مثل الوضع الرأسي</string>
+    <string name="bg_same_as_landscape">مثل الوضع الأفقي</string>
+    <string name="bg_hint">انقر على صورة لتحريكها أو تكبيرها. الجانب الفارغ يستخدم الصورة الأخرى.</string>
     <string name="split_back_closes">اضغط رجوع مرة أخرى لإغلاق هذا الجانب.</string>
     <string name="split_links">فتح الروابط في الجانب الآخر</string>
     <string name="split_links_info">في الشاشة المقسومة، يُفتح الرابط الذي تنقر عليه في النصف الآخر: تبقى القائمة في جانب وتُفتح صفحاتها في الجانب الآخر.</string>
