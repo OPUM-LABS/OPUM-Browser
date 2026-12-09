@@ -52,6 +52,8 @@ class WebTouchController(val wa: WebViewActivity) {
         if (event == null) {
             return superDispatch(null)
         }
+        // the edge swipe's liquid follows the finger's height
+        ch.opumlabs.opumbrowser.ui.browser.ScrollNavi.finger(event.rawY)
         // a split's divider is being dragged: the touch is its own (no tab swipe, no bar gestures)
         if (wa.pageLayout?.dividerActive == true) return superDispatch(event)
         when (barSwipe.onEvent(event)) {

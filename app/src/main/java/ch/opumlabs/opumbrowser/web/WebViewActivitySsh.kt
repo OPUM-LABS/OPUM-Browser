@@ -14,12 +14,14 @@ fun WebViewActivity.openSsh(uri: String?) {
         MainUtil.showToast(this, R.string.ssh_off)
         return
     }
+    LockedSpaceGuard.onOpenSsh()
     SshActivity.open(this, uri)
 }
 
 /** An `ssh://` address typed or followed: opens the SSH client while it is on; true when it was taken. */
 fun WebViewActivity.takeSshAddress(text: String?): Boolean {
     if (!MainSettings.sshOn.value || !ch.opumlabs.opumbrowser.ssh.SshUri.isSsh(text)) return false
+    LockedSpaceGuard.onOpenSsh()
     SshActivity.open(this, text?.trim())
     return true
 }

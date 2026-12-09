@@ -130,7 +130,10 @@ object WorkspaceSwitch {
     fun onUnlockResult(wa: WebViewActivity, resultCode: Int) {
         val number = pending
         pending = -1
-        if (resultCode == Activity.RESULT_OK && number >= 0) enter(wa, number) else pendingUrl = null
+        if (resultCode == Activity.RESULT_OK && number >= 0) enter(wa, number) else {
+            pendingUrl = null
+            LockedSpaceGuard.onSwitchCancelled(wa)
+        }
         pictureTaken = false
     }
 

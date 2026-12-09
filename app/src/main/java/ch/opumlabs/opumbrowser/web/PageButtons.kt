@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.web
 
 import android.graphics.Paint
 import android.view.Gravity
+import android.view.ViewGroup
 import android.view.View
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
@@ -207,8 +208,8 @@ class PageButtons(val wa: WebViewActivity) {
                         this.floatingState.leftScrollNavi = leftScrollNavi
                         leftScrollNavi.setup(tabsState.layoutRtl, true)
                         this.floatingState.leftScrollNavi?.setVisibility(View.INVISIBLE)
-                        val dp64Px = MainApp.dp64
-                        val layoutParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(dp64Px, dp64Px)
+                        // the edge's whole height: the liquid comes out where the finger is
+                        val layoutParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MainApp.dp80, ViewGroup.LayoutParams.MATCH_PARENT)
                         layoutParams.gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
                         floatingState.overlays?.addCoordView(this.floatingState.leftScrollNavi, layoutParams)
                     }
@@ -217,8 +218,7 @@ class PageButtons(val wa: WebViewActivity) {
                         floatingState.rightScrollNavi = rightScrollNavi
                         rightScrollNavi.setup(tabsState.layoutRtl, false)
                         floatingState.rightScrollNavi?.setVisibility(View.INVISIBLE)
-                        val dp64Px = MainApp.dp64
-                        val layoutParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(dp64Px, dp64Px)
+                        val layoutParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MainApp.dp80, ViewGroup.LayoutParams.MATCH_PARENT)
                         layoutParams.gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
                         floatingState.overlays?.addCoordView(floatingState.rightScrollNavi, layoutParams)
                     }

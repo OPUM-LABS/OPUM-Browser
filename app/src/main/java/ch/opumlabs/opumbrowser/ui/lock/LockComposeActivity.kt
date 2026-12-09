@@ -138,6 +138,7 @@ abstract class LockComposeActivity : OpumComposeActivity() {
 
     /** The unlock succeeded: open the voice-search widget, report back, or open the browser. */
     protected fun unlocked() {
+        if (type == UNLOCK_OPEN) ch.opumlabs.opumbrowser.web.LockedSpaceGuard.passed()
         if (type == VOICE_WIDGET) {
             openVoiceSearch()
         } else if (path.isNullOrEmpty()) {

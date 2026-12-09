@@ -135,14 +135,24 @@ fun WorkspaceForm(initialName: String, initialColor: Int, onSave: (String, Int) 
 
 /**
  * The Workspaces menu action (menu id 74, 2026-11-24): Main and the workspaces to open one, a new workspace (opened
- * right away) and the settings page to manage them.
+ * right away) and the settings page to manage them. Also over the SSH screen (2026-12-10, owner: it left SSH first and
+ * showed the browser's last workspace behind the sheet): there SSH is the ticked row, and a picked workspace leaves SSH.
  */
-class WorkspaceSheet private constructor(private val wa: WebViewActivity, startAdding: Boolean) : ComposeBottomDialog(wa) {
+class WorkspaceSheet private constructor(
+    private val host: android.app.Activity,
+    startAdding: Boolean,
+    /** Shown over the SSH screen: SSH is the space in use. */
+    private val inSsh: Boolean,
+    /** Opens workspace number n (Main is [Workspaces.MAIN]). */
+    private val openSpace: (Int) -> Unit,
+    /** The SSH row was tapped. */
+    private val openSshMode: () -> Unit,
+) : ComposeBottomDialog(host) {
     init {
         setSheet {
             var adding by remember { mutableStateOf(startAdding) }
             val incognito = SyncSettings.secretMode.value
-            val current = if (incognito) -1 else Workspaces.currentNumber()
+            val current = if (incognito || inSsh) -1 else Workspaces.currentNumber()
             if (adding) {
                 SheetTitle(stringResource(R.string.space_new))
                 val base = stringResource(R.string.space_default_name)
@@ -153,7 +163,7 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
                         onSave = { name, color ->
                             val number = Workspaces.create(context, name, color)
                             dismiss()
-                            WorkspaceSwitch.open(wa, number)
+                            openSpace(number)
                         },
                         onCancel = { adding = false },
                     )
@@ -163,12 +173,12 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
             SheetTitle(stringResource(R.string.workspaces), if (incognito) stringResource(R.string.space_from_incognito) else null)
             SpaceRow(stringResource(R.string.space_main), 0, locked = false, chosen = current == Workspaces.MAIN) {
                 dismiss()
-                WorkspaceSwitch.open(wa, Workspaces.MAIN)
+                openSpace(Workspaces.MAIN)
             }
             for (space in Workspaces.all()) {
                 SpaceRow(space.name, space.color, space.locked, chosen = current == space.number) {
                     dismiss()
-                    WorkspaceSwitch.open(wa, space.number)
+                    openSpace(space.number)
                 }
             }
             // the SSH client sits with the workspaces (2026-12-06)
@@ -179,16 +189,19 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
                     headlineContent = { Text(stringResource(R.string.ssh_title)) },
                     leadingContent = { Icon(ch.opumlabs.opumbrowser.ui.ssh.SshIcons.Terminal, null) },
                     trailingContent = {
-                        if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+                            if (inSsh) Icon(Sym.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
+                        }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.fillMaxWidth().clickable { dismiss(); wa.openSsh(null) },
+                    modifier = Modifier.fillMaxWidth().clickable { dismiss(); if (!inSsh) openSshMode() },
                 )
             }
             ActionRow(stringResource(R.string.space_new), { Icon(Sym.Add, null) }) { adding = true }
             ActionRow(stringResource(R.string.space_manage), { Icon(Sym.Settings, null) }) {
                 dismiss()
-                wa.startActivity(Intent(wa, ch.opumlabs.opumbrowser.ui.settings.WorkspaceSettingsActivity::class.java))
+                host.startActivity(Intent(host, ch.opumlabs.opumbrowser.ui.settings.WorkspaceSettingsActivity::class.java))
             }
             Spacer(Modifier.padding(bottom = 8.dp))
         }
@@ -224,7 +237,12 @@ class WorkspaceSheet private constructor(private val wa: WebViewActivity, startA
     companion object {
         /** [adding]: open straight at the form for a new workspace (the tab overview's "New workspace"). */
         fun show(wa: WebViewActivity, adding: Boolean = false) {
-            WorkspaceSheet(wa, adding)
+            WorkspaceSheet(wa, adding, inSsh = false, openSpace = { WorkspaceSwitch.open(wa, it) }, openSshMode = { wa.openSsh(null) })
+        }
+
+        /** Over the SSH screen: a picked workspace is handed to [openSpace] (which leaves SSH for the browser). */
+        fun showInSsh(activity: android.app.Activity, openSpace: (Int) -> Unit) {
+            WorkspaceSheet(activity, false, inSsh = true, openSpace = openSpace, openSshMode = {})
         }
     }
 }

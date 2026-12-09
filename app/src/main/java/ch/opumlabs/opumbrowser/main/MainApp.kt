@@ -340,6 +340,8 @@ class MainApp : Application() {
                 val intent = AppIntents.lockIntent(applicationContext, SecretSettings.lockType.value)
                 intent.putExtra(Extras.KIND, LockComposeActivity.UNLOCK_OPEN)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                // a locked workspace's browser screen stays covered until the lock is passed
+                ch.opumlabs.opumbrowser.web.LockedSpaceGuard.asking = true
                 startActivity(intent)
             }
             skipLockOnce = false

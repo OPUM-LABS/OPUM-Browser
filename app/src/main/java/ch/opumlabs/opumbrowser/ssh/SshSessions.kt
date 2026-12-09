@@ -234,6 +234,13 @@ object SshSessions {
 
     fun takeWebAction(): Int = webAction.also { webAction = 0 }
 
+    /** A workspace picked in SSH mode's Workspaces sheet, for the browser to open when it is back in front; -1 = none. */
+    @Volatile private var webSpace = -1
+
+    fun leaveWebSpace(number: Int) { webSpace = number }
+
+    fun takeWebSpace(): Int = webSpace.also { webSpace = -1 }
+
     /** Sessions still connected or connecting (for counts and the notification). */
     fun liveCount(): Int = list.value.count { it.state.value != SshConnection.State.CLOSED }
 

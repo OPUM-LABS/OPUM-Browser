@@ -220,21 +220,34 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
         screenOnView?.keepScreenOn = false
     }
 
+    /** The system back gesture drawn as liquid (browser screen, Android 14 and later; set by the browser). */
+    var backLiquid: ch.opumlabs.opumbrowser.web.BackLiquid? = null
+
     @RequiresApi(33)
     private fun backKeyStep(): OnBackInvokedCallback {
-        return object : OnBackInvokedCallback {
+        // Android 14 and later: the same callback, also told how the gesture moves (for [backLiquid])
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return object : android.window.OnBackAnimationCallback {
+            override fun onBackStarted(backEvent: android.window.BackEvent) { backLiquid?.started(backEvent.swipeEdge, backEvent.touchY) }
+            override fun onBackProgressed(backEvent: android.window.BackEvent) { backLiquid?.moved(backEvent.progress, backEvent.touchY) }
+            override fun onBackCancelled() { backLiquid?.ended() }
             override fun onBackInvoked() {
-                val keyBackListener: KeyBackListener? = backKeyListener
-                if (keyBackListener != null) {
-                    if (keyBackListener.onBackKey(true, true)) {
-                        return
-                    }
-                } else if (dismissPopups()) {
-                    return
-                }
-                onBackRequested()
+                backLiquid?.ended()
+                backInvoked()
             }
         }
+        return object : OnBackInvokedCallback {
+            override fun onBackInvoked() = backInvoked()
+        }
+    }
+
+    private fun backInvoked() {
+        val keyBackListener: KeyBackListener? = backKeyListener
+        if (keyBackListener != null) {
+            if (keyBackListener.onBackKey(true, true)) return
+        } else if (dismissPopups()) {
+            return
+        }
+        onBackRequested()
     }
 
     private fun dismissNowTask() {

@@ -507,7 +507,8 @@ class SshActivity : OpumComposeActivity() {
                 Action.SCROLL_BOTTOM -> scroll(1)
                 Action.PAGE_UP -> scroll(2)
                 Action.PAGE_DOWN -> scroll(3)
-                Action.WORKSPACES -> { SshSessions.leaveWebAction(74); finish() }
+                // the workspace list over the SSH screen; a picked workspace opens in the browser (2026-12-10)
+                Action.WORKSPACES -> ch.opumlabs.opumbrowser.ui.browser.WorkspaceSheet.showInSsh(this) { number -> SshSessions.leaveWebSpace(number); finish() }
                 Action.WEB -> finish()
                 Action.SETTINGS -> startActivity(Intent(this, ch.opumlabs.opumbrowser.ui.settings.MainSettingsActivity::class.java))
                 Action.EXIT -> { SshSessions.leaveWebAction(25); finish() }
@@ -672,7 +673,7 @@ class SshActivity : OpumComposeActivity() {
                     onNewServer = { overview = false; newServer() },
                     onCloseAll = { closeAll() },
                     onWeb = { overview = false; finish() },
-                    onWorkspaces = { overview = false; SshSessions.leaveWebAction(74); finish() },
+                    onWorkspaces = { overview = false; ch.opumlabs.opumbrowser.ui.browser.WorkspaceSheet.showInSsh(this@SshActivity) { number -> SshSessions.leaveWebSpace(number); finish() } },
                     titleOf = { c -> splits.firstOrNull { it.has(c.id) }?.let { p -> listOf(p.first, p.second).mapNotNull { id -> sessions.firstOrNull { it.id == id }?.host?.title }.joinToString(" | ") } ?: c.host.title },
                     onSplit = { a, b -> SshSessions.split(a.id, b.id) },
                 )

@@ -1126,6 +1126,12 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     ch.opumlabs.opumbrowser.ssh.SshSessions.takeWebAction().takeIf { it > 0 }?.let { action ->
         webCoord?.post { if (!isClosing) runMenuItem(webCoord, action) }
     }
+    // a workspace picked in SSH mode's Workspaces sheet (2026-12-10)
+    val pickedSpace = ch.opumlabs.opumbrowser.ssh.SshSessions.takeWebSpace()
+    val otherSpace = pickedSpace >= 0 && (pickedSpace != ch.opumlabs.opumbrowser.pref.store.Workspaces.currentNumber() || SyncSettings.secretMode.value)
+    if (otherSpace) webCoord?.post { if (!isClosing) WorkspaceSwitch.open(this, pickedSpace) }
+    // a locked workspace left for SSH mode or the background asks for its lock before it shows again
+    LockedSpaceGuard.onResume(this, stayInSpace = !otherSpace)
     // inactive tabs to the archive (Settings > Tabs), a moment after the screen is back
     TabArchive.schedule(this)
     refreshDailyPicture()

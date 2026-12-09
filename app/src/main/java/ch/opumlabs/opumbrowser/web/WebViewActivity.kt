@@ -668,7 +668,11 @@ class WebViewActivity : MainActivity() {
 
     public override fun onConfigurationChanged(configuration: Configuration) = lifecycleOnConfigurationChanged(configuration, { p0 -> super.onConfigurationChanged(p0) })
 
-    public override fun onCreate(savedInstanceState: Bundle?) = lifecycleOnCreate(savedInstanceState, { p0 -> super.onCreate(p0) })
+    public override fun onCreate(savedInstanceState: Bundle?) {
+        lifecycleOnCreate(savedInstanceState, { p0 -> super.onCreate(p0) })
+        // the system back gesture as liquid (Android 14 and later)
+        if (!isFinishing) backLiquid = BackLiquid.install(this)
+    }
 
     override fun glassNavCut(nav: Int, keyboard: Boolean): Int = updateNavUnderBar(nav, keyboard)
 
@@ -689,6 +693,12 @@ class WebViewActivity : MainActivity() {
     override fun onStart() {
         super.onStart()
         newIntentPending = true
+    }
+
+    override fun onStop() {
+        // a locked workspace shows nothing while it is left (LockedSpaceGuard)
+        LockedSpaceGuard.onStop(this)
+        super.onStop()
     }
 
     /** Android is short of memory: hidden pages are released (web/WebViewActivityMemory, 2026-11-21). */

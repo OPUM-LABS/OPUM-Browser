@@ -367,6 +367,11 @@ class MyPullView(webViewActivity: WebViewActivity, darkParam: Boolean) :
             }
             if (beingDragged) {
                 overscroll = (downY - this.initialMotionY) * 0.5f
+                if (overscroll < 0f) {
+                    // pushed back up past where the pull started: the circle goes and the page scrolls again
+                    cancelTouch()
+                    return false
+                }
                 removeCallbacks(runnable)
                 post(runnable)
             } else {

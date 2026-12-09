@@ -1,0 +1,100 @@
+package ch.opumlabs.opumbrowser.web
+
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import android.window.BackEvent
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
+import ch.opumlabs.opumbrowser.ui.browser.LiquidEdge
+
+/**
+ * The system back gesture in the browser as a drop of thick liquid (2026-12-10, owner: "more eye candy" than the plain
+ * arrow). Android draws its own arrow, which apps cannot change; on Android 14 and later the browser follows the
+ * gesture (predictive back) and draws a liquid bulge under that arrow: it comes out of the edge at the finger, trails
+ * it up and down, swells into a drop once letting go goes back, and flows back into the edge when let go or cancelled.
+ * Back itself is unchanged: the browser's own back callback (MainActivity.backKeyStep) feeds this and still does the back.
+ */
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+class BackLiquid private constructor(activity: android.app.Activity) : ComposeOverlay(activity) {
+    private var progress by mutableFloatStateOf(0f)
+    private var fingerY by mutableFloatStateOf(-1f)
+    private var left by mutableStateOf(true)
+    private var held by mutableStateOf(false)
+    private var started by mutableIntStateOf(0)
+
+    init {
+        isClickable = false
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        setPage({ true }) {
+            val out by animateFloatAsState(
+                // Android's progress reaches 1 only far out: the liquid is fully out at about half of it
+                if (held) (progress * 2f).coerceAtMost(1f) else 0f,
+                if (held) spring(dampingRatio = 0.55f, stiffness = 900f) else tween(260),
+                label = "out",
+            )
+            val pop by animateFloatAsState(if (held && progress > 0.45f) 1f else 0f, spring(dampingRatio = 0.35f, stiffness = 500f), label = "pop")
+            // starts at the finger, then trails it like something thick
+            val follow = remember { Animatable(fingerY) }
+            var lastStart by remember { mutableIntStateOf(-1) }
+            LaunchedEffect(fingerY, started) {
+                if (started != lastStart) { lastStart = started; follow.snapTo(fingerY) }
+                else follow.animateTo(fingerY, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
+            }
+            // Android draws its arrow about 64 dp above the finger: the liquid comes out there, the arrow at its tip
+            val lift = 64f * resources.displayMetrics.density
+            LiquidEdge(out, pop, follow.value - lift, left, null, drop = false)
+        }
+    }
+
+    /** A back gesture started at [edge] (BackEvent.EDGE_*), finger at window height [y]. */
+    fun started(edge: Int, y: Float) {
+        if (edge != BackEvent.EDGE_LEFT && edge != BackEvent.EDGE_RIGHT) return
+        left = edge == BackEvent.EDGE_LEFT
+        fingerY = toView(y)
+        progress = 0f
+        started++
+        held = true
+    }
+
+    /** The gesture moved: [value] 0..1 how far, finger at window height [y]. */
+    fun moved(value: Float, y: Float) {
+        if (!held) return
+        progress = value
+        fingerY = toView(y)
+    }
+
+    /** Let go or cancelled: the liquid flows back into the edge. */
+    fun ended() {
+        held = false
+    }
+
+    private fun toView(windowY: Float): Float {
+        val at = IntArray(2)
+        getLocationInWindow(at)
+        return windowY - at[1]
+    }
+
+    companion object {
+        /** Adds the liquid over [activity]'s screen (Android 14 and later); its back callback feeds it. */
+        fun install(activity: android.app.Activity): BackLiquid? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
+            val decor = activity.window?.decorView as? ViewGroup ?: return null
+            val liquid = BackLiquid(activity)
+            decor.addView(liquid, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            return liquid
+        }
+    }
+}

@@ -175,6 +175,9 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     var swipeTouch: Boolean = false
     var multiTouch: Boolean = false
     var pullAllowed: Boolean = false
+
+    /** The pull-to-refresh circle has this touch (the page got a cancel and waits). */
+    private var pullHeld = false
     var hasScrolled: Boolean = false
     var pageState: Int = 0
         private set
@@ -1569,6 +1572,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 pullAllowed = y > MainApp.dp16
             }
         }
+        if (actionMasked == MotionEvent.ACTION_DOWN) pullHeld = false
         if (pullAllowed && ZoneSettings.pullRefresh.value) {
             val canPull = !hasScrolled && pageState == 1
             val webViewListener: WebViewListener? = if ((canPull || overScrollY)) viewListener else null
@@ -1577,8 +1581,23 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                     y.toFloat(),
                     actionMasked
                 ))) {
+                pullHeld = true
                 motionEvent.action = 3
                 return super.onTouchEvent(motionEvent)
+            }
+            if (pullHeld && actionMasked == MotionEvent.ACTION_MOVE) {
+                // the pull was pushed back up past where it started (2026-12-10, owner: the page only scrolled again
+                // after lifting the finger): the page takes the same finger from here, as if it had just touched down
+                pullHeld = false
+                pullAllowed = false
+                val down = MotionEvent.obtain(motionEvent)
+                down.action = MotionEvent.ACTION_DOWN
+                super.onTouchEvent(down)
+                down.recycle()
+                touchOffsetY = 0
+                touchY = y
+                startNestedScroll(View.SCROLL_AXIS_VERTICAL)
+                return true
             }
         }
         val motionEventObtain = MotionEvent.obtain(motionEvent)
