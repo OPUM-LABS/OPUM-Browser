@@ -2128,4 +2128,5 @@
     <string name="split_first_larger">ทำให้ด้านแรกใหญ่ขึ้น</string>
     <string name="split_close_first">ปิดด้านแรก</string>
     <string name="split_close_second">ปิดด้านที่สอง</string>
+    <string name="pip_tap_full">แตะปุ่มเต็มหน้าจอของวิดีโอ แล้ววิดีโอจะเปิดในโหมด PIP</string>
 </resources>

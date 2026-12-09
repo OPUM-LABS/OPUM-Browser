@@ -66,7 +66,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil.hostOf
 import ch.opumlabs.opumbrowser.main.UrlSites.isGoogleUserContent
 import ch.opumlabs.opumbrowser.main.UrlUtil.isHttpUrl
 import ch.opumlabs.opumbrowser.main.UrlSites.isXLoginPage
-import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeHost
 import ch.opumlabs.opumbrowser.main.UrlUtil.matchesNativeHost
 import ch.opumlabs.opumbrowser.main.UrlUtil.shortHostOf
 import ch.opumlabs.opumbrowser.main.WebData
@@ -1197,7 +1196,6 @@ fun WebViewActivity.loadPageUrl(url: String?, isReload: kotlin.Boolean, pageChan
             }
             securityState.passInfoListenerText = null
             bridgeState.instaAppId = null
-            pageState.onYouTube = isYouTubeHost(pageState.pageHost)
             val transMode = AlbumSettings.transMode.value
             if (transMode != 1 && transMode != 2 && !translateState.transRequested) {
                 translateState.transCheckedUrl = null

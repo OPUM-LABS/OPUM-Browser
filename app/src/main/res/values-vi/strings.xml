@@ -2129,4 +2129,5 @@ Vui lòng thử lại sau."</string>
     <string name="split_first_larger">Phóng to bên thứ nhất</string>
     <string name="split_close_first">Đóng bên thứ nhất</string>
     <string name="split_close_second">Đóng bên thứ hai</string>
+    <string name="pip_tap_full">Chạm vào nút toàn màn hình của video: video sẽ mở ở chế độ PIP.</string>
 </resources>

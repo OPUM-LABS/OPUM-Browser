@@ -400,7 +400,9 @@ Geht es dann immer noch nicht, [melde es bitte](#wie-melde-ich-einen-fehler).
 
 - **Hintergrundwiedergabe** lässt den Ton weiterlaufen, wenn du die App verlässt oder den Bildschirm ausschaltest.
 - **Schaltflächen auf einem Video** blendet auf Videos einer Seite Schaltflächen für Vollbild, Bild-in-Bild (PIP),
-  Herunterladen und Geschwindigkeit ein.
+  Herunterladen und Geschwindigkeit ein. Auf YouTube nimmt PIP das Video, das im Vollbild läuft: Tippst du außerhalb
+  des Vollbilds auf die Video-Schaltfläche, tippe danach auf YouTubes Vollbild-Taste, und das Video geht direkt ins
+  PIP-Fenster.
 - **YouTube-Autoplay** und **Stummschaltung von YouTube aufheben** findest du dort auch.
 
 ### Wie melde ich einen Fehler?

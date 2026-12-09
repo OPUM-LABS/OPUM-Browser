@@ -14,7 +14,6 @@ import android.animation.ValueAnimator
 import ch.opumlabs.opumbrowser.web.WebNestFrame
 import ch.opumlabs.opumbrowser.db.book.DbTabState.StateItem
 import ch.opumlabs.opumbrowser.view.MyWebBody
-import ch.opumlabs.opumbrowser.web.WebVideoPip
 import ch.opumlabs.opumbrowser.view.MyProgressBar
 import ch.opumlabs.opumbrowser.dialog.DialogConfirm
 import ch.opumlabs.opumbrowser.web.WebGridDialog
@@ -164,9 +163,10 @@ class WebVideoState {
     var videoExitJob: kotlinx.coroutines.Job? = null
     val videoExitBusy: Boolean get() = videoExitJob.running
     var videoCheckUrl: String? = null
-    var videoPip: WebVideoPip? = null
     var rateRetryPending: Boolean = false
     var videoDialogOpen: Boolean = false
+    /** Media controls' "PiP mode" on YouTube put the page into full screen: the full-screen video goes into PiP once ready. */
+    var pipOnFull: Boolean = false
     var backPlayOn: Boolean = false
     var isVideoPage: Boolean = false
     var isVideoHost: Boolean = false
@@ -737,7 +737,6 @@ class WebPageState {
     var hasRealPage: Boolean = false
     var progressBar: MyProgressBar? = null
     var savedThemeImg: Boolean = false
-    var onYouTube: Boolean = false
     var lastLoadUrl: String? = null
     /** Start-up loading of the site lists, then the start page reload (cancelled by pause / close). */
     var addPullViewJob: kotlinx.coroutines.Job? = null
@@ -779,6 +778,9 @@ class WebPageState {
     /** The host of [pageUrl] (without "www."), for the per-site checks. */
     var pageHost: String? = null
         private set
+
+    /** The page is on YouTube; follows [pageHost] (2026-12-09: a stored flag went stale when the app was reopened by an intent). */
+    val onYouTube: Boolean get() = ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeHost(pageHost)
     var pageTitle: String? = null
     var passwordCheckDone: Boolean = false
     var blobPageUrl: String? = null

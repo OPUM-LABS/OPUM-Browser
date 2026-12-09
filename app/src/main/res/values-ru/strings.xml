@@ -2180,4 +2180,5 @@
     <string name="split_first_larger">Увеличить первую сторону</string>
     <string name="split_close_first">Закрыть первую сторону</string>
     <string name="split_close_second">Закрыть вторую сторону</string>
+    <string name="pip_tap_full">Нажмите кнопку полноэкранного режима у видео: оно откроется в режиме PIP.</string>
 </resources>

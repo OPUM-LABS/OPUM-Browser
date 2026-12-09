@@ -2129,4 +2129,5 @@
     <string name="split_first_larger">放大第一側</string>
     <string name="split_close_first">關閉第一側</string>
     <string name="split_close_second">關閉第二側</string>
+    <string name="pip_tap_full">輕觸影片的全螢幕按鈕，影片隨後會以子母畫面模式開啟。</string>
 </resources>

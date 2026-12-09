@@ -2149,4 +2149,5 @@
     <string name="split_first_larger">Make the first side larger</string>
     <string name="split_close_first">Close the first side</string>
     <string name="split_close_second">Close the second side</string>
+    <string name="pip_tap_full">Tap the video’s full-screen button: it then opens in PIP mode.</string>
 </resources>

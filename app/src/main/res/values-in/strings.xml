@@ -2130,4 +2130,5 @@ Silakan coba lagi nanti."</string>
     <string name="split_first_larger">Perbesar sisi pertama</string>
     <string name="split_close_first">Tutup sisi pertama</string>
     <string name="split_close_second">Tutup sisi kedua</string>
+    <string name="pip_tap_full">Ketuk tombol layar penuh video: video lalu terbuka dalam mode PIP.</string>
 </resources>

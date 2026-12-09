@@ -173,30 +173,6 @@ class BrowserVideoFrameListener(val wa: WebViewActivity) : VideoFrameListener {
         return wa
     }
 
-    fun pipFrameStep(): Runnable {
-        return Runnable {
-            val webViewActivity = wa
-            webViewActivity.videoState.videoPip?.let { webVideoPip ->
-                val webBody = webViewActivity.pageState.webBody
-                val pageUrl = webViewActivity.pageState.pageUrl
-                if (webBody != null) {
-                    webVideoPip.layoutRtl = isRtl(webVideoPip.appContext)
-                    webVideoPip.hostActivity = webViewActivity
-                    webVideoPip.parentBody = webBody
-                    webVideoPip.pageUrl = pageUrl
-                    webVideoPip.videoId = youTubeVideoId(pageUrl)
-                    webVideoPip.playState = 0
-                    webVideoPip.setBackgroundColor(0xFF000000.toInt())
-                    webVideoPip.parentBody?.addView(webVideoPip, -1, -1)
-                    if (webVideoPip.appContext == null) {
-                        return@Runnable
-                    }
-                    webVideoPip.post { webVideoPip.attachWeb() }
-                }
-            }
-        }
-    }
-
     override fun onDownload() {
         val guideDown = ReadSettings.guideDown.value
         val webViewActivity = wa
@@ -205,10 +181,6 @@ class BrowserVideoFrameListener(val wa: WebViewActivity) : VideoFrameListener {
         } else {
             webViewActivity.runDownAction(0)
         }
-    }
-
-    fun onFrame(position: Long) {
-        wa.videoState.videoPip?.setYouPos(position)
     }
 }
 

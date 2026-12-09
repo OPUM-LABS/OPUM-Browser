@@ -2146,4 +2146,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="split_first_larger">İlk tarafı büyüt</string>
     <string name="split_close_first">İlk tarafı kapat</string>
     <string name="split_close_second">İkinci tarafı kapat</string>
+    <string name="pip_tap_full">Videonun tam ekran düğmesine dokunun: video PIP modunda açılır.</string>
 </resources>

@@ -276,7 +276,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
         val webVideoFrame = webViewActivity.videoFrame
         val isInPip = webVideoFrame != null && webVideoFrame.isInPip()
         webViewActivity.pageVideo.exitVideoFrame()
-        if (!isInPip || webViewActivity.pageState.onYouTube || webViewActivity.videoState.videoPip != null) return
+        if (!isInPip || webViewActivity.pageState.onYouTube) return
         val context = webViewActivity.appContext ?: return
         val intent = browserIntent(context)
         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
@@ -513,6 +513,10 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
                     view,
                     customViewCallback
                 )
+                if (webViewActivity.videoState.pipOnFull && webVideoImage is WebVideoFull) {
+                    webViewActivity.videoState.pipOnFull = false
+                    webVideoImage.pipOnReady = true
+                }
                 videoShown.complete(Unit)
             }
         }

@@ -789,6 +789,9 @@ internal fun createSetup(webViewActivity: WebViewActivity): Runnable {
                         }
                     } else {
                         webViewActivity.pageState.pageUrl = pageUrl
+                        // the page update later sees the same address and skips its checks: a restored YouTube tab
+                        // had no video button (2026-12-09)
+                        webViewActivity.pageVideo.checkVideoPage(pageUrl)
                         webViewActivity.onStartPage = START_URL == pageUrl
                         webViewActivity.pageState.stateItem = DbTabState.stateById(webViewActivity.appContext, uid)
                     }

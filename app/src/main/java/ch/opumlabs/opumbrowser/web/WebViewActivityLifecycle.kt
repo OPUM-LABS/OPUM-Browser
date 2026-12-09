@@ -1141,37 +1141,6 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     pageState.finishRequested = false
     pageState.adsDialogUrl = null
     this.videoFrame?.onPipEnded()
-    videoState.videoPip?.let { webVideoPip ->
-        val eventReceiver = webVideoPip.eventReceiver
-        if (eventReceiver != null) {
-            webVideoPip.hostActivity?.unregisterReceiver(eventReceiver)
-            webVideoPip.eventReceiver = null
-        }
-        val viewGroup = webVideoPip.parentBody
-        if (viewGroup != null) {
-            viewGroup.removeView(webVideoPip)
-            webVideoPip.parentBody = null
-        }
-        val loadCover = webVideoPip.loadCover
-        if (loadCover != null) {
-            loadCover.release()
-            webVideoPip.loadCover = null
-        }
-        val webSafe = webVideoPip.webSafe
-        if (webSafe != null) {
-            if (webVideoPip.pageLoading) {
-                webVideoPip.pageLoading = false
-                webSafe.stopLoading()
-            }
-            destroyWebViewNow(webVideoPip.webSafe)
-            webVideoPip.webSafe = null
-        }
-        webVideoPip.hostActivity = null
-        webVideoPip.appContext = null
-        webVideoPip.pageUrl = null
-        webVideoPip.videoId = null
-        videoState.videoPip = null
-    }
     if (videoState.backPlayOn || TtsSettings.checkBack.value) {
         clearBackPlay(true)
     }

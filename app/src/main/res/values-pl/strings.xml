@@ -2180,4 +2180,5 @@ Spróbuj ponownie później."</string>
     <string name="split_first_larger">Powiększ pierwszą stronę</string>
     <string name="split_close_first">Zamknij pierwszą stronę</string>
     <string name="split_close_second">Zamknij drugą stronę</string>
+    <string name="pip_tap_full">Dotknij przycisku pełnego ekranu filmu: otworzy się on w trybie PIP.</string>
 </resources>

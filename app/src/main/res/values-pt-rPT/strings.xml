@@ -497,4 +497,5 @@
     <string name="split_close_second">Fechar o segundo lado</string>
     <string name="button_color_theme">Segue a cor do tema</string>
     <string name="button_alpha_theme">Segue a transparência do tema</string>
+    <string name="pip_tap_full">Toque no botão de ecrã inteiro do vídeo: este abrirá no modo PIP.</string>
 </resources>

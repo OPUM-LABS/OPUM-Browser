@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.items as listItems
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -212,6 +213,20 @@ private const val STACK_ASPECT = 0.78f
 /** Height of the title strip under a card's picture (icon and title). */
 private val CARD_STRIP = 46.dp
 
+/**
+ * Closing a card (2026-12-09, owner): the cards after it glide into the gap instead of jumping, the closed one fades;
+ * a card brought back by Undo fades in. The same spring the lists use by default, a little softer.
+ */
+private val CARD_GLIDE = androidx.compose.animation.core.spring(
+    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+    visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold,
+)
+private val CARD_FADE_IN = androidx.compose.animation.core.tween<Float>(220)
+private val CARD_FADE_OUT = androidx.compose.animation.core.tween<Float>(160)
+
+/** How long the carousel's cards take to slide into the place of a closed one (ms). */
+private const val CAROUSEL_CLOSE_MS = 320
+
 class ComposeTabOverview(
     private val activity: WebViewActivity,
     list: ArrayList<WebTabItem?>?,
@@ -338,6 +353,16 @@ class ComposeTabOverview(
     /** A card being dragged in the grid: [dx] / [dy] its offset from its slot, [hover] the card it rests over (drop = group). */
     /** Where an entry is drawn (px, in the scrolling container), grid and list alike. */
     private class Slot(val index: Int, val left: Float, val top: Float, val width: Float, val height: Float)
+
+    /**
+     * The carousel's list as last drawn, and after a close or an Undo each card's old place from the card then in focus
+     * ([from]) with how much of the way back is still to go ([progress], 1 → 0).
+     */
+    private class CarouselMove(var order: List<Entry>) {
+        var from: Map<Entry, Int> = emptyMap()
+        var progress by mutableStateOf(androidx.compose.animation.core.Animatable(0f))
+        var round by mutableIntStateOf(0)
+    }
 
     private class GridDrag(val entry: Entry) {
         var dx by mutableFloatStateOf(0f)
@@ -1887,6 +1912,7 @@ class ComposeTabOverview(
             }
         }
         LaunchedEffect(drag) { dragging = drag != null }
+        val settled = rememberSettled(drag)
         LaunchedEffect(drag) {
             val held = drag ?: return@LaunchedEffect
             while (true) {
@@ -1915,6 +1941,7 @@ class ComposeTabOverview(
                 val mine = drag?.entry === entry
                 val hovered = drag?.hover === entry
                 val modifier = Modifier
+                    .animateItem(fadeInSpec = CARD_FADE_IN, placementSpec = if (mine || entry === settled.value) null else CARD_GLIDE, fadeOutSpec = CARD_FADE_OUT)
                     .pointerInput(entry) { cardGestures(pane, entry, rowSlots, { drag }, { drag = it }, { onCloseEntry(entryTitle(it), it) }) }
                     // the gestures above are raw touch handling: one node for TalkBack / tests (reads the title, opens like a tap)
                     .semantics(mergeDescendants = true) { onClick { onCardTap(pane, entry); true } }
@@ -1944,6 +1971,20 @@ class ComposeTabOverview(
     }
 
     /**
+     * The card that was just dropped after a long-press move, for a moment: it lands where the finger left it, so its
+     * place is not animated again (the others glide aside).
+     */
+    @Composable
+    private fun rememberSettled(drag: GridDrag?): androidx.compose.runtime.State<Entry?> {
+        val settled = remember { mutableStateOf<Entry?>(null) }
+        LaunchedEffect(drag) {
+            val held = drag
+            if (held != null) settled.value = held.entry else { delay(700); settled.value = null }
+        }
+        return settled
+    }
+
+    /**
      * Layouts 3 (vertical: stacked cards) and 4 (horizontal: cover flow), 2026-11-21. One card is in focus in the middle;
      * the others get smaller and slide under it (in the cover flow also turned away), all following the swipe. Tap a
      * side card to bring it to the middle, tap the middle card to open it (or tick it while selecting); swipe a card
@@ -1959,6 +2000,23 @@ class ComposeTabOverview(
         val count by androidx.compose.runtime.rememberUpdatedState(shown.size)
         val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = start) { count }
         val scope = rememberCoroutineScope()
+        // a card closed (or brought back by Undo): the others slide from where they were instead of jumping (2026-12-09);
+        // read here, before the pager measures the new list, its current page is still the one the cards were around
+        val move = remember { CarouselMove(shown) }
+        val old = move.order
+        if (old.size != shown.size || old.indices.any { old[it] !== shown[it] }) {
+            val small = abs(old.size - shown.size) in 1..3 && (shown.all { e -> old.any { it === e } } || old.all { e -> shown.any { it === e } })
+            if (small) {
+                val focus = pager.currentPage
+                move.from = old.withIndex().associate { (i, e) -> e to i - focus }
+                move.progress = androidx.compose.animation.core.Animatable(1f)
+                move.round++
+            }
+            move.order = shown
+        }
+        LaunchedEffect(move.round) {
+            move.progress.animateTo(0f, androidx.compose.animation.core.tween(CAROUSEL_CLOSE_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             // a card about the shape of the page; the space around it shows the neighbours
             // on a wide screen the card takes the page's own shape, so its picture fills it (2026-11-28)
@@ -1973,6 +2031,8 @@ class ComposeTabOverview(
             // the shape the cards are drawn in (the carousel's is taller than the one its width came from)
             val cardAspect = cardWidth / cardHeight
             val density = LocalDensity.current
+            // one page of the pager, along its axis
+            val slot = with(density) { (if (vertical) cardHeight else cardWidth).toPx() * 0.62f }
             val item: @Composable (Int) -> Unit = item@{ page ->
                 val entry = shown.getOrNull(page) ?: return@item
                 val swipe = remember(entry) { androidx.compose.animation.core.Animatable(0f) }
@@ -2029,30 +2089,43 @@ class ComposeTabOverview(
                                 else if (query.isNullOrBlank()) { ch.opumlabs.opumbrowser.ui.components.Haptics.longPress(window?.decorView); startSelection(entry) }
                             },
                         ) {
-                            if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } else onCardTap(pane, entry)
+                            // a side card comes to the middle and opens there in one tap (2026-12-09; before, the first tap
+                            // only brought it over); in select mode its tick changes at once. A drag or another tap during
+                            // the slide cancels it, and then nothing opens.
+                            when {
+                                page == pager.currentPage -> onCardTap(pane, entry)
+                                selecting -> { onCardTap(pane, entry); scope.launch { pager.animateScrollToPage(page) } }
+                                else -> scope.launch { pager.animateScrollToPage(page); onCardTap(pane, entry) }
+                            }
                         }
                     }
                     val transform = Modifier.graphicsLayer {
-                        val d = distance()
+                        // while sliding after a close: how many places the card moved, shown that far back (1 → 0)
+                        val left = move.progress.value
+                        val was = if (left > 0f) move.from[entry] else null
+                        val moved = if (was != null) (was - (page - pager.currentPage)) * left else 0f
+                        val d = distance() + moved
                         val far = abs(d)
+                        // a card brought back fades in
+                        val arriving = if (left > 0f && was == null) 1f - left else 1f
                         if (vertical) {
                             // stacked: the neighbours slide behind the card in focus and peek out above and below it
                             // the pages are 0.62 of a card apart; pulled in, each neighbour peeks out about 0.3 of a card
-                            translationY = -d * size.height * 0.32f
+                            translationY = -d * size.height * 0.32f + moved * slot
                             val scale = (1f - 0.08f * far).coerceAtLeast(0.6f)
                             scaleX = scale; scaleY = scale
                             translationX = swipe.value
-                            alpha = (1f - abs(swipe.value) / size.width).coerceIn(0f, 1f) * (if (far > 3.5f) 0f else 1f)
+                            alpha = (1f - abs(swipe.value) / size.width).coerceIn(0f, 1f) * (if (far > 3.5f) 0f else 1f) * arriving
                         } else {
                             // cover flow: smaller, turned away and tucked under the middle card
                             // the pages are 0.62 of a card apart; the neighbours sit a little closer, half under the middle card
-                            translationX = -d * size.width * 0.08f
+                            translationX = -d * size.width * 0.08f + moved * slot
                             val scale = (1f - 0.16f * far).coerceAtLeast(0.55f)
                             scaleX = scale; scaleY = scale
                             rotationY = (-d * 32f).coerceIn(-55f, 55f)
                             cameraDistance = 12f * density.density
                             translationY = swipe.value
-                            alpha = (1f - abs(swipe.value) / size.height).coerceIn(0f, 1f) * (if (far > 2.5f) 0f else 1f)
+                            alpha = (1f - abs(swipe.value) / size.height).coerceIn(0f, 1f) * (if (far > 2.5f) 0f else 1f) * arriving
                         }
                     }
                     val checked: Boolean? = if (selecting) selected.contains(entry) else null
@@ -2268,6 +2341,7 @@ class ComposeTabOverview(
             }
         }
         LaunchedEffect(drag) { dragging = drag != null }
+        val settled = rememberSettled(drag)
         // scroll while a card is held near the top or bottom edge
         LaunchedEffect(drag) {
             val held = drag ?: return@LaunchedEffect
@@ -2300,6 +2374,7 @@ class ComposeTabOverview(
                 val mine = drag?.entry === entry
                 val hovered = drag?.hover === entry
                 val modifier = Modifier
+                    .animateItem(fadeInSpec = CARD_FADE_IN, placementSpec = if (mine || entry === settled.value) null else CARD_GLIDE, fadeOutSpec = CARD_FADE_OUT)
                     .pointerInput(entry) { cardGestures(pane, entry, gridSlots, { drag }, { drag = it }, { onCloseEntry(entryTitle(it), it) }) }
                     // the gestures above are raw touch handling: one node for TalkBack / tests (reads the title, opens like a tap)
                     .semantics(mergeDescendants = true) { onClick { onCardTap(pane, entry); true } }

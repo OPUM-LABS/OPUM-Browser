@@ -90,6 +90,10 @@ import org.jsoup.select.Elements
  * video is still (or no longer) shown, since the page can end or start one meanwhile.
  */
 class PageVideo(val wa: WebViewActivity) {
+    private companion object {
+        /** How long media controls' "PiP mode" waits on YouTube for the tap on full screen. */
+        const val PIP_ON_FULL_MS = 15_000L
+    }
     fun showVideoListDialog(type: Int) {
         with(wa) {
             if (currentPage == null || isClosing || isAnyDialogOpen()) {
@@ -471,8 +475,7 @@ class PageVideo(val wa: WebViewActivity) {
                         showToast(this, AppR.string.not_support_video)
                         return
                     } else {
-                        val pageUrl = pageState.pageUrl
-                        playVideoInPlayer(pageUrl, pageUrl, true)
+                        pipYouTube()
                         return
                     }
                 }
@@ -513,6 +516,30 @@ class PageVideo(val wa: WebViewActivity) {
 
         }
     }
+
+    /**
+     * Media controls' "PiP mode" on a YouTube watch page (2026-12-09). The page's own video goes into the PiP window:
+     * from full screen at once. Otherwise the next full screen of this page goes straight into PiP: a page may only
+     * enter full screen from a real tap, which the app cannot make, so a hint asks for the tap on YouTube's button.
+     * Before, the watch page's address went to the app's video player, which cannot play it ("Fail").
+     */
+    private fun pipYouTube() {
+        with(wa) {
+            val frame = videoFrame
+            if (frame != null) {
+                frame.enterPipMode(true)
+                return
+            }
+            val page = currentPage ?: return
+            videoState.pipOnFull = true
+            showToast(this, AppR.string.pip_tap_full)
+            page.removeCallbacks(pipOnFullEnd)
+            page.postDelayed(pipOnFullEnd, PIP_ON_FULL_MS)
+        }
+    }
+
+    /** The armed "PiP on full screen" ends when the user does not tap full screen in time. */
+    private val pipOnFullEnd = Runnable { wa.videoState.pipOnFull = false }
 
     fun applyVideoOrientation(lock: kotlin.Boolean) {
         with(wa) {

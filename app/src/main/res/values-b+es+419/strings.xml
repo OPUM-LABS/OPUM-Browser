@@ -515,4 +515,5 @@
     <string name="split_close_second">Cerrar el segundo lado</string>
     <string name="button_color_theme">Sigue el color del tema</string>
     <string name="button_alpha_theme">Sigue la transparencia del tema</string>
+    <string name="pip_tap_full">Toca el botón de pantalla completa del video: se abrirá en modo PIP.</string>
 </resources>

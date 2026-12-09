@@ -2146,4 +2146,5 @@
     <string name="split_first_larger">पहली ओर को बड़ा करें</string>
     <string name="split_close_first">पहली ओर बंद करें</string>
     <string name="split_close_second">दूसरी ओर बंद करें</string>
+    <string name="pip_tap_full">वीडियो के फ़ुल-स्क्रीन बटन पर टैप करें: फिर वह पीआईपी मोड में खुलेगा।</string>
 </resources>

@@ -2146,4 +2146,5 @@ Bitte versuche es später noch einmal."</string>
     <string name="split_first_larger">Erste Seite größer machen</string>
     <string name="split_close_first">Erste Seite schließen</string>
     <string name="split_close_second">Zweite Seite schließen</string>
+    <string name="pip_tap_full">Tippe beim Video auf die Vollbild-Taste: Es öffnet sich dann im PIP-Modus.</string>
 </resources>

@@ -239,7 +239,6 @@ class PageTabs(val wa: WebViewActivity) {
                     pageState.pageUrl = null
                     onStartPage = false
                     pageState.blobPageUrl = null
-                    pageState.onYouTube = false
                     pageVideo.checkVideoPage(null)
                     dialogsState.nativeAppHostPage = false
                     bridgeState.lastHamTag = null

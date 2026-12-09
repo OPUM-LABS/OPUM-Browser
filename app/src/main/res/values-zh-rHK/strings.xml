@@ -483,4 +483,5 @@
     <string name="split_close_second">關閉第二側</string>
     <string name="button_color_theme">跟隨主題顏色</string>
     <string name="button_alpha_theme">跟隨主題透明度</string>
+    <string name="pip_tap_full">輕按影片的全螢幕按鈕，影片隨後會以子母畫面模式開啟。</string>
 </resources>

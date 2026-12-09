@@ -2129,4 +2129,5 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="split_first_larger">1つ目を大きくする</string>
     <string name="split_close_first">1つ目を閉じる</string>
     <string name="split_close_second">2つ目を閉じる</string>
+    <string name="pip_tap_full">動画の全画面ボタンをタップしてください。PIPモードで開きます。</string>
 </resources>

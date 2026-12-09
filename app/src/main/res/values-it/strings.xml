@@ -2164,4 +2164,5 @@ Riprova tra poco."</string>
     <string name="split_first_larger">Ingrandisci il primo lato</string>
     <string name="split_close_first">Chiudi il primo lato</string>
     <string name="split_close_second">Chiudi il secondo lato</string>
+    <string name="pip_tap_full">Tocca il pulsante schermo intero del video: si aprirà in modalità Picture-in-Picture.</string>
 </resources>

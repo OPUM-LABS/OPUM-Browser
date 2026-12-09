@@ -164,7 +164,8 @@ internal fun WebVideoFull.hideControlsUnlessContinue() {
  * Picture-in-picture with the home gesture (2026-11-26): while a full-screen video plays and "PiP on home" is on,
  * the system shrinks the window smoothly as the gesture starts (auto-enter) instead of after the app has left;
  * [enterPipMode] from onUserLeaveHint still prepares the video. Off while paused and when the video closes, so
- * leaving a normal page never starts picture-in-picture. The special picture-in-picture of kind 2 keeps the old way.
+ * leaving a normal page never starts picture-in-picture. YouTube keeps the old way (after leaving): youtube_pip_hold
+ * has to be in place before the window shrinks, or YouTube leaves full screen.
  */
 internal fun WebVideoFull.updateAutoPip(closing: Boolean = false) {
     val activity = ownerActivity ?: return

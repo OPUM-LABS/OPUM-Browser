@@ -70,7 +70,6 @@ import android.content.Intent
 import ch.opumlabs.opumbrowser.view.MyWebBody
 import android.view.MotionEvent
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.web.WebVideoPip
 import android.app.PictureInPictureParams
 import android.content.DialogInterface
 import ch.opumlabs.opumbrowser.image.ImageSizeListener
@@ -149,7 +148,6 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
     var videoReady: Boolean = false
     var cutOut: Boolean = false
     var videoGone: Boolean = false
-    var seekPending: Boolean = false
     var seekStarted: Boolean = false
     internal var videoPaused: Boolean = false
     var seekBase: Long = 0
@@ -220,6 +218,8 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
     var downShown: Boolean = false
     var forwardBtn: VfButton? = null
     var pipPending: Boolean = false
+    /** Opened for media controls' "PiP mode" (YouTube): goes into PiP as soon as the video reports in. */
+    var pipOnReady: Boolean = false
 
     internal fun videoSizeListener(): ImageSizeListener {
         return object : ImageSizeListener {
@@ -1467,25 +1467,10 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
             }
             return
         }
-        if (videoKind == VideoSource.YOUTUBE && frameListener != null) {
-            val activity = frameListener?.activity()
-            if (activity != null && activity.videoState.videoPip == null) {
-                val pip = WebVideoPip(activity)
-                pip.appContext = activity
-                if (videoWidth != 0 && videoHeight != 0) {
-                    pip.pipWidth = videoWidth
-                    pip.pipHeight = videoHeight
-                    pip.youSizeSet = true
-                }
-                activity.videoState.videoPip = pip
-                if (activity.mainHandler != null) {
-                    activity.mainHandler?.post((frameListener as BrowserVideoFrameListener).pipFrameStep())
-                }
-            }
-            seekPending = true
-            videoPosition = -1L
-            requestPosition()
-        }
+        // YouTube: the full-screen video itself goes into the PiP window (2026-12-09). The old separate embedded
+        // player is refused by YouTube in apps ("This video is unavailable", error 152-4); YouTube would also leave
+        // full screen as the window shrinks, so youtube_pip_hold keeps it until PiP ends.
+        if (videoKind == VideoSource.YOUTUBE) evalJs(page, JsAssets.text("youtube_pip_hold"), true)
         if (controlsPanel != null) {
             controlsPanel?.hide(false)
         }
@@ -1494,7 +1479,21 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
         dismissRotationMenu()
         dismissZoomMenu()
         dismissSpeedMenu()
+        applyGestureLift(0)
         applyVideoSize(true, manual)
+    }
+
+    /**
+     * Bottom margin of the page's video and of OPUM's controls: [gestureLift] above the gesture area in full screen,
+     * 0 in the PiP window (2026-12-09: the margin stayed and the picture sat smaller in the window, on every site).
+     */
+    private fun applyGestureLift(lift: Int) {
+        for (view in listOf(touchView, sizeFrame)) {
+            val params = view?.layoutParams as? MarginLayoutParams ?: continue
+            if (params.bottomMargin == lift) continue
+            params.bottomMargin = lift
+            view.layoutParams = params
+        }
     }
 
 
@@ -1586,6 +1585,8 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
 
     override fun onPipEnded() {
         pipBuilder = null
+        applyGestureLift(gestureLift)
+        if (videoKind == VideoSource.YOUTUBE) evalJs(page, JsAssets.text("youtube_pip_release"), true)
         enterPip()
         val viewGroup = container ?: return
         viewGroup.post { applyWindowBrightness() }
@@ -1749,6 +1750,10 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
             pipPending = false
             enterPip()
         }
+        if (pipOnReady) {
+            pipOnReady = false
+            container?.postDelayed({ enterPipMode(true) }, 300L)
+        }
     }
 
     /** Messages from the page's video script (state, duration, position, rate, size, YouTube UI).  */
@@ -1790,8 +1795,6 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
             }
 
             "onVidPos" -> {
-                val report = seekPending
-                seekPending = false
                 positionRequested = false
                 if (videoGone) {
                     return
@@ -1804,9 +1807,6 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
                 position = max(min(position, duration), 0L)
                 videoPosition = position
                 seekTarget = -1L
-                if (report && frameListener is BrowserVideoFrameListener) {
-                    (frameListener as BrowserVideoFrameListener).onFrame(position)
-                }
             }
 
             "onVidRate" -> if (speedBtn != null) {
@@ -1868,8 +1868,6 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
     }
 
     override fun onSeekResult(position: String?, duration: String?) {
-        val seekPending = this.seekPending
-        this.seekPending = false
         positionRequested = false
         if (videoGone) {
             return
@@ -1891,9 +1889,6 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
         val videoPosition = if (durationMs >= 0) durationMs else 0L
         this.videoPosition = videoPosition
         seekTarget = -1L
-        if (!seekPending) return
-        val videoFrameListener = frameListener ?: return
-        (videoFrameListener as BrowserVideoFrameListener).onFrame(videoPosition)
     }
 
     override fun setTitle(title: String?) {
@@ -2118,6 +2113,8 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
         if (videoGone) {
             showToast(ownerActivity, AppR.string.not_support_video)
         } else {
+            // youtube_pip_hold lets this pause through (other pauses in PiP are YouTube's own and get undone)
+            if (videoKind == VideoSource.YOUTUBE) evalJs(page, "window.__opumPauseOk=Date.now();", true)
             togglePlay()
         }
     }

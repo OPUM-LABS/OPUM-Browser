@@ -158,9 +158,9 @@ import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * Video player for a file, a content address or a stream (`VIEW` of any video type, or the stream address found by the
- * browser with `EXTRA_ORG` as the page it came from and `EXTRA_POPUP`): Media3 ExoPlayer (2026-11-20, was the platform
- * MediaPlayer: adaptive HLS / DASH, the site's cookies, audio focus, headset buttons) on a texture view with Material 3
- * controls. Tap shows / hides the controls, double-tap left / right skips 10 seconds (middle pauses),
+ * browser with `EXTRA_URL` as the page it came from, `EXTRA_ORG` when missing, and `EXTRA_POPUP`): Media3 ExoPlayer
+ * (2026-11-20, was the platform MediaPlayer: adaptive HLS / DASH, the site's cookies, audio focus, headset buttons) on
+ * a texture view with Material 3 controls. Tap shows / hides the controls, double-tap left / right skips 10 seconds (middle pauses),
  * drag horizontally to seek, drag the left half vertically for brightness and the right half for volume (each follows
  * its setting), pinch to zoom, picture-in-picture, speed, repeat, fit / fill / stretch, rotation, and an external
  * subtitle file with a sync offset. The playing position is remembered per address. Replaces `VideoActivity`.
@@ -215,6 +215,12 @@ class VideoPlayerActivity : OpumComposeActivity() {
     /** Read in [onCreate]: a fresh process loads the settings only in `super.onCreate`. */
     private var loop by mutableStateOf(false)
     private var inPip by mutableStateOf(false)
+    /**
+     * Opened with the media controls' "PiP mode" (`EXTRA_PIP`, 2026-12-09): goes into picture-in-picture as soon as the
+     * video's shape is known (the window needs it), once. Before, the flag was sent but never read: the player opened
+     * full screen.
+     */
+    private var startInPip = false
     private var subtitles by mutableStateOf<List<SubtitleItem>>(emptyList())
     private var subDelay by mutableLongStateOf(0L)
     /** The stream's tracks (quality / audio / subtitles in the options sheet). */
@@ -248,6 +254,8 @@ class VideoPlayerActivity : OpumComposeActivity() {
         releasePlayer()
         readIntent(intent)
         ready = false; failed = false; buffering = true; position = 0; duration = 0
+        // the next video's shape comes with its first frame (the old one sized the picture and the PiP window)
+        videoW = 0; videoH = 0
         subtitles = emptyList(); tracks = Tracks.EMPTY; cueText = null; autoQuality = true
         if (uri != null && surfaceView?.holder?.surface?.isValid == true) startPlayer()
     }
@@ -313,11 +321,16 @@ class VideoPlayerActivity : OpumComposeActivity() {
 
     private fun readIntent(intent: Intent) {
         uri = intent.data
-        referer = if (intent.getBooleanExtra("EXTRA_POPUP", false)) intent.getStringExtra("EXTRA_ORG") else null
+        // the page the video is on (EXTRA_URL) is the referer; EXTRA_ORG is often the stream's own address (a stream
+        // picked from the media controls' list), which servers that only serve their own pages refuse (2026-12-09)
+        referer = if (intent.getBooleanExtra("EXTRA_POPUP", false)) {
+            intent.getStringExtra("EXTRA_URL")?.takeIf { URLUtil.isNetworkUrl(it) } ?: intent.getStringExtra("EXTRA_ORG")
+        } else null
         title = uri?.let { Uri.decode(it.toString()).substringAfterLast('/').substringBefore('?') }
         pageTitle = intent.getStringExtra("EXTRA_TITLE")?.trim()?.takeIf { it.isNotEmpty() }
         site = intent.getStringExtra("EXTRA_HOST")?.trim()?.takeIf { it.isNotEmpty() }
         poster = intent.getStringExtra("EXTRA_THUMB")?.takeIf { URLUtil.isNetworkUrl(it) }
+        startInPip = intent.getBooleanExtra("EXTRA_PIP", false)
     }
 
     /** What the media card shows (shade and, as Android's lock screen settings allow, the lock screen). */
@@ -400,6 +413,10 @@ class VideoPlayerActivity : OpumComposeActivity() {
                         videoW = (size.width * size.pixelWidthHeightRatio).roundToInt()
                         videoH = size.height
                         updatePip()
+                        if (startInPip) {
+                            startInPip = false
+                            if (pipAllowed()) enterPip() else AppIntents.openPermissionScreen(this@VideoPlayerActivity, AppPermission.PICTURE_IN_PICTURE)
+                        }
                     }
                 }
 

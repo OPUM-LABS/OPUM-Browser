@@ -1832,4 +1832,5 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_first_larger">Aumentar o primeiro lado</string>
     <string name="split_close_first">Fechar o primeiro lado</string>
     <string name="split_close_second">Fechar o segundo lado</string>
+    <string name="pip_tap_full">Toque no botão de tela cheia do vídeo: ele abrirá no modo PIP.</string>
 </resources>

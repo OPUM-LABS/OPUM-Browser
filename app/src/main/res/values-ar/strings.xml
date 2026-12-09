@@ -2214,4 +2214,5 @@
     <string name="split_first_larger">تكبير الجانب الأول</string>
     <string name="split_close_first">إغلاق الجانب الأول</string>
     <string name="split_close_second">إغلاق الجانب الثاني</string>
+    <string name="pip_tap_full">اضغط على زر ملء الشاشة في الفيديو: سيُفتح بعدها في وضع صورة داخل صورة.</string>
 </resources>

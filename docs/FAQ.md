@@ -372,7 +372,8 @@ If it still doesn't work, please [report it](#how-do-i-report-a-bug).
 
 - **Background playback** keeps the sound going when you leave the app or turn off the screen.
 - **Buttons on a video** adds buttons for full screen, picture-in-picture (PIP), download and playback speed to videos
-  on a page.
+  on a page. On YouTube, PIP takes the video that plays in full screen: from the video button outside full screen,
+  tap YouTube's full-screen button next and the video goes straight into the PIP window.
 - **YouTube autoplay** and **Unmute YouTube** are there too.
 
 ### How do I report a bug?

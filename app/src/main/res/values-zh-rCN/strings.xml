@@ -2129,4 +2129,5 @@
     <string name="split_first_larger">放大第一侧</string>
     <string name="split_close_first">关闭第一侧</string>
     <string name="split_close_second">关闭第二侧</string>
+    <string name="pip_tap_full">点按视频的全屏按钮，视频随后会以画中画模式打开。</string>
 </resources>

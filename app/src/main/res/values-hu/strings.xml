@@ -2147,4 +2147,5 @@ Kérlek, próbáld újra később."</string>
     <string name="split_first_larger">Az első oldal nagyítása</string>
     <string name="split_close_first">Az első oldal bezárása</string>
     <string name="split_close_second">A második oldal bezárása</string>
+    <string name="pip_tap_full">Koppints a videó teljes képernyő gombjára: ezután PIP módban nyílik meg.</string>
 </resources>

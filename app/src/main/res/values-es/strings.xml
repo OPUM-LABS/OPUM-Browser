@@ -2163,4 +2163,5 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="split_first_larger">Hacer más grande el primer lado</string>
     <string name="split_close_first">Cerrar el primer lado</string>
     <string name="split_close_second">Cerrar el segundo lado</string>
+    <string name="pip_tap_full">Toca el botón de pantalla completa del vídeo: se abrirá en modo PIP.</string>
 </resources>
