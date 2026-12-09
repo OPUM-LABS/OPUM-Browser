@@ -64,10 +64,12 @@ class WebAreaMenu(context: Context) : SwipeAwayOverlay(context, Math.round(Scree
         val pad = with(density) { MainApp.dp8.toDp() }
         val button = with(density) { getViewHeight().toDp() }
         val shape = RoundedCornerShape(corner)
-        val bg = if (dark) Color(0xFF212121) else Color.White
-        val tint = if (dark) Color(0xFFF1F1F1) else Color.Black
+        // in the theme's colours like the other bars and menus (2026-12-09; was fixed white / dark grey)
+        val scheme = ch.opumlabs.opumbrowser.ui.theme.appColorScheme(dark)
+        val bg = scheme.surfaceContainerHigh
+        val tint = scheme.onSurface
         Row(
-            Modifier.fillMaxSize().background(bg, shape).border(with(density) { 1f.toDp() }, Color(0xFF757575), shape).padding(horizontal = pad),
+            Modifier.fillMaxSize().background(bg, shape).border(with(density) { 1f.toDp() }, scheme.outlineVariant, shape).padding(horizontal = pad),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MenuButton(R.drawable.outline_remove_selection_black_24, tint, button) { tap { listener?.onClear() } }

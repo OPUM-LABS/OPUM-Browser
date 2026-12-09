@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.ColorUtil
-import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.TextFormat
 import kotlin.math.roundToInt
 
@@ -64,9 +63,11 @@ import kotlin.math.roundToInt
 fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle, anchor: Rect?, look: Int) {
     val density = LocalDensity.current
     val dark = ColorUtil.isDarkPage(true)
-    val panel = if (dark) Color(0xFF212121) else Color.White
-    val bar = if (dark) Color.Black else Color(MainConst.ICON_LIGHT)
-    val text = if (dark) Color(MainConst.TEXT_LIGHT) else Color.Black
+    // in the theme's colours of the page's darkness (2026-12-09; was fixed white / dark grey)
+    val scheme = ch.opumlabs.opumbrowser.ui.theme.appColorScheme(dark)
+    val panel = scheme.surfaceContainerHigh
+    val bar = scheme.surfaceContainerHighest
+    val text = scheme.onSurface
     val sites = model.folderSites
     val state = rememberLazyGridState()
     var gridAt by remember { mutableStateOf(Offset.Zero) }
@@ -161,12 +162,12 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
         if (model.folderEditing) {
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(48.dp).background(bar)) {
                 val action = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(dark))
-                val off = if (dark) Color(0xFF808080) else Color(0xFFDADADA)
+                val off = scheme.onSurface.copy(alpha = 0.38f)
                 val count = model.folderChecked.size
                 ActionText(stringResource(R.string.delete), if (count > 0) action else off, Modifier.weight(1f)) {
                     if (count > 0) actions.confirmDelete(count, model.singleCheckedInFolder()) { model.deleteCheckedInFolder() }
                 }
-                Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF757575)))
+                Box(Modifier.width(1.dp).fillMaxHeight().background(scheme.outlineVariant))
                 ActionText(stringResource(R.string.edit), if (count == 1) action else off, Modifier.weight(1f)) {
                     model.singleCheckedInFolder()?.let { site -> actions.editFavourite(site) { model.folderChanged() } }
                 }

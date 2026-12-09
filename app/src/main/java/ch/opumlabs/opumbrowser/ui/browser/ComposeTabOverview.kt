@@ -1903,14 +1903,15 @@ class ComposeTabOverview(
             }
             if (mini && showHint) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.inverseSurface,
+                    // the tip look, in the theme's colours (2026-12-09; was the neutral inverse grey)
+                    shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 72.dp)
                         .clickable { dismissHint() },
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(stringResource(R.string.tab_guide_1), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.tab_guide_1), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            stringResource(R.string.tab_guide_2), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium,
+                            stringResource(R.string.tab_guide_2), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
