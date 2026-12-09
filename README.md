@@ -19,7 +19,7 @@
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_start.png" width="200" alt="The start page with a picture, favourites and tiles">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_split.png" width="200" alt="Split screen: Wikipedia and a translator in one tab">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_tabs.png" width="200" alt="Tab overview with a split tab and a tab group">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_tabs.png" width="200" alt="Tab overview as a carousel over the start page picture, with a tab group next to the open tab">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_dark.png" width="200" alt="A web page in dark mode">
 </p>
 

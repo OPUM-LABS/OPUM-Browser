@@ -116,6 +116,7 @@ import androidx.compose.runtime.Composable
 import ch.opumlabs.opumbrowser.web.openSsh
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -2431,23 +2432,27 @@ class ComposeTabOverview(
             val at = first()
             val fraction = (at / (count - 1).coerceAtLeast(1)).coerceIn(0f, 1f)
             val thumbY = with(density) { (fraction * (trackPx - thumbPx)).toDp() }
-            Box(
-                Modifier.align(Alignment.TopEnd).fillMaxHeight().width(36.dp).pointerInput(count) {
-                    detectVerticalDragGestures(
-                        onDragStart = { held = true },
-                        onDragEnd = { held = false; onRelease() },
-                        onDragCancel = { held = false },
-                    ) { change, _ ->
-                        change.consume()
-                        val fractionValue = ((change.position.y - thumbPx / 2f) / (trackPx - thumbPx)).coerceIn(0f, 1f)
-                        // a position between cards (not a card number): the cards glide with the finger like a scroll
-                        onJump(fractionValue * (count - 1))
-                    }
-                },
-            ) {
-                // the strip at the screen edge belongs to the system back gesture unless it is excluded
+            // where the handle sits on the track now; its touch positions are its own, so the track position adds this
+            val thumbTop by rememberUpdatedState(fraction * (trackPx - thumbPx))
+            Box(Modifier.align(Alignment.TopEnd).fillMaxHeight().width(36.dp)) {
+                // the strip at the screen edge belongs to the system back gesture unless it is excluded. Only the handle
+                // takes touches (2026-12-09): a strip over the whole height covered the close circles of the right-hand
+                // cards and rows once there were enough tabs for the handle to show.
                 Box(
-                    Modifier.align(Alignment.TopEnd).offset(y = thumbY).size(width = 36.dp, height = THUMB_TOUCH).then(if (groupShown) Modifier else Modifier.gestureExclusion()),
+                    Modifier.align(Alignment.TopEnd).offset(y = thumbY).size(width = 36.dp, height = THUMB_TOUCH).then(if (groupShown) Modifier else Modifier.gestureExclusion())
+                        .pointerInput(count, trackPx) {
+                            detectVerticalDragGestures(
+                                onDragStart = { held = true },
+                                onDragEnd = { held = false; onRelease() },
+                                onDragCancel = { held = false },
+                            ) { change, _ ->
+                                change.consume()
+                                val onTrack = thumbTop + change.position.y
+                                val fractionValue = ((onTrack - thumbPx / 2f) / (trackPx - thumbPx)).coerceIn(0f, 1f)
+                                // a position between cards (not a card number): the cards glide with the finger like a scroll
+                                onJump(fractionValue * (count - 1))
+                            }
+                        },
                 ) {
                     ThumbBar(held, Modifier.align(Alignment.Center), vertical = true)
                 }
