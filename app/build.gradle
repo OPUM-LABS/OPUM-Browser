@@ -229,12 +229,16 @@ dependencies {
     // QR code scanner behind the address bar's QR button (2026-11-27; Apache 2.0, no Play Services)
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     // Git for the bookmark sync with floccus' "Git over HTTPS" (2026-11-28; EDL 1.0 / BSD-3; the 5.13 line runs on Java 8 / Android)
-    implementation 'org.eclipse.jgit:org.eclipse.jgit:5.13.3.202401111512-r'
+    implementation 'org.eclipse.jgit:org.eclipse.jgit:5.13.4.202507202350-r'
     // SSH client (ssh/, 2026-12-06): JSch (BSD-style, the maintained mwiede fork) with Bouncy Castle (MIT) for Ed25519,
     // curve25519 and chacha20-poly1305, which Android's own crypto lacks. The terminal is Termux's emulator and view
     // (Apache 2.0), copied into the app source (ssh/term).
     implementation 'com.github.mwiede:jsch:2.28.9'
     implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    constraints {
+        // Guava comes with media3; 33.7.2 fixes GHSA-xxph-c9ww-hj94 (Java deserialization, which the app doesn't use)
+        implementation('com.google.guava:guava:33.7.2-android')
+    }
 
     // Tests (2026-11-17): JVM unit tests (app/src/test) and Compose UI tests on a device (app/src/androidTest).
     testImplementation 'junit:junit:4.13.2'
