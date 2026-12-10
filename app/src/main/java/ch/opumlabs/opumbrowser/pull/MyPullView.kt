@@ -216,6 +216,7 @@ class MyPullView(webViewActivity: WebViewActivity, darkParam: Boolean) :
                 return
             }
             refreshing = true
+            reloading = true
             animFrom = currentTarget
             val animation = toCorrectAnim
             animation.reset()
@@ -229,6 +230,7 @@ class MyPullView(webViewActivity: WebViewActivity, darkParam: Boolean) :
             return
         }
         refreshing = false
+        reloading = false
         val ring = spinner.mainRing
         ring.startTrim = 0.0f
         ring.storeOriginals()
@@ -258,6 +260,7 @@ class MyPullView(webViewActivity: WebViewActivity, darkParam: Boolean) :
             }
             beingDragged = false
             refreshing = false
+            reloading = false
             currentTarget = 0
             if (spinnerShown) {
                 spinnerShown = false
