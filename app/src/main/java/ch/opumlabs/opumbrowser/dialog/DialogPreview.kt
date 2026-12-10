@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -1344,7 +1344,7 @@ class DialogPreview(
                     contentAlignment = Alignment.Center,
                 ) {
                     val px = with(LocalDensity.current) { MainApp.dp24.toDp() }
-                    CircularProgressIndicator(Modifier.size(px), color = Color(MainConst.TEXT_LIGHT), strokeWidth = 2.dp)
+                    Spinner(Modifier.size(px), color = Color(MainConst.TEXT_LIGHT))
                 }
             }
         }

@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -349,7 +349,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                     }
                 }
             } else if (loading) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                Spinner(Modifier.align(Alignment.Center))
             } else {
                 Text(stringResource(R.string.image_fail), Modifier.align(Alignment.Center), color = Color.White)
             }

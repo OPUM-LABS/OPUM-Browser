@@ -168,6 +168,45 @@ class BarFace(context: Context) {
     var pillPaint: Paint? = null
     var hostPreOffset: Int = 0
     var pillRect: RectF? = null
+    /**
+     * The page loading in the address pill itself (2026-12-10, owner: a line under the bar took too much room): the pill
+     * fills from its start in a light tint of [loadColor] as the page loads, and the tint fades out once it has loaded.
+     */
+    private var loadFraction: Float = 0f
+    private var loadColor: Int = 0
+    private var loadFade: Float = 1f
+    private var loadFadeAnim: ValueAnimator? = null
+    private val loadRtl: Boolean = ch.opumlabs.opumbrowser.main.ScreenUtil.isRtl(context)
+
+    /** [fraction] of the page loaded (0: not loading), drawn in [color]; going back to 0 fills the pill and fades out. */
+    fun setLoad(fraction: Float, color: Int) {
+        if (fraction > 0f) {
+            loadFadeAnim?.cancel()
+            loadFadeAnim = null
+            loadFade = 1f
+            loadColor = color
+            if (fraction != loadFraction) {
+                loadFraction = fraction
+                invalidate()
+            }
+            return
+        }
+        if (loadFraction <= 0f || loadFadeAnim != null) return
+        loadFraction = 1f
+        loadFadeAnim = ValueAnimator.ofFloat(1f, 0f).apply {
+            duration = 400
+            addUpdateListener { loadFade = it.animatedValue as Float; invalidate() }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (loadFadeAnim !== animation) return
+                    loadFadeAnim = null
+                    loadFraction = 0f
+                    invalidate()
+                }
+            })
+            start()
+        }
+    }
     var hostPreRect: RectF? = null
     private var hostPreColor: Int = 0
     var leftIconRes: Int = 0
@@ -892,6 +931,20 @@ class BarFace(context: Context) {
             // a full pill (2026-11-25): fully rounded ends
             val radius = rect.height() / 2f
             drawRoundRect(androidx.compose.ui.graphics.Color(bg.color), androidx.compose.ui.geometry.Offset(rect.left, rect.top), androidx.compose.ui.geometry.Size(rect.width(), rect.height()), androidx.compose.ui.geometry.CornerRadius(radius, radius))
+            val load = this@BarFace.loadFraction
+            if (load > 0f && this@BarFace.loadFade > 0f && this@BarFace.loadColor != 0) {
+                val pillPath = androidx.compose.ui.graphics.Path().apply {
+                    addRoundRect(androidx.compose.ui.geometry.RoundRect(rect.left, rect.top, rect.right, rect.bottom, radius, radius))
+                }
+                val filled = rect.width() * load.coerceIn(0f, 1f)
+                clipPath(pillPath) {
+                    drawRect(
+                        androidx.compose.ui.graphics.Color(this@BarFace.loadColor).copy(alpha = 0.3f * this@BarFace.loadFade),
+                        androidx.compose.ui.geometry.Offset(if (this@BarFace.loadRtl) rect.right - filled else rect.left, rect.top),
+                        androidx.compose.ui.geometry.Size(filled, rect.height()),
+                    )
+                }
+            }
             if (bg.color == -1) {
                 // a white pill on the light bar gets a faint edge
                 val edge = MainApp.dp1.toFloat()

@@ -91,8 +91,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -104,7 +103,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import ch.opumlabs.opumbrowser.web.WorkspaceSwitch
@@ -424,7 +422,7 @@ class ComposeTabOverview(
                 }
                 Icon(Sym.ArrowDropDown, contentDescription = stringResource(R.string.workspaces), modifier = Modifier.size(18.dp))
             }
-            DropdownMenu(expanded = spaceMenu, onDismissRequest = { spaceMenu = false }) {
+            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = spaceMenu, onDismiss = { spaceMenu = false }) {
                 val incognito = SyncSettings.secretMode.value
                 val current = if (incognito) -1 else number
                 @Composable
@@ -946,36 +944,32 @@ class ComposeTabOverview(
                                     Spacer(Modifier.size(48.dp))
                                 }
                             }
-                            // Tabs / Incognito: the portrait switch standing upright (Material 3 has no vertical segmented
-                            // button): the same colours and outline, the two halves joined, rounded at the outer ends only
-                            val segColors = SegmentedButtonDefaults.colors()
-                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            // Tabs / Incognito: the portrait switch standing upright, as connected Material 3 Expressive
+                            // buttons (2026-12-10): the outer ends round, the inner corners small; the chosen half is
+                            // filled and fully round, a pressed one's corners morph
+                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 for (index in 0..1) {
                                     val item = panes[index]
                                     val count = if (item.loaded) item.entries.sumOf { it.tabs.size }.toString() else ""
-                                    val chosen = page == index
-                                    val shape = if (index == 0) RoundedCornerShape(topStartPercent = 50, topEndPercent = 50)
-                                        else RoundedCornerShape(bottomStartPercent = 50, bottomEndPercent = 50)
-                                    Surface(
-                                        onClick = { if (index == 0 && page == 0) spaceMenu = true else { page = index; openGroup = null; draftGroup = null } },
-                                        shape = shape,
-                                        color = if (chosen) segColors.activeContainerColor else segColors.inactiveContainerColor,
-                                        contentColor = if (chosen) segColors.activeContentColor else segColors.inactiveContentColor,
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, if (chosen) segColors.activeBorderColor else segColors.inactiveBorderColor),
-                                        // the halves share their middle line, as in a segmented row
-                                        modifier = Modifier.fillMaxWidth().height(44.dp).then(if (index == 1) Modifier.offset(y = (-1).dp) else Modifier),
+                                    val inner = 8.dp
+                                    val outer = 22.dp
+                                    val shape = if (index == 0) RoundedCornerShape(outer, outer, inner, inner) else RoundedCornerShape(inner, inner, outer, outer)
+                                    androidx.compose.material3.ToggleButton(
+                                        checked = page == index,
+                                        onCheckedChange = { if (index == 0 && page == 0) spaceMenu = true else { page = index; openGroup = null; draftGroup = null } },
+                                        shapes = androidx.compose.material3.ToggleButtonShapes(shape, RoundedCornerShape(inner), RoundedCornerShape(outer)),
+                                        contentPadding = PaddingValues(horizontal = 6.dp),
+                                        modifier = Modifier.fillMaxWidth().height(44.dp),
                                     ) {
-                                        Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                            // one text per half ("Tabs 6"), as on the portrait switch: read as one label
-                                            if (index == 1) Icon(painterResource(R.drawable.outline_secret_mode_white_18), contentDescription = null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
-                                            if (index == 0) {
-                                                SpaceLabel(count)
-                                            } else {
-                                                Text(
-                                                    stringResource(R.string.incognito_short).let { if (count.isEmpty()) it else "$it $count" },
-                                                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                                )
-                                            }
+                                        // one text per half ("Tabs 6"), as on the portrait switch: read as one label
+                                        if (index == 1) Icon(painterResource(R.drawable.outline_secret_mode_white_18), contentDescription = null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+                                        if (index == 0) {
+                                            SpaceLabel(count)
+                                        } else {
+                                            Text(
+                                                stringResource(R.string.incognito_short).let { if (count.isEmpty()) it else "$it $count" },
+                                                style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            )
                                         }
                                     }
                                 }
@@ -1758,7 +1752,7 @@ class ComposeTabOverview(
                     val item = panes[index]
                     Box(Modifier.fillMaxSize()) {
                         if (!item.loaded) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner() }
                         } else {
                             Content(item, token, onCloseEntry = { title, entry -> if (closeEntry(item, entry)) offerUndo(item, title, tab = entry.tabs[0].takeIf { !entry.group }) })
                         }

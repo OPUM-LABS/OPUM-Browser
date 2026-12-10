@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -78,7 +78,7 @@ class DialogQuickIcon(activity: Activity?, iconUrl: String?, quickLoadListener: 
             Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(16.dp), contentAlignment = Alignment.Center) {
                 val icon = bitmap.value
                 when {
-                    !loaded.value -> CircularProgressIndicator(Modifier.size(32.dp))
+                    !loaded.value -> Spinner(Modifier.size(32.dp))
                     ImageUtil.isBitmapOk(icon) -> Image(icon.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(CircleShape))
                     else -> Text(stringResource(R.string.no_icon), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                 }

@@ -34,7 +34,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.painterResource
@@ -207,7 +207,7 @@ class DialogQuickEdit(
                 if (!editMode) {
                     // reloads the icon from the website (2026-11-20)
                     Box(Modifier.padding(start = 4.dp).size(48.dp), contentAlignment = Alignment.Center) {
-                        if (fetching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                        if (fetching) Spinner(Modifier.size(22.dp))
                         else IconButton(onClick = { refreshIcon() }, enabled = !busy) {
                             Icon(painterResource(AppR.drawable.outline_refresh_black_24), contentDescription = stringResource(AppR.string.refresh))
                         }

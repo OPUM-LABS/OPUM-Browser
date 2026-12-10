@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -178,8 +178,8 @@ class WebTransControl(context: Context) : ComposeOverlay(context) {
                         TextButtonArea(stringResource(R.string.original), originalColor, Modifier.weight(1f)) { ctrlListener?.onOriginal() }
                         Box(Modifier.weight(1f).height(heightDp)) {
                             if (loading) {
-                                CircularProgressIndicator(
-                                    Modifier.align(Alignment.Center).size(20.dp), strokeWidth = 2.dp, color = translateColor,
+                                Spinner(
+                                    Modifier.align(Alignment.Center).size(20.dp), color = translateColor,
                                 )
                             } else {
                                 TextButtonArea(

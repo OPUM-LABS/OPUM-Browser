@@ -105,7 +105,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -456,7 +456,7 @@ class DialogWebView(
                     }
                     if (loadCover?.visibility == View.VISIBLE) {
                         // translating
-                        CircularProgressIndicator(Modifier.size(18.dp).align(Alignment.CenterEnd), strokeWidth = 2.dp)
+                        Spinner(Modifier.size(18.dp).align(Alignment.CenterEnd))
                     }
                 }
                 if (progressVis?.visibility == View.VISIBLE) {

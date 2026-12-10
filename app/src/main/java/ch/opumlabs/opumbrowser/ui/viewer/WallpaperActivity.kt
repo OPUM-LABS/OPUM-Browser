@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -159,13 +159,13 @@ class WallpaperActivity : OpumComposeActivity() {
                     ) { Text(stringResource(R.string.set_wallpaper), color = Color.White) }
                 }
             } else if (loading || bmp != null) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                Spinner(Modifier.align(Alignment.Center))
             } else {
                 Text(stringResource(R.string.image_fail), Modifier.align(Alignment.Center), color = Color.White)
             }
             if (saving) {
                 Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTransformGestures { _, _, _, _ -> } }) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    Spinner(Modifier.align(Alignment.Center))
                 }
             }
         }

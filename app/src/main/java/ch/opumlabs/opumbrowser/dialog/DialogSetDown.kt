@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,7 +101,7 @@ class DialogSetDown : ComposeBottomDialog {
         setSheet {
             Box(Modifier.fillMaxWidth().heightIn(min = 100.dp), contentAlignment = Alignment.Center) {
                 when {
-                    loading -> CircularProgressIndicator(Modifier.padding(24.dp))
+                    loading -> Spinner(Modifier.padding(24.dp))
                     apps.isEmpty() -> Text(
                         stringResource(AppR.string.apps_none),
                         style = MaterialTheme.typography.bodyLarge,

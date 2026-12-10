@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -201,7 +201,7 @@ class ImageCropActivity : OpumComposeActivity() {
                     onCrop = { crop = it },
                     modifier = Modifier.fillMaxSize().statusBarsPadding().padding(bottom = 56.dp).navigationBarsPadding(),
                 )
-                loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                loading -> Spinner(Modifier.align(Alignment.Center))
                 else -> Text(stringResource(R.string.image_fail), Modifier.align(Alignment.Center), color = Color.White)
             }
             if (bmp != null) {
@@ -233,7 +233,7 @@ class ImageCropActivity : OpumComposeActivity() {
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp))
             if (saving) {
                 Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectDragGestures { _, _ -> } }) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    Spinner(Modifier.align(Alignment.Center))
                 }
             }
         }

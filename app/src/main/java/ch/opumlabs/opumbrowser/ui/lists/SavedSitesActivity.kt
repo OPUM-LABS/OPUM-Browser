@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.list.ListKind
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -108,7 +108,9 @@ class SavedSitesActivity : OpumComposeActivity() {
             )
         }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 SettingsTopBar(
                     title = stringResource(R.string.blocked_image),
@@ -125,7 +127,7 @@ class SavedSitesActivity : OpumComposeActivity() {
             },
             floatingActionButton = {
                 if (type == ListKind.BLOCKED_SITES) {
-                    FloatingActionButton(onClick = {
+                    ch.opumlabs.opumbrowser.ui.components.ListFab(label = stringResource(R.string.add), expanded = fab.expanded, onClick = {
                         // old list: + opened the address editor for a new blocked image (it saves the entry itself)
                         var editor: DialogEditUrl? = null
                         editor = DialogEditUrl(this, 23, ChildItem().also { it.id = -1L }, object : DialogEditUrl.EditUrlListener {
@@ -134,9 +136,7 @@ class SavedSitesActivity : OpumComposeActivity() {
                                 reload++
                             }
                         })
-                    }) {
-                        Icon(Sym.Add, contentDescription = stringResource(R.string.add))
-                    }
+                    })
                 }
             },
         ) { padding ->

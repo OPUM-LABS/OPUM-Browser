@@ -26,7 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -331,7 +331,7 @@ class AlbumListActivity : OpumComposeActivity() {
                     if (shown.isEmpty()) {
                         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             if (loading) {
-                                CircularProgressIndicator()
+                                Spinner()
                             } else if (loadedOnce) {
                                 ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = when (type) { ListKind.PDF -> R.drawable.outline_picture_as_pdf_black_24; ListKind.ARCHIVE -> R.drawable.outline_folder_zip_black_24; else -> R.drawable.outline_photo_library_black_24 }, title = stringResource(R.string.no_found)) {
                                     Button(onClick = { pickFolder() }) { Text(stringResource(R.string.scan_dir)) }

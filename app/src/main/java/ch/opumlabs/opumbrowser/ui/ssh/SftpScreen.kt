@@ -1,5 +1,8 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
@@ -27,13 +30,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -252,7 +253,8 @@ fun SftpScreen(
             }
         }
 
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
+        Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(fab.connection)) {
             PullToRefreshBox(isRefreshing = loading && all.isNotEmpty(), onRefresh = { reload++ }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (upTo != null && path != "/") {
@@ -286,7 +288,7 @@ fun SftpScreen(
                 }
             }
             when {
-                loading && all.isEmpty() -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                loading && all.isEmpty() -> Spinner(Modifier.align(Alignment.Center))
                 error != null -> Text(
                     error ?: "", color = scheme.error, style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
@@ -296,10 +298,10 @@ fun SftpScreen(
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
                 )
             }
-            if (incoming.isEmpty()) ExtendedFloatingActionButton(
+            if (incoming.isEmpty()) ch.opumlabs.opumbrowser.ui.components.ListFab(
                 onClick = { picker.launch(arrayOf("*/*")) },
                 icon = { Icon(painterResource(R.drawable.outline_upload_black_24), null) },
-                text = { Text(stringResource(R.string.sftp_upload)) },
+                label = stringResource(R.string.sftp_upload), expanded = fab.expanded,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             )
         }
@@ -497,10 +499,10 @@ private fun TransferRows(connection: SshConnection) {
                         when (state) {
                             SftpTransfers.State.RUNNING -> {
                                 val total = t.total
-                                if (total > 0) LinearProgressIndicator(
+                                if (total > 0) androidx.compose.material3.LinearWavyProgressIndicator(
                                     progress = { (done.toFloat() / total).coerceIn(0f, 1f) },
                                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                ) else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
+                                ) else androidx.compose.material3.LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
                             }
                             SftpTransfers.State.DONE -> Text(
                                 stringResource(if (t.upload) R.string.sftp_uploaded else R.string.sftp_downloaded),

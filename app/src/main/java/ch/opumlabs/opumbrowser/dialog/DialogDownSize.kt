@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -64,7 +64,7 @@ class DialogDownSize(
             )
             Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
                 if (loading) {
-                    CircularProgressIndicator(Modifier.size(32.dp))
+                    Spinner(Modifier.size(32.dp))
                 } else {
                     Text(
                         if (size > 0) TextFormat.sizeLabel(size) else stringResource(R.string.unknown),

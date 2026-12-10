@@ -53,7 +53,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -198,7 +198,7 @@ class DialogCapture(mainActivity: MainActivity?, bitmap: Bitmap?, fullModeParam:
                 }
                 if (cover.shown) {
                     Box(Modifier.fillMaxSize().background(Color(0xA0000000.toInt())).clickable(enabled = true) { }, contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        Spinner(color = Color.White)
                     }
                 }
                 if (guide) Guide()

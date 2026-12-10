@@ -21,9 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -254,14 +251,8 @@ class GestureSettingsActivity : OpumComposeActivity() {
     @Composable
     private fun KindSwitch() {
         val labels = listOf(R.string.ges_kind_edges, R.string.ges_kind_diagonal, R.string.ges_kind_two)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            labels.forEachIndexed { i, label ->
-                SegmentedButton(
-                    selected = kind == i, onClick = { kind = i },
-                    shape = SegmentedButtonDefaults.itemShape(i, labels.size), icon = {},
-                    label = { Text(stringResource(label), maxLines = 2, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium) },
-                )
-            }
+        ch.opumlabs.opumbrowser.ui.components.ChoiceButtons(labels.size, kind, { kind = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) { i ->
+            Text(stringResource(labels[i]), maxLines = 2, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
         }
     }
 

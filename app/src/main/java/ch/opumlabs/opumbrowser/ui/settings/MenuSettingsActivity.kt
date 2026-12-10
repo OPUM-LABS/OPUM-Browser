@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.Dp
 import ch.opumlabs.opumbrowser.ui.browser.ActionCatalog
@@ -250,15 +247,11 @@ class MenuSettingsActivity : OpumComposeActivity() {
                         }
                         if (style != 0 && style != 1) {
                             val counts = intArrayOf(4, 5, 6)
-                            SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                                counts.forEachIndexed { index, count ->
-                                    SegmentedButton(
-                                        selected = columns == count, shape = SegmentedButtonDefaults.itemShape(index, counts.size), icon = {},
-                                        onClick = { columns = count; MainSettings.edit(context) { set(MainSettings.menuColumns, count) } },
-                                        label = { Text(count.toString()) },
-                                    )
-                                }
-                            }
+                            ch.opumlabs.opumbrowser.ui.components.ChoiceButtons(
+                                counts.size, counts.indexOf(columns),
+                                { index -> columns = counts[index]; MainSettings.edit(context) { set(MainSettings.menuColumns, counts[index]) } },
+                                Modifier.weight(1f),
+                            ) { index -> Text(counts[index].toString()) }
                         }
                     }
                     Text(

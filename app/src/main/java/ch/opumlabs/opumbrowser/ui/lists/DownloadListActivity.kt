@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package ch.opumlabs.opumbrowser.ui.lists
 
 import ch.opumlabs.opumbrowser.main.UrlExtract
@@ -39,7 +41,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -914,12 +915,12 @@ private fun DownloadRow(
                 else -> Column {
                     val known = item.size > 0
                     if (known) {
-                        LinearProgressIndicator(
+                        androidx.compose.material3.LinearWavyProgressIndicator(
                             progress = { (item.readSize.toFloat() / item.size).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         )
                     } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                        androidx.compose.material3.LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                     }
                     Text(
                         (if (known) FileNames.sizePairText(item.readSize, item.size) else TextFormat.sizeLabel(item.readSize)) + "   " +

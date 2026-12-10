@@ -368,6 +368,19 @@ class PageBars(val wa: WebViewActivity) {
         }
     }
 
+    /** The page loading as the address pill's fill ([BarFace.setLoad]), in both bars. */
+    fun setLoadFill(fraction: Float, colour: Int) {
+        with(wa) {
+            barsState.topBarView?.addrFace?.setLoad(fraction, colour)
+            barsState.bottomBarView?.addrFace?.setLoad(fraction, colour)
+        }
+    }
+
+    /** A bar shows the address pill (it shows the page loading, so the loading line is not needed). */
+    fun hasAddressField(): kotlin.Boolean = with(wa) {
+        barsState.topBarView?.hasAddress == true || barsState.bottomBarView?.hasAddress == true
+    }
+
     fun setBarIconsLoading(loading: kotlin.Boolean) {
         with(wa) {
             barsState.topBarView?.setIconLoad(loading)

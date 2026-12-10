@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -476,7 +476,7 @@ class TextViewerActivity : OpumComposeActivity() {
                                 )
                             }
                         }
-                        loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                        loading -> Spinner(Modifier.align(Alignment.Center))
                         else -> Text(stringResource(R.string.empty), Modifier.align(Alignment.Center), style = MaterialTheme.typography.bodyLarge)
                     }
                 }

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
 import ch.opumlabs.opumbrowser.list.ListKind
 import ch.opumlabs.opumbrowser.main.RequestCode
@@ -25,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -219,7 +219,9 @@ class SearchEngineListActivity : OpumComposeActivity() {
             )
         }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 Column {
                     SettingsTopBar(title = stringResource(R.string.search_engine), onBack = { finish() })
@@ -231,9 +233,7 @@ class SearchEngineListActivity : OpumComposeActivity() {
             },
             floatingActionButton = {
                 if (tab == 1) {
-                    FloatingActionButton(onClick = { editEngine(null) }) {
-                        Icon(Sym.Add, contentDescription = stringResource(R.string.add))
-                    }
+                    ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { editEngine(null) }, label = stringResource(R.string.add), expanded = fab.expanded)
                 }
             },
         ) { padding ->

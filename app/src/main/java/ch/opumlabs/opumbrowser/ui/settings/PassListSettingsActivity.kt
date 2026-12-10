@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
 import android.app.Activity
@@ -105,7 +106,9 @@ class PassListSettingsActivity : OpumComposeActivity() {
         }
 
         val list = entries
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 SettingsTopBar(
                     title = stringResource(R.string.password) + " " + stringResource(R.string.list),
@@ -196,10 +199,9 @@ class PassListSettingsActivity : OpumComposeActivity() {
                     }
                 }
                 // a login added by hand
-                androidx.compose.material3.ExtendedFloatingActionButton(
+                ch.opumlabs.opumbrowser.ui.components.ListFab(
                     onClick = { adding = true },
-                    icon = { Icon(Sym.Add, null) },
-                    text = { Text(stringResource(R.string.pass_add)) },
+                    label = stringResource(R.string.pass_add), expanded = fab.expanded,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp + padding.calculateBottomPadding()),
                 )
             }

@@ -430,7 +430,7 @@ class QuickAddActivity : OpumComposeActivity() {
                     }
                     // reloads the icon from the website
                     Box(Modifier.padding(top = 4.dp).size(48.dp), contentAlignment = Alignment.Center) {
-                        if (fetching) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                        if (fetching) ch.opumlabs.opumbrowser.ui.components.Spinner(Modifier.size(22.dp))
                         else IconButton(onClick = { refreshIcon() }) { Icon(painterResource(R.drawable.outline_refresh_black_24), contentDescription = stringResource(R.string.refresh)) }
                     }
                     }

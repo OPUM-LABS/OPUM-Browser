@@ -103,7 +103,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -882,7 +882,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
                 SkipBubble(left = false, seconds = skip)
             }
 
-            if (buffering && !failed && !full) CircularProgressIndicator(Modifier.align(Alignment.Center).size(44.dp), color = Color.White, strokeWidth = 3.dp)
+            if (buffering && !failed && !full) Spinner(Modifier.align(Alignment.Center).size(44.dp), color = Color.White)
             if (failed) {
                 Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.fail), color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -916,7 +916,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
                         .clickable { if (playing) pause() else play(); poke() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (buffering) CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 3.dp)
+                    if (buffering) Spinner(Modifier.size(40.dp), color = Color.White)
                     else Icon(painterResource(if (playing) R.drawable.baseline_pause_white_24 else R.drawable.baseline_play_arrow_white_24), null, tint = Color.White, modifier = Modifier.size(36.dp))
                 }
             }

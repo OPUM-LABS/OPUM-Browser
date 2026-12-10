@@ -985,6 +985,9 @@ fun WebViewActivity.addPullView() {
     pageState.progressBar = MyProgressBar(this, 0)
     tintProgressBar(barsState.themeColor)
     pageState.progressBar?.setVisibility(View.GONE)
+    // the address pill is the loading bar; the line only where no bar has one
+    pageState.progressBar?.mirror = { fraction, colour -> pageBars.setLoadFill(fraction, colour) }
+    pageState.progressBar?.lineHidden = { pageBars.hasAddressField() }
     val barParams = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, MainApp.dp4)
     barParams.anchor = ch.opumlabs.opumbrowser.ui.browser.OverlayParams.TOP_BAR
     if (PdfSettings.topToBottom.value) {

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -136,7 +136,7 @@ private fun Modifier.readerNamed(btn: ReadBtn): Modifier {
 @Composable
 private fun BtnIcon(btn: ReadBtn) {
     if (btn.loading) {
-        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+        Spinner(Modifier.size(22.dp))
     } else if (btn.res != 0) {
         Icon(painterResource(btn.res), contentDescription = null)
     }

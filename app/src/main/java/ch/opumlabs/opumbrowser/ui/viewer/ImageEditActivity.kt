@@ -41,7 +41,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -376,7 +376,7 @@ class ImageEditActivity : OpumComposeActivity() {
                             }
                         }
                     }
-                    if (loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    if (loading) Spinner(Modifier.align(Alignment.Center))
                 }
 
                 Row(
@@ -436,7 +436,7 @@ class ImageEditActivity : OpumComposeActivity() {
 
                 if (busy) {
                     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = true, onClick = {})) {
-                        CircularProgressIndicator(Modifier.align(Alignment.Center))
+                        Spinner(Modifier.align(Alignment.Center))
                     }
                 }
             }

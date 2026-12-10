@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -187,7 +187,7 @@ class DialogPreImage(
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (loading) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    Spinner(Modifier.align(Alignment.Center))
                 }
                 // previous / next hints
                 val list = pageImages

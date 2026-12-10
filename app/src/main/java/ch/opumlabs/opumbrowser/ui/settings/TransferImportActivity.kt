@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,7 +63,7 @@ class TransferImportActivity : OpumComposeActivity() {
         }
 
         when (val s = step) {
-            Step.Reading, Step.Importing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Step.Reading, Step.Importing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner() }
             is Step.Ask -> AlertDialog(
                 onDismissRequest = { finish() },
                 title = {

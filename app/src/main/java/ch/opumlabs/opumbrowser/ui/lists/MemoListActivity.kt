@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
 import android.content.ContentValues
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -131,7 +131,9 @@ class MemoListActivity : OpumComposeActivity() {
 
         val shown = if (query.isBlank()) memos else memos.filter { it.text.contains(query.trim(), ignoreCase = true) }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 SettingsTopBar(
                     title = stringResource(R.string.memo_title),
@@ -147,9 +149,7 @@ class MemoListActivity : OpumComposeActivity() {
                 )
             },
             floatingActionButton = {
-                FloatingActionButton(onClick = { adding = true }) {
-                    Icon(Sym.Add, contentDescription = stringResource(R.string.add))
-                }
+                ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { adding = true }, label = stringResource(R.string.add), expanded = fab.expanded)
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {

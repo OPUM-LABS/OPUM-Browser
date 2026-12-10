@@ -49,6 +49,10 @@ class MyProgressBar : ComposeOverlay {
     var barHeightPx: Int = 0
     /** Placed above the bar (the address bar is at the bottom): the line hugs the slot's lower edge and the track fades upwards. */
     var alongTopEdge: Boolean = false
+    /** The page's loading also shown elsewhere (the address pill fills, 2026-12-10): fraction loaded (0: done) and colour. */
+    var mirror: ((Float, Int) -> Unit)? = null
+    /** The line is not drawn (an address pill shows the loading instead). */
+    var lineHidden: () -> Boolean = { false }
     var barPaint: Paint? = null
     var trackPaint: Paint? = null
     var viewWidth: Int = 0
@@ -83,7 +87,7 @@ class MyProgressBar : ComposeOverlay {
     private fun Bar() {
         val bar = this@MyProgressBar
         @Suppress("UNUSED_VARIABLE") val tickNow = tick
-        if (!bar.active || bar.drawSkipped) return
+        if (!bar.active || bar.drawSkipped || bar.lineHidden()) return
         val density = LocalDensity.current
         val barHeight = with(density) { bar.barHeightPx.toDp() }
         val fill = bar.barPaint?.color ?: 0
@@ -301,6 +305,10 @@ class MyProgressBar : ComposeOverlay {
         if (active) {
             super.invalidate()
             tick++
+            mirror?.let { show ->
+                val max = if (maxValue <= 0) 1 else maxValue
+                show(if (drawSkipped || indeterminate) 0f else (progressValue / max).coerceIn(0f, 1f), barPaint?.color ?: 0)
+            }
         }
     }
 

@@ -27,9 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -195,13 +192,8 @@ class SshKeyRowSettingsActivity : OpumComposeActivity() {
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.ssh_keyrow_shown), modifier = Modifier.weight(1f))
-                        SingleChoiceSegmentedButtonRow(Modifier.width(140.dp)) {
-                            for (n in 1..SshKeyRowLayout.MAX_SHOWN) {
-                                SegmentedButton(
-                                    selected = shown == n, shape = SegmentedButtonDefaults.itemShape(n - 1, SshKeyRowLayout.MAX_SHOWN), icon = {},
-                                    onClick = { shown = n }, label = { Text(n.toString()) },
-                                )
-                            }
+                        ch.opumlabs.opumbrowser.ui.components.ChoiceButtons(SshKeyRowLayout.MAX_SHOWN, shown - 1, { shown = it + 1 }, Modifier.width(140.dp)) { i ->
+                            Text((i + 1).toString())
                         }
                     }
                     Text(

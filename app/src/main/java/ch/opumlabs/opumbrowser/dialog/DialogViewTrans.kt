@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -822,7 +822,7 @@ class DialogViewTrans(mainActivity: MainActivity?, transPick: String?, pageLang:
                         .clickable { play.click?.onClick(null) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (play.loading) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
+                    if (play.loading) Spinner(Modifier.size(28.dp))
                     else Icon(
                         painterResource(if (dark) AppR.drawable.baseline_play_arrow_dark_24 else AppR.drawable.baseline_play_arrow_black_24),
                         contentDescription = null,
@@ -864,7 +864,7 @@ class DialogViewTrans(mainActivity: MainActivity?, transPick: String?, pageLang:
             Modifier.size(48.dp).clip(CircleShape).clickable { button.click?.onClick(null) },
             contentAlignment = Alignment.Center,
         ) {
-            if (button.loading) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
+            if (button.loading) Spinner(Modifier.size(28.dp))
             else Icon(painterResource(icon), contentDescription = null)
         }
     }

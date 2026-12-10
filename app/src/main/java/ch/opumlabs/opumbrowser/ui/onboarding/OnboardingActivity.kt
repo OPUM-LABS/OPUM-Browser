@@ -45,9 +45,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
@@ -302,15 +299,8 @@ class OnboardingActivity : OpumComposeActivity() {
             stringResource(title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
         )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            labels.forEachIndexed { i, label ->
-                SegmentedButton(
-                    selected = i == selected,
-                    onClick = { onSelect(i) },
-                    shape = SegmentedButtonDefaults.itemShape(i, labels.size),
-                    icon = {},
-                ) { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelMedium) }
-            }
+        ch.opumlabs.opumbrowser.ui.components.ChoiceButtons(labels.size, selected, onSelect, Modifier.fillMaxWidth()) { i ->
+            Text(stringResource(labels[i]), maxLines = 1, style = MaterialTheme.typography.labelMedium)
         }
     }
 

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -89,13 +89,12 @@ class SshLoginsActivity : OpumComposeActivity() {
             loaded = true
         }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = { SettingsTopBar(title = stringResource(R.string.ssh_logins), onBack = { finish() }) },
             floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = { editing = SshLogin(name = "", user = "") },
-                    icon = { Icon(Sym.Add, null) }, text = { Text(stringResource(R.string.ssh_login_add)) },
-                )
+                ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { editing = SshLogin(name = "", user = "") }, label = stringResource(R.string.ssh_login_add), expanded = fab.expanded)
             },
         ) { padding ->
             LazyColumn(

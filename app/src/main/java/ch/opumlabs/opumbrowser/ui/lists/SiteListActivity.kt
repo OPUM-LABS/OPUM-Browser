@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
 import android.content.Context
 import android.content.Intent
@@ -13,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -119,7 +119,9 @@ class SiteListActivity : OpumComposeActivity() {
             if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
         }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 SettingsTopBar(
                     title = stringResource(SiteListStore.titleRes(code)),
@@ -139,9 +141,7 @@ class SiteListActivity : OpumComposeActivity() {
             },
             floatingActionButton = {
                 Box {
-                    FloatingActionButton(onClick = { if (page.isNullOrEmpty()) adding = true else addMenu = true }) {
-                        Icon(Sym.Add, contentDescription = stringResource(R.string.add))
-                    }
+                    ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { if (page.isNullOrEmpty()) adding = true else addMenu = true }, label = stringResource(R.string.add), expanded = fab.expanded)
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = addMenu, onDismiss = { addMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.direct_input)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_link_black_24) }, onClick = { addMenu = false; adding = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.add_site)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_add_black_24) }, onClick = { addMenu = false; addFromPage(true) })

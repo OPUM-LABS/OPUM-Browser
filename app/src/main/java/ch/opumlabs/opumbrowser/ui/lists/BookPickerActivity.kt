@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -141,7 +141,7 @@ class BookPickerActivity : OpumComposeActivity() {
                 }
                 Box(Modifier.fillMaxSize()) {
                     if (shown.isEmpty()) {
-                        if (loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
+                        if (loading) Spinner(Modifier.align(Alignment.Center))
                         else ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = R.drawable.outline_folder_black_24, title = stringResource(R.string.down_empty_filter))
                     } else {
                         LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding())) {

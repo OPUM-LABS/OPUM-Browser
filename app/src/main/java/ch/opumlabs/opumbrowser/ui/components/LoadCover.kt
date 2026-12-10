@@ -13,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,15 +60,14 @@ class LoadCover(
                 exit = ExitTransition.None,
             ) {
                 val px = with(LocalDensity.current) { spinSize.toDp() }
-                val line = with(LocalDensity.current) { if (stroke > 0) stroke.toDp() else 4.dp }
                 Box(
                     Modifier.fillMaxSize().alpha(target).then(if (back != 0) Modifier.background(Color(back)) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (spinColor != 0) {
-                        CircularProgressIndicator(Modifier.size(px), color = Color(spinColor), strokeWidth = line)
+                        Spinner(Modifier.size(px), color = Color(spinColor))
                     } else {
-                        CircularProgressIndicator(Modifier.size(px), strokeWidth = line)
+                        Spinner(Modifier.size(px))
                     }
                 }
             }

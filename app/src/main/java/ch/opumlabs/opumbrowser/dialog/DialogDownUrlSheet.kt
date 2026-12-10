@@ -28,7 +28,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -101,7 +101,7 @@ internal fun DialogDownUrl.Body() {
     val cover = loadCover
     if (on(cover)) {
         Box(Modifier.fillMaxWidth().height(if (coverTall) 224.dp else 96.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(48.dp))
+            Spinner(Modifier.size(48.dp))
             val count = cover.count
             if (!count.isNullOrEmpty()) Text(count, style = MaterialTheme.typography.titleMedium)
         }

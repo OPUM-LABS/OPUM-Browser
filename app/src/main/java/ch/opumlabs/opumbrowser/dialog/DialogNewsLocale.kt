@@ -88,7 +88,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -227,7 +227,7 @@ class DialogNewsLocale(
                 if (transShown) {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                         if (transBusy) {
-                            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            Spinner(Modifier.size(24.dp))
                         } else {
                             IconButton(onClick = { RefreshTransClick().onClick(null) }) {
                                 if (transOn) {

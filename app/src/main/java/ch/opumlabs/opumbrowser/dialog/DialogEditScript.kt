@@ -51,7 +51,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -176,7 +176,7 @@ class DialogEditScript(
                                 factory = { view.apply { layoutParams = android.view.ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) } }, modifier = Modifier.fillMaxSize().padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp))
                         }
                         if (cover.shown) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner() }
                         }
                     }
                 }

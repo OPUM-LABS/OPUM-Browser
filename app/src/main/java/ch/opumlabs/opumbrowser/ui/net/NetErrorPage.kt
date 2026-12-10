@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -79,7 +79,7 @@ fun NetErrorPage(
                 Text(url, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (diagnosis == null) {
-                CircularProgressIndicator(Modifier.padding(top = 8.dp).size(28.dp))
+                Spinner(Modifier.padding(top = 8.dp).size(28.dp))
             } else {
                 Text(causeText(diagnosis), style = MaterialTheme.typography.bodyLarge)
                 diagnosis.snapshot.active?.let { active ->

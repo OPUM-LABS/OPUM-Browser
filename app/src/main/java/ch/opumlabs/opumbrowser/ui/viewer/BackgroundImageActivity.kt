@@ -31,7 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -307,7 +307,7 @@ class BackgroundImageActivity : OpumComposeActivity() {
                                         style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                                     )
                                 } else if (loadingStored) {
-                                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                                    Spinner(Modifier.align(Alignment.Center))
                                 } else {
                                     Icon(Sym.Add, contentDescription = null, modifier = Modifier.align(Alignment.Center))
                                 }
@@ -385,7 +385,7 @@ class BackgroundImageActivity : OpumComposeActivity() {
 
         if (working) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTransformGestures { _, _, _, _ -> } }) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                Spinner(Modifier.align(Alignment.Center))
             }
         }
     }

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -17,9 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -147,12 +146,14 @@ class SshKeysActivity : OpumComposeActivity() {
             }
         }
 
+        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             topBar = { SettingsTopBar(title = stringResource(R.string.ssh_keys), onBack = { finish() }) },
             floatingActionButton = {
                 Box {
-                    ExtendedFloatingActionButton(onClick = { addMenu = true }, icon = { Icon(Sym.Add, null) }, text = { Text(stringResource(R.string.ssh_key_add)) })
-                    DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                    ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { addMenu = true }, label = stringResource(R.string.ssh_key_add), expanded = fab.expanded)
+                    ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = addMenu, onDismiss = { addMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.ssh_key_new)) }, onClick = { addMenu = false; adding = Adding(null, defaultName) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.ssh_key_from_file)) }, onClick = { addMenu = false; pickFile.launch(arrayOf("*/*")) })
                         DropdownMenuItem(

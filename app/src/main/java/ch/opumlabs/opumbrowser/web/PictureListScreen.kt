@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -120,7 +120,7 @@ internal fun PictureListScreen(host: PictureHost) {
                 PictureGrid(host, total, select, loaded)
                 if (host.filtering) {
                     Box(Modifier.fillMaxSize().background(colors.scrim.copy(alpha = 0.2f)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        Spinner()
                     }
                 }
             }
