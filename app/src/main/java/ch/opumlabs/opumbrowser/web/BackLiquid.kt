@@ -93,14 +93,17 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     /**
      * Where the arrow appears: 64 dp above the finger, but never closer than about 134 dp to the top or bottom of the
      * screen (measured 2026-12-10: a swipe that starts near an edge has its arrow held there; the liquid came out
-     * too high / too low before, or in the middle at the very top).
+     * too high / too low before, or in the middle at the very top). On a phone with a camera cutout the arrow's window
+     * stays clear of the cutout, so the limit counts from below it (owner's phone, 2026-12-10).
      */
     private fun arrowStart(viewY: Float): Float {
         val dp = resources.displayMetrics.density
         val margin = 134f * dp
-        val h = height.toFloat()
+        val cutout = rootWindowInsets?.getInsets(android.view.WindowInsets.Type.displayCutout())
+        val top = margin + (cutout?.top ?: 0)
+        val bottom = height - margin - (cutout?.bottom ?: 0)
         val wanted = viewY - 64f * dp
-        return if (h > 2f * margin) wanted.coerceIn(margin, h - margin) else h / 2f
+        return if (bottom > top) wanted.coerceIn(top, bottom) else height / 2f
     }
 
     private var startArrow = 0f
