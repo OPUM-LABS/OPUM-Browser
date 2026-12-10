@@ -14,6 +14,8 @@
   window.__opumUboDone = true;
   var bridge = window.opumUbo;
   if (!bridge) return;
+  // kept here only: the page and its other scripts cannot find or call it (2026-12-10)
+  try { delete window.opumUbo; } catch (e) {}
 
   var data;
   try {

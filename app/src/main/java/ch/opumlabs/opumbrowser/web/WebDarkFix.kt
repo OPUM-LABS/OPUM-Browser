@@ -121,7 +121,7 @@ try{mq.addEventListener('change',check);}catch(e){}
         if (view == null) return
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         try {
-            WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, setOf("*"))
+            WebViewCompat.addDocumentStartJavaScript(view, PageSecret.rewrite(SCRIPT), setOf("*"))
         } catch (e: Throwable) {
             Log.w(TAG, "document-start script not registered", e)
         }

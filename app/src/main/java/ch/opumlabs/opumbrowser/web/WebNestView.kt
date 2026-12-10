@@ -765,8 +765,18 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     fun evalJsRaw(script: String?, valueCallback: ValueCallback<String>?) {
         if (alive) {
             webDestroy?.busyChecked = true
-            super.evaluateJavascript(script ?: "", valueCallback)
+            super.evaluateJavascript(PageSecret.rewrite(script ?: ""), valueCallback)
         }
+    }
+
+    /** The page bridge goes in under this run's secret name ([PageSecret]); the scripts still say `android`. */
+    @android.annotation.SuppressLint("JavascriptInterface")
+    override fun addJavascriptInterface(obj: Any, name: String) {
+        super.addJavascriptInterface(obj, if (name == PageSecret.SOURCE_BRIDGE) PageSecret.BRIDGE else name)
+    }
+
+    override fun removeJavascriptInterface(name: String) {
+        super.removeJavascriptInterface(if (name == PageSecret.SOURCE_BRIDGE) PageSecret.BRIDGE else name)
     }
 
     fun loadPendingUrl() {
@@ -1084,7 +1094,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             val mainWebDestroy = webDestroy
             mainWebDestroy?.busyChecked = true
             if (!(if (mainWebDestroy == null) false else mainWebDestroy.jsBlocked)) {
-                super.evaluateJavascript(script, resultCallback)
+                super.evaluateJavascript(PageSecret.rewrite(script), resultCallback)
                 return
             }
             val handler = uiHandler ?: return

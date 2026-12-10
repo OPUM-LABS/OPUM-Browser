@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <!-- Every storage volume (phone storage, SD cards, USB drives: downloads can be anywhere the user picked), but not
+         the whole device: the app's private folders (databases, settings) are never shared (2026-12-10; it was "."). -->
     <root-path
         name="root"
-        path="."/>
+        path="storage"/>
     <files-path
         name="files"
         path="."/>

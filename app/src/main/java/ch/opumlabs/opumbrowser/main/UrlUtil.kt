@@ -49,6 +49,28 @@ object UrlUtil {
     @JvmStatic
     fun isScriptUrl(url: String?): Boolean = url != null && url.trimStart().startsWith("javascript:", ignoreCase = true)
 
+    /**
+     * A `file:` address inside the app's own private folder (settings, databases, saved passwords): never opened from
+     * another app's link, which could otherwise make the browser show them (2026-12-10).
+     */
+    @JvmStatic
+    fun isPrivateFile(context: android.content.Context?, url: String?): Boolean {
+        if (context == null || url == null || !url.trimStart().startsWith("file:", ignoreCase = true)) return false
+        return try {
+            val path = android.net.Uri.parse(url.trim()).path ?: return false
+            val target = java.io.File(path).canonicalPath
+            val own = listOfNotNull(context.applicationInfo.dataDir, "/data/data/" + context.packageName)
+                .map { java.io.File(it).canonicalPath.trimEnd('/') }
+            own.any { target == it || target.startsWith("$it/") } || target.contains("/" + context.packageName + "/")
+        } catch (_: Exception) {
+            true
+        }
+    }
+
+    /** An address another app sent that is not opened: `javascript:` or a private `file:` ([isPrivateFile]). */
+    @JvmStatic
+    fun refusedFromOutside(context: android.content.Context?, url: String?): Boolean = isScriptUrl(url) || isPrivateFile(context, url)
+
     @JvmStatic
     fun isHttpUrl(pageUrl: String?): Boolean {
         if (pageUrl.isNullOrEmpty()) {

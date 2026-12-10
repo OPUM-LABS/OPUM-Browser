@@ -115,7 +115,8 @@ class UboCosmetic private constructor(context: Context, view: WebView) {
 
     companion object {
         private const val TAG = "UboFilter"
-        private const val BRIDGE = "opumUbo"
+        /** This run's secret name of the bridge (`opumUbo` in the script's source, [PageSecret]). */
+        private val BRIDGE = ch.opumlabs.opumbrowser.web.PageSecret.FILTER_BRIDGE
 
         @Volatile
         private var script: String? = null
@@ -144,7 +145,7 @@ class UboCosmetic private constructor(context: Context, view: WebView) {
             script?.let { return it }
             return try {
                 context.assets.open("filter/ubo-cosmetic.js").use { it.readBytes().toString(Charsets.UTF_8) }
-                    .also { script = it }
+                    .let { ch.opumlabs.opumbrowser.web.PageSecret.rewrite(it) }.also { script = it }
             } catch (_: Exception) {
                 null
             }
