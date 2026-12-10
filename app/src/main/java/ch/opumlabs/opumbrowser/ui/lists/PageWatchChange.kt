@@ -175,6 +175,7 @@ internal fun NumberChart(points: List<Pair<Long, Double>>, modifier: Modifier, c
     val description = stringResource(R.string.page_watch_chart_desc, PageWatchText.formatNumber(low), PageWatchText.formatNumber(high))
     val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = label)
+    val path = remember { Path() }
     Canvas(modifier.semantics { contentDescription = description }) {
         val left = if (compact) 0f else 44.dp.toPx()
         // room after the last point, so its value shows as a short line, not just a step at the edge
@@ -195,7 +196,7 @@ internal fun NumberChart(points: List<Pair<Long, Double>>, modifier: Modifier, c
                 drawText(bottom, topLeft = Offset(0f, (y(low) - bottom.size.height / 2f).coerceAtMost(h - bottom.size.height)))
             }
         }
-        val path = Path()
+        path.rewind()
         points.forEachIndexed { index, (t, v) ->
             if (index == 0) {
                 path.moveTo(x(t), y(v))

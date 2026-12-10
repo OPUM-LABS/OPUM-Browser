@@ -12,6 +12,9 @@ import java.io.ByteArrayOutputStream
  * `DbTabThumb` (older rows are PNG; both decode the same way).
  */
 object TabSnapshot {
+    /** The flags at the end of a snapshot key (built once). */
+    private val KEY_FLAGS = Regex("(true|false)(true|false)_2$")
+
     /** Page pixels to snapshot pixels (a 1080 px wide page gives a 432 px wide snapshot, about the card width). */
     const val SCALE = 0.4f
 
@@ -143,7 +146,7 @@ object TabSnapshot {
     @JvmStatic
     fun sameSite(storedKey: String?, url: String?): Boolean {
         if (storedKey.isNullOrEmpty() || url.isNullOrEmpty()) return false
-        val storedUrl = storedKey.replace(Regex("(true|false)(true|false)_2$"), "")
+        val storedUrl = storedKey.replace(KEY_FLAGS, "")
         return siteOf(storedUrl) == siteOf(url)
     }
 

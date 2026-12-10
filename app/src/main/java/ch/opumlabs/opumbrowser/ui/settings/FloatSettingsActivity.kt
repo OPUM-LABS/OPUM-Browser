@@ -36,8 +36,6 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import androidx.compose.runtime.LaunchedEffect
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
-import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefFloat
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter

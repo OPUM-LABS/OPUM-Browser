@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 
 /**
@@ -95,8 +94,4 @@ class BarIndicator(context: Context) : ComposeOverlay(context) {
     fun setSetting(on: Boolean) {
         setting = on
     }
-
-    /** Old highlight-shape flags; the ripple needs none. */
-
-    /** Kept for the old call; the icon is always centred. */
 }

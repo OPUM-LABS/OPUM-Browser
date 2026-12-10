@@ -12,7 +12,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import android.provider.Settings
-import android.util.Rational
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -24,14 +23,12 @@ import android.widget.EditText
 import androidx.core.view.WindowInsetsControllerCompat
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
 import ch.opumlabs.opumbrowser.main.AppIntents.showPermissionNote
-import ch.opumlabs.opumbrowser.main.EditTextFocusChange
 import ch.opumlabs.opumbrowser.main.HideKeyboardLaterTask
 import ch.opumlabs.opumbrowser.main.HideKeyboardTask
 import ch.opumlabs.opumbrowser.main.InputMethodsTask
 import ch.opumlabs.opumbrowser.main.MainUtil.RequestFocusTask
 import ch.opumlabs.opumbrowser.main.ShowKeyboardTask
 import ch.opumlabs.opumbrowser.main.MainUtil.SizeItem
-import ch.opumlabs.opumbrowser.main.MainUtil.TopRound16Outline
 import ch.opumlabs.opumbrowser.main.MainUtil.isSecretLocked
 import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSet.putInt
@@ -82,7 +79,7 @@ object ScreenUtil {
         val attributes = window.attributes ?: return
         // into the cutout: ALWAYS, as Android 15 and later always do (SHORT_EDGES is deprecated there)
         val layoutInDisplayCutoutMode =
-            if (cutoutOn) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else 0
+            if (cutoutOn) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
         if (attributes.layoutInDisplayCutoutMode == layoutInDisplayCutoutMode) {
             return
         }
@@ -441,19 +438,6 @@ object ScreenUtil {
     }
 
     @JvmStatic
-    fun pipAspectRatio(pipWidth: Int, pipHeight: Int): Rational {
-        if (pipWidth == 1280 && pipHeight == 720) {
-            return Rational(pipWidth, pipHeight)
-        }
-        val rational = Rational(pipWidth, pipHeight)
-        val ratio = rational.toFloat()
-        if (ratio < 0.41841f) {
-            return Rational(Math.round(pipHeight * 0.42f), pipHeight)
-        }
-        return if (ratio > 2.39f) Rational(pipWidth, Math.round(pipWidth / 2.38f)) else rational
-    }
-
-    @JvmStatic
     fun applyWindowBrightness(window: Window?, index: Int, user: Boolean) {
         var index = index
         val screenBrightness: kotlin.Float
@@ -531,33 +515,6 @@ object ScreenUtil {
     }
 
     @JvmStatic
-    fun viewScreenY(view: View?): Int {
-        if (view == null) {
-            return 0
-        }
-        var location: IntArray? = MainApp.locationBuffer
-        if (location == null) {
-            location = IntArray(2)
-            MainApp.locationBuffer = location
-        }
-        view.getLocationOnScreen(location)
-        return location[1]
-    }
-
-    @JvmStatic
-    fun selectAllOnFocus(editText: EditText?, focusAll: Boolean) {
-        if (editText == null) {
-            return
-        }
-        editText.setSelectAllOnFocus(focusAll)
-        if (focusAll) {
-            editText.onFocusChangeListener = null
-        } else {
-            editText.onFocusChangeListener = EditTextFocusChange(editText)
-        }
-    }
-
-    @JvmStatic
     fun isTapInside(point: Point?, motionEvent: MotionEvent?, withStatus: Boolean): Boolean {
         val top: Int
         var bottom = 0
@@ -624,14 +581,6 @@ object ScreenUtil {
         } catch (_: OutOfMemoryError) {
         }
         return null
-    }
-
-    @JvmStatic
-    fun hapticTap(view: View?) {
-        if (view == null) {
-            return
-        }
-        view.performHapticFeedback(1, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) 1 else 3)
     }
 
     @JvmStatic
@@ -754,15 +703,6 @@ object ScreenUtil {
         } catch (e: Exception) {
             AppLog.skipped("ScreenUtil.applyIncognitoIme", e)
         }
-    }
-
-    @JvmStatic
-    fun clipRound3(view: View?) {
-        if (view == null) {
-            return
-        }
-        view.outlineProvider = TopRound16Outline()
-        view.clipToOutline = true
     }
 
     @JvmStatic

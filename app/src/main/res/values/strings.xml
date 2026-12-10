@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="navigate_up">Navigate up</string>
     <string name="search_action">Search</string>
     <string name="above_bot">Above bottom bar</string>
@@ -491,7 +491,6 @@
     <string name="import_html">Import from HTML</string>
     <string name="import_no_book">No bookmarks yet.</string>
     <string name="import_no_history">No history yet.</string>
-    <string name="import_no_quick">There are no favourites in normal mode.</string>
     <string name="import_normal">Import from normal mode</string>
     <string name="important_copyright">Please respect other people\'s work.</string>
     <string name="info">Information</string>
@@ -506,10 +505,12 @@
     <string name="invalid_file">Invalid file</string>
     <string name="invalid_path">Invalid path</string>
     <string name="invalid_url">Invalid URL</string>
-    <string name="item"> item</string>
     <string name="item_block_page">Block on current page</string>
     <string name="item_block_site">Block on current site</string>
-    <string name="items"> items</string>
+    <plurals name="item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
     <string name="java_script">Using JavaScript (Recommended)</string>
     <string name="java_script_info">Some browser features will not work if JavaScript is disabled.</string>
     <string name="js_black">Sites where JavaScript is blocked</string>
@@ -589,8 +590,6 @@
     <string name="new_url">New tab</string>
     <string name="news_loading">News loading…</string>
     <string name="news_locale">Language &amp; region</string>
-    <string name="news_show">Show news</string>
-    <string name="news_start">Check out news from around the world in one place.</string>
     <string name="news_title">News</string>
     <string name="news_topic_business">Business</string>
     <string name="news_topic_enter">Entertainment</string>
@@ -1856,7 +1855,7 @@
     <string name="page_watch_checking">Checking…</string>
     <string name="tile_page_watch">Page changes</string>
     <string name="tile_page_watch_desc">The latest changes on the pages you watch</string>
-    <string name="tile_page_watch_new">%d new</string>
+    <string name="tile_page_watch_new" tools:ignore="PluralsCandidate">%d new</string>
     <string name="tile_no_page_watch">No changes yet</string>
     <string name="tile_read_later">Read later</string>
     <string name="tile_read_later_desc">Articles you saved to read later, offline too</string>

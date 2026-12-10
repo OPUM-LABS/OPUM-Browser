@@ -30,7 +30,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogConfirm.DialogConfBtnListener
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainActivity
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.ui.browser.SheetChoiceRow

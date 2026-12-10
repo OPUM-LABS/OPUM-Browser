@@ -58,8 +58,6 @@ import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
  * [TransCtrlListener] are kept for the four hosts (`WebViewActivity`, `DialogViewRead`, `DialogWebView`, `DialogViewTrans`).
  */
 class WebTransControl(context: Context) : ComposeOverlay(context) {
-    /** Alive flag. */
-    /** The place, see [applyMode]. */
     /** Dark colours although the app is not (the host page is dark). */
     var userDark: Boolean = false
     /** Where the show / hide animation grows from (px, in this view). */

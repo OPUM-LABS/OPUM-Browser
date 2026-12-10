@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="accent_color">#ff90caf9</color>
     <color name="accent_trans">#8090caf9</color>
-    <color name="background_floating_material_dark">@color/material_grey_800</color>
-    <color name="background_floating_material_light">@android:color/white</color>
+    <!-- these two replace AppCompat's colours of the same name (menus and popups); nothing names them itself -->
+    <color name="background_floating_material_dark" tools:ignore="UnusedResources">@color/material_grey_800</color>
+    <color name="background_floating_material_light" tools:ignore="UnusedResources">@android:color/white</color>
     <color name="black">#ff000000</color>
     <color name="dark_bg">#ff212121</color>
-    <color name="dark_pre">#ff3f3f3f</color>
     <color name="dark_scroll">#ff6f6f6f</color>
-    <color name="gray_pre">#21000000</color>
     <color name="noti_color">#202124</color>
     <color name="white">#ffffffff</color>
-    <color name="white_pre">#ffe0e0e0</color>
 </resources>

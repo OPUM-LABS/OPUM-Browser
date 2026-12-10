@@ -67,6 +67,10 @@ import kotlinx.coroutines.withContext
  * typed the suggestions. It draws [model] as it is; [actions] does what the taps ask. The free room for the bars and
  * the keyboard is [SearchPanelModel.topPad] / [SearchPanelModel.bottomPad]; a tap on the free part ends the edit.
  */
+/** Line breaks and tabs, left out of the one-line preview (built once). */
+private val LINE_BREAKS = "[\\f\\n\\r\\t\\x0B]".toRegex()
+
+@android.annotation.SuppressLint("ViewConstructor") // made in code only, never from a layout file
 class SearchPanel(
     context: Context,
     val model: SearchPanelModel,
@@ -316,6 +320,6 @@ class SearchPanel(
     private fun previewOf(text: String?): String? {
         if (text.isNullOrEmpty()) return text
         return text.take(100).replace(" ", " ").replace("-", "‑").replace("/", "⁄")
-            .replace("[\\f\\n\\r\\t\\x0B]".toRegex(), "")
+            .replace(LINE_BREAKS, "")
     }
 }

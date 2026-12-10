@@ -472,7 +472,6 @@ Daha önce kaydedilen tüm kayıtlar silinecek."</string>
     <string name="import_html">"HTML'den içe aktar"</string>
     <string name="import_no_book">Normal modda hiç yer imi yok.</string>
     <string name="import_no_history">Normal modda geçmiş yok.</string>
-    <string name="import_no_quick">Normal modda hızlı erişim yok.</string>
     <string name="import_normal">Normal moddan içe aktar</string>
     <string name="important_copyright">Telif hakkı çok önemlidir.</string>
     <string name="info">Bilgi</string>
@@ -487,10 +486,12 @@ Daha önce kaydedilen tüm kayıtlar silinecek."</string>
     <string name="invalid_file">Geçersiz dosya</string>
     <string name="invalid_path">Geçersiz yol</string>
     <string name="invalid_url">Geçersiz URL</string>
-    <string name="item"> madde</string>
     <string name="item_block_page">Geçerli sayfada engelle</string>
     <string name="item_block_site">Mevcut sitede engelle</string>
-    <string name="items"> öğe</string>
+    <plurals name="item_count">
+        <item quantity="one">%d madde</item>
+        <item quantity="other">%d öğe</item>
+    </plurals>
     <string name="java_script">JavaScript kullanılsın (Önerilir)</string>
     <string name="java_script_info">JavaScript devre dışı bırakılırsa bazı tarayıcı özellikleri çalışmaz.</string>
     <string name="js_black">JavaScript\'in engellendiği siteler</string>
@@ -570,8 +571,6 @@ Daha önce kaydedilen tüm kayıtlar silinecek."</string>
     <string name="new_url">Yeni sekme</string>
     <string name="news_loading">Haber yükleniyor…</string>
     <string name="news_locale">Dil ve bölge</string>
-    <string name="news_show">Haberleri göster</string>
-    <string name="news_start">Dünyanın dört bir yanından gelen haberlere tek bir yerden göz atın.</string>
     <string name="news_title">Haberler</string>
     <string name="news_topic_business">İş</string>
     <string name="news_topic_enter">Eğlence</string>

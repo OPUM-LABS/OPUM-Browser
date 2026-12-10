@@ -470,7 +470,6 @@
     <string name="import_html">นำเข้าจาก HTML</string>
     <string name="import_no_book">ไม่มีบุ๊กมาร์กในโหมดปกติ</string>
     <string name="import_no_history">ไม่มีประวัติในโหมดปกติ</string>
-    <string name="import_no_quick">ไม่มีการเข้าถึงด่วนในโหมดปกติ</string>
     <string name="import_normal">นำเข้าจากโหมดปกติ</string>
     <string name="important_copyright">ลิขสิทธิ์มีความสำคัญมาก</string>
     <string name="info">ข้อมูล</string>
@@ -485,10 +484,11 @@
     <string name="invalid_file">ไฟล์ไม่ถูกต้อง</string>
     <string name="invalid_path">เส้นทางที่ไม่ถูกต้อง</string>
     <string name="invalid_url">URL ไม่ถูกต้อง</string>
-    <string name="item"> ชิ้น</string>
     <string name="item_block_page">บล็อกในหน้าปัจจุบัน</string>
     <string name="item_block_site">บล็อกบนเว็บไซต์ปัจจุบัน</string>
-    <string name="items"> รายการ</string>
+    <plurals name="item_count">
+        <item quantity="other">%d รายการ</item>
+    </plurals>
     <string name="java_script">ใช้ JavaScript (แนะนำ)</string>
     <string name="java_script_info">คุณสมบัติเบราว์เซอร์บางอย่างจะไม่ทำงานหากปิดการใช้งาน JavaScript</string>
     <string name="js_black">เว็บไซต์ที่บล็อก JavaScript</string>
@@ -568,8 +568,6 @@
     <string name="new_url">แท็บใหม่</string>
     <string name="news_loading">กำลังโหลดข่าว…</string>
     <string name="news_locale">ภาษาและภูมิภาค</string>
-    <string name="news_show">แสดงข่าว</string>
-    <string name="news_start">ตรวจสอบข่าวสารจากทั่วโลกได้ในที่เดียว</string>
     <string name="news_title">ข่าว</string>
     <string name="news_topic_business">ธุรกิจ</string>
     <string name="news_topic_enter">ความบันเทิง</string>

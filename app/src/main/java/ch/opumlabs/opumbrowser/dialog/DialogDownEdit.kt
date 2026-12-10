@@ -54,7 +54,6 @@ class DialogDownEdit(
     var pageListener: DownPageListener? = downPageListener
     var previewDialog: DialogPreview? = null
     var saveUri: UriItem? = null
-    /** Old status / navigation bar flags (set by `DialogCapture`; no effect on the Compose sheet). */
 
     init {
         start()

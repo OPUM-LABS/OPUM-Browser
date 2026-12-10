@@ -713,6 +713,7 @@ internal fun DialogViewRead.setWebSetting(webView: WebView?) {
     settings.javaScriptCanOpenWindowsAutomatically = false
     settings.setSupportMultipleWindows(false)
     settings.mediaPlaybackRequiresUserGesture = false
+    @android.annotation.SuppressLint("SetJavaScriptEnabled") // the reader page runs its own scripts (scroll, speech, highlights)
     settings.javaScriptEnabled = true
     settings.blockNetworkImage = !ReadSettings.readImages.value
     webView.overScrollMode = 2
@@ -1118,7 +1119,6 @@ internal fun DialogViewRead.applyTopBarColors() {
         btn?.setImageResource(if (dark) res.first else res.second)
     }
     val rowButtons = listOf(brightBtn, textSizeBtn, audioBtn, speakBtn, translateBtn, prevBtn, pauseBtn, stopBtn, currentBtn, nextBtn)
-    val preColor = if (dark) 0xFF3F3F3F.toInt() else 0xFFE0E0E0.toInt()
     for (btn in listOf(backBtn, miniBtn, saveBtn, reloadBtn, moreBtn) + rowButtons) {
     }
     for (btn in rowButtons) {

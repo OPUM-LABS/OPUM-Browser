@@ -9,7 +9,6 @@ import android.database.sqlite.SQLiteOpenHelper
 import ch.opumlabs.opumbrowser.db.DbSite
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.TextFormat

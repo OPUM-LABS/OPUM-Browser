@@ -43,12 +43,12 @@ class ReadWebClient(private val task: WebReadTask) : WebViewClient() {
 
     private fun pageFinished() {
         val webReadTask = task
-        webReadTask.readWeb?.blocking?.startAdsClean(webReadTask.pageUrl, webReadTask.pageHost, false)
+        webReadTask.readWeb?.blocking?.startAdsClean(webReadTask.pageUrl, webReadTask.pageHost)
     }
 
     private fun pageStartedTask(): Runnable = Runnable {
         val webReadTask = task
-        webReadTask.readWeb?.blocking?.startAdsClean(webReadTask.pageUrl, webReadTask.pageHost, false)
+        webReadTask.readWeb?.blocking?.startAdsClean(webReadTask.pageUrl, webReadTask.pageHost)
     }
 
     override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {

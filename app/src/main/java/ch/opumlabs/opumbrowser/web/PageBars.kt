@@ -68,7 +68,6 @@ import ch.opumlabs.opumbrowser.ui.browser.BarFace
 import ch.opumlabs.opumbrowser.ui.browser.BarScroll
 import ch.opumlabs.opumbrowser.ui.browser.ComposeTabBar
 import ch.opumlabs.opumbrowser.view.MyBarView
-import ch.opumlabs.opumbrowser.view.MyBarView.BarItem
 import ch.opumlabs.opumbrowser.view.MyBarView.BarListener
 import ch.opumlabs.opumbrowser.view.MyEditAuto
 import ch.opumlabs.opumbrowser.view.MyEditAuto.EditAutoListener

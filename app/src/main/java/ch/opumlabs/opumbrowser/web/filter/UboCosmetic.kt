@@ -8,7 +8,6 @@ import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import ch.opumlabs.opumbrowser.data.book.DataBookAds
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,12 +111,6 @@ class UboCosmetic private constructor(context: Context, view: WebView) {
         if (sel.isEmpty()) return null
         UboFilter.noteGeneric(sel.size)
         return JSONArray(sel).toString()
-    }
-
-    /** True when the script was served for the top page with host [host] (the old injection can be skipped). */
-    fun servedFor(host: String?): Boolean {
-        val served = servedTop ?: return false
-        return host != null && (served == host || served.endsWith(".$host") || host.endsWith(".$served"))
     }
 
     companion object {

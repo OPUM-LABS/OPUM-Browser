@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.R
-import androidx.compose.runtime.LaunchedEffect
 import ch.opumlabs.opumbrowser.data.DataNews
 import ch.opumlabs.opumbrowser.dialog.DialogNewsLocale
 import ch.opumlabs.opumbrowser.dialog.DialogTransLang
@@ -25,7 +24,6 @@ import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefZtwo
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
-import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog

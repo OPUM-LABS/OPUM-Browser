@@ -4,7 +4,6 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.Context
 import android.util.Log
 import ch.opumlabs.opumbrowser.main.MainUri
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.Md5FileNameGenerator
 import net.lingala.zip4j.io.ZipInputStream
 import java.io.File

@@ -222,7 +222,7 @@ class DialogViewTrans(mainActivity: MainActivity?, transPick: String?, pageLang:
             val sb = ReadHtml.htmlHead(true, false)
             val transItems: ArrayList<ch.opumlabs.opumbrowser.web.WebReadTask.ReadItem?> = ArrayList()
             val lines: Array<String?> =
-                picked.split("\n".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                picked.split("\n").dropLastWhile { it.isEmpty() }.toTypedArray()
             if (lines.size <= 1) {
                 val readItem = ReadItem()
                 readItem.index = 0
@@ -413,7 +413,7 @@ class DialogViewTrans(mainActivity: MainActivity?, transPick: String?, pageLang:
 
     private fun parseFloatOrTask(outer: DialogViewTrans, range: String?): Runnable {
         return Runnable {
-            val rangeParts = range?.split(",".toRegex())?.dropLastWhile { it.isEmpty() }
+            val rangeParts = range?.split(",")?.dropLastWhile { it.isEmpty() }
             if (rangeParts == null || rangeParts.size != 2) return@Runnable
             val dialogViewTrans = outer
             val partTop =

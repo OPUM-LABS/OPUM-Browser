@@ -254,19 +254,6 @@ class DbBookDown(context: Context?, name: String?, factory: CursorFactory?, vers
         }
 
         @JvmStatic
-        fun clearSecretDone(context: Context?) {
-            if (context == null) {
-                return
-            }
-            DbUtil.deleteWhere(
-                get(context).writableDatabase,
-                "DbBookDown_table",
-                "_secret=? AND _status>?",
-                arrayOf<String?>("1", DownStatus.PAUSED.toString())
-            )
-        }
-
-        @JvmStatic
         fun setStatus(context: Context?, id: Long, readSize: Long, totalSize: Long, pause: Boolean) {
             if (context == null) {
                 return

@@ -476,7 +476,6 @@
     <string name="import_html">Імпорт з HTML</string>
     <string name="import_no_book">У звичайному режимі не знайдено закладок.</string>
     <string name="import_no_history">У звичайному режимі відсутня історія відвідувань.</string>
-    <string name="import_no_quick">У звичайному режимі немає швидкого доступу.</string>
     <string name="import_normal">Імпорт із звичайного режиму</string>
     <string name="important_copyright">Авторські права дуже важливі.</string>
     <string name="info">Інформація</string>
@@ -492,10 +491,14 @@
     <string name="invalid_file">Файл пошкоджено</string>
     <string name="invalid_path">Недійсний шлях</string>
     <string name="invalid_url">Недопустимий URL</string>
-    <string name="item">" об'єкт"</string>
     <string name="item_block_page">Заблокувати на поточній сторінці</string>
     <string name="item_block_site">Заблокувати на поточному сайті</string>
-    <string name="items">" об'єктів"</string>
+    <plurals name="item_count">
+        <item quantity="one">"%d об'єкт"</item>
+        <item quantity="few">"%d об'єкти"</item>
+        <item quantity="many">"%d об'єктів"</item>
+        <item quantity="other">"%d об'єкта"</item>
+    </plurals>
     <string name="java_script">Використовувати JavaScript (Рекомендовано)</string>
     <string name="java_script_info">Деякі функції браузера не працюватимуть, якщо JavaScript відключено.</string>
     <string name="js_black">Сайти, де JavaScript заблоковано</string>
@@ -575,8 +578,6 @@
     <string name="new_url">Нова вкладка</string>
     <string name="news_loading">Завантаження новин…</string>
     <string name="news_locale">Мова та регіон</string>
-    <string name="news_show">Показувати новини</string>
-    <string name="news_start">Слідкуйте за новинами з усього світу в одному місці.</string>
     <string name="news_title">Новини</string>
     <string name="news_topic_business">Бізнес</string>
     <string name="news_topic_enter">Розваги</string>

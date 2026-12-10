@@ -1120,7 +1120,7 @@ class WebVideoFull(var ctx: Context?) : WebVideoFrame(ctx) {
         videoHeight = 0
         var pinchScale = -1.0f
         if (!videoSizeText.isNullOrEmpty() && videoSizeText != "0") {
-            val sizeParts = videoSizeText.split("/".toRegex()).dropLastWhile { it.isEmpty() }
+            val sizeParts = videoSizeText.split("/").dropLastWhile { it.isEmpty() }
             if (sizeParts.size != 2) {
                 pinchScale = 0.0f
             } else {

@@ -70,7 +70,6 @@ import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
-import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.web.WebBookmarksDialog.BookInfoListener
 import ch.opumlabs.opumbrowser.web.WebBookmarksDialog.BookListListener
 import ch.opumlabs.opumbrowser.web.WebClean
@@ -419,7 +418,7 @@ internal fun desktopModeListener(webViewActivity: WebViewActivity): ResultListen
 }
 
 internal fun onAdsDialogResult(webViewActivity: WebViewActivity) {
-    webViewActivity.currentPage?.blocking?.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, true)
+    webViewActivity.currentPage?.blocking?.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
 }
 
 internal fun jsToggleListener(webViewActivity: WebViewActivity): DialogAdsListener {

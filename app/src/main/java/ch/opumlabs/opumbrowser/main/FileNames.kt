@@ -83,6 +83,15 @@ import kotlin.toString
 import org.apache.commons.text.StringEscapeUtils
 
 object FileNames {
+    /** Emoji and symbol characters left out of file names; and characters a file name may not hold. Built once. */
+    private val NAME_SYMBOLS by lazy {
+        listOf(
+            "[\\uD83C-\\uDBFF\\uDC00-\\uDFFF]&&[^()-]+", "\\p{InEmoticons}&&[^()-]+", "\\p{So}&&[^()-]+",
+            "\\p{InMiscellaneousSymbolsAndPictographs}&&[^()-]+",
+        ).map { it.toRegex() }
+    }
+    private val NAME_FORBIDDEN = "[\\\\/:*?\"<>|]".toRegex()
+
     @JvmStatic
     fun parseColorText(valueText: String?): Int {
         var valueText = valueText
@@ -109,7 +118,7 @@ object FileNames {
                     } else if (valueText.startsWith("rgb")) {
                         if (valueText.startsWith("a(", 3)) {
                             val rgbaParts: Array<String> =
-                                valueText.substring(5, length - 1).split(",".toRegex())
+                                valueText.substring(5, length - 1).split(",")
                                     .dropLastWhile { it.isEmpty() }.toTypedArray()
                             if (rgbaParts.size == 4) {
                                 val rgbaColor = Color.rgb(
@@ -123,7 +132,7 @@ object FileNames {
                             }
                         } else if (valueText.startsWith("(", 3)) {
                             val rgbParts: Array<String> =
-                                valueText.substring(4, length - 1).split(",".toRegex())
+                                valueText.substring(4, length - 1).split(",")
                                     .dropLastWhile { it.isEmpty() }.toTypedArray()
                             if (rgbParts.size == 3) {
                                 val rgbColor = Color.rgb(
@@ -138,7 +147,7 @@ object FileNames {
                         }
                     } else if (valueText.startsWith("hsl(")) {
                         val hslParts: Array<String> =
-                            valueText.substring(4, length - 1).split(",".toRegex())
+                            valueText.substring(4, length - 1).split(",")
                                 .dropLastWhile { it.isEmpty() }.toTypedArray()
                         if (hslParts.size == 3) {
                             var saturation = hslParts[1].trim { it <= ' ' }
@@ -888,7 +897,7 @@ object FileNames {
                     if (cursor != null) {
                         try {
                             if (cursor.moveToFirst()) {
-                                pageUrl = cursor.getString(cursor.getColumnIndex("_url"))
+                                pageUrl = cursor.getString(cursor.getColumnIndexOrThrow("_url"))
                             }
                         } catch (e: Exception) {
                             AppLog.skipped("FileNames.pageTitleForFile", e)
@@ -1137,12 +1146,7 @@ object FileNames {
             val safeName = safeFileName(pageTitle)
             val truncated = FileNames.truncateUtf8(
                 room,
-                (if (safeName.isNullOrEmpty()) null else safeName.replace(
-                    "[\\uD83C-\\uDBFF\\uDC00-\\uDFFF]&&[^()-]+".toRegex(),
-                    ""
-                ).replace("\\p{InEmoticons}&&[^()-]+".toRegex(), "")
-                    .replace("\\p{So}&&[^()-]+".toRegex(), "")
-                    .replace("\\p{InMiscellaneousSymbolsAndPictographs}&&[^()-]+".toRegex(), ""))
+                (if (safeName.isNullOrEmpty()) null else NAME_SYMBOLS.fold(safeName) { name, symbols -> name.replace(symbols, "") })
             )
             if (!truncated.isNullOrEmpty()) {
                 return truncated
@@ -1191,7 +1195,7 @@ object FileNames {
             return full
         }
         try {
-            return trimSpaceDash(URLDecoder.decode(full.replace("[\\\\/:*?\"<>|]".toRegex(), "-"), "UTF-8"))
+            return trimSpaceDash(URLDecoder.decode(full.replace(NAME_FORBIDDEN, "-"), "UTF-8"))
         } catch (_: Exception) {
             return full
         }

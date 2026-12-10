@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.ui.components.Sym

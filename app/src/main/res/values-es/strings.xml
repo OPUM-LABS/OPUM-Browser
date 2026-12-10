@@ -474,7 +474,6 @@ Todos los registros previamente guardados serán eliminados."</string>
     <string name="import_html">Importar desde HTML</string>
     <string name="import_no_book">No hay marcador en modo normal.</string>
     <string name="import_no_history">No hay historial en modo normal.</string>
-    <string name="import_no_quick">No hay acceso rápido en el modo normal.</string>
     <string name="import_normal">Importar desde modo normal</string>
     <string name="important_copyright">El copyright es muy importante.</string>
     <string name="info">Información</string>
@@ -490,10 +489,13 @@ debe iniciar sesión en Instagram."</string>
     <string name="invalid_file">Archivo inválido</string>
     <string name="invalid_path">Ruta inválida</string>
     <string name="invalid_url">URL invalida</string>
-    <string name="item"> artículo</string>
     <string name="item_block_page">Bloquear en la página actual</string>
     <string name="item_block_site">Bloquear en el sitio actual</string>
-    <string name="items"> artículos</string>
+    <plurals name="item_count">
+        <item quantity="one">%d artículo</item>
+        <item quantity="many">%d de artículos</item>
+        <item quantity="other">%d artículos</item>
+    </plurals>
     <string name="java_script">Usando JavaScript (Recomendadas)</string>
     <string name="java_script_info">Algunas funciones del navegador no funcionarán si JavaScript está deshabilitado.</string>
     <string name="js_black">Sitios donde JavaScript está bloqueado</string>
@@ -573,8 +575,6 @@ debe iniciar sesión en Instagram."</string>
     <string name="new_url">Nueva pestaña</string>
     <string name="news_loading">Carga de noticias…</string>
     <string name="news_locale">Idioma y región</string>
-    <string name="news_show">Mostrar noticias</string>
-    <string name="news_start">Vea noticias de todo el mundo en un solo lugar.</string>
     <string name="news_title">Noticias</string>
     <string name="news_topic_business">Negocio</string>
     <string name="news_topic_enter">Entretenimiento</string>

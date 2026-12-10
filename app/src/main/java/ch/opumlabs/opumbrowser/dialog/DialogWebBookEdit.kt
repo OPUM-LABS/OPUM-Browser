@@ -104,8 +104,6 @@ class DialogWebBookEdit(
     /** The icon the refresh button loaded from the site (2026-11-20): shown and saved with the bookmark. */
     private var refreshedIcon: Bitmap? = null
 
-    /** Background work. */
-
     interface BookEditListener {
         fun onSaved(id: Long, folder: String?, url: String?)
         val icon: Bitmap?

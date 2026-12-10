@@ -250,7 +250,7 @@ private fun WeekDetails() {
                         .clip(RoundedCornerShape(5.dp)).background(if (today) scheme.primary else scheme.primary.copy(alpha = 0.45f)),
                 )
                 Spacer(Modifier.height(6.dp))
-                val name = java.time.LocalDate.ofEpochDay(day.day).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
+                val name = java.time.LocalDate.ofEpochDay(day.day).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
                 Text(name, style = MaterialTheme.typography.labelMedium, color = if (today) scheme.primary else scheme.onSurfaceVariant, maxLines = 1)
             }
         }

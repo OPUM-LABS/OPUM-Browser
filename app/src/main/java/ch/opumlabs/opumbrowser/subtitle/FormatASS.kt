@@ -6,6 +6,9 @@ import java.io.InputStream
 
 /** Advanced SubStation Alpha (ASS) and SSA: the `[Events]` section's `Dialogue:` lines. */
 internal object FormatASS {
+    /** Style overrides in a line ({\\b1} and so on), built once. */
+    private val OVERRIDES = Regex("\\{.*?\\}")
+
     @JvmStatic
     fun parse(input: InputStream, charset: String, listener: Subtitle.SubtitleListener): CueLists? {
         val reader = Subtitle.open(input, charset) ?: return null
@@ -72,7 +75,7 @@ internal object FormatASS {
                 when {
                     field.equals("Start", true) -> caption.start = Time.centis(values[index].trim())
                     field.equals("End", true) -> caption.end = Time.centis(values[index].trim())
-                    field.equals("Text", true) -> caption.text = values[index].replace(Regex("\\{.*?\\}"), "")
+                    field.equals("Text", true) -> caption.text = values[index].replace(OVERRIDES, "")
                         .replace("\n", "<br />").replace("\\N", "<br />")
                 }
             } catch (_: Exception) {

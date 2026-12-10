@@ -5,7 +5,6 @@ import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil

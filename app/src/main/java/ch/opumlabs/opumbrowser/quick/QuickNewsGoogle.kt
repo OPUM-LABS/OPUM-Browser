@@ -229,17 +229,17 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
         if (!ids.isNullOrEmpty() && titles != null && links != null && images != null && dates != null) {
             try {
                 val array: Array<String?> =
-                    ids.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    ids.split("!@!").dropLastWhile { it.isEmpty() }.toTypedArray()
                 val kinds: Array<String?> =
-                    titles.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }
+                    titles.split("!@!").dropLastWhile { it.isEmpty() }
                         .toTypedArray()
                 val linkArray: Array<String?> =
-                    links.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    links.split("!@!").dropLastWhile { it.isEmpty() }.toTypedArray()
                 val imageArray: Array<String?> =
-                    images.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }
+                    images.split("!@!").dropLastWhile { it.isEmpty() }
                         .toTypedArray()
                 val dateArray: Array<String?> =
-                    dates.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    dates.split("!@!").dropLastWhile { it.isEmpty() }.toTypedArray()
                 val count = array.size
                 if (count != 0 && kinds.size == count && linkArray.size == count && imageArray.size == count && dateArray.size == count) {
                     val cached = DataNews.instance(appContext).items
@@ -614,7 +614,7 @@ class QuickNewsGoogle(rfcDates: Boolean) : QuickNews(rfcDates) {
             date = date.replace("-", ".").replace("T", " ").replace("Z", "")
             if (!date.isNullOrEmpty()) {
                 try {
-                    time = date.replace("[^0-9]".toRegex(), "").toLong()
+                    time = date.filter { it in '0'..'9' }.toLong()
                 } catch (_: Exception) {
                     time = 0
                 }

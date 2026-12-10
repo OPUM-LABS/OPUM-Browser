@@ -16,7 +16,6 @@ import com.bumptech.glide.load.model.MultiModelLoaderFactory
 import com.bumptech.glide.load.resource.bitmap.BitmapResource
 import com.bumptech.glide.signature.ObjectKey
 import ch.opumlabs.opumbrowser.main.MainItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.BufferedInputStream
 import java.io.IOException
 import java.io.InputStream

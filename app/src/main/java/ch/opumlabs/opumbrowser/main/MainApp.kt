@@ -80,7 +80,6 @@ import ch.opumlabs.opumbrowser.web.WebClean
 
 import java.util.Locale
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 class MainApp : Application() {
     /**
@@ -459,26 +458,23 @@ class MainApp : Application() {
     }
 
     fun ensureExecutor(): ExecutorService? {
-        var executorServiceNewCachedThreadPool = executorService
-        if (executorServiceNewCachedThreadPool != null && !executorServiceNewCachedThreadPool.isShutdown() && !executorServiceNewCachedThreadPool.isTerminated()) {
-            return executorServiceNewCachedThreadPool
+        var pool = executorService
+        if (pool != null && !pool.isShutdown && !pool.isTerminated) {
+            return pool
         }
-        if (executorServiceNewCachedThreadPool != null) {
+        if (pool != null) {
             try {
-                executorServiceNewCachedThreadPool.shutdownNow()
+                pool.shutdownNow()
             } catch (_: Exception) {
             }
         }
         try {
-            executorServiceNewCachedThreadPool = Executors.newCachedThreadPool()
-            if (executorServiceNewCachedThreadPool == null) {
-                return null
-            }
-            executorService = executorServiceNewCachedThreadPool
+            pool = BackgroundPool.create()
+            executorService = pool
         } catch (e: Exception) {
             AppLog.skipped("MainApp.ensureExecutor", e)
         }
-        return executorServiceNewCachedThreadPool
+        return pool
     }
 
     fun hostCacheValue(input: String?): String? {

@@ -7,7 +7,6 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import java.io.ByteArrayOutputStream
 import ch.opumlabs.opumbrowser.main.UrlUtil

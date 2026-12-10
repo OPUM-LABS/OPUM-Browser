@@ -49,6 +49,7 @@ class VideoGuides(private val player: WebVideoFull) {
     var guideShown: Boolean = false
     var guideReady: Boolean = false
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // the touch dismisses; a click listener does the same for TalkBack
     fun showDoubleTapGuideTask() {
         val guidePlayer = VideoSettings.guidePlayer.value
         if (!guidePlayer) {

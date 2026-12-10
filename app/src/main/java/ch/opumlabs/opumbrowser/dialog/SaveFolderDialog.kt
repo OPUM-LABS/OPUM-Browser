@@ -70,8 +70,6 @@ abstract class SaveFolderDialog(mainActivity: android.app.Activity?, private val
     protected var mainRes by mutableIntStateOf(AppR.string.save)
     protected var mainEnabled by mutableStateOf(true)
 
-    /** Background work. */
-
     /** Header above the name (icon + title, or an image preview). */
     @Composable
     protected abstract fun ColumnScope.Header()

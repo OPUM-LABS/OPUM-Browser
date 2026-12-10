@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.quick.TabDragListener
 import ch.opumlabs.opumbrowser.web.WebTabItem
 import ch.opumlabs.opumbrowser.web.WebTabBar

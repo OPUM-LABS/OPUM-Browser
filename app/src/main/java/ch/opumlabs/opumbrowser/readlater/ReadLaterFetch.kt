@@ -86,6 +86,13 @@ object ReadLaterFetch {
                 return scheme != "http" && scheme != "https"
             }
 
+            // the hidden page's renderer crashed or was ended for memory: without this Android ends the whole app; the
+            // address stays saved without its text
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                finish(null)
+                return true
+            }
+
             override fun onPageFinished(view: WebView?, address: String?) {
                 if (finished || view == null || view.progress < 100) return
                 main.postAtTime({

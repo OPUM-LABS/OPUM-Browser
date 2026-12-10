@@ -13,13 +13,11 @@ import ch.opumlabs.opumbrowser.R as AppR
 import android.content.Context
 import android.content.DialogInterface
 import android.webkit.URLUtil
-import ch.opumlabs.opumbrowser.dialog.DialogPreview.PreviewListener
 import ch.opumlabs.opumbrowser.dialog.DialogVideoList.VideoListListener
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainDownAdapter.DownListItem
 import ch.opumlabs.opumbrowser.main.StreamUtil.openHttpConnection
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
-import ch.opumlabs.opumbrowser.main.FileNames.mimeForExt
 import ch.opumlabs.opumbrowser.pref.PrefAlbum.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefFloat.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefImage.Companion.get
@@ -65,7 +63,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
-import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * Font download list for a font page ([pageUrl] the font list URL, [referer] referer): reads the list in the background
@@ -79,25 +76,23 @@ class DialogDownFont(
     pageUrl: String?,
     referer: String?,
     videoListListener: VideoListListener?,
-) : ComposeBottomDialog(mainActivity) {
+) : ComposeBottomDialog(mainActivity), LinkSheetActions.Host {
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
-    val mainHandler: android.os.Handler? = ui
+    override val mainHandler: android.os.Handler? = ui
 
     var hostActivity: MainActivity? = mainActivity
     var appContext: Context? = context
-    var videoListener: VideoListListener? = videoListListener
+    override var videoListener: VideoListListener? = videoListListener
     var pageUrl: String? = pageUrl
     var referer: String? = referer
     var fontItems: ArrayList<MainDownAdapter.DownListItem?>? = null
     private var loadJob: Job? = null
     var downLinkDialog: DialogDownLink? = null
-    var actionBusy: Boolean = false
+    override var actionBusy: Boolean = false
     var dismissed: Boolean = false
     var downItem: DownListItem? = null
     var infoItem: DownListItem? = null
-    var linkItem: DownListItem? = null
-    var pendingUrl: String? = null
-    var pendingItem: DownListItem? = null
+    override var linkItem: DownListItem? = null
 
     private var busy by mutableStateOf(true)
     private var items by mutableStateOf<List<DownListItem>>(emptyList())
@@ -212,7 +207,7 @@ class DialogDownFont(
                         url,
                         referer,
                         downListItem.fileSize,
-                        previewActions()
+                        LinkSheetActions(this)
                     )
                     downLinkDialog = dialogDownLink
                     dialogDownLink.setOnDismissListener(DownLinkDialogDismiss())
@@ -221,77 +216,13 @@ class DialogDownFont(
             actionBusy = false
         }
     }
-    private fun previewActions(): PreviewListener {
-        fun openWithTask(): Runnable {
-            return Runnable {
-                val pendingUrl = this.pendingUrl
-                val downListItem = pendingItem
-                this.pendingUrl = null
-                pendingItem = null
-                val videoListListener: VideoListListener? = if (downListItem != null) videoListener else null
-                if (downListItem != null && videoListListener != null) {
-                    videoListListener.openWith(pendingUrl, downListItem.title, FileNames.mimeForExt(downListItem.fmt))
-                }
-                actionBusy = false
-            }
-        }
-        fun openPendingTask(): Runnable {
-            return Runnable {
-                val pendingUrl = this.pendingUrl
-                val downListItem = pendingItem
-                this.pendingUrl = null
-                pendingItem = null
-                val videoListListener: VideoListListener? = if (downListItem != null) videoListener else null
-                if (downListItem != null && videoListListener != null) {
-                    videoListListener.play(pendingUrl, downListItem.title)
-                }
-                actionBusy = false
-            }
-        }
-        return object : PreviewListener {
-            override fun copyUrl(url: String?) {
-            }
-
-            override fun openFile(url: String?, size: Long, isVideo: Boolean) {
-                val downListItem = linkItem ?: return
-                downListItem.fileSize = size
-            }
-
-            override fun download(url: String?, mimeType: String?) {
-                if (videoListener == null || actionBusy) {
-                    return
-                }
-                actionBusy = true
-                pendingUrl = url
-                pendingItem = linkItem
-                closeDownLink()
-                val handler = mainHandler ?: return
-                handler.post(openWithTask())
-            }
-
-            override fun share(url: String?) {
-                if (videoListener == null || actionBusy) {
-                    return
-                }
-                actionBusy = true
-                pendingUrl = url
-                pendingItem = linkItem
-                closeDownLink()
-                val handler = mainHandler ?: return
-                handler.post(openPendingTask())
-            }
-
-            override fun openWith(url: String?, mimeType: String?) {
-            }
-        }
-    }
     internal inner class DownLinkDialogDismiss : DialogInterface.OnDismissListener {
         override fun onDismiss(dialogInterface: DialogInterface?) {
             closeDownLink()
         }
     }
 
-    fun closeDownLink() {
+    override fun closeDownLink() {
         downLinkDialog?.let { dialogDownLink ->
             dialogDownLink.dismiss()
             downLinkDialog = null

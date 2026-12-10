@@ -11,7 +11,6 @@ import android.os.ParcelFileDescriptor
 import ch.opumlabs.opumbrowser.data.DataPdf
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.File
 import java.io.InputStream
 import kotlin.math.min

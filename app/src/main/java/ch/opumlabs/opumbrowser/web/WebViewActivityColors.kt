@@ -584,6 +584,7 @@ fun WebViewActivity.applySideMargins(landscape: kotlin.Boolean) {
     }
 }
 
+@android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
 fun WebViewActivity.addSideButton(themeColor: Int, themeLight: Int) {
     if (this.floatingState.sideButton != null) {
         tintSideButton(themeColor, themeLight)

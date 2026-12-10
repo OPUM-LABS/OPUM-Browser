@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import androidx.compose.runtime.remember
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Context
@@ -25,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainApp
 import kotlin.math.abs
@@ -237,6 +237,7 @@ class ScrollNavi(context: Context) : ComposeOverlay(context) {
 fun LiquidEdge(out: Float, pop: Float, y: Float, left: Boolean, arrow: androidx.compose.ui.graphics.painter.Painter?, drop: Boolean = true) {
     val density = LocalDensity.current
     val tint = Color(ch.opumlabs.opumbrowser.pref.ButtonTint.soft())
+    val bulge = remember { Path() }
     Canvas(Modifier.fillMaxSize()) {
         if (out <= 0.001f) return@Canvas
         val px = density.density
@@ -248,7 +249,8 @@ fun LiquidEdge(out: Float, pop: Float, y: Float, left: Boolean, arrow: androidx.
         val tipX = depth - head * 0.55f + pop * 6f * px
         // drawn for the left edge; the right edge is the mirror image
         scale(if (left) 1f else -1f, 1f, pivot = Offset(w / 2f, cy)) {
-            val bulge = Path().apply {
+            bulge.apply {
+                rewind()
                 moveTo(0f, cy - spread)
                 cubicTo(0f, cy - spread * 0.45f, depth * 0.9f, cy - spread * 0.35f, depth, cy)
                 cubicTo(depth * 0.9f, cy + spread * 0.35f, 0f, cy + spread * 0.45f, 0f, cy + spread)

@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -148,7 +147,6 @@ private fun Divider(
     onSwap: () -> Unit, onRatio: (Float) -> Unit, onCloseFirst: () -> Unit, onCloseSecond: () -> Unit,
     live: () -> Float,
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scheme = MaterialTheme.colorScheme
     val accent = Color(PrefEditor.gridArgb or (0xFF shl 24))
@@ -159,6 +157,13 @@ private fun Divider(
     val begin by rememberUpdatedState(onStart)
     val move by rememberUpdatedState(onDrag)
     val now by rememberUpdatedState(live)
+    val dividerText = androidx.compose.ui.res.stringResource(R.string.split_divider)
+    val evenText = androidx.compose.ui.res.stringResource(R.string.split_even)
+    val smallerText = androidx.compose.ui.res.stringResource(R.string.split_first_smaller)
+    val largerText = androidx.compose.ui.res.stringResource(R.string.split_first_larger)
+    val swapText = androidx.compose.ui.res.stringResource(R.string.split_swap)
+    val closeFirstText = androidx.compose.ui.res.stringResource(R.string.split_close_first)
+    val closeSecondText = androidx.compose.ui.res.stringResource(R.string.split_close_second)
     Canvas(
         modifier
             .pointerInput(side) {
@@ -181,14 +186,14 @@ private fun Divider(
                 }
             }
             .semantics {
-                contentDescription = context.getString(R.string.split_divider)
+                contentDescription = dividerText
                 customActions = listOf(
-                    CustomAccessibilityAction(context.getString(R.string.split_even)) { onRatio(0.5f); true },
-                    CustomAccessibilityAction(context.getString(R.string.split_first_smaller)) { onRatio(SplitMath.snapped(live() - 1f / 6f)); true },
-                    CustomAccessibilityAction(context.getString(R.string.split_first_larger)) { onRatio(SplitMath.snapped(live() + 1f / 6f)); true },
-                    CustomAccessibilityAction(context.getString(R.string.split_swap)) { onSwap(); true },
-                    CustomAccessibilityAction(context.getString(R.string.split_close_first)) { onCloseFirst(); true },
-                    CustomAccessibilityAction(context.getString(R.string.split_close_second)) { onCloseSecond(); true },
+                    CustomAccessibilityAction(evenText) { onRatio(0.5f); true },
+                    CustomAccessibilityAction(smallerText) { onRatio(SplitMath.snapped(live() - 1f / 6f)); true },
+                    CustomAccessibilityAction(largerText) { onRatio(SplitMath.snapped(live() + 1f / 6f)); true },
+                    CustomAccessibilityAction(swapText) { onSwap(); true },
+                    CustomAccessibilityAction(closeFirstText) { onCloseFirst(); true },
+                    CustomAccessibilityAction(closeSecondText) { onCloseSecond(); true },
                 )
             },
     ) {

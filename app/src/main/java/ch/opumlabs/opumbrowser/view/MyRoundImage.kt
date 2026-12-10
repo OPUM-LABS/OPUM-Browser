@@ -22,7 +22,6 @@ import android.widget.ImageView
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.image.ImageSizeListener
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.util.regex.Pattern
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.ImageUtil

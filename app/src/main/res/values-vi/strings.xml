@@ -470,7 +470,6 @@ Tất cả các hồ sơ đã lưu trước đó sẽ bị xóa."</string>
     <string name="import_html">Nhập từ HTML</string>
     <string name="import_no_book">Không có dấu trang trong chế độ bình thường.</string>
     <string name="import_no_history">Không có lịch sử trong chế độ bình thường.</string>
-    <string name="import_no_quick">Không có truy cập nhanh trong chế độ bình thường.</string>
     <string name="import_normal">Nhập từ chế độ bình thường</string>
     <string name="important_copyright">Bản quyền là rất quan trọng.</string>
     <string name="info">Thông tin</string>
@@ -486,10 +485,11 @@ bạn cần đăng nhập vào Instagram."</string>
     <string name="invalid_file">Tập tin không hợp lệ</string>
     <string name="invalid_path">Đường dẫn không hợp lệ</string>
     <string name="invalid_url">Địa chỉ không hợp lệ</string>
-    <string name="item"> mục</string>
     <string name="item_block_page">Chặn trên trang hiện tại</string>
     <string name="item_block_site">Chặn trên trang web hiện tại</string>
-    <string name="items"> mục</string>
+    <plurals name="item_count">
+        <item quantity="other">%d mục</item>
+    </plurals>
     <string name="java_script">Sử dụng JavaScript (Khuyến nghị)</string>
     <string name="java_script_info">Một số tính năng của trình duyệt sẽ không hoạt động nếu JavaScript bị tắt.</string>
     <string name="js_black">Trang web chặn JavaScript</string>
@@ -569,8 +569,6 @@ bạn cần đăng nhập vào Instagram."</string>
     <string name="new_url">Tab mới</string>
     <string name="news_loading">Đang tải tin tức…</string>
     <string name="news_locale">Ngôn ngữ và khu vực</string>
-    <string name="news_show">Hiển thị tin tức</string>
-    <string name="news_start">Kiểm tra tin tức từ khắp nơi trên thế giới ở một nơi.</string>
     <string name="news_title">Tin tức</string>
     <string name="news_topic_business">Kinh doanh</string>
     <string name="news_topic_enter">Sự giải trí</string>

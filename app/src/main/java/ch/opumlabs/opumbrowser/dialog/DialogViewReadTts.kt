@@ -97,7 +97,7 @@ internal fun DialogViewRead.setPartPlay(result: String?) {
         return
     }
     val parts: Array<String?> =
-        result.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        result.split(",").dropLastWhile { it.isEmpty() }.toTypedArray()
     if (parts.size != 4) {
         showToast(ctx, AppR.string.play_error)
         return

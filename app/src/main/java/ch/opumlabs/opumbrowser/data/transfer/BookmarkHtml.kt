@@ -22,6 +22,10 @@ data class BookmarkNode(
  * lower case, missing `</DL>` at the end and `<DD>` descriptions are all accepted.
  */
 object BookmarkHtml {
+    // built once (they were built for every bookmark)
+    private val TAGS = Regex("<[^>]*>")
+    private val SPACES = Regex("\\s+")
+
 
     /** Folders and bookmarks at the top level of [html] (the file's own root list is not returned as a folder). */
     fun parse(html: String): List<BookmarkNode> {
@@ -267,7 +271,7 @@ object BookmarkHtml {
 
     /** Element text without inner tags, decoded and with whitespace runs collapsed. */
     private fun cleanText(raw: String): String {
-        val noTags = raw.replace(Regex("<[^>]*>"), "")
-        return unescape(noTags).replace(Regex("\\s+"), " ").trim()
+        val noTags = raw.replace(TAGS, "")
+        return unescape(noTags).replace(SPACES, " ").trim()
     }
 }

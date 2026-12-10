@@ -10,7 +10,6 @@ import ch.opumlabs.opumbrowser.db.DbExport
 import ch.opumlabs.opumbrowser.db.DbExport.RowWriter
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.main.BitmapUtil
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.BufferedWriter
 import java.io.File
 import ch.opumlabs.opumbrowser.main.StreamUtil

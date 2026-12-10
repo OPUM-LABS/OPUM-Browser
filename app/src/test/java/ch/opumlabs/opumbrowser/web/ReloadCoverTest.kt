@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.web
 
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,5 +42,17 @@ class ReloadCoverMatchTest {
         // scrolled on since the picture
         assertFalse(ReloadCover.matches("https://a.example/x", 0, "https://a.example/x", 900))
         assertFalse(ReloadCover.matches(null, 0, "https://a.example/x", 0))
+    }
+
+    @Test
+    fun visiblePartOfAFrameReachingUnderTheScreen() {
+        // the page runs 126 px under the lower edge (it slides under the hiding bars): the part on screen
+        assertArrayEquals(intArrayOf(0, 189, 1080, 2400), ReloadCover.visiblePart(0, 189, 1080, 2526, 1080, 2400))
+        // wholly on screen: itself
+        assertArrayEquals(intArrayOf(0, 189, 1080, 2274), ReloadCover.visiblePart(0, 189, 1080, 2274, 1080, 2400))
+        // mostly off screen or not at all: none
+        assertNull(ReloadCover.visiblePart(0, 1500, 1080, 3900, 1080, 2400))
+        assertNull(ReloadCover.visiblePart(1080, 0, 2160, 2400, 1080, 2400))
+        assertNull(ReloadCover.visiblePart(0, 0, 0, 0, 1080, 2400))
     }
 }

@@ -467,7 +467,7 @@ fun WebViewActivity.finishImpl(superFinish: () -> Unit) {
                         if (cursor.count <= 500 || !cursor.moveToPosition(499)) {
                             time = 0
                         } else {
-                            time = cursor.getLong(cursor.getColumnIndex("_time"))
+                            time = cursor.getLong(cursor.getColumnIndexOrThrow("_time"))
                         }
                     } catch (e: Exception) {
                         AppLog.skipped("WebViewActivityExit.finishImpl", e)
@@ -570,7 +570,6 @@ internal fun clearOnExit(webViewActivity: WebViewActivity): Runnable {
 }
 
 internal fun exitCleanup(webViewActivity: WebViewActivity) {
-    val historyBit = BrowserSettings.exitDelete.value and 4
     val exitDelete = BrowserSettings.exitDelete.value
     val cacheBit = exitDelete and 8
     val handler = webViewActivity.mainHandler

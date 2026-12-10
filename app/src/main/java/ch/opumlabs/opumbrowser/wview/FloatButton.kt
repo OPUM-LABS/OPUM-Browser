@@ -11,7 +11,6 @@ import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
@@ -220,7 +219,6 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
     }
 
     protected val isFadingOut get() = fadeOut != null
-    protected val isFadingIn get() = fadeIn != null
 
     private fun stopFades() {
         fadeIn?.let { fadeIn = null; it.cancel() }

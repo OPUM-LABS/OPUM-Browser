@@ -474,7 +474,6 @@ Todos os registros salvos anteriormente serão excluídos."</string>
     <string name="import_html">Importar de HTML</string>
     <string name="import_no_book">Não há favoritos no modo normal.</string>
     <string name="import_no_history">Não há histórico no modo normal.</string>
-    <string name="import_no_quick">Não há acesso rápido no modo normal.</string>
     <string name="import_normal">Importar do modo normal</string>
     <string name="important_copyright">Copyright é muito importante.</string>
     <string name="info">Informação</string>
@@ -490,10 +489,13 @@ você precisa fazer login no Instagram."</string>
     <string name="invalid_file">Arquivo inválida</string>
     <string name="invalid_path">Caminho inválida</string>
     <string name="invalid_url">URL inválida</string>
-    <string name="item"> item</string>
     <string name="item_block_page">Bloquear na página atual</string>
     <string name="item_block_site">Bloquear no site atual</string>
-    <string name="items"> items</string>
+    <plurals name="item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="many">%d de itens</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
     <string name="java_script">Usando JavaScript (Recomendado)</string>
     <string name="java_script_info">Alguns recursos do navegador não funcionarão se o JavaScript estiver desativado.</string>
     <string name="js_black">Sites onde o JavaScript está bloqueado</string>
@@ -573,8 +575,6 @@ você precisa fazer login no Instagram."</string>
     <string name="new_url">Nova aba</string>
     <string name="news_loading">Carregando notícias…</string>
     <string name="news_locale">Idioma e região</string>
-    <string name="news_show">Mostrar notícias</string>
-    <string name="news_start">Confira notícias de todo o mundo num só lugar.</string>
     <string name="news_title">Notícias</string>
     <string name="news_topic_business">O negócio</string>
     <string name="news_topic_enter">Entretenimento</string>

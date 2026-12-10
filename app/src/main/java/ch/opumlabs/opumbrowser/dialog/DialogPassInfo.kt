@@ -98,8 +98,6 @@ class DialogPassInfo(
     private var busy by mutableStateOf(false)
     private var iconBmp by mutableStateOf<Bitmap?>(null)
 
-    /** Background work. */
-
     interface PassInfoListener {
         fun onSaved(name: String?, password: String?)
         fun onDelete(name: String?)

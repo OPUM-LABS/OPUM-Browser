@@ -52,16 +52,6 @@ class PrefSync(context: Context?) : PrefCore(context, "PrefSync") {
         }
 
         @JvmStatic
-        fun saveSecretIndex(context: Context?) {
-            if (savedIndex == currentSecretIndex || context == null) return
-            val prefSync = get(context, false)
-            val secretIndexNow: Int = currentSecretIndex
-            savedIndex = secretIndexNow
-            prefSync.putInt(secretIndexNow, "mSecretIndex")
-            prefSync.saveAsync()
-        }
-
-        @JvmStatic
         fun saveNormalIndex(context: Context?) {
             if (context == null) return
             val prefSync = get(context, false)

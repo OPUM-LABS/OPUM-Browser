@@ -145,8 +145,6 @@ class DialogQuickEdit(
 
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** Background work. */
-
     interface QuickEditListener {
         fun onSaved(path: String?, color: Int, order: Int, title: String?)
         fun onSavedCustom(oldPath: String?, path: String?, title: String?, color: Int, quickSubItems: ArrayList<ch.opumlabs.opumbrowser.quick.QuickSubItem?>?)

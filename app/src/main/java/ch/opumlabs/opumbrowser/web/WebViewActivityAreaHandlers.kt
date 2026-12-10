@@ -271,9 +271,10 @@ internal fun pageAdScripts(webViewActivity: WebViewActivity) {
     }
     if (webViewActivity.onStartPage || !BrowserSettings.adsBlock.value) return
     val page = webViewActivity.currentPage ?: return
-    page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, true)
+    page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
 }
 
+@android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
 internal fun removeAreaToolbar(webViewActivity: WebViewActivity) {
     val webAreaView = webViewActivity.areaState.areaToolbar ?: return
     webAreaView.release()
@@ -284,6 +285,7 @@ internal fun removeAreaToolbar(webViewActivity: WebViewActivity) {
 }
 
 /** Turns on area selection: the page script in the background, then the page's touch handler on the next turn. */
+@android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
 internal fun WebViewActivity.startAreaSelect() {
     val activity = this
     areaState.areaSelectJob = startJob {
@@ -305,6 +307,7 @@ internal fun WebViewActivity.startAreaSelect() {
 
 internal fun areaPageTouch(webViewActivity: WebViewActivity): OnTouchListener {
     return object : OnTouchListener {
+        @android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
         override fun onTouch(view: View?, event: MotionEvent?): Boolean {
             if (event == null) {
                 return false

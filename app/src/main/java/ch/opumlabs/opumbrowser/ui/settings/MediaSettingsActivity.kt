@@ -5,13 +5,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -43,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSetDown
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefAlbum
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
@@ -58,7 +52,6 @@ import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
-import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsJump
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
@@ -66,7 +59,6 @@ import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 import kotlin.math.roundToInt
-import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.WebData
 

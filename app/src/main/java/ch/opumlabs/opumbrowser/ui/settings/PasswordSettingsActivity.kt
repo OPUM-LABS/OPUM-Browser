@@ -24,8 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
-import androidx.compose.runtime.LaunchedEffect
 import ch.opumlabs.opumbrowser.dialog.DialogLockReset
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainConst

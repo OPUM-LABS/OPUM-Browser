@@ -12,7 +12,7 @@ object DownParseKakao {
     @JvmStatic
     fun parseItemText(url: String?): M3u8Item? {
         val urlText = UrlExtract.urlFromText(url)
-        val parts = urlText?.split("<,>".toRegex())?.dropLastWhile { it.isEmpty() }
+        val parts = urlText?.split("<,>")?.dropLastWhile { it.isEmpty() }
         if (parts == null || parts.size != 5) return null
         val newUrl = parts[0]
         val template = parts[1]

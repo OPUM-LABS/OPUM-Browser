@@ -8,7 +8,6 @@ import android.media.effect.EffectContext
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import java.nio.Buffer
 import java.nio.ByteBuffer

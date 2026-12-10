@@ -38,8 +38,8 @@ object ReloadCover {
 
     private const val FADE_MS = 180L
 
-    /** A picture of a frame [width] x [height], showing [url] scrolled to [scrollY]. */
-    class Shot(val bitmap: Bitmap, val width: Int, val height: Int, val url: String, val scrollY: Int)
+    /** A picture of a frame [width] x [height], showing [url] scrolled to [scrollY]; it covers [part] of the frame. */
+    class Shot(val bitmap: Bitmap, val width: Int, val height: Int, val url: String, val scrollY: Int, val part: Rect)
 
     private val recent = ArrayDeque<WeakReference<WebNestFrame>>()
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -58,6 +58,26 @@ object ReloadCover {
         if (shotUrl.isNullOrEmpty() || url.isNullOrEmpty()) return false
         return shotUrl.trimEnd('/') == url.trimEnd('/') && Math.abs(shotScroll - scrollY) <= 16
     }
+
+    /**
+     * The part of a frame at [l], [t], [r], [b] (window pixels) that is on a window of [w] x [h], as left, top, right,
+     * bottom; null when less than half of the frame shows. The page reaches below the screen's lower edge (it slides
+     * under the bars as they hide), so a frame is seldom wholly on screen; until 2026-12-10 both pictures (this one and
+     * [SpaceCover]'s) asked for that and were never taken.
+     */
+    fun visiblePart(l: Int, t: Int, r: Int, b: Int, w: Int, h: Int): IntArray? {
+        val left = maxOf(l, 0)
+        val top = maxOf(t, 0)
+        val right = minOf(r, w)
+        val bottom = minOf(b, h)
+        if (right <= left || bottom <= top) return null
+        if ((right - left) * 2 < r - l || (bottom - top) * 2 < b - t) return null
+        return intArrayOf(left, top, right, bottom)
+    }
+
+    /** [visiblePart] of [frame] on a window of [w] x [h]. */
+    fun visiblePart(frame: Rect, w: Int, h: Int): Rect? =
+        visiblePart(frame.left, frame.top, frame.right, frame.bottom, w, h)?.let { Rect(it[0], it[1], it[2], it[3]) }
 
     /** Whether a picture taken at [shotW] x [shotH] still fits the frame at [w] x [h] (not after turning the phone). */
     fun fits(shotW: Int, shotH: Int, w: Int, h: Int): Boolean =
@@ -80,11 +100,13 @@ object ReloadCover {
             val rect = Rect(spot[0], spot[1], spot[0] + frame.width, spot[1] + frame.height)
             val window = activity.window ?: return
             val decor = window.peekDecorView() ?: return
-            if (!Rect(0, 0, decor.width, decor.height).contains(rect)) return
+            // the part on screen (the page runs on under the lower edge)
+            val shown = visiblePart(rect, decor.width, decor.height) ?: return
+            val part = Rect(shown).apply { offset(-rect.left, -rect.top) }
             val w = frame.width
             val h = frame.height
-            val bitmap = androidx.core.graphics.createBitmap(Math.round(w * SCALE).coerceAtLeast(1), Math.round(h * SCALE).coerceAtLeast(1))
-            PixelCopy.request(window, rect, bitmap, { result ->
+            val bitmap = androidx.core.graphics.createBitmap(Math.round(shown.width() * SCALE).coerceAtLeast(1), Math.round(shown.height() * SCALE).coerceAtLeast(1))
+            PixelCopy.request(window, shown, bitmap, { result ->
                 if (result != PixelCopy.SUCCESS || TabSnapshot.isBlank(bitmap)) {
                     bitmap.recycle()
                     return@request
@@ -92,7 +114,7 @@ object ReloadCover {
                 // half the memory: pictures have no transparency
                 val small = bitmap.copy(Bitmap.Config.RGB_565, false)
                 bitmap.recycle()
-                if (small != null) store(frame, Shot(small, w, h, url, scrollY))
+                if (small != null) store(frame, Shot(small, w, h, url, scrollY, part))
             }, main)
         } catch (e: Exception) {
             AppLog.skipped("ReloadCover.take", e)
@@ -120,7 +142,7 @@ object ReloadCover {
         }
         try {
             val drawable = shot.bitmap.toDrawable(frame.resources)
-            drawable.setBounds(0, 0, frame.width, frame.height)
+            drawable.bounds = shot.part
             frame.coverDrawable = drawable
             frame.invalidate()
             android.util.Log.i(TAG, "picture shown while the page loads again")

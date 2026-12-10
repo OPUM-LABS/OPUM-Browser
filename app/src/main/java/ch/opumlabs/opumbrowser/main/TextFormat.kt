@@ -28,6 +28,9 @@ import kotlin.times
 import kotlin.toString
 
 object TextFormat {
+    /** Punctuation, built once (it was compiled on every call). */
+    val PUNCT: Pattern = Pattern.compile("\\p{Punct}")
+
     @JvmStatic
     fun parseFloatOr(eventValue: String?, fallback: Float): Float {
         if (!eventValue.isNullOrEmpty()) {
@@ -66,7 +69,7 @@ object TextFormat {
         val now = System.currentTimeMillis()
         val datePart = formatDate(now, dateText, "yyyyMMdd").orEmpty()
         val timePart = formatDate(now, datePattern, "kkmmss").orEmpty()
-        val patternCompile = Pattern.compile("\\p{Punct}")
+        val patternCompile = PUNCT
         return patternCompile.matcher(datePart).replaceAll("")
             .replace(" ", "") + "_" + patternCompile.matcher(timePart).replaceAll("")
             .replace(" ", "") + "_" + String.format(
@@ -285,7 +288,7 @@ object TextFormat {
             return null
         }
         val parts: Array<String?> =
-            valueText.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+            valueText.split(",").dropLastWhile { it.isEmpty() }.toTypedArray()
         if (parts.isNotEmpty()) {
             val length = parts.size
             values = IntArray(length)
@@ -588,7 +591,7 @@ object TextFormat {
             return fontSpec
         }
         val fontList = fontSpec.trim { it <= ' ' }
-        val fontEntries: Array<String?>? = if (!fontList.isNullOrEmpty() && hasChar(44, fontList)) fontList.split(",".toRegex())
+        val fontEntries: Array<String?>? = if (!fontList.isNullOrEmpty() && hasChar(44, fontList)) fontList.split(",")
                 .dropLastWhile { it.isEmpty() }.toTypedArray() else null
         if (!fontList.isNullOrEmpty() && hasChar(44, fontList) && fontEntries != null && fontEntries.isNotEmpty()) {
             var fonts: String? = null
@@ -694,7 +697,7 @@ object TextFormat {
             return null
         }
         if (pattern == null) {
-            pattern = Pattern.compile("\\p{Punct}")
+            pattern = PUNCT
         }
         text = pattern.matcher(text).replaceAll("")
         if (text.isNullOrEmpty()) {

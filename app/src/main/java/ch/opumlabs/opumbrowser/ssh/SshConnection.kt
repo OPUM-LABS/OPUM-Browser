@@ -75,9 +75,6 @@ class SshConnection(private val context: Context, val host: SshHost) {
         return ch
     }
 
-    /** A new connection to the same server, in place of this closed one. */
-    fun reconnected(): SshConnection = SshConnection(context, host)
-
     fun disconnect() {
         closing = true
         SshSessions.prompts.value.filter { it.connection === this }.forEach { it.answer(null) }

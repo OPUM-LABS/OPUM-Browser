@@ -371,7 +371,7 @@ object UrlSites {
         val pathText: String?
         val length = if (path == null || path.length <= 34 || !path.startsWith("https://raw.githubusercontent.com/")) 0 else (path.substring(
                 34
-            ).split("/".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+            ).split("/").dropLastWhile { it.isEmpty() }.toTypedArray()
                 .also { parts = it }).size
         if (path == null || path.length <= 34 || !path.startsWith("https://raw.githubusercontent.com/") || length < 4) {
             return null

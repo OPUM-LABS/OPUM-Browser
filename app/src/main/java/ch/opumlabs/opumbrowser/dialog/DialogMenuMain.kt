@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.web.WebViewActivity

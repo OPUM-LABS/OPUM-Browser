@@ -659,6 +659,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
     private fun Guide(color: Color, ink: Color, corner: androidx.compose.ui.unit.Dp, onClose: () -> Unit) {
         val swipeH = remember { drawableBitmap(AppR.drawable.outline_swipe_white_24, 96) }
         val swipeV = remember { drawableBitmap(AppR.drawable.outline_swipe_vertical_white_24, 96) }
+        val pointer = remember { Path() }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Surface(shape = RoundedCornerShape(corner), color = color) {
                 Box {
@@ -680,8 +681,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
                 }
             }
             Canvas(Modifier.size(width = 14.dp, height = 8.dp)) {
-                val path = Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }
-                drawPath(path, color)
+                drawPath(pointer.apply { rewind(); moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }, color)
             }
         }
     }

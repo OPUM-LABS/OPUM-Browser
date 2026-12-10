@@ -203,6 +203,17 @@ object PageWatchCheck {
                     if (request?.isForMainFrame == true) { failed.set(true); done.countDown() }
                 }
 
+                // the hidden page's renderer crashed or was ended for memory: without this Android ends the whole app
+                // (the watcher runs in the background); the check counts as failed and the page is thrown away
+                override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                    holder.compareAndSet(web, null)
+                    main.removeCallbacksAndMessages(web)
+                    WebData.destroyWebViewNow(web)
+                    failed.set(true)
+                    done.countDown()
+                    return true
+                }
+
                 override fun onPageFinished(view: WebView?, address: String?) {
                     if (view == null || view.progress < 100 || done.count == 0L) return
                     main.removeCallbacksAndMessages(web)

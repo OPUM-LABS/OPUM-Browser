@@ -4,15 +4,11 @@ import android.view.inputmethod.InputMethodManager
 import android.content.Context
 import android.os.Build
 import android.view.View
-import android.view.View.OnFocusChangeListener
-import android.widget.EditText
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
-import kotlin.Boolean
 import kotlin.Exception
 import kotlin.plus
 import kotlin.times
-import ch.opumlabs.opumbrowser.main.ScreenUtil.editTextValue
 
 // Soft keyboard tasks: show, hide, hide later, input method picker and focus changes.
 
@@ -68,37 +64,6 @@ internal class HideKeyboardTask(val context: Context?,
             )
         } catch (e: Exception) {
             AppLog.skipped("MainUtil.run", e)
-        }
-    }
-}
-
-internal class EditTextFocusChange(val editText: EditText) : OnFocusChangeListener {
-
-    internal class CheckValueStep(val editText: EditText?) : Runnable {
-        override fun run() {
-            val editText = this.editText ?: return
-            val fileName = editTextValue(editText, false)
-            if (fileName.isNullOrEmpty()) {
-                return
-            }
-            val dotIndex = fileName.lastIndexOf('.')
-            if (dotIndex == -1) {
-                editText.selectAll()
-            } else if ((fileName.length - dotIndex) - 1 > 4) {
-                editText.selectAll()
-            } else {
-                if (dotIndex == 0) {
-                    return
-                }
-                editText.setSelection(0, dotIndex)
-            }
-        }
-    }
-
-    override fun onFocusChange(view: View?, hasFocus: Boolean) {
-        if (hasFocus) {
-            val editText = this.editText
-            editText.postDelayed(CheckValueStep(editText), 100L)
         }
     }
 }

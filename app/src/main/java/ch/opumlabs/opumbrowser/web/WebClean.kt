@@ -115,7 +115,6 @@ class WebClean {
     var loadStarted: Boolean = false
     /** Korean app locale: the first-run default lists include the Korean set. */
     var fullLists: Boolean = false
-    /** The "loading" notification builder (cleared by the browser). Not used any more; kept for the browser. */
 
     internal inner class UserBlockCopyTask(val context: Context?
     ) : Runnable {

@@ -90,7 +90,6 @@ import ch.opumlabs.opumbrowser.main.MainWebDestroy.WebBusyListener
 import ch.opumlabs.opumbrowser.main.Md5FileNameGenerator
 import ch.opumlabs.opumbrowser.main.PageScripts.evalJs
 import ch.opumlabs.opumbrowser.main.PageScripts.youTubeAutoplayJs
-import ch.opumlabs.opumbrowser.main.ScreenUtil.isRtl
 import ch.opumlabs.opumbrowser.main.StreamUtil.copyFileOrUri
 import ch.opumlabs.opumbrowser.main.StreamUtil.openHttpConnection
 import ch.opumlabs.opumbrowser.main.UrlUtil
@@ -106,7 +105,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil.mimeForUrl
 import ch.opumlabs.opumbrowser.main.UrlUtil.shortHostOf
 import ch.opumlabs.opumbrowser.main.UrlUtil.siteNameOf
 import ch.opumlabs.opumbrowser.main.UrlExtract.urlFromText
-import ch.opumlabs.opumbrowser.main.UrlSites.youTubeVideoId
 import ch.opumlabs.opumbrowser.main.WebData.flushCookies
 import ch.opumlabs.opumbrowser.main.WebData.onPageRenderGone
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
@@ -204,7 +202,7 @@ internal fun applyPageScriptsTask(webViewActivity: WebViewActivity): Runnable {
             webViewActivity.applyPageStyle()
             val page: WebNestView? = if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value) webViewActivity.currentPage else null
             if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value && page != null) {
-                page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, true)
+                page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
             }
             val handler = webViewActivity.mainHandler
             if (handler == null) {
@@ -967,7 +965,7 @@ fun WebViewActivity.addJsBridge(webNestView: WebNestView?) {
         return
     }
     webNestView.setJsAdded(true)
-    webNestView.addJavascriptInterface(BrowserJsInterface(this), "android")
+    webNestView.addJavascriptInterface(BrowserJsInterface(this, webNestView), "android")
     webNestView.uboCosmetic = ch.opumlabs.opumbrowser.web.filter.UboCosmetic.attach(webNestView)
     // pages that claim a dark theme but stay light get the normal web dark mode (WebDarkFix)
     WebDarkFix.attach(webNestView)

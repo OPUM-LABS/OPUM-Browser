@@ -2,14 +2,11 @@ package ch.opumlabs.opumbrowser.web
 
 import android.content.DialogInterface
 import android.graphics.Bitmap
-import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.appcompat.widget.AppCompatTextView
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.data.DataAlbum.Companion.instance
 import ch.opumlabs.opumbrowser.data.DataCmp.Companion.instance
-import ch.opumlabs.opumbrowser.data.DataNews
 import ch.opumlabs.opumbrowser.data.DataNews.Companion.instance
 import ch.opumlabs.opumbrowser.data.DataPdf.Companion.instance
 import ch.opumlabs.opumbrowser.data.DataTrans.Companion.instance
@@ -49,23 +46,19 @@ import ch.opumlabs.opumbrowser.db.book.DbBookTrans.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookUser.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbTabThumb.Companion.get
-import ch.opumlabs.opumbrowser.dialog.DialogDeleteItem
 import ch.opumlabs.opumbrowser.dialog.DialogDeleteItem.DelItemListener
 import ch.opumlabs.opumbrowser.dialog.DialogQuickEdit
 import ch.opumlabs.opumbrowser.dialog.DialogQuickEdit.QuickEditListener
 import ch.opumlabs.opumbrowser.dialog.closeReader
-import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode
 import ch.opumlabs.opumbrowser.main.ImageUtil.isBitmapOk
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainListLoader
-import ch.opumlabs.opumbrowser.main.MainUtil.hasClipboard
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
@@ -77,7 +70,6 @@ import ch.opumlabs.opumbrowser.view.MyRoundImage
 import ch.opumlabs.opumbrowser.web.WebNestView
 import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.web.WebViewActivity
-import java.lang.StringBuilder
 import java.util.ArrayList
 
 /** The address bar's search panel, the favourites' edit / delete / add dialogs and the news loader's listener. */
@@ -314,11 +306,8 @@ class PageQuick(val wa: WebViewActivity) {
                     return
                 }
                 if (quickItem == null) {
-                    val sb = StringBuilder()
-                    sb.append(position)
-                    sb.append(webViewActivity.getString(if (position > 1) AppR.string.items else AppR.string.item))
                     myRoundImage?.showIcon(MainConst.ICON_LIGHT, AppR.drawable.outline_public_black_24)
-                    appCompatTextView?.setText(sb.toString())
+                    appCompatTextView?.setText(webViewActivity.resources.getQuantityString(AppR.plurals.item_count, position, position))
                     return
                 }
                 val subItems = if (quickItem.isFolder) quickItem.subItems else null
@@ -350,7 +339,7 @@ class PageQuick(val wa: WebViewActivity) {
                     appCompatTextView?.setText(quickItem.label)
                     return
                 }
-                appCompatTextView?.setText(position.toString() + webViewActivity.getString(AppR.string.item))
+                appCompatTextView?.setText(webViewActivity.resources.getQuantityString(AppR.plurals.item_count, position, position))
             }
         }
     }

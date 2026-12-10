@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogTransLang
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings

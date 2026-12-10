@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.RelativeLayout
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil
 
 /**

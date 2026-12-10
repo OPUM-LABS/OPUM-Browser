@@ -60,10 +60,6 @@ object PrefUtil {
     }
 
     @JvmStatic
-    fun showRecent(listType: Int): Boolean =
-        lists[listType]?.recent?.value ?: (listType == ListKind.DOWNLOADS || listType == ListKind.SEARCH_HISTORY || listType == ListKind.USER_AGENTS || listType == ListKind.OPEN_TABS)
-
-    @JvmStatic
     fun singleLine(listType: Int): Boolean {
         val prefs = lists[listType] ?: return false
         return prefs.compact || prefs.single?.value == true

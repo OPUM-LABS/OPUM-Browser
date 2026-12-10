@@ -470,7 +470,6 @@ Semua catatan yang disimpan sebelumnya akan dihapus."</string>
     <string name="import_html">Impor dari HTML</string>
     <string name="import_no_book">Tidak ada bookmark dalam mode normal.</string>
     <string name="import_no_history">Tidak ada riwayat dalam mode normal.</string>
-    <string name="import_no_quick">Tidak ada akses cepat dalam mode normal.</string>
     <string name="import_normal">Impor dari mode normal</string>
     <string name="important_copyright">Hak cipta sangat penting.</string>
     <string name="info">Informasi</string>
@@ -486,10 +485,11 @@ Anda perlu login ke Instagram."</string>
     <string name="invalid_file">File yang tidak valid</string>
     <string name="invalid_path">Path tidak valid</string>
     <string name="invalid_url">URL tidak valid</string>
-    <string name="item"> barang</string>
     <string name="item_block_page">Blokir di halaman saat ini</string>
     <string name="item_block_site">Blokir di situs saat ini</string>
-    <string name="items"> barang</string>
+    <plurals name="item_count">
+        <item quantity="other">%d barang</item>
+    </plurals>
     <string name="java_script">Menggunakan JavaScript (Disarankan)</string>
     <string name="java_script_info">Beberapa fitur browser tidak akan berfungsi jika JavaScript dinonaktifkan.</string>
     <string name="js_black">Situs tempat JavaScript diblokir</string>
@@ -569,8 +569,6 @@ Anda perlu login ke Instagram."</string>
     <string name="new_url">Tab baru</string>
     <string name="news_loading">Pemuatan berita…</string>
     <string name="news_locale">Bahasa dan wilayah</string>
-    <string name="news_show">Tampilkan berita</string>
-    <string name="news_start">Lihat berita dari seluruh dunia di satu tempat.</string>
     <string name="news_title">Berita</string>
     <string name="news_topic_business">Bisnis</string>
     <string name="news_topic_enter">Hiburan</string>

@@ -111,6 +111,7 @@ object WebProfiles {
      * The cookies workspace [number] keeps for [url] (Main's are the default profile's; where profiles are not
      * supported, all spaces share those). For the page watcher's checks. Main thread.
      */
+    @android.annotation.SuppressLint("RequiresFeature") // MULTI_PROFILE: checked in supported()
     fun cookiesFor(number: Int, url: String): String? = try {
         val name = nameFor(number)
         if (name == Profile.DEFAULT_PROFILE_NAME || !supported()) {
@@ -124,6 +125,7 @@ object WebProfiles {
     }
 
     /** Gives a new [webView] the profile of workspace [number] (a page loaded for that workspace). Main thread. */
+    @android.annotation.SuppressLint("RequiresFeature") // MULTI_PROFILE: checked in supported()
     fun applyFor(webView: WebView, number: Int) {
         val name = nameFor(number)
         if (name == Profile.DEFAULT_PROFILE_NAME || !supported()) return

@@ -110,8 +110,6 @@ class DialogEditArea(
     /** Item index that carries the one-time "tap to edit" dot (`mNotiAre3`), -1 = none. */
     private var hintIndex by mutableIntStateOf(-1)
 
-    /** Background work. */
-
     init {
         runInBackground(Runnable { restoreText() })
     }
@@ -318,7 +316,7 @@ class DialogEditArea(
         var parts: MutableList<String?>? = null
         if (!saved.isNullOrEmpty()) {
             val split: Array<String?> =
-                saved.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                saved.split("!@!").dropLastWhile { it.isEmpty() }.toTypedArray()
             for (s in split) {
                 if (!s.isNullOrEmpty()) {
                     if (parts == null) {
@@ -341,7 +339,7 @@ class DialogEditArea(
         val firstPart = d.firstPart
         if (d.appContext != null && !firstPart.isNullOrEmpty()) {
             val secs: Array<String?> =
-                firstPart.split(">".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                firstPart.split(">").dropLastWhile { it.isEmpty() }.toTypedArray()
             if (secs.isNotEmpty()) {
                 run {
                     var secIndex = 0

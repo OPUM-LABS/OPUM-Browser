@@ -64,7 +64,7 @@ import kotlinx.coroutines.withContext
 class PageWatchActivity : OpumComposeActivity() {
 
     /** The page whose changes to show (from a notification), -1 for none. */
-    private var showRequest by mutableStateOf(-1L)
+    private var showRequest by androidx.compose.runtime.mutableLongStateOf(-1L)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         if (savedInstanceState == null) showRequest = intent.getLongExtra(EXTRA_SHOW, -1L)

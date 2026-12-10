@@ -126,7 +126,9 @@ fun SshStartScreen(
     val columns = (if (landscape) ZtriSettings.quickLand.value else ZtriSettings.quickPort.value).takeIf { it > 0 }
         ?: FavouriteLook.columns(look, landscape)
     val atBottom by ZtwoSettings.quickDown.flow.collectAsState()
-    val openHosts = sessions.filter { it.state.value != SshConnection.State.CLOSED }.map { it.host.id }.toSet()
+    // followed, not read once: a server's open mark goes when its session closes
+    val openHosts = sessions.filter { s -> androidx.compose.runtime.key(s) { s.state.collectAsState().value } != SshConnection.State.CLOSED }
+        .map { it.host.id }.toSet()
     val favourites = model.favourites
     // the + tile as the start page's ("Add button" setting); with no servers yet it is always there
     val plus = ZtriSettings.quickPlus.value || (model.loaded && favourites.isEmpty())

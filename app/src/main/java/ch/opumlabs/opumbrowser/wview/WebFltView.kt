@@ -7,7 +7,6 @@ import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
 import android.view.View
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefFloat
 import ch.opumlabs.opumbrowser.pref.PrefZtri

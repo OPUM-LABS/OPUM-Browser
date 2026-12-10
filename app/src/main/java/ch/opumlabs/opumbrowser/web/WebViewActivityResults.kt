@@ -23,7 +23,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookPass.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookPms.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookPop.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
-import ch.opumlabs.opumbrowser.db.book.DbBookRecent.Companion.loadItems
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookTab.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookTmem.Companion.get
@@ -44,8 +43,6 @@ import ch.opumlabs.opumbrowser.main.MainUtil.hasZtwoFlag
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.main.StreamUtil.newMediaUri
-import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.UrlUtil.pathOfUrl
 import ch.opumlabs.opumbrowser.main.UrlExtract.searchUrlFor
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
@@ -53,7 +50,6 @@ import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.saveQuickBack
 import ch.opumlabs.opumbrowser.ui.settings.SettingsResult
 import ch.opumlabs.opumbrowser.view.MyWebCoord
-import ch.opumlabs.opumbrowser.web.WebNestView
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import java.io.File
 import java.util.ArrayList

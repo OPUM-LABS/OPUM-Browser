@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.graphics.Bitmap
 import ch.opumlabs.opumbrowser.db.DbSite
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.FileNames
 

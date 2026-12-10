@@ -339,9 +339,7 @@ class DialogFileDelete(
                 } else {
                     head.iconColor = headColor
                     head.iconRes = headIconRes
-                    val sb = StringBuilder()
-                    sb.append(head.count)
-                    head.name = sb.append(appContext?.getString(AppR.string.items).orEmpty()).toString()
+                    head.name = appContext?.resources?.getQuantityString(AppR.plurals.item_count, head.count, head.count).orEmpty()
                 }
                 item = head
             }

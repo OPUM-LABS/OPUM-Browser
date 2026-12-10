@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.pull
 
+import androidx.compose.runtime.remember
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.animation.Animation
@@ -109,6 +110,7 @@ open class MyCircleImageView(context: Context) : ComposeOverlay(context) {
                     // turning; while pulling, the arrow (owner: clearer than the morphing shape for "let go to reload")
                     LoadingIndicator(modifier = Modifier.fillMaxSize().padding(4.dp), color = Color(ring.currentColor))
                 } else {
+                    val arrowPath = remember { Path() }
                     Canvas(Modifier.fillMaxSize()) {
                         @Suppress("UNUSED_VARIABLE") val redrawTick = tick
                         val cx = size.width / 2f
@@ -128,7 +130,8 @@ open class MyCircleImageView(context: Context) : ComposeOverlay(context) {
                                 val arrowScale = ring.arrowScale
                                 val half = ((ring.strokeInset.toInt()) / 2) * arrowScale
                                 val ox = (ring.centerRadius + cx).toFloat() - half
-                                val path = Path().apply {
+                                val path = arrowPath.apply {
+                                    rewind()
                                     moveTo(ox, cy)
                                     lineTo(ox + ring.arrowWidth * arrowScale, cy)
                                     lineTo(ox + (ring.arrowWidth * arrowScale) / 2f, cy + ring.arrowHeight * arrowScale)

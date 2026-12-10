@@ -7,7 +7,6 @@ import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent

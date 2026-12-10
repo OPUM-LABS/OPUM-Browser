@@ -104,7 +104,7 @@ class DialogSetFilter(
         var saved: ArrayList<Int>? = null
         val pref = savedSelection()
         if (!pref.isNullOrEmpty()) {
-            val parts = pref.split("/".toRegex()).dropLastWhile { it.isEmpty() }
+            val parts = pref.split("/").dropLastWhile { it.isEmpty() }
             if (parts.isEmpty()) {
                 saveSelection(null, local = true)
             } else {
@@ -278,7 +278,7 @@ class DialogSetFilter(
             val existing = DataBookFilter.instance(ctx).items
             val pref = savedSelection()
             if (!pref.isNullOrEmpty()) {
-                for (part in pref.split("/".toRegex()).dropLastWhile { it.isEmpty() }) {
+                for (part in pref.split("/").dropLastWhile { it.isEmpty() }) {
                     val index = ColorUtil.parseColorSafe(part)
                     val url: String?
                     val name: String?

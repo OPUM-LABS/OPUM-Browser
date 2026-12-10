@@ -18,8 +18,6 @@ import android.graphics.drawable.PictureDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
-import android.view.View
-import android.view.animation.AnimationUtils
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import ch.opumlabs.opumbrowser.R
@@ -37,7 +35,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookSearch
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb
 import ch.opumlabs.opumbrowser.db.book.DbTabThumb.Companion.thumbById
-import ch.opumlabs.opumbrowser.dialog.DialogSetPopup
 import ch.opumlabs.opumbrowser.main.ColorUtil.barInk
 import ch.opumlabs.opumbrowser.main.FileNames.backupDirPath
 import ch.opumlabs.opumbrowser.main.FileNames.backupDirPath2
@@ -49,7 +46,6 @@ import ch.opumlabs.opumbrowser.main.FileNames.stripExtension
 import ch.opumlabs.opumbrowser.main.MainDownSvc.DownItem
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
 import ch.opumlabs.opumbrowser.main.MainUri.UriItem
-import ch.opumlabs.opumbrowser.main.MainUtil.HideAfterAnimation
 import ch.opumlabs.opumbrowser.main.RefreshZoneNotiTask
 import ch.opumlabs.opumbrowser.main.MainUtil.SaveBitmapPngTask
 import ch.opumlabs.opumbrowser.main.MainUtil.SizeItem
@@ -480,29 +476,6 @@ object ImageUtil {
     }
 
     @JvmStatic
-    fun animateIcon(context: Context?, view: View?, animRes: Int, tagValue: Boolean) {
-        if (view != null) {
-            if (animRes == R.anim.ic_rotate_in) {
-                if (view.visibility == View.VISIBLE) {
-                    view.setTag(tagValue)
-                    view.clearAnimation()
-                    return
-                }
-            } else if (animRes == R.anim.ic_rotate_out && view.visibility != View.VISIBLE) {
-                view.setTag(tagValue)
-                view.clearAnimation()
-                return
-            }
-            val animationLoadAnimation = AnimationUtils.loadAnimation(context, animRes) ?: return
-            animationLoadAnimation.setAnimationListener(HideAfterAnimation(view))
-            view.setTag(tagValue)
-            view.clearAnimation()
-            view.setVisibility(View.VISIBLE)
-            view.startAnimation(animationLoadAnimation)
-        }
-    }
-
-    @JvmStatic
     fun sampleSizeFor(width: Int, outHeight: Int, reqWidth: Int, reqHeight: Int): Int {
         val halfWidth = width / 2
         val halfHeight = outHeight / 2
@@ -520,10 +493,8 @@ object ImageUtil {
     fun zoneIconList(iconSet: Int, articleA: Boolean): IntArray {
         var order: String? = null
         if (iconSet == 0) {
-            val linkPopupValues = DialogSetPopup.popupValues
             order = ZoneSettings.linkOrder.value
         } else {
-            val imagePopupValues = DialogSetPopup.popupValues
             order = ZoneSettings.imgOrder.value
         }
         val icons = IntArray(12)
@@ -536,7 +507,7 @@ object ImageUtil {
             }
         } else {
             val parts: Array<String?>? =
-                if (!order.isNullOrEmpty()) order.split("/".toRegex())
+                if (!order.isNullOrEmpty()) order.split("/")
                     .dropLastWhile { it.isEmpty() }.toTypedArray() else null
             if (parts == null || parts.size != 12) {
                 if (iconSet == 0) {
@@ -750,7 +721,7 @@ object ImageUtil {
         if (cursor == null || !cursor.moveToFirst()) {
             return null
         }
-        val blob = cursor.getBlob(cursor.getColumnIndex("_icon"))
+        val blob = cursor.getBlob(cursor.getColumnIndexOrThrow("_icon"))
         if (blob == null || blob.size <= minLength) {
             return null
         }

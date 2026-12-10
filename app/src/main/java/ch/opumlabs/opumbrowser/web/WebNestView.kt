@@ -36,7 +36,6 @@ import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeUrl
 import ch.opumlabs.opumbrowser.main.StreamUtil.loadHtml
 import ch.opumlabs.opumbrowser.data.book.DataBookOver.Companion.instance
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
-import ch.opumlabs.opumbrowser.main.ScreenUtil.isLandscape
 import ch.opumlabs.opumbrowser.main.WebData.onPageRenderGone
 import ch.opumlabs.opumbrowser.main.ScreenUtil.isRtl
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkBars
@@ -123,8 +122,6 @@ import ch.opumlabs.opumbrowser.web.WebNestView.WebBackListener
 import ch.opumlabs.opumbrowser.db.book.DbTabState.StateItem
 import ch.opumlabs.opumbrowser.web.WebCrashView.CrashViewListener
 import android.animation.ValueAnimator.AnimatorUpdateListener
-import ch.opumlabs.opumbrowser.quick.QuickItem
-import ch.opumlabs.opumbrowser.view.MyWebBody
 import android.os.Looper
 import android.view.MotionEvent
 import ch.opumlabs.opumbrowser.web.WebViewActivity.FaceItem
@@ -214,6 +211,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         private set
     var backPlayHeld: Boolean = false
     var layoutRtl: Boolean
+    /** The userscripts put into this page, for the bridge's userscript calls ([ch.opumlabs.opumbrowser.script.ScriptsRun]). */
+    val scriptsRun = ch.opumlabs.opumbrowser.script.ScriptsRun()
     var jsAdded: Boolean = false
         private set
     var lifeState: Int = 0
@@ -556,15 +555,6 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
 
 
-
-    /**
-     * The old engine's page scan ("Element inspection") read the page HTML for generic class / id rules. The uBlock
-     * Origin-compatible engine does this in the page itself (UboCosmetic), so the scan only clears its inputs now.
-     */
-    internal inner class ClearCheckStateTask : Runnable {
-        override fun run() {
-        }
-    }
 
     internal inner class PageAnimUpdate : AnimatorUpdateListener {
         override fun onAnimationUpdate(valueAnimator: ValueAnimator) {
@@ -1596,7 +1586,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
                 down.recycle()
                 touchOffsetY = 0
                 touchY = y
-                startNestedScroll(View.SCROLL_AXIS_VERTICAL)
+                startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL)
                 return true
             }
         }
@@ -1605,7 +1595,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         if (actionMasked == MotionEvent.ACTION_DOWN) {
             handled = super.onTouchEvent(motionEventObtain)
             touchY = y
-            startNestedScroll(View.SCROLL_AXIS_VERTICAL)
+            startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL)
         } else if (actionMasked == MotionEvent.ACTION_UP) {
             val result = super.onTouchEvent(motionEventObtain)
             stopNestedScroll()

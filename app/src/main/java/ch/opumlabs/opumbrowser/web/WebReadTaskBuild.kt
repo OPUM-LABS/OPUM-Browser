@@ -94,7 +94,7 @@ private fun WebReadTask.descriptionParagraphs(videoJson: JSONObject): ArrayList<
     if (body.isNullOrEmpty()) {
         null
     } else {
-        val parts = body.split("\n\n".toRegex()).dropLastWhile { it.isEmpty() }
+        val parts = body.split("\n\n").dropLastWhile { it.isEmpty() }
         if (parts.size < 2) {
             arrayListOf<String?>(body)
         } else {
@@ -268,7 +268,7 @@ fun WebReadTask.buildHtml(article: Article?, body: String?): String {
                 imageName = null
             } else {
                 val dotParts: Array<String>? =
-                    imageName.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    imageName.split(".").dropLastWhile { it.isEmpty() }.toTypedArray()
                 if (dotParts != null && dotParts.size > 1) {
                     var longest = ""
                     for (part in dotParts) {
@@ -281,7 +281,7 @@ fun WebReadTask.buildHtml(article: Article?, body: String?): String {
                     }
                 }
                 val underscoreParts: Array<String>? =
-                    imageName.split("_".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    imageName.split("_").dropLastWhile { it.isEmpty() }.toTypedArray()
                 if (underscoreParts != null && underscoreParts.size > 1) {
                     var longestPart = ""
                     for (longest in underscoreParts) {
@@ -603,7 +603,7 @@ fun WebReadTask.headerItems(): ArrayList<ReadItem?> {
         for (itemText in imageListNow) {
             if (!itemText.isNullOrEmpty()) {
                 val lines =
-                    itemText.split("\n".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    itemText.split("\n").dropLastWhile { it.isEmpty() }.toTypedArray()
                 if (lines.size < 2) {
                     val readItem = ReadItem()
                     readItem.itemKind = 2

@@ -79,6 +79,8 @@ fun MessagePill(text: String, modifier: Modifier = Modifier) {
     }
 }
 
+// the screens are let go when they pause or close (onActivityPaused / onActivityDestroyed)
+@android.annotation.SuppressLint("StaticFieldLeak")
 object OpumMessage {
     private val main = Handler(Looper.getMainLooper())
     private var resumed: Activity? = null

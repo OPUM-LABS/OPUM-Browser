@@ -22,14 +22,11 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.Outline
 import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.animation.Animation
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebView
@@ -641,7 +638,7 @@ object MainUtil {
         val booleanArray = BooleanArray(length)
         val searchUse = ZoneSettings.searchUse.value
         val parts: Array<String?>? =
-            if (!searchUse.isNullOrEmpty()) searchUse.split("/".toRegex()).dropLastWhile { it.isEmpty() }
+            if (!searchUse.isNullOrEmpty()) searchUse.split("/").dropLastWhile { it.isEmpty() }
                 .toTypedArray() else null
         if (parts == null || parts.size != length) {
             ZoneSettings.editLocal { set(ZoneSettings.searchUse, "") }
@@ -825,18 +822,6 @@ object MainUtil {
         }
     }
 
-    internal class TopRound16Outline : ViewOutlineProvider() {
-        override fun getOutline(view: View?, outline: Outline?) {
-            if (view == null || outline == null) {
-                return
-            }
-            val width = view.width
-            val height = view.height
-            val dp16Px: Int = MainApp.dp16
-            outline.setRoundRect(0, 0, width, height + dp16Px, dp16Px.toFloat())
-        }
-    }
-
     internal class ClipboardTask(val context: Context?,
                                  val messageRes: Int,
                                  val label: String?,
@@ -901,23 +886,6 @@ object MainUtil {
         Runnable {
         override fun run() {
             webView.evaluateJavascript(script, null)
-        }
-    }
-
-    internal class HideAfterAnimation(val view: View) : Animation.AnimationListener {
-        override fun onAnimationEnd(animation: Animation?) {
-            val view = this.view
-            val tag = view.tag
-            view.clearAnimation()
-            if (tag != null && (tag is Boolean) && tag) {
-                view.setVisibility(View.GONE)
-            }
-        }
-
-        override fun onAnimationRepeat(animation: Animation?) {
-        }
-
-        override fun onAnimationStart(animation: Animation?) {
         }
     }
 

@@ -62,22 +62,15 @@ class PageBlocking(private val view: WebNestView) {
         private set
     internal var adsChanged: Boolean = false
     var cleanCheckJs: String? = null
-    var adsRecheck: Boolean = false
     var cleanNewPageIn: Boolean = false
     var cleanUrlIn: String? = null
     var adsHost: String? = null
-    var cleanBaseHostIn: String? = null
     var adsBareHost: String? = null
     var cleanHostIn: String? = null
-    var cleanScanHtmlIn: Boolean = false
-    var cleanAdsRecheckIn: Boolean = false
     var cleanNewPage: Boolean = false
     var cleanUrl: String? = null
-    var cleanBaseHost: String? = null
     var cleanHost: String? = null
-    var cleanScanHtml: Boolean = false
     var blockUrl: String? = null
-    var cleanAdsRecheck: Boolean = false
     var adsBlocked: Int = 0
     var cleanDoneUrl: String? = null
     var popsBlocked: Int = 0
@@ -88,17 +81,11 @@ class PageBlocking(private val view: WebNestView) {
                 return Runnable {
                     val newPage = cleanNewPage
                     val url = cleanUrl
-                    val baseHost = cleanBaseHost
                     val host = cleanHost
-                    val scanHtml = cleanScanHtml
-                    val scanFlag = cleanAdsRecheck
                     val doneUrl = cleanDoneUrl
                     cleanNewPage = false
                     cleanUrl = null
-                    cleanBaseHost = null
                     cleanHost = null
-                    cleanScanHtml = false
-                    cleanAdsRecheck = false
                     cleanDoneUrl = null
                     if (url.isNullOrEmpty()) {
                         adsRunning = false
@@ -128,26 +115,17 @@ class PageBlocking(private val view: WebNestView) {
                     }
                     val cleanNewPageIn = this@PageBlocking.cleanNewPageIn
                     val cleanUrlIn = this@PageBlocking.cleanUrlIn
-                    val cleanBaseHostIn = this@PageBlocking.cleanBaseHostIn
                     val cleanHostIn = this@PageBlocking.cleanHostIn
-                    val cleanScanHtmlIn = this@PageBlocking.cleanScanHtmlIn
-                    val cleanAdsRecheckIn = this@PageBlocking.cleanAdsRecheckIn
                     this@PageBlocking.cleanNewPageIn = false
                     this@PageBlocking.cleanUrlIn = null
-                    this@PageBlocking.cleanBaseHostIn = null
                     this@PageBlocking.cleanHostIn = null
-                    this@PageBlocking.cleanScanHtmlIn = false
-                    this@PageBlocking.cleanAdsRecheckIn = false
                     if (cleanUrlIn.isNullOrEmpty()) {
                         adsRunning = false
                         return
                     }
                     cleanNewPage = cleanNewPageIn
                     cleanUrl = cleanUrlIn
-                    cleanBaseHost = cleanBaseHostIn
                     cleanHost = cleanHostIn
-                    cleanScanHtml = cleanScanHtmlIn
-                    cleanAdsRecheck = cleanAdsRecheckIn
                     cleanDoneUrl = doneUrl
                     view.runInBackground(injectBlockerStep())
                 }
@@ -163,9 +141,7 @@ class PageBlocking(private val view: WebNestView) {
         }
     }
 
-    fun startAdsClean(cleanUrlIn: String?, adsHost: String?, cleanScanHtmlIn: Boolean) {
-        val adsRecheck = this.adsRecheck
-        this.adsRecheck = false
+    fun startAdsClean(cleanUrlIn: String?, adsHost: String?) {
         if (DataBookAds.instance(view.getContext()).hasSiteOf(cleanUrlIn, adsHost)) {
             adsRunning = false
             return
@@ -184,10 +160,7 @@ class PageBlocking(private val view: WebNestView) {
         this.adsChanged = false
         cleanNewPageIn = adsChanged
         this.cleanUrlIn = cleanUrlIn
-        cleanBaseHostIn = adsHost
         cleanHostIn = adsBareHost
-        this.cleanScanHtmlIn = cleanScanHtmlIn
-        cleanAdsRecheckIn = adsRecheck
         val handler = view.uiHandler ?: return
         handler.post(contentBlockTask())
     }

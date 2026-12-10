@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.outline
 
 import android.content.Context
 import android.util.AttributeSet
-import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.appcompat.widget.AppCompatTextView
 import ch.opumlabs.opumbrowser.view.MyRecyclerView
@@ -11,12 +10,6 @@ import ch.opumlabs.opumbrowser.view.MyRecyclerView
  * Small builders shared by the remaining View-based screens.
  */
 object LegacyViews {
-    /** Sets [textRes] on [view] and returns new `LinearLayout` params of [width] × [height]. */
-    @JvmStatic fun setTextLinearParams(view: AppCompatTextView?, textRes: Int, width: Int, height: Int): LinearLayout.LayoutParams {
-        view?.setText(textRes)
-        return LinearLayout.LayoutParams(width, height)
-    }
-
     /** `RelativeLayout` params of [width] × [height] with the rule [verb] anchored to view id [subject]. */
     @JvmStatic fun relativeParams(width: Int, height: Int, verb: Int, subject: Int): RelativeLayout.LayoutParams {
         val lp = RelativeLayout.LayoutParams(width, height)

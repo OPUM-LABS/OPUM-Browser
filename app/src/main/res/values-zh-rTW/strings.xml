@@ -470,7 +470,6 @@
     <string name="import_html">從 HTML 匯入</string>
     <string name="import_no_book">正常模式下沒有書籤</string>
     <string name="import_no_history">正常模式下沒有歷史記錄</string>
-    <string name="import_no_quick">正常模式下沒有快速存取</string>
     <string name="import_normal">從正常模式導入</string>
     <string name="important_copyright">版權非常重要</string>
     <string name="info">資訊</string>
@@ -486,10 +485,11 @@
     <string name="invalid_file">檔案無效</string>
     <string name="invalid_path">路徑無效</string>
     <string name="invalid_url">網址無效</string>
-    <string name="item"> 項目</string>
     <string name="item_block_page">在當前頁面上阻止</string>
     <string name="item_block_site">在當前站點上阻止</string>
-    <string name="items"> 項目</string>
+    <plurals name="item_count">
+        <item quantity="other">%d 項目</item>
+    </plurals>
     <string name="java_script">使用 JavaScript（推薦）</string>
     <string name="java_script_info">如果停用 JavaScript，則瀏覽器的某些功能將無法使用</string>
     <string name="js_black">封鎖 JavaScript 的網站</string>
@@ -569,8 +569,6 @@
     <string name="new_url">新分頁</string>
     <string name="news_loading">新聞載入中…</string>
     <string name="news_locale">語言和地區</string>
-    <string name="news_show">顯示新聞</string>
-    <string name="news_start">在一處查看來自世界各地的新聞</string>
     <string name="news_title">新聞</string>
     <string name="news_topic_business">商業</string>
     <string name="news_topic_enter">娛樂</string>

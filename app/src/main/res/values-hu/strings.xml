@@ -472,7 +472,6 @@ Az összes korábban mentett adat törlődik."</string>
     <string name="import_html">Importálás HTML-ből</string>
     <string name="import_no_book">Nincs könyvjelző normál módban.</string>
     <string name="import_no_history">Nincs előzmény normál módban.</string>
-    <string name="import_no_quick">Normál módban nincs gyorselérés.</string>
     <string name="import_normal">Importálás normál módból</string>
     <string name="important_copyright">A szerzői jog nagyon fontos.</string>
     <string name="info">Információ</string>
@@ -488,10 +487,12 @@ be kell jelentkezned az Instagramra."</string>
     <string name="invalid_file">Érvénytelen fájl</string>
     <string name="invalid_path">Érvénytelen elérési út</string>
     <string name="invalid_url">Érvénytelen URL</string>
-    <string name="item"> tétel</string>
     <string name="item_block_page">Blokkolás a jelenlegi oldalon</string>
     <string name="item_block_site">Blokkolás a jelenlegi oldalon</string>
-    <string name="items"> tételek</string>
+    <plurals name="item_count">
+        <item quantity="one">%d tétel</item>
+        <item quantity="other">%d tétel</item>
+    </plurals>
     <string name="java_script">JavaScript használata (Ajánlott)</string>
     <string name="java_script_info">Néhány böngésző funkció nem működik, ha letiltod a JavaScriptet.</string>
     <string name="js_black">Oldalak, ahol a JavaScript le van tiltva</string>
@@ -571,8 +572,6 @@ be kell jelentkezned az Instagramra."</string>
     <string name="new_url">Új lap</string>
     <string name="news_loading">Hírek betöltése…</string>
     <string name="news_locale">Nyelv és régió</string>
-    <string name="news_show">Hírek megjelenítése</string>
-    <string name="news_start">Nézd meg a világ minden tájáról érkező híreket egy helyen.</string>
     <string name="news_title">Hírek</string>
     <string name="news_topic_business">Üzlet</string>
     <string name="news_topic_enter">Szórakozás</string>

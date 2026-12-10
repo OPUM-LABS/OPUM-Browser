@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.pref
 
 import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.WebData
 import ch.opumlabs.opumbrowser.main.ColorUtil
 

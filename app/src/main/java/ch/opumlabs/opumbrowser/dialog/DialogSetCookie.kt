@@ -2,17 +2,13 @@ package ch.opumlabs.opumbrowser.dialog
 
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainActivity

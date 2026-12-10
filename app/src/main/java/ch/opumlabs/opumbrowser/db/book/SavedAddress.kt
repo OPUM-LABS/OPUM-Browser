@@ -66,7 +66,12 @@ data class SavedAddress(
         /** Longest value kept per field (a page reports what was typed; nothing an address needs is longer). */
         const val MAX_FIELD = 200
 
-        private fun norm(value: String): String = value.trim().lowercase().replace(Regex("\\s+"), " ")
+        // built once (they were compiled on every call)
+        private val SPACES = Regex("\\s+")
+        private val NUMBER_LAST = Regex("^(.*\\D)[\\s,]+(\\d+\\s?[a-zA-Z]?(?:\\s?[-/]\\s?\\d+[a-zA-Z]?)?)$")
+        private val NUMBER_FIRST = Regex("^(\\d+\\s?[a-zA-Z]?(?:[-/]\\d+[a-zA-Z]?)?)[\\s,]+(\\D.*)$")
+
+        private fun norm(value: String): String = value.trim().lowercase().replace(SPACES, " ")
 
         /**
          * [street] as street and house number for forms that ask for them apart: the number at the end
@@ -75,10 +80,10 @@ data class SavedAddress(
          */
         fun splitStreet(street: String): Pair<String, String> {
             val s = street.trim()
-            Regex("^(.*\\D)[\\s,]+(\\d+\\s?[a-zA-Z]?(?:\\s?[-/]\\s?\\d+[a-zA-Z]?)?)$").find(s)?.let {
+            NUMBER_LAST.find(s)?.let {
                 return it.groupValues[1].trim().trimEnd(',') to it.groupValues[2].trim()
             }
-            Regex("^(\\d+\\s?[a-zA-Z]?(?:[-/]\\d+[a-zA-Z]?)?)[\\s,]+(\\D.*)$").find(s)?.let {
+            NUMBER_FIRST.find(s)?.let {
                 return it.groupValues[2].trim() to it.groupValues[1].trim()
             }
             return s to ""
@@ -86,7 +91,7 @@ data class SavedAddress(
 
         /** [name] as given and family name: the last word is the family name. */
         fun splitName(name: String): Pair<String, String> {
-            val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            val words = name.trim().split(SPACES).filter { it.isNotEmpty() }
             if (words.size < 2) return name.trim() to ""
             return words.dropLast(1).joinToString(" ") to words.last()
         }

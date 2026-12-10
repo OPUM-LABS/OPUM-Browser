@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.theme
 
 import android.app.Activity
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity

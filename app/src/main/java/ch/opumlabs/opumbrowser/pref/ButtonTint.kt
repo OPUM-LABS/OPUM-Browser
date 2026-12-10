@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.pref
 
 import android.content.Context
-import android.os.Build
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
@@ -14,6 +13,7 @@ import ch.opumlabs.opumbrowser.ui.theme.AppColor
  * ([THEME] is stored, or nothing at all), so a theme change recolours them; a picked colour stays through theme changes,
  * and Reset goes back to the theme's colour.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // only the application context is kept
 object ButtonTint {
     /** Stored instead of a colour: follow the theme. No palette colour is 0 (they are all opaque). */
     const val THEME = 0
@@ -112,7 +112,7 @@ object ButtonTint {
 
     private fun primary(context: Context?, dark: Boolean): Int {
         val choice = AppColor.choiceFor(BrowserSettings.colorTheme.value, BrowserSettings.themeColor.value, BrowserSettings.systemColors())
-        if (choice == null && context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (choice == null && context != null) {
             // Android's own scheme from the wallpaper: its primary
             try { return context.getColor(if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600) } catch (_: Exception) {}
         }

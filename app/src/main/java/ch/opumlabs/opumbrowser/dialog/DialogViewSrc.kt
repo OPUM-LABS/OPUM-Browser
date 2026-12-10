@@ -5,7 +5,6 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.ui.state.AppState
-import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import android.content.Context
 import android.content.DialogInterface
 import android.graphics.Bitmap

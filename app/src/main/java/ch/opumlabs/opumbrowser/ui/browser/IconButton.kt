@@ -89,11 +89,6 @@ class IconButton(context: Context) : ComposeOverlay(context) {
         press = color
     }
 
-    /** Fill radius. */
-    fun applyFillRadius(radius: Float, animate: Boolean) {
-        fillRadius = radius
-    }
-
     /** Fill radius and press-halo radius. */
     fun applyRadii(radius: Float, halo: Float) {
         fillRadius = radius
@@ -139,8 +134,6 @@ class IconButton(context: Context) : ComposeOverlay(context) {
         touchListener = null
         setOnClickListener(null)
     }
-
-    /** Kept for the old calls (the icon is always centred; no press animation to switch off). */
 
     override fun setOnTouchListener(l: View.OnTouchListener?) {
         touchListener = l

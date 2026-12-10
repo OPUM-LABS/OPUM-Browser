@@ -9,7 +9,6 @@ import android.webkit.WebResourceRequest
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.db.book.DbBookFilter
 import ch.opumlabs.opumbrowser.db.book.DbBookUser
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import java.io.File
 import java.security.MessageDigest
@@ -563,7 +562,6 @@ object UboFilter {
 
     /** Built-in uBlock Origin scriptlets and redirect resources (`tools/ubo-resources/build.py`, GPLv3). */
     const val RESOURCES_ASSET = "filter/ubo-resources.json"
-    const val RESOURCES_META_ASSET = "filter/ubo-resources.meta.json"
     /** Brave's own scriptlets and redirect resources (brave/adblock-resources dist/resources.json, MPL-2.0). */
     const val BRAVE_RESOURCES_ASSET = "filter/brave-resources.json"
 

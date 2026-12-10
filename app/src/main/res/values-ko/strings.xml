@@ -470,7 +470,6 @@
     <string name="import_html">HTML에서 가져오기</string>
     <string name="import_no_book">일반 모드에 북마크가 없습니다.</string>
     <string name="import_no_history">일반 모드에 방문 기록이 없습니다.</string>
-    <string name="import_no_quick">일반 모드에 빠른 실행이 없습니다.</string>
     <string name="import_normal">일반 모드에서 가져오기</string>
     <string name="important_copyright">저작권은 매우 중요합니다.</string>
     <string name="info">정보</string>
@@ -486,10 +485,11 @@
     <string name="invalid_file">유효하지 않은 파일</string>
     <string name="invalid_path">유효하지 않은 경로</string>
     <string name="invalid_url">유효하지 않은 URL</string>
-    <string name="item"> 항목</string>
     <string name="item_block_page">현재 페이지에서 차단</string>
     <string name="item_block_site">현재 사이트에서 차단</string>
-    <string name="items"> 항목</string>
+    <plurals name="item_count">
+        <item quantity="other">%d 항목</item>
+    </plurals>
     <string name="java_script">자바스크립트 사용 (권장)</string>
     <string name="java_script_info">자바스크립트를 비활성화하면 브라우저의 일부 기능이 동작하지 않게 됩니다.</string>
     <string name="js_black">JavaScript를 차단하는 사이트</string>
@@ -569,8 +569,6 @@
     <string name="new_url">새 탭</string>
     <string name="news_loading">뉴스 로딩 중…</string>
     <string name="news_locale">언어 및 지역</string>
-    <string name="news_show">뉴스 보기</string>
-    <string name="news_start">전 세계의 뉴스를 한 곳에서 확인하세요.</string>
     <string name="news_title">뉴스</string>
     <string name="news_topic_business">사업</string>
     <string name="news_topic_enter">엔터테인먼트</string>

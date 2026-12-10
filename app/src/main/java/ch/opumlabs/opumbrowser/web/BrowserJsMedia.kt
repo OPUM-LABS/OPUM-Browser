@@ -167,7 +167,7 @@ internal fun BrowserJsInterface.parseMediaDefinitions() {
         } else if (vidDe3Kind == 2 && !vidDe3Text.isNullOrEmpty()) {
             try {
                 val entries =
-                    vidDe3Text.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }
+                    vidDe3Text.split("!@!").dropLastWhile { it.isEmpty() }
                         .toTypedArray()
                 if (entries.isNotEmpty()) {
                     found = null
@@ -295,7 +295,7 @@ internal fun BrowserJsInterface.youTubeImageTask(): Runnable {
                 snsUrl = unquoted
             }
             val sources =
-                snsUrl.split("<source".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                snsUrl.split("<source").dropLastWhile { it.isEmpty() }.toTypedArray()
             videoUrl = null
             if (sources.isNotEmpty()) {
                 videoUrl = WebViewActivity.extractSourceUrl(sources, "application/vnd.apple.mpegURL")

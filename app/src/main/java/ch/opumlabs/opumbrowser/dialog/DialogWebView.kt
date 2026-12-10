@@ -551,6 +551,7 @@ class DialogWebView(
 
 
     /** The old page area (everything below the address bar and above the buttons). */
+    @android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
     private fun buildViews() {
         val context = appCtx ?: return
         val root = DialogFrame(context)
@@ -678,6 +679,7 @@ class DialogWebView(
             fun openUrlTask(): Runnable {
                 fun addBridgeStep(): Runnable {
                     fun openUrlStep(): Runnable {
+                        @android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
                         fun placeBars() {
                             var rightMargin: Int = 0
                             val gravity: Int
@@ -1287,6 +1289,7 @@ class DialogWebView(
 
     private inner class WebAppInterface {
 
+        @android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
         private fun pageReadyStep(): Runnable {
             return Runnable {
                 val dialogWebView = this@DialogWebView
@@ -1772,7 +1775,7 @@ class DialogWebView(
             dialogWebView.area.applyAreaStyle()
             val page: WebNestView? = if (BrowserSettings.adsBlock.value) dialogWebView.page else null
             if (BrowserSettings.adsBlock.value && page != null) {
-                page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost, false)
+                page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost)
             }
             dialogWebView.area.clearArea(false)
         }
@@ -1787,7 +1790,7 @@ class DialogWebView(
             dialogWebView.area.applyAreaStyle()
             if (!BrowserSettings.adsBlock.value) return
             val page = dialogWebView.page ?: return
-            page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost, false)
+            page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost)
         }
 
         private fun updateUpViewStep() {

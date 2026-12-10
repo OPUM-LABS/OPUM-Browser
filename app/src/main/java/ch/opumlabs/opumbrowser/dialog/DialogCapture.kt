@@ -52,7 +52,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon

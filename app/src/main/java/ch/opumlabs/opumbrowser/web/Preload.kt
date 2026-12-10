@@ -111,6 +111,9 @@ object Preload {
         }
     }
 
+    // PREFETCH_CACHE_V1 / getPrefetchCache are still marked library-internal in webkit 1.18 although they replace the
+    // deprecated call below; used only where the WebView reports the feature, so a WebView without it takes the old call
+    @android.annotation.SuppressLint("RestrictedApi")
     @androidx.annotation.OptIn(Profile.ExperimentalUrlPrefetch::class)
     private fun prefetch(url: String, signal: CancellationSignal) {
         // where the WebView lacks either, nothing is preloaded
@@ -128,8 +131,9 @@ object Preload {
         }
     }
 
-    /** WebViews without the prefetch cache only have the older call. */
+    /** WebViews without the prefetch cache only have the older call (its feature is checked in [prefetch]). */
     @Suppress("DEPRECATION")
+    @android.annotation.SuppressLint("RequiresFeature")
     @androidx.annotation.OptIn(Profile.ExperimentalUrlPrefetch::class)
     private fun prefetchOld(profile: Profile, url: String, signal: CancellationSignal) {
         profile.prefetchUrlAsync(url, signal, { it.run() }, object : WebViewOutcomeReceiver<Void?, PrefetchException> {
@@ -142,6 +146,7 @@ object Preload {
         Log.i(TAG, "preloaded ${UrlUtil.hostOfUrl(url, true)}")
     }
 
+    @androidx.annotation.OptIn(Profile.ExperimentalUrlPrefetch::class)
     private fun preloadSkipped(url: String, error: PrefetchException) {
         if (lastUrl == url) lastUrl = null
         Log.i(TAG, "preload skipped: ${error.message}")

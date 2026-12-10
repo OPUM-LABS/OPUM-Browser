@@ -8,7 +8,6 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
 import android.webkit.URLUtil
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import ch.opumlabs.opumbrowser.main.StreamUtil

@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.db
 
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.database.Cursor
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.BufferedWriter
 import java.io.File
 import java.io.OutputStream

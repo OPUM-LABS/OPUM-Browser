@@ -25,11 +25,11 @@ class WidgetBookData {
             }
         }
         val widgetBook = MainSettings.widgetBook.value
-        val entries = widgetBook?.split(",".toRegex())?.dropLastWhile { it.isEmpty() }
+        val entries = widgetBook?.split(",")?.dropLastWhile { it.isEmpty() }
         if (entries.isNullOrEmpty()) return null
         for (entry in entries) {
             val idAndPath =
-                entry.split("#".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                entry.split("#").dropLastWhile { it.isEmpty() }.toTypedArray()
             if (idAndPath.size == 2 && widgetId == ColorUtil.parseColorSafe(idAndPath[0])) {
                 return idAndPath[1]
             }

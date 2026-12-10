@@ -13,7 +13,6 @@ import android.util.Base64
 import ch.opumlabs.opumbrowser.db.DbExport
 import ch.opumlabs.opumbrowser.db.DbExport.RowWriter
 import ch.opumlabs.opumbrowser.db.DbUtil
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.web.WebNestFrame.PageItem
 import java.io.BufferedWriter
 import java.io.File
@@ -131,7 +130,7 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
                 }
             }
             if (ZtwoSettings.addPage.value && !pages.isNullOrEmpty()) {
-                for (page in pages.split("!@!".toRegex()).dropLastWhile { it.isEmpty() }
+                for (page in pages.split("!@!").dropLastWhile { it.isEmpty() }
                     .toTypedArray()) {
                     val url = UrlUtil.offlinePathFor(context, page)
                     if (url.isNullOrEmpty()) {

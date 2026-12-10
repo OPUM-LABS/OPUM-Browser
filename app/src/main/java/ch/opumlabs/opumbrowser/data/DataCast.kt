@@ -5,7 +5,6 @@ import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
 import ch.opumlabs.opumbrowser.main.MainUri.UriItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.UrlUtil
 

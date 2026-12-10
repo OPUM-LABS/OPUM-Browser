@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.view.MyBarView.BarListener
 import ch.opumlabs.opumbrowser.main.ColorUtil

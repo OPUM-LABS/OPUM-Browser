@@ -903,7 +903,7 @@ class DialogViewRead(context: Context) : FrameLayout(context) {
             if (range.isNullOrEmpty()) {
                 return@Runnable
             }
-            val rangeParts = range.split(",".toRegex()).dropLastWhile { it.isEmpty() }
+            val rangeParts = range.split(",").dropLastWhile { it.isEmpty() }
             if (rangeParts.size != 2) {
                 return@Runnable
             }

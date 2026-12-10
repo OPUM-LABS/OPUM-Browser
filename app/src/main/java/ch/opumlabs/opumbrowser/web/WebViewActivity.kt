@@ -671,7 +671,7 @@ class WebViewActivity : MainActivity() {
     public override fun onCreate(savedInstanceState: Bundle?) {
         lifecycleOnCreate(savedInstanceState, { p0 -> super.onCreate(p0) })
         // the system back gesture as liquid (Android 14 and later)
-        if (!isFinishing) backLiquid = BackLiquid.install(this)
+        if (!isFinishing && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) backLiquid = BackLiquid.install(this)
     }
 
     override fun glassNavCut(nav: Int, keyboard: Boolean): Int = updateNavUnderBar(nav, keyboard)

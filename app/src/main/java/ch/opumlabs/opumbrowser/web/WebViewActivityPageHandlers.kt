@@ -345,7 +345,7 @@ internal fun jsBridgeAdd(webViewActivity: WebViewActivity) {
         return
     }
     jsBridgePage.setJsAdded(true)
-    jsBridgePage.addJavascriptInterface(BrowserJsInterface(webViewActivity), "android")
+    jsBridgePage.addJavascriptInterface(BrowserJsInterface(webViewActivity, jsBridgePage), "android")
 }
 
 internal fun webCleanListener(webViewActivity: WebViewActivity): WebCleanListener {
@@ -393,7 +393,7 @@ internal fun webCleanListener(webViewActivity: WebViewActivity): WebCleanListene
             val progressBar = activity.pageState.progressBar
             if (changed && !activity.onStartPage && BrowserSettings.adsBlock.value && progressBar != null && web != null) {
                 web.setAdsChanged(true)
-                web.blocking.startAdsClean(activity.pageState.pageUrl, activity.pageState.pageHost, progressBar.drawSkipped)
+                web.blocking.startAdsClean(activity.pageState.pageUrl, activity.pageState.pageHost)
                 web.setAdsChanged(false)
             }
         }
@@ -1048,7 +1048,7 @@ class BackPageClient(val wa: WebViewActivity) : WebViewClient() {
         }
         backPageClientPage.applyPageStyle(true, backPageClientPage.backNav.backIndex, null)
         if (BrowserSettings.adsBlock.value) {
-            backPageClientPage.blocking.startAdsClean(backPageClientPage.backNav.backUrl, backPageClientPage.backNav.backHost, false)
+            backPageClientPage.blocking.startAdsClean(backPageClientPage.backNav.backUrl, backPageClientPage.backNav.backHost)
         }
         flushCookies(webViewActivity.appContext, false)
     }
@@ -1062,7 +1062,7 @@ class BackPageClient(val wa: WebViewActivity) : WebViewClient() {
         }
         backFinishedPage.applyPageStyle(true, backFinishedPage.backNav.backIndex, null)
         if (BrowserSettings.adsBlock.value) {
-            backFinishedPage.blocking.startAdsClean(backFinishedPage.backNav.backUrl, backFinishedPage.backNav.backHost, false)
+            backFinishedPage.blocking.startAdsClean(backFinishedPage.backNav.backUrl, backFinishedPage.backNav.backHost)
         }
         flushCookies(webViewActivity.appContext, false)
     }

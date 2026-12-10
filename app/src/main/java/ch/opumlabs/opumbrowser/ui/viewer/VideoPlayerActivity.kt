@@ -156,6 +156,9 @@ import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.WebData
 import ch.opumlabs.opumbrowser.main.FileNames
 
+/** Tags in a subtitle line, left out when it shows (built once; it was built on every frame of the line). */
+private val SUBTITLE_TAGS = Regex("<[^>]*>")
+
 /**
  * Video player for a file, a content address or a stream (`VIEW` of any video type, or the stream address found by the
  * browser with `EXTRA_URL` as the page it came from, `EXTRA_ORG` when missing, and `EXTRA_POPUP`): Media3 ExoPlayer
@@ -1023,11 +1026,11 @@ class VideoPlayerActivity : OpumComposeActivity() {
     @Composable
     private fun SubtitleLine(modifier: Modifier) {
         val text = remember(subtitles, position, subDelay, cueText) {
-            if (subtitles.isEmpty()) cueText
-            else subtitles.lastOrNull { it.start <= position - subDelay }?.text?.takeIf { it.isNotBlank() }
+            (if (subtitles.isEmpty()) cueText
+            else subtitles.lastOrNull { it.start <= position - subDelay }?.text?.takeIf { it.isNotBlank() })?.replace(SUBTITLE_TAGS, "")
         } ?: return
         Text(
-            text.replace(Regex("<[^>]*>"), ""), modifier,
+            text, modifier,
             color = Color.White, textAlign = TextAlign.Center,
             style = if (inPip) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleMedium,
             maxLines = if (inPip) 2 else Int.MAX_VALUE,

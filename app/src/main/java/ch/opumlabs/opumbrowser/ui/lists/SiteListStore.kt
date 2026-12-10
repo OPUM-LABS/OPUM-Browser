@@ -22,7 +22,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookPop
 import ch.opumlabs.opumbrowser.db.book.DbBookTmem
 import ch.opumlabs.opumbrowser.db.book.DbBookTrans
 import ch.opumlabs.opumbrowser.db.DbSite
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
 
 /** One stored site path. */

@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.view
 
 import ch.opumlabs.opumbrowser.main.AppLog
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import android.app.Activity

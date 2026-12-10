@@ -2,8 +2,6 @@ package ch.opumlabs.opumbrowser.quick.tiles
 
 import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import android.content.Context
 import android.content.Intent
@@ -236,6 +234,8 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
     val context = LocalContext.current
     val drag = remember { TileDrag { list -> HomeTiles.setOrder(context, list.map { it.id }) } }
     val shown = drag.order ?: tiles
+    // the configuration's width on purpose: the same count as HomeTiles.columns(context), which the rest of the app uses
+    @android.annotation.SuppressLint("ConfigurationScreenWidthHeight")
     val columns = HomeTiles.columns(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
     // one layout for all tiles (not rows of them): a tile moved into another row keeps its place in the tree, so the
     // finger that moves it is not lost on the way
@@ -682,7 +682,7 @@ private fun DownloadsTile(tile: HomeTile, colors: TileColors, host: TileHost) {
 private fun ClockTile(tile: HomeTile, colors: TileColors) {
     val context = LocalContext.current
     val cities = remember(tile.config) { TileData.cities(tile.cfg("cities")) }
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         // on the minute
         while (true) {

@@ -43,7 +43,6 @@ object AlbumSettings : SettingStore() {
     val playPkg = string("mPlayPkg2") { "" }
     val playCls = string("mPlayCls2") { "" }
     val webBookDir = string("mWebBookDir") { "" }
-    val webBookSec = string("mWebBookSec") { "" }
     val tabAnim = bool("mTabAnim") { true }
     val linkApp = bool("mLinkApp") { false }
 

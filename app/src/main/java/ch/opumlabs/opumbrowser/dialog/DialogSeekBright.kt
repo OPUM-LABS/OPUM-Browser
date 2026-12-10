@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.main.MainActivity
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefCore
 import ch.opumlabs.opumbrowser.pref.store.ImageSettings
 import ch.opumlabs.opumbrowser.pref.PrefPdf

@@ -10,7 +10,6 @@ import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.util.Stack
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil

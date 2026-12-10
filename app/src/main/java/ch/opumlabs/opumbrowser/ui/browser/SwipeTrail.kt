@@ -70,6 +70,7 @@ class SwipeTrail(context: Context) : ComposeOverlay(context) {
         setPage({ AppState.darkUi }) { Trail() }
     }
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
     override fun onTouchEvent(event: android.view.MotionEvent?): Boolean = false
     override fun dispatchTouchEvent(event: android.view.MotionEvent?): Boolean = false
 

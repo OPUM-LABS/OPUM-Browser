@@ -75,7 +75,6 @@ import java.util.ArrayList
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.PageScripts
 import ch.opumlabs.opumbrowser.main.SiteDarkStyles
-import ch.opumlabs.opumbrowser.web.WebNestView.ClearCheckStateTask
 
 internal fun WebNestView.injectAmpJsTask() {
     if (!alive) return
@@ -294,7 +293,8 @@ internal fun WebNestView.docCheck() {
     if (shortHost.isNullOrEmpty()) {
         return
     }
-    setDocChecked(docCheckUrl) // no page scan any more (see ClearCheckStateTask)
+    // no page scan any more: the uBlock Origin-compatible engine does it in the page (UboCosmetic)
+    setDocChecked(docCheckUrl)
 }
 
 internal fun WebNestView.evalJsRawTask(script: String, callback: ValueCallback<String>?) {

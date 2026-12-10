@@ -21,7 +21,4 @@ object AppActions {
     const val SECRET_EXIT = "ch.opumlabs.opumbrowser.ACTION_SECRET_EXIT"
     const val SRCHGET_UPDATE = "ch.opumlabs.opumbrowser.ACTION_SRCHGET_UPDATE"
     const val TAB_SECRET = "ch.opumlabs.opumbrowser.ACTION_TAB_SECRET"
-    const val VIDEO_FFWD = "ch.opumlabs.opumbrowser.ACTION_VIDEO_FFWD"
-    const val VIDEO_FRWD = "ch.opumlabs.opumbrowser.ACTION_VIDEO_FRWD"
-    const val VIDEO_PLAY = "ch.opumlabs.opumbrowser.ACTION_VIDEO_PLAY"
 }

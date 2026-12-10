@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 

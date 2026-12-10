@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
@@ -305,7 +304,7 @@ class GestureSettingsActivity : OpumComposeActivity() {
                         onPick = { id -> if (id > 0 && !MenuCatalog.isFamily(id)) switchOn(g, id); onClose() },
                         // the list scrolls by itself: at most 420 dp, less on a phone held sideways (title and Cancel stay in view)
                         chosen = setOf(kept(g)), expandFamilies = true,
-                        maxHeight = minOf(420.dp, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp),
+                        maxHeight = minOf(420.dp, with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() } * 0.45f),
                     )
                     TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End).padding(end = 12.dp)) {
                         Text(stringResource(R.string.cancel))

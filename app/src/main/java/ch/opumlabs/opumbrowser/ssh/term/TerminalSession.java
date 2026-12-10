@@ -181,6 +181,8 @@ public final class TerminalSession extends TerminalOutput {
         if (mClient != null) mClient.onColorsChanged(this);
     }
 
+    // lives exactly as long as its session (it only hands the session's output to the main thread)
+    @android.annotation.SuppressLint("HandlerLeak")
     private final class MainThreadHandler extends Handler {
         final byte[] mReceiveBuffer = new byte[64 * 1024];
 

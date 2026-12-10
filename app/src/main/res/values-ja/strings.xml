@@ -470,7 +470,6 @@
     <string name="import_html">HTMLからインポート</string>
     <string name="import_no_book">通常モードではブックマークはありません。</string>
     <string name="import_no_history">通常モードには履歴はありません。</string>
-    <string name="import_no_quick">通常モードにはクイックアクセスがありません。</string>
     <string name="import_normal">通常モードからインポート</string>
     <string name="important_copyright">著作権は非常に重要です。</string>
     <string name="info">情報</string>
@@ -486,10 +485,11 @@ Instagramにログインする必要があります。"</string>
     <string name="invalid_file">無効なファイル</string>
     <string name="invalid_path">無効なパス</string>
     <string name="invalid_url">無効なURL</string>
-    <string name="item"> 項目</string>
     <string name="item_block_page">現在のページからブロック</string>
     <string name="item_block_site">現在のサイトでブロック</string>
-    <string name="items"> 項目</string>
+    <plurals name="item_count">
+        <item quantity="other">%d 項目</item>
+    </plurals>
     <string name="java_script">JavaScriptを使用して（推奨）</string>
     <string name="java_script_info">JavaScriptが無効になっている場合、一部のブラウザの機能が動作しません。</string>
     <string name="js_black">JavaScriptをブロックするサイト</string>
@@ -569,8 +569,6 @@ Instagramにログインする必要があります。"</string>
     <string name="new_url">新しいタブ</string>
     <string name="news_loading">ニュースの読み込み…</string>
     <string name="news_locale">言語と地域</string>
-    <string name="news_show">ニュースを表示</string>
-    <string name="news_start">世界中のニュースを1か所で確認してください。</string>
     <string name="news_title">ニュース</string>
     <string name="news_topic_business">ビジネス</string>
     <string name="news_topic_enter">エンターテインメント</string>

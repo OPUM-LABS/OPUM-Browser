@@ -118,6 +118,7 @@ class WebSheetArea(private val sheet: DialogWebView) {
     }
 
     fun areaScriptTask(): Runnable {
+        @android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
         fun areaScript() {
             val webPage: WebNestView? = if (areaView != null) sheet.page else null
             if (areaView != null && webPage != null) {
@@ -141,6 +142,7 @@ class WebSheetArea(private val sheet: DialogWebView) {
     }
 
     internal inner class AreaTouch : OnTouchListener {
+        @android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
         override fun onTouch(view: View?, event: MotionEvent?): Boolean {
             if (event == null) {
                 return false

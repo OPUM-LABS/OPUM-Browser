@@ -413,7 +413,7 @@ class MainTransLocale(
             if (locale != null) {
                 try {
                     val parts: Array<String?> =
-                        name.split("\\(".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                        name.split("(").dropLastWhile { it.isEmpty() }.toTypedArray()
                     if (parts.size == 2) {
                         val first = TextFormat.capitalize(parts[0], locale)
                         val second =

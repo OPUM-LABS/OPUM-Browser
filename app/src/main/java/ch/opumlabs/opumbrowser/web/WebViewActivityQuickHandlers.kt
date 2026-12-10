@@ -4,14 +4,12 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsAnimationCompat.BoundsCompat
 import androidx.core.view.WindowInsetsCompat
 import ch.opumlabs.opumbrowser.R as AppR
-import ch.opumlabs.opumbrowser.db.DbUtil.query
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookAds.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookBlock.Companion.get
@@ -27,8 +25,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookPass.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookPms.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookPop.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
-import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.iconRes
-import ch.opumlabs.opumbrowser.db.book.DbBookRecent.Companion.loadItems
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.getValue
 import ch.opumlabs.opumbrowser.db.book.DbBookTab.Companion.get
@@ -41,30 +37,22 @@ import ch.opumlabs.opumbrowser.dialog.DialogMenuMain.DownMenuListener
 import ch.opumlabs.opumbrowser.dialog.DialogNewsLocale
 import ch.opumlabs.opumbrowser.dialog.DialogNewsSearch
 import ch.opumlabs.opumbrowser.dialog.EditTextListener
-import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.ColorUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkMode
 import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage
-import ch.opumlabs.opumbrowser.main.FileNames.backupDirPath
 import ch.opumlabs.opumbrowser.main.FileNames.copyText
-import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainSelectAdapter.MainSelectListener
 import ch.opumlabs.opumbrowser.main.MainTransNews
 import ch.opumlabs.opumbrowser.main.MainUtil.hasZtwoFlag
 import ch.opumlabs.opumbrowser.main.MainUtil.sameObject
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.RequestCode
-import ch.opumlabs.opumbrowser.main.ScreenUtil.isLandscape
-import ch.opumlabs.opumbrowser.main.StreamUtil
-import ch.opumlabs.opumbrowser.main.StreamUtil.deleteUri
-import ch.opumlabs.opumbrowser.main.WebData.clearHandler
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSync.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefWeb.Companion.saveQuickBack
 import ch.opumlabs.opumbrowser.pref.PrefZtwo
 import ch.opumlabs.opumbrowser.pref.PrefZtwo.Companion.saveNews
-import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
@@ -76,15 +64,9 @@ import ch.opumlabs.opumbrowser.quick.QuickNewsGoogle
 import ch.opumlabs.opumbrowser.quick.NewsSource
 import ch.opumlabs.opumbrowser.view.MyPopupMenu
 import ch.opumlabs.opumbrowser.view.MyPopupMenu.MyPopupListener
-import ch.opumlabs.opumbrowser.view.MyWebBody
-import ch.opumlabs.opumbrowser.view.PopMenuItem
 import ch.opumlabs.opumbrowser.web.WebNestFrame
-import ch.opumlabs.opumbrowser.search.SearchItem
 import ch.opumlabs.opumbrowser.web.WebViewActivity
-import ch.opumlabs.opumbrowser.web.WebViewActivity.Companion.checkedPageUrl
-import java.lang.Exception
 import java.lang.StringBuilder
-import java.util.ArrayList
 
 /* Listeners of the quick-access panel, its search field, suggestions and the news list. */
 
@@ -433,7 +415,6 @@ class QuickSubMenuListener(val wa: WebViewActivity) : MyPopupListener {
 
     private fun launchExternalStep(): Runnable {
         fun openBackupPickerStep() {
-            val wvaQuickSubMenuListener = this
             if (wa.appContext == null) {
                 return
             }

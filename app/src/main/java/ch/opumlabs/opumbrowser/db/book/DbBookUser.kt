@@ -13,7 +13,6 @@ import ch.opumlabs.opumbrowser.db.DbExport.RowWriter
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.list.book.ListBookUser
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.R
 import java.io.BufferedWriter
 import java.io.File

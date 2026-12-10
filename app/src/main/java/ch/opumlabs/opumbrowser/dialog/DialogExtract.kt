@@ -282,8 +282,6 @@ class DialogExtract(
         }
     }
 
-    /** Background work. */
-
     /** Suggested sub-folder names, unique in the target folder (old naming rules). */
     private fun buildRows() {
         val list = items ?: return

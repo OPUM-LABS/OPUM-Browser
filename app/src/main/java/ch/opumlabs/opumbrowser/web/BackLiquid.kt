@@ -28,6 +28,7 @@ import ch.opumlabs.opumbrowser.ui.browser.LiquidEdge
  * Back itself is unchanged: the browser's own back callback (MainActivity.backKeyStep) feeds this and still does the back.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+@android.annotation.SuppressLint("ViewConstructor") // made in code only, never from a layout file
 class BackLiquid private constructor(activity: android.app.Activity) : ComposeOverlay(activity) {
     private var progress by mutableFloatStateOf(0f)
     /** Where Android's arrow is (view y): the liquid stays under it. */
@@ -117,7 +118,6 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     companion object {
         /** Adds the liquid over [activity]'s screen (Android 14 and later); its back callback feeds it. */
         fun install(activity: android.app.Activity): BackLiquid? {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
             val decor = activity.window?.decorView as? ViewGroup ?: return null
             val liquid = BackLiquid(activity)
             decor.addView(liquid, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

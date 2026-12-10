@@ -475,7 +475,6 @@ Tutti gli elementi memorizzati in precedenza saranno eliminati."</string>
     <string name="import_html">Importa da HTML</string>
     <string name="import_no_book">Non ci sono preferiti nella modalità normale.</string>
     <string name="import_no_history">Non ci sono voci di cronologia nella modalità normale.</string>
-    <string name="import_no_quick">Non c\'è un accesso rapido nella modalità normale.</string>
     <string name="import_normal">Importa dalla modalità normale</string>
     <string name="important_copyright">"Non sottovalutare l'importanza del copyright!"</string>
     <string name="info">Info</string>
@@ -491,10 +490,13 @@ devi accedere con il tuo account."</string>
     <string name="invalid_file">File non valido</string>
     <string name="invalid_path">Percorso non valido</string>
     <string name="invalid_url">URL non valido</string>
-    <string name="item"> elemento</string>
     <string name="item_block_page">Blocca nella pagina corrente</string>
     <string name="item_block_site">Blocca sul sito corrente</string>
-    <string name="items"> elementi</string>
+    <plurals name="item_count">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d di elementi</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
     <string name="java_script">Utilizza JavaScript (Consigliato)</string>
     <string name="java_script_info">Alcune funzionalità del browser non funzioneranno se JavaScript è disabilitato.</string>
     <string name="js_black">Siti in cui JavaScript è bloccato</string>
@@ -574,8 +576,6 @@ devi accedere con il tuo account."</string>
     <string name="new_url">Nuova scheda</string>
     <string name="news_loading">Caricamento delle notizie…</string>
     <string name="news_locale">Lingua e regione</string>
-    <string name="news_show">Mostra notizie</string>
-    <string name="news_start">Scopri notizie da tutto il mondo, tutte in un unico posto.</string>
     <string name="news_title">Notizie</string>
     <string name="news_topic_business">Business</string>
     <string name="news_topic_enter">Intrattenimento</string>

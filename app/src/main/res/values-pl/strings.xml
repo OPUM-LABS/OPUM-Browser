@@ -476,7 +476,6 @@ Wszystkie wcześniej zapisane rekordy zostaną usunięte."</string>
     <string name="import_html">Importuj z HTML</string>
     <string name="import_no_book">W trybie normalnym nie ma zakładki.</string>
     <string name="import_no_history">W trybie normalnym nie ma historii.</string>
-    <string name="import_no_quick">W trybie normalnym nie ma szybkiego dostępu.</string>
     <string name="import_normal">Importuj z trybu normalnego</string>
     <string name="important_copyright">Prawo autorskie jest bardzo ważne.</string>
     <string name="info">Informacje</string>
@@ -492,10 +491,14 @@ musisz zalogować się na Instagram."</string>
     <string name="invalid_file">Nieprawidłowy plik</string>
     <string name="invalid_path">Nieprawidłowa ścieżka</string>
     <string name="invalid_url">Nieprawidłowy adres URL</string>
-    <string name="item"> pozycja</string>
     <string name="item_block_page">Blokuj na bieżącej stronie</string>
     <string name="item_block_site">Blokuj w bieżącej witrynie</string>
-    <string name="items"> przedmiotów</string>
+    <plurals name="item_count">
+        <item quantity="one">%d pozycja</item>
+        <item quantity="few">%d pozycje</item>
+        <item quantity="many">%d pozycji</item>
+        <item quantity="other">%d pozycji</item>
+    </plurals>
     <string name="java_script">Za pomocą JavaScript (Zalecane)</string>
     <string name="java_script_info">Niektóre funkcje przeglądarki nie będą działać, jeśli JavaScript jest wyłączony.</string>
     <string name="js_black">Strony, na których JavaScript jest zablokowany</string>
@@ -575,8 +578,6 @@ musisz zalogować się na Instagram."</string>
     <string name="new_url">Nowa karta</string>
     <string name="news_loading">Wczytywanie wiadomości…</string>
     <string name="news_locale">Język i region</string>
-    <string name="news_show">Pokaż wiadomości</string>
-    <string name="news_start">Sprawdź wiadomości z całego świata w jednym miejscu.</string>
     <string name="news_title">Aktualności</string>
     <string name="news_topic_business">Biznes</string>
     <string name="news_topic_enter">Zabawa</string>

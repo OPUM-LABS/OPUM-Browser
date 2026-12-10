@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.view
 
 import android.view.Gravity
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings

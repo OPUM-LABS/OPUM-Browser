@@ -107,7 +107,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         webViewActivity.applyPageStyle()
         val page: WebNestView? = if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value) webViewActivity.currentPage else null
         if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value && page != null) {
-            page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, false)
+            page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
         }
         flushCookies(webViewActivity.appContext, false)
         webViewActivity.hidePageOverlays(false)
@@ -119,7 +119,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         webViewActivity.applyPageStyle()
         val page: WebNestView? = if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value) webViewActivity.currentPage else null
         if (!webViewActivity.onStartPage && BrowserSettings.adsBlock.value && page != null) {
-            page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, true)
+            page.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
         }
         flushCookies(webViewActivity.appContext, false)
         webViewActivity.injectUserScripts(true)
@@ -488,7 +488,9 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
             if (request.isForMainFrame() && view is WebNestView) {
                 view.uboCosmetic?.topUrl = requestUrl
             }
-            activity.syncJsBridge(view, requestUrl)
+            // the bridge follows the page itself, not each picture or script it loads (an http:// picture on an
+            // https:// page took the bridge away until the next request put it back, all off the main thread)
+            if (request.isForMainFrame) activity.syncJsBridge(view, requestUrl)
             activity.currentPage?.let { currentPage ->
                 currentPage.blocking.resetBlockCounts(activity.pageState.pageUrl)
                 if (ZoneSettings.userFont.value) {

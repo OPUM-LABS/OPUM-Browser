@@ -137,11 +137,11 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             webViewActivity.currentPage?.let { currentPage ->
                 if ((adsChanged || !currentPage.blocking.adsRunning) && !webViewActivity.onStartPage && BrowserSettings.adsBlock.value) {
                     if (!adsChanged) {
-                        currentPage.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, false)
+                        currentPage.blocking.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
                         return@Runnable
                     }
                     currentPage.setAdsChanged(adsChanged)
-                    webViewActivity.currentPage?.blocking?.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost, false)
+                    webViewActivity.currentPage?.blocking?.startAdsClean(webViewActivity.pageState.pageUrl, webViewActivity.pageState.pageHost)
                     webViewActivity.currentPage?.setAdsChanged(false)
                 }
             }

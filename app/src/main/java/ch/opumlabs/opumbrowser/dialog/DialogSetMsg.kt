@@ -48,8 +48,6 @@ class DialogSetMsg : ComposeBottomDialog {
     private var negativeRes = 0
     private var busy by mutableStateOf(false)
 
-    /** Colour filter of the screen-filter dialogs; the Material sheet does not tint, so it is ignored. */
-
     /** Message with an optional gear (`onHelp()`), a positive action (`onConfirm()`) and, if [negative] is not 0, a cancel button. */
     constructor(activity: Activity?, gear: Boolean, message: Int, positive: Int, negative: Int, listener: DialogMsgListener?) : super(activity) {
         messages = listener

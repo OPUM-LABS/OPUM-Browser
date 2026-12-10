@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import ch.opumlabs.opumbrowser.db.book.DbBookPass
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.nio.charset.StandardCharsets
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.TextFormat

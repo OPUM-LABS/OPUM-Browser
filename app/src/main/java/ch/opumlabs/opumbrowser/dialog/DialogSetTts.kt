@@ -75,8 +75,6 @@ class DialogSetTts(mainActivity: MainActivity?) : ComposeBottomDialog(mainActivi
     private var speedStep by mutableFloatStateOf(0f)
     private var toneStep by mutableFloatStateOf(0f)
 
-    /** Background work. */
-
     private val initListener = OnInitListener { status ->
         if (status == -1) {
             releaseTts()

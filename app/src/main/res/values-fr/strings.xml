@@ -474,7 +474,6 @@ Tous les enregistrements précédemment sauvegardés seront supprimés."</string
     <string name="import_html">Importer depuis HTML</string>
     <string name="import_no_book">"Il n'y a pas de signet en mode normal."</string>
     <string name="import_no_history">"Il n'y a pas d'historique en mode normal."</string>
-    <string name="import_no_quick">Il n\'y a pas d\'accès rapide en mode normal.</string>
     <string name="import_normal">Importer en mode normal</string>
     <string name="important_copyright">"Le droit d'auteur est très important."</string>
     <string name="info">Informations</string>
@@ -490,10 +489,13 @@ vous devez vous connecter à Instagram."</string>
     <string name="invalid_file">Fichier invalide</string>
     <string name="invalid_path">Chemin invalide</string>
     <string name="invalid_url">URL invalide</string>
-    <string name="item"> article</string>
     <string name="item_block_page">Bloquer sur la page actuelle</string>
     <string name="item_block_site">Bloquer sur le site actuel</string>
-    <string name="items"> articles</string>
+    <plurals name="item_count">
+        <item quantity="one">%d article</item>
+        <item quantity="many">%d d\'articles</item>
+        <item quantity="other">%d articles</item>
+    </plurals>
     <string name="java_script">Utiliser JavaScript (Recommandé)</string>
     <string name="java_script_info">Certaines fonctionnalités du navigateur ne fonctionneront pas si le JavaScript est désactivé.</string>
     <string name="js_black">Sites où JavaScript est bloqué</string>
@@ -573,8 +575,6 @@ vous devez vous connecter à Instagram."</string>
     <string name="new_url">Nouvel onglet</string>
     <string name="news_loading">Chargement des actualités…</string>
     <string name="news_locale">Langue et région</string>
-    <string name="news_show">Afficher les actualités</string>
-    <string name="news_start">"Consultez l'actualité du monde entier en un seul endroit."</string>
     <string name="news_title">Nouvelles</string>
     <string name="news_topic_business">Affaires</string>
     <string name="news_topic_enter">Divertissement</string>

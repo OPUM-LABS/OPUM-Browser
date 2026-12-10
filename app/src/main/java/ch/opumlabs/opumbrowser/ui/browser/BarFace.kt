@@ -22,7 +22,6 @@ import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.ScreenUtil.dpToPx
 import ch.opumlabs.opumbrowser.main.ImageUtil.loadDrawable
 import ch.opumlabs.opumbrowser.main.ScreenUtil.isInRect
-import ch.opumlabs.opumbrowser.main.ColorUtil.isDarkBars
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -50,6 +49,12 @@ import ch.opumlabs.opumbrowser.main.ColorUtil
  * the pill or the tab count keep their place. Redraw requests go to [onRedraw].
  */
 class BarFace(context: Context) {
+    // shapes the face draws every frame, made once (2026-12-10: they were made new on each frame, the loading fill too)
+    private val frontClip = androidx.compose.ui.graphics.Path()
+    private val loadClip = androidx.compose.ui.graphics.Path()
+    private val chevronPath = androidx.compose.ui.graphics.Path()
+    private val layerPaint = androidx.compose.ui.graphics.Paint()
+
     private val ctx: Context = context
     fun getContext(): Context = ctx
     fun getResources(): android.content.res.Resources = ctx.resources
@@ -82,14 +87,9 @@ class BarFace(context: Context) {
     fun getVisibility(): Int = shownState
     fun isShown(): Boolean = shownState == 0
 
-    private var tagValue: Any? = null
     fun setTag(newTagValue: Any?) {
-        tagValue = newTagValue
         anchor.tag = newTagValue
     }
-    fun getTag(): Any? = tagValue
-
-    /** Kept for the old call; the face is drawn by the bar. */
 
     private var longWrapper: OnLongClickListener? = null
     private val longPress = Runnable {
@@ -899,7 +899,8 @@ class BarFace(context: Context) {
                     val colour = androidx.compose.ui.graphics.Color(outline.color)
                     // a second card behind, up and to the right: only its top and right edges show (a stack of tabs)
                     val shift = MainApp.dp1 * 3f
-                    val front = androidx.compose.ui.graphics.Path().apply {
+                    val front = frontClip.apply {
+                        rewind()
                         addRoundRect(androidx.compose.ui.geometry.RoundRect(box.left - outline.strokeWidth, box.top - outline.strokeWidth, box.right + outline.strokeWidth, box.bottom + outline.strokeWidth, radius + outline.strokeWidth, radius + outline.strokeWidth))
                     }
                     clipPath(front, androidx.compose.ui.graphics.ClipOp.Difference) {
@@ -933,7 +934,8 @@ class BarFace(context: Context) {
             drawRoundRect(androidx.compose.ui.graphics.Color(bg.color), androidx.compose.ui.geometry.Offset(rect.left, rect.top), androidx.compose.ui.geometry.Size(rect.width(), rect.height()), androidx.compose.ui.geometry.CornerRadius(radius, radius))
             val load = this@BarFace.loadFraction
             if (load > 0f && this@BarFace.loadFade > 0f && this@BarFace.loadColor != 0) {
-                val pillPath = androidx.compose.ui.graphics.Path().apply {
+                val pillPath = loadClip.apply {
+                    rewind()
                     addRoundRect(androidx.compose.ui.geometry.RoundRect(rect.left, rect.top, rect.right, rect.bottom, radius, radius))
                 }
                 val filled = rect.width() * load.coerceIn(0f, 1f)
@@ -1026,12 +1028,13 @@ class BarFace(context: Context) {
         val size = androidx.compose.ui.geometry.Size(w, h)
         val line = (stroke * 0.9f).coerceAtLeast(1f)
         val canvas = drawContext.canvas
-        canvas.saveLayer(androidx.compose.ui.geometry.Rect(topLeft, size).inflate(line), androidx.compose.ui.graphics.Paint())
+        canvas.saveLayer(androidx.compose.ui.geometry.Rect(topLeft, size).inflate(line), layerPaint)
         drawRoundRect(colour, topLeft, size, androidx.compose.ui.geometry.CornerRadius(MainApp.dp4 * 0.8f, MainApp.dp4 * 0.8f))
         val clear = androidx.compose.ui.graphics.BlendMode.Clear
         val x0 = topLeft.x + w * 0.2f
         val dy = h * 0.2f
-        val chevron = androidx.compose.ui.graphics.Path().apply {
+        val chevron = chevronPath.apply {
+            rewind()
             moveTo(x0, at.y - dy)
             lineTo(x0 + w * 0.2f, at.y)
             lineTo(x0, at.y + dy)

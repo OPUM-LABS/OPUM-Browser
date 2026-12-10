@@ -96,8 +96,6 @@ class DialogEditShort(
     private var menu by mutableStateOf(false)
     private var dot by mutableStateOf(ZoneSettings.notiShort.value)
 
-    /** Background work. */
-
     interface EditShortListener {
         fun onCreated()
         val icon: Bitmap?

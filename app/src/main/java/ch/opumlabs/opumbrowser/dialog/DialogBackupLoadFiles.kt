@@ -357,7 +357,7 @@ fun DialogBackupLoad.importLines(context: Context?, section: String?, lines: Arr
         if (isCancelled()) {
             return
         }
-        val parts: Array<String?>? = if (line != null) line.split("##".toRegex()).dropLastWhile { it.isEmpty() }
+        val parts: Array<String?>? = if (line != null) line.split("##").dropLastWhile { it.isEmpty() }
                 .toTypedArray() else null
         if (line != null && parts != null && parts.isNotEmpty() && parts.size % 3 == 0) {
             try {

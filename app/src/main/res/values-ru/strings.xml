@@ -476,7 +476,6 @@
     <string name="import_html">Импорт из HTML</string>
     <string name="import_no_book">В обычном режиме не найдено закладок.</string>
     <string name="import_no_history">В обычном режиме отсутствует история посещений.</string>
-    <string name="import_no_quick">В обычном режиме нет быстрого доступа.</string>
     <string name="import_normal">Импорт из обычного режима</string>
     <string name="important_copyright">Авторские права очень важны.</string>
     <string name="info">Информация</string>
@@ -492,10 +491,14 @@
     <string name="invalid_file">Файл поврежден</string>
     <string name="invalid_path">Неверный путь</string>
     <string name="invalid_url">Недопустимый URL</string>
-    <string name="item"> объект</string>
     <string name="item_block_page">Заблокировать на текущей странице</string>
     <string name="item_block_site">Заблокировать на текущем сайте</string>
-    <string name="items"> объектов</string>
+    <plurals name="item_count">
+        <item quantity="one">%d объект</item>
+        <item quantity="few">%d объекта</item>
+        <item quantity="many">%d объектов</item>
+        <item quantity="other">%d объекта</item>
+    </plurals>
     <string name="java_script">Использовать JavaScript (Рекомендуется)</string>
     <string name="java_script_info">Некоторые функции браузера не будут работать, если JavaScript отключен.</string>
     <string name="js_black">Сайты, где JavaScript заблокирован</string>
@@ -575,8 +578,6 @@
     <string name="new_url">Новая вкладка</string>
     <string name="news_loading">Загрузка новостей…</string>
     <string name="news_locale">Язык и регион</string>
-    <string name="news_show">Показывать новости</string>
-    <string name="news_start">Следите за новостями со всего мира в одном месте.</string>
     <string name="news_title">Новости</string>
     <string name="news_topic_business">Бизнес</string>
     <string name="news_topic_enter">Развлечения</string>

@@ -9,7 +9,6 @@ import ch.opumlabs.opumbrowser.data.sync.LocalItem
 import ch.opumlabs.opumbrowser.data.sync.MergeResult
 import ch.opumlabs.opumbrowser.data.sync.SyncNode
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**

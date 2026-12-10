@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import ch.opumlabs.opumbrowser.db.DbSite
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.FileNames
 
 class DbBookPop(context: Context?, name: String?, factory: CursorFactory?, version: Int) :

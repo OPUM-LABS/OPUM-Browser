@@ -60,12 +60,6 @@ class SshBarLayout {
         return (inTop && topAtBottom) || (!inTop && bottomIds.contains(1))
     }
 
-    /**
-     * The overview's cards start at the bottom, as the browser's tab overview's ("Tabs start",
-     * `ZtwoSettings.tabCurrentPos`: 0 follow the address bar, 1 top, 2 bottom).
-     */
-    val cardsAtBottom: Boolean get() = when (ch.opumlabs.opumbrowser.pref.store.ZtwoSettings.tabCurrentPos.value) { 1 -> false; 2 -> true; else -> addressAtBottom() }
-
     /** Things in the top frame, top to bottom: "bar", "tabs". */
     val topParts: List<String> = buildList {
         if (tabPlace == 1) add(TABS)
@@ -148,9 +142,9 @@ fun SshBarView(
     bottomFrame: Boolean,
     onItem: (id: Int, view: View?, long: Boolean) -> Unit,
     onView: (MyBarView, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     canBack: Boolean = false,
     canForward: Boolean = false,
-    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val context = LocalContext.current
     val handler by rememberUpdatedState(onItem)
@@ -181,7 +175,7 @@ fun SshBarView(
             bar.dim { id -> SshBarActions.dimmed(id, canBack, canForward) }
             bar.swipeAllowed = swipeFilter
         },
-        modifier = modifier.height(with(density) { heightPx.toDp() }),
+        modifier = modifier.fillMaxWidth().height(with(density) { heightPx.toDp() }),
     )
 }
 
@@ -203,7 +197,7 @@ fun SshTabBarView(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val startTitle = context.getString(R.string.ssh_new_session)
+    val startTitle = androidx.compose.ui.res.stringResource(R.string.ssh_new_session)
     // a split's tab shows the title of its focused half
     val titles = sessions.map(titleOf)
     val items = remember(sessions, front, startTitle, titles) {

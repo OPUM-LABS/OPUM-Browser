@@ -5,7 +5,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -23,12 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,13 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.opumlabs.opumbrowser.R
@@ -56,7 +48,6 @@ import ch.opumlabs.opumbrowser.ssh.SshKeyRowLayout
 import ch.opumlabs.opumbrowser.ssh.term.TerminalSession
 import ch.opumlabs.opumbrowser.ssh.term.view.TerminalView
 import ch.opumlabs.opumbrowser.ssh.term.view.TerminalViewClient
-import ch.opumlabs.opumbrowser.ui.browser.WorkspaceDot
 import ch.opumlabs.opumbrowser.ui.components.Sym
 
 /** Ctrl and Alt of the key row: pressed once they apply to the next key typed, then let go. */
@@ -257,14 +248,14 @@ private fun SshKeyRow(connection: SshConnection, client: SshViewClient, sticky: 
                         val key = SshKeyRowLayout.key(id)
                         val label = ownKey?.label ?: if (key?.kind == SshKeyRowLayout.Kind.PASTE) paste else key?.label ?: continue
                         val on = (key?.kind == SshKeyRowLayout.Kind.CTRL && sticky.ctrl) || (key?.kind == SshKeyRowLayout.Kind.ALT && sticky.alt)
-                        KeyButton(label, keyDescription(id, ownKey), on, onLongClick = openSettings) { press(id) }
+                        KeyButton(label, description = keyDescription(id, ownKey), on = on, onLongClick = openSettings) { press(id) }
                     }
                 }
                 // the arrow for the rows behind it, at the end of the last row shown
                 if (more && r == visible - 1) {
                     // the extra rows open above the keyboard, so the row grows upward: up opens, down closes
                     KeyButton(
-                        "", stringResource(if (open) R.string.ssh_key_less else R.string.ssh_key_more),
+                        "", description = stringResource(if (open) R.string.ssh_key_less else R.string.ssh_key_more),
                         onLongClick = openSettings, modifier = Modifier.padding(start = 2.dp),
                         icon = if (open) Sym.KeyboardArrowDown else Sym.KeyboardArrowUp,
                     ) { open = !open }
@@ -293,10 +284,10 @@ private fun keyDescription(id: Int, own: SshKeyRowLayout.OwnKey?): String? {
 @Composable
 private fun KeyButton(
     label: String,
+    modifier: Modifier = Modifier,
     description: String? = null,
     on: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     onClick: () -> Unit,
 ) {

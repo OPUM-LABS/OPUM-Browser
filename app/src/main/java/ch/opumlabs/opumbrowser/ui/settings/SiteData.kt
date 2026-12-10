@@ -7,7 +7,6 @@ import android.webkit.WebStorage
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.db.book.DbBookPms
 import ch.opumlabs.opumbrowser.dialog.DialogPermission
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.lists.SiteEntry
 import ch.opumlabs.opumbrowser.ui.lists.SiteListStore
 import ch.opumlabs.opumbrowser.main.UrlUtil

@@ -54,7 +54,6 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogMenuMain.DownMenuListener
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.NewsMenuAdapter
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.view.MyWebBody

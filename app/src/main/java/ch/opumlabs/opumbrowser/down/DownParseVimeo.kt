@@ -43,7 +43,7 @@ object DownParseVimeo {
     fun vimeoItem(context: Context?, url: String?, referer: String?): M3u8Item? {
         val itemText = UrlExtract.urlFromText(url)
         var suffix: String? = null
-        val parts: Array<String?>? = if (!itemText.isNullOrEmpty()) itemText.split("<,>".toRegex())
+        val parts: Array<String?>? = if (!itemText.isNullOrEmpty()) itemText.split("<,>")
                 .dropLastWhile { it.isEmpty() }.toTypedArray() else null
         val downUrl: String? = if (!itemText.isNullOrEmpty() && parts != null && parts.size == 3) parts[0] else null
         val pathPart: String? = if (!itemText.isNullOrEmpty() && parts != null && parts.size == 3 && downUrl != null) parts[1] else null

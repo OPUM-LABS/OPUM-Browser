@@ -73,9 +73,6 @@ open class ListTask {
     open fun endSearch() {
     }
 
-    open fun resumeTask() {
-    }
-
     open fun loadPaths(paths: ArrayList<String?>?, checkExists: Boolean) {
     }
 

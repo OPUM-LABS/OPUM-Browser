@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.dialog
 
+import ch.opumlabs.opumbrowser.main.readUpTo
 import ch.opumlabs.opumbrowser.main.UrlHeaders
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.view.View
@@ -37,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.opumlabs.opumbrowser.R as AppR
 import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import ch.opumlabs.opumbrowser.compress.Compress.Companion.isSvgName
 import ch.opumlabs.opumbrowser.dialog.DialogPreview.PreviewListener
@@ -95,52 +95,42 @@ class DialogPreImage(
 
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** Background work. */
-
     init {
-        imageListener = object : RequestListener<Any?> {
-            override fun onLoadFailed(glideException: GlideException?, model: Any?, target: com.bumptech.glide.request.target.Target<Any?>, isFirstResource: Boolean): Boolean {
-                if (imageView == null) return true
-                if (retryNoReferer && !referer.isNullOrEmpty()) {
-                    referer = null
-                    ui.post { startLoad() }
-                    return true
-                }
-                loading = false
-                showError()
-                return true
+        imageListener = glideListener({
+            if (imageView == null) return@glideListener true
+            if (retryNoReferer && !referer.isNullOrEmpty()) {
+                referer = null
+                ui.post { startLoad() }
+                return@glideListener true
             }
-
-            override fun onResourceReady(resource: Any?, model: Any, target: com.bumptech.glide.request.target.Target<Any?>?, dataSource: com.bumptech.glide.load.DataSource, isFirstResource: Boolean): Boolean {
-                loading = false
-                transparent = (resource as? android.graphics.drawable.BitmapDrawable)?.bitmap?.hasAlpha() == true
-                imageView?.setScaleType(ScaleType.FIT_CENTER)
-                attachZoom()
-                return false
-            }
+            loading = false
+            showError()
+            true
+        }) { resource ->
+            loading = false
+            transparent = (resource as? android.graphics.drawable.BitmapDrawable)?.bitmap?.hasAlpha() == true
+            imageView?.setScaleType(ScaleType.FIT_CENTER)
+            attachZoom()
+            false
         }
-        svgListener = object : RequestListener<Any?> {
-            override fun onLoadFailed(glideException: GlideException?, model: Any?, target: com.bumptech.glide.request.target.Target<Any?>, isFirstResource: Boolean): Boolean {
-                if (imageView == null) return true
-                if (retryNoReferer && !referer.isNullOrEmpty()) {
-                    referer = null
-                    ui.post { runInBackground(Runnable { loadSvg() }) }
-                    return true
-                }
-                loading = false
-                imageView?.setLayerType(View.LAYER_TYPE_NONE, null)
-                showError()
-                return true
+        svgListener = glideListener({
+            if (imageView == null) return@glideListener true
+            if (retryNoReferer && !referer.isNullOrEmpty()) {
+                referer = null
+                ui.post { runInBackground(Runnable { loadSvg() }) }
+                return@glideListener true
             }
-
-            override fun onResourceReady(resource: Any?, model: Any, target: com.bumptech.glide.request.target.Target<Any?>?, dataSource: com.bumptech.glide.load.DataSource, isFirstResource: Boolean): Boolean {
-                loading = false
-                transparent = true
-                imageView?.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-                imageView?.setScaleType(ScaleType.FIT_CENTER)
-                attachZoom()
-                return false
-            }
+            loading = false
+            imageView?.setLayerType(View.LAYER_TYPE_NONE, null)
+            showError()
+            true
+        }) {
+            loading = false
+            transparent = true
+            imageView?.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+            imageView?.setScaleType(ScaleType.FIT_CENTER)
+            attachZoom()
+            false
         }
         swipeDetector = android.view.GestureDetector(context, object : android.view.GestureDetector.SimpleOnGestureListener() {
             override fun onFling(down: MotionEvent?, move: MotionEvent, vx: Float, vy: Float): Boolean {
@@ -368,7 +358,7 @@ class DialogPreImage(
             val total = conn.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull()
                 ?: conn.contentLengthLong.takeIf { conn.responseCode == 200 }
             val type = conn.contentType?.substringBefore(';')?.trim()
-            val bytes = conn.inputStream.use { input -> input.readNBytesCompat(65536) }
+            val bytes = conn.inputStream.use { input -> input.readUpTo(65536) }
             val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
             val parts = ArrayList<String>()
@@ -389,17 +379,6 @@ class DialogPreImage(
         } finally {
             try { conn?.disconnect() } catch (_: Exception) { }
         }
-    }
-
-    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(8192)
-        while (out.size() < max) {
-            val n = read(buf, 0, minOf(buf.size, max - out.size()))
-            if (n <= 0) break
-            out.write(buf, 0, n)
-        }
-        return out.toByteArray()
     }
 
     private fun attachZoom() {

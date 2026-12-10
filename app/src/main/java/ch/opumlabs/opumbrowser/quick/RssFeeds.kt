@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.quick
 
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.Context
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document

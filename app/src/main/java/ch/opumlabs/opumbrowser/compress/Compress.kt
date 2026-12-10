@@ -8,7 +8,6 @@ import ch.opumlabs.opumbrowser.compress.CompressUtil.CompressListener
 import ch.opumlabs.opumbrowser.data.DataCmp
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
 import ch.opumlabs.opumbrowser.main.MainUri
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.subtitle.Subtitle
 
 import java.io.InputStream

@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import ch.opumlabs.opumbrowser.db.book.DbBookIcon
 import ch.opumlabs.opumbrowser.main.MainListLoader
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
 

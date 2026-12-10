@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import ch.opumlabs.opumbrowser.main.readUpTo
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -108,7 +109,7 @@ class SshKeysActivity : OpumComposeActivity() {
             scope.launch {
                 val text = withContext(Dispatchers.IO) {
                     try {
-                        contentResolver.openInputStream(uri)?.use { s -> String(s.readNBytes(64 * 1024), Charsets.UTF_8) }
+                        contentResolver.openInputStream(uri)?.use { s -> String(s.readUpTo(64 * 1024), Charsets.UTF_8) }
                     } catch (e: Exception) {
                         AppLog.skipped("SshKeysActivity.pickFile", e); null
                     }

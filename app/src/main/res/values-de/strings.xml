@@ -480,7 +480,6 @@ Alle zuvor gespeicherten Datensätze werden gelöscht."</string>
     <string name="import_html">Aus HTML importieren</string>
     <string name="import_no_book">Noch keine Lesezeichen.</string>
     <string name="import_no_history">Noch kein Verlauf.</string>
-    <string name="import_no_quick">Im normalen Modus gibt es keine Favoriten.</string>
     <string name="import_normal">Aus dem normalen Modus importieren</string>
     <string name="important_copyright">Bitte respektieren Sie die Arbeit anderer.</string>
     <string name="info">Informationen</string>
@@ -496,10 +495,12 @@ müssen Sie sich bei Instagram anmelden."</string>
     <string name="invalid_file">Ungültige Datei</string>
     <string name="invalid_path">Ungültiger Pfad</string>
     <string name="invalid_url">Ungültige URL</string>
-    <string name="item"> Eintrag</string>
     <string name="item_block_page">Auf aktueller Seite blockieren</string>
     <string name="item_block_site">Auf aktueller Seite sperren</string>
-    <string name="items"> Einträge</string>
+    <plurals name="item_count">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
     <string name="java_script">Verwenden von JavaScript (empfohlen)</string>
     <string name="java_script_info">Einige Browserfunktionen funktionieren nicht, wenn JavaScript deaktiviert ist.</string>
     <string name="js_black">Seiten, auf denen JavaScript blockiert ist</string>
@@ -579,8 +580,6 @@ müssen Sie sich bei Instagram anmelden."</string>
     <string name="new_url">Neuer Tab</string>
     <string name="news_loading">Nachrichten laden…</string>
     <string name="news_locale">Sprache und Region</string>
-    <string name="news_show">Nachrichten anzeigen</string>
-    <string name="news_start">Sehen Sie sich Nachrichten aus der ganzen Welt an einem Ort an.</string>
     <string name="news_title">Nachrichten</string>
     <string name="news_topic_business">Unternehmen</string>
     <string name="news_topic_enter">Unterhaltung</string>

@@ -336,6 +336,7 @@ object WebData {
         settings.mixedContentMode = 0
         settings.allowFileAccess = true
         settings.loadsImagesAutomatically = landscape
+        @android.annotation.SuppressLint("SetJavaScriptEnabled") // a browser: pages need their scripts
         settings.javaScriptEnabled = true
         val context = webView.context
         MainApp.applyCookieSetting(context)
@@ -423,13 +424,13 @@ object WebData {
 
     @JvmStatic
     fun applyNightMode() {
-        val nightMode: Int
-        if (BrowserSettings.themeSys.value) {
-            nightMode = -1
-        } else {
-            nightMode = if (BrowserSettings.themeWeb.value == 1) 2 else 1
-        }
-        AppCompatDelegate.setDefaultNightMode(nightMode)
+        AppCompatDelegate.setDefaultNightMode(
+            when {
+                BrowserSettings.themeSys.value -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                BrowserSettings.themeWeb.value == 1 -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_NO
+            }
+        )
     }
 
     @JvmStatic

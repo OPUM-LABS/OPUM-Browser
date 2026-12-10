@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.pref.PrefTts
 import ch.opumlabs.opumbrowser.pref.PrefWeb

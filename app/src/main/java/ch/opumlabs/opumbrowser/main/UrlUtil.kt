@@ -22,7 +22,6 @@ import ch.opumlabs.opumbrowser.main.PageScripts.b5Find
 import ch.opumlabs.opumbrowser.main.PageScripts.getSearchImage
 import ch.opumlabs.opumbrowser.main.StreamUtil.openFileInput
 import ch.opumlabs.opumbrowser.main.StreamUtil.openHeadConnection
-import ch.opumlabs.opumbrowser.main.TextFormat.hasChar
 import ch.opumlabs.opumbrowser.main.TextFormat.indexOfCharIn
 import ch.opumlabs.opumbrowser.main.TextFormat.trimSlashes
 import ch.opumlabs.opumbrowser.main.WebData.userAgentPref
@@ -373,7 +372,7 @@ object UrlUtil {
                     pageHost = pageHost.substring(pageSchemeEnd + 3)
                 }
                 val pageParts: Array<String?> =
-                    pageHost.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    pageHost.split(".").dropLastWhile { it.isEmpty() }.toTypedArray()
                 val length = pageParts.size
                 if (length == 0) {
                     return false
@@ -383,7 +382,7 @@ object UrlUtil {
                     otherUrl = otherUrl.substring(otherSchemeEnd + 3)
                 }
                 val otherParts: Array<String?> =
-                    otherUrl.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    otherUrl.split(".").dropLastWhile { it.isEmpty() }.toTypedArray()
                 val otherPartsSize = otherParts.size
                 if (otherPartsSize == 0) {
                     return false
@@ -591,21 +590,6 @@ object UrlUtil {
             return 8
         }
         return if (path.startsWith("file://")) 7 else 0
-    }
-
-    @JvmStatic
-    fun wildcardHost(rule: String?): String? {
-        var rule = rule
-        if (rule == null) {
-            return rule
-        }
-        if (rule.endsWith(".*")) {
-            rule = rule.substring(0, rule.length - 1) + "com"
-        }
-        if (hasChar(42, rule)) {
-            rule = rule.replace("*", "")
-        }
-        return stripHostPrefix(rule)
     }
 
     @JvmStatic

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainItem
 import ch.opumlabs.opumbrowser.main.MainItem.ViewItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ViewItemListener
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 

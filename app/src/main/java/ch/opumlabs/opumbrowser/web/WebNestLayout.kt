@@ -270,6 +270,7 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         return super.onInterceptTouchEvent(ev)
     }
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // gestures only (drag, swipe, area pick): there is no click to perform
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (dividerActive) {
             onDividerTouch(event)

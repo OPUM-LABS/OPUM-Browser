@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.script
 
 import android.content.Context
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.ByteArrayInputStream
 import java.util.Scanner
 import java.util.UUID
@@ -58,6 +57,10 @@ class Script(
     }
 
     companion object {
+        // the header lines, built once (they were built for each script and each @resource line)
+        private val META_LINE: Pattern = Pattern.compile("// @(\\S+)(?:\\s+(.*))?")
+        private val RESOURCE: Pattern = Pattern.compile("(\\S+)\\s+(.*)")
+
         var pendingText: String? = null
 
         /** Downloads an @require url and wraps its text; null when it cannot be fetched or is empty.  */
@@ -311,7 +314,7 @@ class Script(
                 var scanner: Scanner? = null
                 try {
                     scanner = Scanner(content)
-                    val meta = Pattern.compile("// @(\\S+)(?:\\s+(.*))?")
+                    val meta = META_LINE
                     while (scanner.hasNextLine()) {
                         var line = scanner.nextLine()
                         if (line.isNullOrEmpty()) {
@@ -422,7 +425,7 @@ class Script(
                                 requires.add(require)
                             }
                         } else if (key == "resource") {
-                            val r = Pattern.compile("(\\S+)\\s+(.*)").matcher(value)
+                            val r = RESOURCE.matcher(value)
                             if (r.matches()) {
                                 val resUrl = DownloadHelper.resolveUrl(r.group(2), url)
                                 val resName = r.group(1)
@@ -445,7 +448,7 @@ class Script(
                             flags = runAtFlags(flags, value)
                         } else if (key == "flags") {
                             val parts: Array<String?> =
-                                value.split("\\|".toRegex()).dropLastWhile { it.isEmpty() }
+                                value.split("|").dropLastWhile { it.isEmpty() }
                                     .toTypedArray()
                             for (part in parts) {
                                 flags = runAtFlags(flags, part)

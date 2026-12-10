@@ -10,7 +10,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.view.MotionEvent
 import android.widget.ImageView
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

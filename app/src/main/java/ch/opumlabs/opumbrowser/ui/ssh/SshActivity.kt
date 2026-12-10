@@ -237,7 +237,7 @@ class SshActivity : OpumComposeActivity() {
         LaunchedEffect(uploadsShared) { if (uploadsShared > 0) { files = null; filesFor = null } }
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
-        var liveSp by remember { mutableStateOf(fontSp.toFloat()) }
+        var liveSp by remember { androidx.compose.runtime.mutableFloatStateOf(fontSp.toFloat()) }
         fun setTextSize(sp: Float) {
             liveSp = sp
             MainSettings.edit(context) { set(MainSettings.sshFont, sp.toInt()) }
@@ -563,15 +563,15 @@ class SshActivity : OpumComposeActivity() {
         @Composable
         fun Part(part: String, bottom: Boolean) {
             when (part) {
-                SshBarLayout.TOP -> SshBarView(1, layout.topIds, layout.topHeight, pill, count, index, onStart, bottom, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack, canForward)
-                SshBarLayout.BOTTOM -> SshBarView(2, layout.bottomIds, layout.bottomHeight, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward)
+                SshBarLayout.TOP -> SshBarView(1, layout.topIds, layout.topHeight, pill, count, index, onStart, bottom, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack = canBack, canForward = canForward)
+                SshBarLayout.BOTTOM -> SshBarView(2, layout.bottomIds, layout.bottomHeight, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack = canBack, canForward = canForward)
                 // the two bars in one row: the top bar at the start, as wide as the browser gives it (MyBarView.splitWidth)
                 SshBarLayout.BOTH -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val height = layout.partHeight(part)
                     val first = MyBarView.splitWidth(constraints.maxWidth, true).coerceAtLeast(0)
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
-                        SshBarView(1, layout.topIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, canBack, canForward, Modifier.width(px(first)))
-                        SshBarView(2, layout.bottomIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, canBack, canForward, Modifier.weight(1f))
+                        SshBarView(1, layout.topIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) topBar = v else if (topBar === v) topBar = null }, Modifier.width(px(first)), canBack, canForward)
+                        SshBarView(2, layout.bottomIds, height, pill, count, index, onStart, true, { id, _, _ -> act(id) }, { v, alive -> if (alive) bottomBar = v else if (bottomBar === v) bottomBar = null }, Modifier.weight(1f), canBack, canForward)
                     }
                 }
                 else -> SshTabBarView(tabs, frontTab?.id, layout.tabHeight, onStart, bottom, { show(it) }, { closeTab(it) }, { titleOf(it) })
@@ -654,7 +654,8 @@ class SshActivity : OpumComposeActivity() {
             if (sharedUploads.isNotEmpty() && files == null && filesFor == null) {
                 SftpTargetSheet(
                     count = sharedUploads.size,
-                    sessions = sessions.filter { it.state.value == SshConnection.State.CONNECTED },
+                    // followed, not read once: a session that connects or drops while the sheet is open
+                    sessions = sessions.filter { s -> androidx.compose.runtime.key(s) { s.state.collectAsState().value } == SshConnection.State.CONNECTED },
                     hosts = hosts,
                     onSession = { show(it); files = it },
                     onHost = { openFiles(it) },

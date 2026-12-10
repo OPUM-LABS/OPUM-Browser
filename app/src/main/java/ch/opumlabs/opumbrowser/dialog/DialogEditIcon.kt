@@ -51,7 +51,6 @@ import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.dialog.DialogEditorText.EditorSetListener
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefCore
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefFloat

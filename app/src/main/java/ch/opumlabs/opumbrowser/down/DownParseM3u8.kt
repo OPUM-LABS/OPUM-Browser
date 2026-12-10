@@ -704,7 +704,7 @@ class DownParseM3u8(var context: Context?) {
         @JvmStatic
         fun parseItemText(url: String?): M3u8Item? {
             val itemText = UrlExtract.urlFromText(url)
-            val parts = itemText?.split("<,>".toRegex())?.dropLastWhile { it.isEmpty() }
+            val parts = itemText?.split("<,>")?.dropLastWhile { it.isEmpty() }
             if (parts == null || parts.size != 3) return null
             val newUrl = parts[0]
             val src = parts[1]

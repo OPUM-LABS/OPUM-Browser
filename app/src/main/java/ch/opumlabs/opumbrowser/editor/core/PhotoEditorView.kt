@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import ch.opumlabs.opumbrowser.editor.core.PhotoEffectView.PhotoSaveListener
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
 
 class PhotoEditorView(context: Context?) : RelativeLayout(context) {

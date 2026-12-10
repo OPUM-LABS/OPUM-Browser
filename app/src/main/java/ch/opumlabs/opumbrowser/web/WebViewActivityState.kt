@@ -303,7 +303,6 @@ class WebTabsState {
     var pageSwipeState: Int = 0
     /** Rebuilding the tab views (a second request waits for the running one). */
     var reloadTabViewsJob: kotlinx.coroutines.Job? = null
-    val reloadTabViewsBusy: Boolean get() = reloadTabViewsJob.running
     /** The running tab switch from the tab bar ([switchToTab]). */
     var switchToTabJob: kotlinx.coroutines.Job? = null
     val switchToTabBusy: Boolean get() = switchToTabJob.running
@@ -346,10 +345,6 @@ class WebTabsState {
 class WebQuickState {
     /** The favourites editor or a folder's pop-up over the browser, opened from the search panel. */
     var favourites: ch.opumlabs.opumbrowser.start.FavouritesOverlay? = null
-    /** Entering the start page's quick edit mode (control added one turn later). */
-    /** Entering the quick-access edit mode (one at a time). */
-    var quickEnterEditJob: kotlinx.coroutines.Job? = null
-    val quickEnterEditBusy: Boolean get() = quickEnterEditJob.running
     /** The quick-add sheet is open. */
     var quickAddDialogOpen: Boolean = false
     /** Running a start-page quick action. */
@@ -417,7 +412,6 @@ class WebBarsState {
     var scriptAlreadyInstalled: Boolean = false
     /** Applying the system bar mode in steps (mode, show / hide, then the window height). */
     var applySystemBarsJob: kotlinx.coroutines.Job? = null
-    val applySystemBarsBusy: Boolean get() = applySystemBarsJob.running
     var handModeBar: ch.opumlabs.opumbrowser.ui.browser.HandModeBar? = null
     var topBarColor: Int = 0
     var bottomBarColor: Int = 0
@@ -437,7 +431,6 @@ class WebBarsState {
     val barUpdateBusy: Boolean get() = barUpdateJob.running
     /** Showing or hiding the system bars (layout, padding, then the app bar). */
     var setSystemBarsHiddenJob: kotlinx.coroutines.Job? = null
-    val setSystemBarsHiddenBusy: Boolean get() = setSystemBarsHiddenJob.running
     var keyboardOpen: Boolean = false
     /** The keyboard's height over the page (0: closed), set by the inset listener. */
     var keyboardHeight: Int = 0

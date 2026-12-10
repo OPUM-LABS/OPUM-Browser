@@ -309,6 +309,8 @@ fun SftpScreen(
     }
 
     actions?.let { e ->
+        val copiedText = stringResource(R.string.copied_clipboard)
+        val notEmptyText = stringResource(R.string.sftp_delete_full, e.name)
         OpumSheet(onDismiss = { actions = null }, title = e.name, subtitle = e.path) {
             if (!e.isDir) SheetRow(stringResource(R.string.download), R.drawable.outline_download_black_24) {
                 close(); SftpTransfers.download(context, connection, e)
@@ -317,7 +319,7 @@ fun SftpScreen(
             SheetRow(stringResource(R.string.sftp_copy_path), R.drawable.outline_link_black_24) {
                 close()
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("path", e.path))
-                say(context.getString(R.string.copied_clipboard))
+                say(copiedText)
             }
             SheetRow(stringResource(R.string.delete), null, Sym.Delete, destructive = true) {
                 close()
@@ -326,7 +328,7 @@ fun SftpScreen(
                 scope.launch {
                     try {
                         val inside = browser.use { ch -> ch.ls(e.path).count { it.filename != "." && it.filename != ".." } }
-                        if (inside > 0) say(context.getString(R.string.sftp_delete_full, e.name)) else deleting = e
+                        if (inside > 0) say(notEmptyText) else deleting = e
                     } catch (x: Exception) { failed(x) }
                 }
             }
@@ -481,6 +483,7 @@ private fun NameDialog(title: String, start: String, taken: Set<String>, onDone:
 private fun TransferRows(connection: SshConnection) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val cancelText = stringResource(R.string.cancel)
     val all by SftpTransfers.list.collectAsState()
     val mine = all.filter { it.connection === connection }
     if (mine.isEmpty()) return
@@ -513,7 +516,7 @@ private fun TransferRows(connection: SshConnection) {
                         }
                     }
                     when {
-                        state == SftpTransfers.State.RUNNING -> IconButton(onClick = { t.cancel() }, Modifier.semantics { contentDescription = context.getString(R.string.cancel) }) {
+                        state == SftpTransfers.State.RUNNING -> IconButton(onClick = { t.cancel() }, Modifier.semantics { contentDescription = cancelText }) {
                             Icon(Sym.Close, null)
                         }
                         state == SftpTransfers.State.DONE && t.result != null -> Row {
@@ -528,7 +531,9 @@ private fun TransferRows(connection: SshConnection) {
                     }
                 }
             }
-            if (mine.none { it.state.value == SftpTransfers.State.RUNNING }) {
+            // followed, not read once: the Clear button shows as soon as the last transfer ends (also one not listed above)
+            val states = mine.map { t -> androidx.compose.runtime.key(t) { t.state.collectAsState().value } }
+            if (states.none { it == SftpTransfers.State.RUNNING }) {
                 Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { SftpTransfers.clearFinished() }) { Text(stringResource(R.string.sftp_clear)) }
                 }

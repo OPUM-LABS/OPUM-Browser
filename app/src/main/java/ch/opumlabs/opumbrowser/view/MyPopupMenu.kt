@@ -65,7 +65,6 @@ class MyPopupMenu(
      *  menu opens on the next frame). Not for [menuKind] 3. */
     var bubble: Boolean = false
     private val TAIL_DP = 14
-    /** Callers set this for menus opened from the full-screen video (no difference with the Material popup). */
 
     private class Content(context: android.content.Context) : ComposeOverlay(context) {
         fun set(dark: Boolean, content: @androidx.compose.runtime.Composable () -> Unit) = setPage({ dark }, content)

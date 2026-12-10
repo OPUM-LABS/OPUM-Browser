@@ -224,9 +224,6 @@ object PageScripts {
     }
 
     @JvmStatic
-    fun appendAdsGoogleJs(sb: StringBuilder?): StringBuilder = (sb ?: StringBuilder()).append(JsAssets.text("ads_google"))
-
-    @JvmStatic
     fun injectWindowOpenJs(webView: WebView?, exitedVideoType: VideoSource, videoUrl: String?, inject: Boolean) {
         var sb: StringBuilder?
         val openScript: String?

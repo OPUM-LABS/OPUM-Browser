@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.pref.store
 
 import ch.opumlabs.opumbrowser.web.START_URL
 import android.content.Context
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefCore
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.main.WebData

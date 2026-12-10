@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.opumlabs.opumbrowser.R as AppR
 import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.request.RequestListener
 import ch.opumlabs.opumbrowser.compress.Compress.Companion.isSvgName
@@ -113,38 +112,25 @@ class DialogBlockImage(
 
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** Background work. */
-
     init {
-        imageListener = object : RequestListener<Any?> {
-            override fun onLoadFailed(glideException: GlideException?, model: Any?, target: com.bumptech.glide.request.target.Target<Any?>, isFirstResource: Boolean): Boolean {
-                if (glideUrl != null && !noReferer && imageView != null) {
-                    noReferer = true
-                    ui.post { loadImage() }
-                }
-                return true
+        // a picture that fails with the page as referer is tried once more without it
+        fun retry(load: () -> Unit): Boolean {
+            if (glideUrl != null && !noReferer && imageView != null) {
+                noReferer = true
+                ui.post { load() }
             }
-
-            override fun onResourceReady(resource: Any?, model: Any, target: com.bumptech.glide.request.target.Target<Any?>?, dataSource: com.bumptech.glide.load.DataSource, isFirstResource: Boolean): Boolean {
-                if (glideRequests != null) loaded = true
-                return false
-            }
+            return true
         }
-        svgListener = object : RequestListener<Any?> {
-            override fun onLoadFailed(glideException: GlideException?, model: Any?, target: com.bumptech.glide.request.target.Target<Any?>, isFirstResource: Boolean): Boolean {
-                if (glideUrl != null && !noReferer && imageView != null) {
-                    noReferer = true
-                    ui.post { loadSvg() }
-                }
-                return true
-            }
-
-            override fun onResourceReady(resource: Any?, model: Any, target: com.bumptech.glide.request.target.Target<Any?>?, dataSource: com.bumptech.glide.load.DataSource, isFirstResource: Boolean): Boolean {
-                if (glideRequests == null) return false
+        imageListener = glideListener({ retry { loadImage() } }) {
+            if (glideRequests != null) loaded = true
+            false
+        }
+        svgListener = glideListener({ retry { loadSvg() } }) {
+            if (glideRequests != null) {
                 imageView?.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 loaded = true
-                return false
             }
+            false
         }
         webClean?.let { clean ->
             siteBlocked = clean.isUserBlockedSrc(pageHost, imageUrl)

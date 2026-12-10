@@ -25,6 +25,14 @@ import java.util.concurrent.ConcurrentHashMap
  * kept in memory only. The parsing parts are plain Kotlin (unit tested); [detect] needs the page.
  */
 object SiteSearch {
+    /**
+     * OpenSearch optional fields: as a query parameter, and anywhere (built once). Every brace is escaped: Android's
+     * regex engine (ICU) refuses a bare `}` that the JVM accepts, so the unit tests passed while the app crashed
+     * (2026-12-10, found by the monkey run once these were built at start).
+     */
+    private val OPTIONAL_PARAM = Regex("""[?&][^?&=#]+=\{[^\}]*\?\}""")
+    private val OPTIONAL_FIELD = Regex("""\{[^\}]*\?\}""")
+
     /** A site's search: [template] holds `%s` once; [label] is its host (without "www."), shown in the row. */
     class Found(val template: String, val label: String)
 
@@ -112,9 +120,9 @@ object SiteSearch {
     private fun fillOpenSearch(template: String): String? {
         var t = template.replace("{searchTerms}", "%s")
         // optional fields ("{name?}") in the query: their parameter goes
-        t = t.replace(Regex("""[?&][^?&=#]+=\{[^}]*\?}""")) { m -> if (m.value.startsWith("?")) "?" else "" }
+        t = t.replace(OPTIONAL_PARAM) { m -> if (m.value.startsWith("?")) "?" else "" }
             .replace("?&", "?").removeSuffix("?")
-        t = t.replace(Regex("""\{[^}]*\?}"""), "")
+        t = t.replace(OPTIONAL_FIELD, "")
         val defaults = mapOf(
             "inputEncoding" to "UTF-8", "outputEncoding" to "UTF-8", "language" to "*",
             "count" to "20", "startIndex" to "1", "startPage" to "1",

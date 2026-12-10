@@ -18,7 +18,6 @@ import ch.opumlabs.opumbrowser.main.BitmapUtil
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainListLoader
 import ch.opumlabs.opumbrowser.quick.QuickIcons
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.quick.QuickItem
 import ch.opumlabs.opumbrowser.quick.QuickSubItem
 import ch.opumlabs.opumbrowser.R
@@ -147,7 +146,7 @@ class DbBookQuick(context: Context?, name: String?, factory: CursorFactory?, ver
                     val titleCol = cursor.getColumnIndex("_title")
                     val rsv4Col = cursor.getColumnIndex("_rsv4")
                     val orderCol = cursor.getColumnIndex("_order")
-                    val patternCompile = Pattern.compile("\\p{Punct}")
+                    val patternCompile = ch.opumlabs.opumbrowser.main.TextFormat.PUNCT
                     do {
                         val quickItem = QuickItem()
                         quickItem.path = cursor.getString(pathCol)
@@ -258,7 +257,7 @@ class DbBookQuick(context: Context?, name: String?, factory: CursorFactory?, ver
                             while (true) {
                                 if (cursorG.getString(rsv1Col).isNullOrEmpty()) {
                                     if (patternCompile == null) {
-                                        patternCompile = Pattern.compile("\\p{Punct}")
+                                        patternCompile = ch.opumlabs.opumbrowser.main.TextFormat.PUNCT
                                     }
                                     val quickItem = QuickItem()
                                     val iconIndex = iconCol
@@ -379,7 +378,7 @@ class DbBookQuick(context: Context?, name: String?, factory: CursorFactory?, ver
                     val pathCol = cursor.getColumnIndex("_path")
                     val titleCol = cursor.getColumnIndex("_title")
                     val rsv4Col = cursor.getColumnIndex("_rsv4")
-                    val patternCompile = Pattern.compile("\\p{Punct}")
+                    val patternCompile = ch.opumlabs.opumbrowser.main.TextFormat.PUNCT
                     var index = 0
                     do {
                         val quickSubItem = QuickSubItem()

@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import java.util.HashMap
-import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.R as AppR
 import android.content.Context
 import android.graphics.Bitmap
@@ -711,11 +710,6 @@ class DialogPreview(
         seekControl = VideoSeekControl(appCtx ?: return)
         seekShown = true
         mainHandler.post { startSeekControlTask() }
-    }
-    internal inner class CloseClick : View.OnClickListener {
-        override fun onClick(view: View?) {
-            dismiss()
-        }
     }
     private fun startSeekControlTask() {
         val videoSeekControl = seekControl

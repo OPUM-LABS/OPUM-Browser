@@ -4,7 +4,6 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.web.WebNestView.ClearCheckStateTask
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.db.book.DbBookFilter.Companion.cached
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
@@ -95,7 +94,8 @@ import java.lang.StringBuilder
 import ch.opumlabs.opumbrowser.main.PageScripts
 import ch.opumlabs.opumbrowser.dialog.setReadHtml
 
-class BrowserJsInterface(val wa: WebViewActivity) {
+/** [page]: the page this bridge object was added to (userscript calls only work for scripts that run there). */
+class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView? = null) {
     var url: String? = null
 
     private fun initTtsTask() {
@@ -380,17 +380,6 @@ class BrowserJsInterface(val wa: WebViewActivity) {
             }
             val webCoord = webViewActivity.webCoord ?: return
             webCoord.post { closeDownBlobDialog() }
-        }
-    }
-
-    @JavascriptInterface
-    fun onCheckHtml(checkHtml: String?) {
-        val currentPage = wa.currentPage
-        if (currentPage == null || currentPage.scrollHelper == null) {
-            return
-        }
-        if (!checkHtml.isNullOrEmpty()) {
-            currentPage.runInBackground(currentPage.ClearCheckStateTask())
         }
     }
 
@@ -837,11 +826,15 @@ class BrowserJsInterface(val wa: WebViewActivity) {
         }
     }
 
+    /** A userscript call: the guard value matches and the named script runs on this page's current site. */
+    private fun scriptMay(scriptName: String?, scriptNamespace: String?, cacheUrl: String?): Boolean =
+        wa.isScriptHost(cacheUrl) && page?.scriptsRun?.mayUse(scriptName, scriptNamespace) == true
+
     @JavascriptInterface
     fun onUsDeleteValue(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, key: String?) {
         val webViewActivity = wa
         try {
-            if (webViewActivity.isScriptHost(cacheUrl)) {
+            if (scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 val context = webViewActivity.appContext
                 val dbBookScript = DbBookScript.cached
                 if (scriptName.isNullOrEmpty() || scriptNamespace.isNullOrEmpty() || key.isNullOrEmpty()) {
@@ -863,7 +856,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     fun onUsGetResourceText(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, resourceName: String?): String {
         val webViewActivity = wa
         try {
-            if (!webViewActivity.isScriptHost(cacheUrl)) {
+            if (!scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 return ""
             }
             val script = findScript(webViewActivity.appContext, scriptName, scriptNamespace) ?: return ""
@@ -883,7 +876,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     fun onUsGetResourceURL(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, resourceName: String?): String {
         val webViewActivity = wa
         try {
-            if (!webViewActivity.isScriptHost(cacheUrl)) return ""
+            if (!scriptMay(scriptName, scriptNamespace, cacheUrl)) return ""
             val script = findScript(webViewActivity.appContext, scriptName, scriptNamespace) ?: return ""
             for (scriptResource in script.resourceList.orEmpty()) {
                 if (scriptResource != null && scriptResource.name == resourceName) {
@@ -911,7 +904,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     ): String? {
         val webViewActivity = wa
         try {
-            if (!webViewActivity.isScriptHost(cacheUrl)) {
+            if (!scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 return defaultValue
             }
             return getValue(webViewActivity.appContext, scriptName, scriptNamespace, key) ?: defaultValue
@@ -925,7 +918,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     fun onUsListValues(scriptName: String?, scriptNamespace: String?, cacheUrl: String?): String {
         val webViewActivity = wa
         try {
-            if (!webViewActivity.isScriptHost(cacheUrl)) return ""
+            if (!scriptMay(scriptName, scriptNamespace, cacheUrl)) return ""
             val keys = valueKeys(webViewActivity.appContext, scriptName, scriptNamespace) ?: return ""
             if (keys.isEmpty()) return ""
             var sb: StringBuilder? = null
@@ -954,7 +947,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
             if (url.isNullOrEmpty()) {
                 return
             }
-            if (webViewActivity.isScriptHost(cacheUrl)) {
+            if (scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 this.url = url
                 webViewActivity.webCoord?.post { addTabPlain() }
             }
@@ -970,7 +963,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
             if (dataText.isNullOrEmpty()) {
                 return
             }
-            if (webViewActivity.isScriptHost(cacheUrl)) {
+            if (scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 copyTextToast(webViewActivity, AppR.string.copied_clipboard, "Copied data", dataText)
             }
         } catch (e: Exception) {
@@ -982,7 +975,7 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     fun onUsSetValue(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, key: String?, valueText: String?) {
         val webViewActivity = wa
         try {
-            if (webViewActivity.isScriptHost(cacheUrl)) {
+            if (scriptMay(scriptName, scriptNamespace, cacheUrl)) {
                 putValue(webViewActivity.appContext, scriptName, scriptNamespace, key, valueText)
             }
         } catch (e: Exception) {
@@ -994,11 +987,11 @@ class BrowserJsInterface(val wa: WebViewActivity) {
     fun onUsXmlHttpRequest(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, details: String?): String {
         val webViewActivity = wa
         try {
-            return if (webViewActivity.isScriptHost(cacheUrl)) WebViewXmlHttpRequest(
+            return if (scriptMay(scriptName, scriptNamespace, cacheUrl)) WebViewXmlHttpRequest(
                 webViewActivity.appContext,
                 webViewActivity.currentPage,
                 details
-            ).send().toJson() else ""
+            ).also { it.pageHost = webViewActivity.pageState.pageHost }.send().toJson() else ""
         } catch (_: Exception) {
             return ""
         }

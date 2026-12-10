@@ -48,7 +48,6 @@ import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
@@ -199,6 +198,7 @@ class PageButtons(val wa: WebViewActivity) {
         }
     }
 
+    @android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
     fun addScrollNavis() {
         with(wa) {
             if (webCoord != null) {
@@ -372,6 +372,7 @@ class PageButtons(val wa: WebViewActivity) {
         }
     }
 
+    @android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
     fun updateScrollBar() {
         with(wa) {
             val scrollBar = this.floatingState.scrollBar ?: return

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
@@ -585,13 +584,13 @@ private fun Rows(
 
 /** The start screen's row in the list layouts: the start page's house sign, its name, and X when it can be closed. */
 @Composable
-private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onClose: (() -> Unit)?) {
+private fun StartRow(current: Boolean, simple: Boolean, modifier: Modifier, onClose: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val accent = accent()
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(current, accent, 12.dp).then(swipe),
+        modifier = Modifier.fillMaxWidth().height(if (simple) 48.dp else 68.dp).halo(current, accent, 12.dp).then(modifier),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(if (simple) 28.dp else 36.dp).background(scheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
@@ -608,7 +607,7 @@ private fun StartRow(current: Boolean, simple: Boolean, swipe: Modifier, onClose
 
 /** A row of the list layouts, as the tab overview's: the server's colour as the icon, its name (and address), X. */
 @Composable
-private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swipe: Modifier, onClose: () -> Unit) {
+private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, modifier: Modifier, onClose: () -> Unit) {
     val choice = LocalChoice.current
     val scheme = MaterialTheme.colorScheme
     val state by c.state.collectAsState()
@@ -617,7 +616,7 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, swip
     Surface(
         shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainer,
         border = BorderStroke(if (current) 2.5.dp else 1.dp, if (current) accent else scheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().height(rowHeight).halo(current, accent, 12.dp).then(swipe),
+        modifier = Modifier.fillMaxWidth().height(rowHeight).halo(current, accent, 12.dp).then(modifier),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             // the server's icon as on the start screen, else the terminal sign on its colour
@@ -745,13 +744,18 @@ private fun Carousel(
             state = pager, pagerSnapDistance = PagerSnapDistance.atMost(50),
             decayAnimationSpec = remember { androidx.compose.animation.core.exponentialDecay(frictionMultiplier = 0.4f) },
         )
+        // the stacking order only changes where the middle passes half a card (the distances to the cards swap order at
+        // whole and half places), so the cards recompose there and not on every scroll frame
+        val stackAt by remember(pager) {
+            androidx.compose.runtime.derivedStateOf { kotlin.math.floor((pager.currentPage + pager.currentPageOffsetFraction) * 2f) / 2f + 0.25f }
+        }
         if (vertical) {
             VerticalPager(
                 state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = PageSize.Fixed(cardHeight * 0.62f),
                 contentPadding = PaddingValues(vertical = (maxHeight - cardHeight * 0.62f) / 2), beyondViewportPageCount = 4,
                 key = { index -> if (index in places.indices) keyOf(places[index]) else (-2L - index) },
             ) { page ->
-                Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredHeight(cardHeight), contentAlignment = Alignment.Center) { item(page) }
+                Box(Modifier.zIndex(-abs(page - stackAt)).requiredHeight(cardHeight), contentAlignment = Alignment.Center) { item(page) }
             }
         } else {
             HorizontalPager(
@@ -759,7 +763,7 @@ private fun Carousel(
                 contentPadding = PaddingValues(horizontal = (maxWidth - cardWidth * 0.62f) / 2), beyondViewportPageCount = 3,
                 key = { index -> if (index in places.indices) keyOf(places[index]) else (-2L - index) },
             ) { page ->
-                Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredWidth(cardWidth), contentAlignment = Alignment.Center) { item(page) }
+                Box(Modifier.zIndex(-abs(page - stackAt)).requiredWidth(cardWidth), contentAlignment = Alignment.Center) { item(page) }
             }
         }
     }

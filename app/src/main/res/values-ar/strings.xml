@@ -480,7 +480,6 @@
     <string name="import_html">استيراد من HTML</string>
     <string name="import_no_book">لا توجد إشارة مرجعية في الوضع العادي.</string>
     <string name="import_no_history">لا يوجد سجل في الوضع العادي.</string>
-    <string name="import_no_quick">لا يوجد وصول سريع في الوضع العادي.</string>
     <string name="import_normal">استيراد من الوضع العادي</string>
     <string name="important_copyright">حقوق النشر مهمة جدًا.</string>
     <string name="info">معلومات</string>
@@ -496,10 +495,16 @@
     <string name="invalid_file">ملف غير صالح</string>
     <string name="invalid_path">مسار غير صالح</string>
     <string name="invalid_url">عنوان URL غير صالح</string>
-    <string name="item"> عنصر</string>
     <string name="item_block_page">الحظر في الصفحة الحالية</string>
     <string name="item_block_site">الحظر في الموقع الحالي</string>
-    <string name="items"> عناصر</string>
+    <plurals name="item_count">
+        <item quantity="zero">%d عنصر</item>
+        <item quantity="one">%d عنصر</item>
+        <item quantity="two">%d عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
     <string name="java_script">استخدام جافا سكريبت (موصى به)</string>
     <string name="java_script_info">لن تعمل بعض ميزات المتصفح إذا تم تعطيل جافا سكريبت.</string>
     <string name="js_black">المواقع التي يُحظر فيها JavaScript</string>
@@ -579,8 +584,6 @@
     <string name="new_url">علامة تبويب جديدة</string>
     <string name="news_loading">جارٍ تحميل الأخبار…</string>
     <string name="news_locale">اللغة والمنطقة</string>
-    <string name="news_show">عرض الأخبار</string>
-    <string name="news_start">اطلع على الأخبار من جميع أنحاء العالم في مكان واحد.</string>
     <string name="news_title">الأخبار</string>
     <string name="news_topic_business">الأعمال</string>
     <string name="news_topic_enter">الترفيه</string>

@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
  * the favourites again whenever it comes back into view or the window gets the focus back (a dialog or the "add"
  * screen may have changed them).
  */
+@android.annotation.SuppressLint("ViewConstructor") // made in code only, never from a layout file
 class StartPageHost(context: Context, actions: StartActions) : ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay(context) {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     val model = StartPageModel(DbFavouriteStore(context), scope, Dispatchers.IO)

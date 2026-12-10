@@ -6,7 +6,6 @@ import android.graphics.Rect
 import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ScreenUtil
 
 class KeyHelper(

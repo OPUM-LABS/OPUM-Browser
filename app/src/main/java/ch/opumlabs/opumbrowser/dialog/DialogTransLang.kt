@@ -164,8 +164,6 @@ class DialogTransLang(
     internal var scrollTo by mutableIntStateOf(-1)
     private var webHolder: android.widget.FrameLayout? = null
 
-    /** Background work. */
-
     internal fun refreshList() {
         val adapter = langAdapter
         if (adapter != null) {

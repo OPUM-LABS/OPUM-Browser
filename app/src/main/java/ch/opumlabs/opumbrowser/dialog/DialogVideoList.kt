@@ -15,7 +15,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.view.ViewGroup
 import ch.opumlabs.opumbrowser.compress.Compress.Companion.isSubtitleExt
-import ch.opumlabs.opumbrowser.dialog.DialogPreview.PreviewListener
 import ch.opumlabs.opumbrowser.main.MainDownAdapter.DownListItem
 import ch.opumlabs.opumbrowser.main.PageScripts.evalJs
 import ch.opumlabs.opumbrowser.main.UrlSites.isFilmizle
@@ -26,7 +25,6 @@ import ch.opumlabs.opumbrowser.main.FileNames.fileExtOf
 import ch.opumlabs.opumbrowser.main.FileNames.guessDownloadName
 import ch.opumlabs.opumbrowser.main.FileNames.stripExtension
 import ch.opumlabs.opumbrowser.main.UrlUtil.isFakeStream
-import ch.opumlabs.opumbrowser.main.FileNames.mimeForExt
 import ch.opumlabs.opumbrowser.pref.PrefAlbum.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefFloat.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefImage.Companion.get
@@ -91,21 +89,19 @@ class DialogVideoList(
     pageUrlParam: String?,
     modeParam: Int,
     videoListListener: VideoListListener?
-) : ComposeBottomDialog(webViewActivity) {
+) : ComposeBottomDialog(webViewActivity), LinkSheetActions.Host {
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
-    val mainHandler: android.os.Handler? = ui
+    override val mainHandler: android.os.Handler? = ui
 
-    var actionBusy: Boolean = false
+    override var actionBusy: Boolean = false
     var dismissed: Boolean = false
     var downItem: DownListItem? = null
     var infoItem: DownListItem? = null
     var playItem: DownListItem? = null
-    var linkItem: DownListItem? = null
-    var pendingUrl: String? = null
-    var pendingItem: DownListItem? = null
+    override var linkItem: DownListItem? = null
     var hostActivity: WebViewActivity? = webViewActivity
     var appContext: Context? = context
-    var videoListener: VideoListListener? = videoListListener
+    override var videoListener: VideoListListener? = videoListListener
     var webNest: WebNestView? = webNestView
     var pageUrl: String? = pageUrlParam
     var mode: Int = modeParam
@@ -278,7 +274,7 @@ class DialogVideoList(
                         firstUrl,
                         pageUrl,
                         downListItem.fileSize,
-                        previewActions()
+                        LinkSheetActions(this)
                     )
                     downLinkDialog = dialogDownLink
                     dialogDownLink.setOnDismissListener(DownLinkDialogDismiss())
@@ -301,70 +297,6 @@ class DialogVideoList(
             videoListener?.showInfo(downListItem.url, title, downListItem.isLive)
         }
         actionBusy = false
-    }
-    private fun previewActions(): PreviewListener {
-        fun openWithTask(): Runnable {
-            return Runnable {
-                val pendingUrl = this.pendingUrl
-                val downListItem = pendingItem
-                this.pendingUrl = null
-                pendingItem = null
-                val videoListListener: VideoListListener? = if (downListItem != null) videoListener else null
-                if (downListItem != null && videoListListener != null) {
-                    videoListListener.openWith(pendingUrl, downListItem.title, FileNames.mimeForExt(downListItem.fmt))
-                }
-                actionBusy = false
-            }
-        }
-        fun openPendingTask(): Runnable {
-            return Runnable {
-                val pendingUrl = this.pendingUrl
-                val downListItem = pendingItem
-                this.pendingUrl = null
-                pendingItem = null
-                val videoListListener: VideoListListener? = if (downListItem != null) videoListener else null
-                if (downListItem != null && videoListListener != null) {
-                    videoListListener.play(pendingUrl, downListItem.title)
-                }
-                actionBusy = false
-            }
-        }
-        return object : PreviewListener {
-            override fun copyUrl(url: String?) {
-            }
-
-            override fun openFile(url: String?, size: Long, isVideo: Boolean) {
-                val downListItem = linkItem ?: return
-                downListItem.fileSize = size
-            }
-
-            override fun download(url: String?, mimeType: String?) {
-                if (videoListener == null || actionBusy) {
-                    return
-                }
-                actionBusy = true
-                pendingUrl = url
-                pendingItem = linkItem
-                closeDownLink()
-                val handler = mainHandler ?: return
-                handler.post(openWithTask())
-            }
-
-            override fun share(url: String?) {
-                if (videoListener == null || actionBusy) {
-                    return
-                }
-                actionBusy = true
-                pendingUrl = url
-                pendingItem = linkItem
-                closeDownLink()
-                val handler = mainHandler ?: return
-                handler.post(openPendingTask())
-            }
-
-            override fun openWith(url: String?, mimeType: String?) {
-            }
-        }
     }
     internal inner class DownLinkDialogDismiss : DialogInterface.OnDismissListener {
         override fun onDismiss(dialogInterface: DialogInterface?) {
@@ -451,7 +383,7 @@ class DialogVideoList(
         fun onList(downListItems: ArrayList<DownListItem?>?)
     }
 
-    fun closeDownLink() {
+    override fun closeDownLink() {
         downLinkDialog?.let { dialogDownLink ->
             dialogDownLink.dismiss()
             downLinkDialog = null

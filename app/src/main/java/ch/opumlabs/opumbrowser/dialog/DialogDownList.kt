@@ -135,8 +135,6 @@ class DialogDownList(
     private var mainEnabled by mutableStateOf(true)
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** Background work. */
-
     init {
         runInBackground(Runnable {
             val ctx = appContext ?: return@Runnable

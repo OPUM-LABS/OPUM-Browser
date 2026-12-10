@@ -13,6 +13,7 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import ch.opumlabs.opumbrowser.main.PageScripts
+import ch.opumlabs.opumbrowser.net.LocalNet
 
 class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: String?) {
     var appContext: Context? = null
@@ -33,6 +34,16 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
     var onTimeoutFn: String? = null
     var timeoutMs: Int = 0
     var synchronous: Boolean = false
+    /** The host of the page the script runs on: a script on a local page may reach the local network ([reachable]). */
+    var pageHost: String? = null
+
+    /**
+     * Whether a userscript may send this request (2026-12-10, code review): http(s) only, and not to the phone itself or
+     * the local network unless the script's own page is there too. The bridge's guard is a value written into the
+     * page's own JavaScript, so a hostile page could get hold of it; this keeps such a page away from a router's or a
+     * NAS's pages. (Script requests carry no browser cookies.)
+     */
+    private fun reachable(url: URL): Boolean = Companion.reachable(url, pageHost)
 
     private fun sendNowNow() {
         sendNow()
@@ -101,7 +112,7 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
             url = null
         }
         val onError = onErrorFn
-        if (url == null) {
+        if (url == null || !reachable(url)) {
             callBack(resp, onError)
             return resp
         }
@@ -291,6 +302,17 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
     }
 
     companion object {
+        /** [reachable] for a request to [url] from a script on [pageHost]. */
+        fun reachable(url: URL, pageHost: String?): Boolean {
+            if (url.protocol != "http" && url.protocol != "https") return false
+            val host = url.host?.takeIf { it.isNotEmpty() } ?: return false
+            if (pageHost != null && (LocalNet.isLocalHost(pageHost) || pageHost.equals("localhost", true))) return true
+            if (host.equals("localhost", true) || host.endsWith(".localhost", true) || LocalNet.isLocalName(host)) return false
+            // a name nobody can look up cannot be connected to either
+            val addresses = try { java.net.InetAddress.getAllByName(host) } catch (_: Exception) { return true }
+            return addresses.none { it.isLoopbackAddress || it.isAnyLocalAddress || it.isMulticastAddress || LocalNet.isLocalAddress(it) }
+        }
+
         @JvmStatic
         fun headerText(httpURLConnection: HttpURLConnection): String? {
             try {

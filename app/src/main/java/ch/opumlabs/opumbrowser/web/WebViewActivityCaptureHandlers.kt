@@ -499,7 +499,6 @@ class DownPageResult(val wa: WebViewActivity, val pageUrl: String? = null, val p
                     }
 
                     override fun onFirst() {
-                        val saveResultStep = this@SaveResultStep
                         val webViewActivity = wa
                         val uriItem = webViewActivity.captureState.uriItem
                         webViewActivity.captureState.uriItem = null
@@ -614,7 +613,7 @@ class DownPageResult(val wa: WebViewActivity, val pageUrl: String? = null, val p
                     state = 1
                     try {
                         val blob =
-                            if (isBitmapOk(icon)) cursor.getBlob(cursor.getColumnIndex("_icon")) else null
+                            if (isBitmapOk(icon)) cursor.getBlob(cursor.getColumnIndexOrThrow("_icon")) else null
                         hasIcon = blob != null && blob.isNotEmpty()
                     } catch (e: Exception) {
                         AppLog.skipped("WebViewActivityDialogsHandlers.recordPage", e)

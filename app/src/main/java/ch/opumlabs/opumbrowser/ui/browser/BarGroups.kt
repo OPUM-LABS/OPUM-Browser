@@ -1,7 +1,7 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
@@ -96,8 +96,8 @@ val LocalGroupMembers = androidx.compose.runtime.staticCompositionLocalOf<(Int) 
  * The group marker: a small filled triangle at the bottom-right corner of an icon ("there is more here"), in the icon's
  * [color]. Drawn just outside the icon's box so it does not cover the glyph.
  */
-fun Modifier.groupNotch(color: Color): Modifier = this.drawWithContent {
-    drawContent()
+fun Modifier.groupNotch(color: Color): Modifier = this.drawWithCache {
+    // made again only when the size changes (it was made on every frame)
     val side = (size.minDimension * 0.27f).coerceAtLeast(4.dp.toPx())
     val out = 2.dp.toPx()
     val x = size.width + out
@@ -108,5 +108,8 @@ fun Modifier.groupNotch(color: Color): Modifier = this.drawWithContent {
         lineTo(x - side, y)
         close()
     }
-    drawPath(path, color)
+    onDrawWithContent {
+        drawContent()
+        drawPath(path, color)
+    }
 }

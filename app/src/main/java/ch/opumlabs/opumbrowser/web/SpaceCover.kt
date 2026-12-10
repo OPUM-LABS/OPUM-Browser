@@ -100,7 +100,8 @@ object SpaceCover {
             val spot = IntArray(2)
             frame.getLocationInWindow(spot)
             val rect = Rect(spot[0], spot[1], spot[0] + frame.width, spot[1] + frame.height)
-            if (!Rect(0, 0, decor.width, decor.height).contains(rect)) return result(null)
+            // the part on screen is kept (the page runs on under the lower edge)
+            val shown = ReloadCover.visiblePart(rect, decor.width, decor.height) ?: return result(null)
             val width = decor.width
             val height = decor.height
             val bitmap = androidx.core.graphics.createBitmap((width / 2).coerceAtLeast(1), (height / 2).coerceAtLeast(1))
@@ -112,7 +113,7 @@ object SpaceCover {
                     // half the memory: no transparency
                     val small = bitmap.copy(Bitmap.Config.RGB_565, false)
                     bitmap.recycle()
-                    result(small?.let { Shot(it, rect, width, height, url) })
+                    result(small?.let { Shot(it, shown, width, height, url) })
                 }
             }, main)
         } catch (_: Exception) {
@@ -179,8 +180,17 @@ object SpaceCover {
         }
     }
 
+    /**
+     * What [arm] wrote, kept in memory too (2026-12-10): the switch rebuilds the screen in the same process, which then
+     * needs no file read before its first frame. Only a start in a new process reads the file, once.
+     */
+    @Volatile
+    private var armedNow: Pair<Int, Long>? = null
+    private var fileRead = false
+
     /** The browser is about to open [space]: its next start shows the space's picture. */
     fun arm(context: Context, space: Int) {
+        armedNow = space to System.currentTimeMillis()
         try {
             dir(context).mkdirs()
             armFile(context).writeText("$space\n${System.currentTimeMillis()}")
@@ -191,13 +201,19 @@ object SpaceCover {
 
     /** The space the switch this start belongs to opens, or null. */
     private fun armedSpace(context: Context): Int? {
-        val parts = try {
-            armFile(context).takeIf { it.exists() }?.readText()?.split('\n')
-        } catch (_: Exception) {
-            null
-        } ?: return null
-        val space = parts.getOrNull(0)?.toIntOrNull() ?: return null
-        return if (armedFor(parts.getOrNull(1)?.toLongOrNull() ?: 0L, System.currentTimeMillis())) space else null
+        val (space, at) = armedNow ?: run {
+            if (fileRead) return null
+            fileRead = true
+            val parts = try {
+                armFile(context).takeIf { it.exists() }?.readText()?.split('\n')
+            } catch (_: Exception) {
+                null
+            } ?: return null
+            val read = (parts.getOrNull(0)?.toIntOrNull() ?: return null) to (parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+            armedNow = read
+            read
+        }
+        return if (armedFor(at, System.currentTimeMillis())) space else null
     }
 
     private fun load(context: Context, space: Int, tab: Int): Pair<Meta, Bitmap>? {
@@ -302,11 +318,17 @@ object SpaceCover {
     fun showOnStart(frame: WebNestFrame, space: Int, tab: Int) {
         val context = frame.context.applicationContext
         val armed = armedSpace(context)
-        try {
-            armFile(context).delete()
-        } catch (e: Exception) {
-            AppLog.skipped("SpaceCover.showOnStart", e)
-        }
+        // used up: a later start of this process shows no picture
+        armedNow = null
+        fileRead = true
+        // the file goes off the main thread (it was deleted before the first frame); not if a new switch armed it again
+        Background.run(context, Runnable {
+            try {
+                if (armedNow == null) armFile(context).delete()
+            } catch (e: Exception) {
+                AppLog.skipped("SpaceCover.showOnStart", e)
+            }
+        })
         val kept = early
         if (armed != space) {
             dropEarly()
@@ -316,13 +338,18 @@ object SpaceCover {
         frame.doOnLayout {
             // the frame draws it from now on; the early copy goes once the frame has drawn
             frame.post { dropEarly() }
-            if (!ReloadCover.fits(meta.right - meta.left, meta.bottom - meta.top, frame.width, frame.height)) {
+            // the frame's part on screen now must be the one in the picture
+            val spot = IntArray(2)
+            frame.getLocationInWindow(spot)
+            val root = frame.rootView
+            val now = ReloadCover.visiblePart(Rect(spot[0], spot[1], spot[0] + frame.width, spot[1] + frame.height), root.width, root.height)
+            if (now == null || !ReloadCover.fits(meta.right - meta.left, meta.bottom - meta.top, now.width(), now.height())) {
                 Log.i(TAG, "space picture skipped: other size")
                 return@doOnLayout
             }
             if (frame.coverDrawable != null) return@doOnLayout
             val drawable = Part(bitmap, meta.frame())
-            drawable.setBounds(0, 0, frame.width, frame.height)
+            drawable.bounds = meta.frame().apply { offset(-spot[0], -spot[1]) }
             frame.coverDrawable = drawable
             frame.invalidate()
             Log.i(TAG, "space picture shown while the page loads")

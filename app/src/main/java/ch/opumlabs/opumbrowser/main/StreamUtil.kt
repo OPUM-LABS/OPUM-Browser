@@ -55,6 +55,21 @@ import kotlin.toString
 import org.json.JSONObject
 import org.mozilla.universalchardet.UniversalDetector
 
+/**
+ * Up to [max] bytes of the stream (fewer at its end). `InputStream.readNBytes` does the same but needs Android 13, and
+ * the app runs from Android 12L on (2026-12-10: it crashed importing an SSH key there).
+ */
+fun java.io.InputStream.readUpTo(max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    while (out.size() < max) {
+        val n = read(buf, 0, minOf(buf.size, max - out.size()))
+        if (n <= 0) break
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
+}
+
 object StreamUtil {
     @JvmStatic
     fun deleteUri(context: Context?, input: String?): Boolean {

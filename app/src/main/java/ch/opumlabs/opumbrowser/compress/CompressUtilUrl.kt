@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory
 import ch.opumlabs.opumbrowser.data.DataUrl.Companion.instance
 import ch.opumlabs.opumbrowser.main.BitmapUtil
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
-import ch.opumlabs.opumbrowser.main.MainUtil
 
 import java.io.InputStream
 import ch.opumlabs.opumbrowser.main.ImageUtil

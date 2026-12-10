@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import ch.opumlabs.opumbrowser.main.MainConst
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.quick.QuickIcons
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -64,11 +63,12 @@ object EngineIcons {
 
     private fun refreshIfDue(context: Context, index: Int) {
         if (!checked.add(index)) return
-        val stored = file(context, index)
-        val age = System.currentTimeMillis() - stored.lastModified()
-        if (stored.isFile && age in 0 until java.util.concurrent.TimeUnit.DAYS.toMillis(REFRESH_DAYS)) return
         try {
             refresher.execute {
+                // the file's age is looked up here, off the main thread
+                val stored = file(context, index)
+                val age = System.currentTimeMillis() - stored.lastModified()
+                if (stored.isFile && age in 0 until java.util.concurrent.TimeUnit.DAYS.toMillis(REFRESH_DAYS)) return@execute
                 val bitmap = try { QuickIcons.fromSite(context, MainConst.engineUrls[index]) } catch (_: Exception) { null }
                 if (!ImageUtil.isBitmapOk(bitmap)) return@execute
                 try {

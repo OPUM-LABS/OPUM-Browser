@@ -3,7 +3,6 @@ package ch.opumlabs.opumbrowser.data.book
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
 
 class DataBookTrans : DataBookList() {

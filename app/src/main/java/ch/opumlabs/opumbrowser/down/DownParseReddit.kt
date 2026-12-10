@@ -7,7 +7,7 @@ object DownParseReddit {
     @JvmStatic
     fun parseRedditItem(url: String?): M3u8Item? {
         val urlText = UrlExtract.urlFromText(url)
-        val parts = urlText?.split("<,>".toRegex())?.dropLastWhile { it.isEmpty() }
+        val parts = urlText?.split("<,>")?.dropLastWhile { it.isEmpty() }
         if (parts == null || parts.size != 2) return null
         val src = parts[0]
         val audioPart = parts[1]

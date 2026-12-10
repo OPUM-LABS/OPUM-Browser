@@ -23,6 +23,7 @@ import kotlinx.coroutines.cancel
  * stage 6; replaces the old editor screen and folder pop-up): [edit] shows the favourites alone in edit mode, [folder]
  * a folder's pop-up next to its tile. It closes itself ([closed]) once the editing ends or the pop-up closes.
  */
+@android.annotation.SuppressLint("ViewConstructor") // made in code only, never from a layout file
 class FavouritesOverlay(
     context: Context,
     actions: StartActions,

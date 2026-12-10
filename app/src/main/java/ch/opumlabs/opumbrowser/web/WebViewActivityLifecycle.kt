@@ -71,7 +71,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookPms.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookPop
 import ch.opumlabs.opumbrowser.db.book.DbBookPop.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
-import ch.opumlabs.opumbrowser.db.book.DbBookRecent.Companion.loadItems
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookTab.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookTmem
@@ -118,7 +117,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil.hostOfUrl
 import ch.opumlabs.opumbrowser.main.UrlSites.isGoogleSearch
 import ch.opumlabs.opumbrowser.main.UrlExtract.normalizeUrl
 import ch.opumlabs.opumbrowser.main.WebData
-import ch.opumlabs.opumbrowser.main.WebData.destroyWebViewNow
 import ch.opumlabs.opumbrowser.main.WebData.initUserAgent
 import ch.opumlabs.opumbrowser.main.WebData.lacksAlgorithmicDark
 import ch.opumlabs.opumbrowser.main.WebData.resetTextSizePref
@@ -331,18 +329,8 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     var created = false
     var useAppKeypad = false
     var startUrl: String? = null
-    var myWebBody: MyWebBody? = null
     var webViewActivity: WebViewActivity? = null
     var handler: Handler? = null
-    var webNestLayout: WebNestLayout? = null
-    var appBarLayout: BarScroll? = null
-    var wvaBarOffsetListener: BarScroll.OffsetListener? = null
-    var layoutParams: RelativeLayout.LayoutParams? = null
-    var body: MyWebBody? = null
-    var handTop = 0
-    var themeColor = 0
-    var themeLight = 0
-    var mainAppO: MainApp? = null
     var sugEngine = 0
     val activity = this
     activity.ownBackHandling = true
@@ -605,127 +593,8 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
             activity.launchedExternally =
                 activity.intent.getBooleanExtra("EXTRA_LAUNCH_LOCK", useAppKeypad)
         }
-        activity.onStartPage = START_URL == activity.pageState.pageUrl
-        if (TtsSettings.skipKeypad.value) {
-            TtsSettings.edit(activity.appContext) { set(TtsSettings.skipKeypad, useAppKeypad) }
-            activity.pageState.useAppKeypad = useAppKeypad
-        }
-        activity.barsState.showStatusBar = true
-        activity.barsState.showNavBar = true
-        activity.pageState.textZoomPending = true
-        activity.pageState.textZoomNudged = useAppKeypad
-        activity.setupLock = Any()
-        activity.runInBackground(createSetup(activity))
-        if (activity.webDestroy == null) {
-            activity.webDestroy = MainWebDestroy(
-                activity,
-                activity.mainHandler,
-                webBusyListener(activity)
-            )
-            mainAppO = MainApp.from(activity.applicationContext)
-            if (mainAppO != null) {
-                val mainWebDestroy = activity.webDestroy
-                val downBusyListener = downBusyListener(activity)
-                mainAppO.webDestroy = mainWebDestroy
-                mainAppO.downBusyListener = downBusyListener
-            }
-        }
-        myWebBody = activity.pageState.webBody
+        finishCreate(useAppKeypad, sideMarginsAlways = false)
         webViewActivity = activity
-        if (myWebBody != null) {
-            val insetListener = mainInsetListener(activity)
-            activity.insetView = myWebBody
-            activity.insetListener = insetListener
-            activity.initMainScreenOn(activity.webCoord)
-            activity.screenOnFresh = true
-            activity.updateScreenOn(true)
-            activity.pageState.webBody?.setSizeListener(bodySizeListener(activity))
-            webNestLayout = activity.pageLayout
-            if (webNestLayout != null) {
-                if (BrowserSettings.fixTop.value) {
-                    webNestLayout.translationY = 0.0f
-                } else {
-                    webNestLayout.translationY = ScreenUtil.topBarHeight().toFloat()
-                }
-            }
-            if (BrowserSettings.headMode() == 2) {
-                themeColor = PrefWeb.headColor
-                if (themeColor == 0) {
-                    WebData.resetTextSizePref()
-                    themeColor = PrefWeb.headColor
-                }
-                activity.barsState.themeColor = themeColor
-                themeLight = PrefWeb.iconColor
-                if (themeLight == 0) {
-                    WebData.resetTextSizePref()
-                    themeLight = PrefWeb.iconColor
-                }
-                activity.miscState.themeLight = themeLight
-            } else {
-                activity.barsState.themeColor = 0
-                activity.miscState.themeLight = 0
-            }
-            activity.pageBars.tintBarFrames(activity.barsState.themeColor)
-            if (TtsSettings.webLand.value == 0 || TtsSettings.webLand2.value != 0) {
-                val landscape = activity.isLandscapeScreen()
-                activity.applySideMargins(landscape)
-                activity.updateSplitLand(landscape)
-                activity.pageBars.refreshBarFrames()
-            }
-            if (TtsSettings.handMode.value) {
-                layoutParams =
-                    activity.webCoord?.layoutParams as RelativeLayout.LayoutParams?
-                if (layoutParams != null) {
-                    body = activity.pageState.webBody
-                    if (body == null) {
-                        handTop = 0
-                    } else {
-                        handTop = body.handTopPos(activity)
-                    }
-                    Zn = handTop
-                    if (isApi) {
-                        val webBodyNow = activity.pageState.webBody
-                        activity.pageThemeColor()
-                        if (webBodyNow != null) {
-                            webBodyNow.insetTop = handTop
-                            webBodyNow.topColor = webBodyNow.topBarColor
-                        }
-                    }
-                    layoutParams.topMargin = handTop
-                }
-                activity.updateHandListener()
-                activity.addHandModeBar()
-            }
-            activity.pageBars.updateBarBehavior()
-            activity.webCoord?.setTouchListener(pageTouchListener(activity))
-            activity.pageState.barOffset = 0
-            val barScroll = activity.barsState.barScroll
-            appBarLayout = barScroll
-            wvaBarOffsetListener = activity.pageBars.barOffsetListener()
-            if (barScroll != null && !barScroll.offsetListeners.contains(wvaBarOffsetListener)) {
-                barScroll.offsetListeners.add(wvaBarOffsetListener)
-            }
-            val sizeItem = screenSize(activity)
-            val screenWidth = if (sizeItem != null) sizeItem.width else 0
-            activity.updateSplitLand(activity.isLandscapeScreen())
-            activity.pageBars.buildMainBars(null, 0, 0, null, screenWidth)
-            val wva = this
-            wva.pageBars.buildBottomBar(null, 0, 0, null, screenWidth)
-            wva.pageBars.refreshBarFrames()
-            webViewActivity = wva
-        }
-        if (webViewActivity.miscState.eventReceiver == null) {
-            webViewActivity.miscState.eventReceiver = BrowserEventReceiver(webViewActivity)
-            val intentFilter = IntentFilter()
-            intentFilter.addAction(AppActions.DOWN_COMPLETE)
-            intentFilter.addAction(AppActions.DOWN_DELETE)
-            intentFilter.addAction(AppActions.PIP_FRWD)
-            intentFilter.addAction(AppActions.PIP_PLAY)
-            intentFilter.addAction(AppActions.PIP_FFWD)
-            intentFilter.addAction(AppActions.BACK_STOP)
-            intentFilter.addAction(AppActions.SECRET_EXIT)
-            ContextCompat.registerReceiver(webViewActivity, webViewActivity.miscState.eventReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        }
         handler = webViewActivity.mainHandler
         if (handler != null) {
             handler.post(createViews(webViewActivity))
@@ -746,6 +615,26 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     activity.dialogsState.useCurrentTab = createFlag
     activity.pageState.pageUrl = pageUrl
     useAppKeypad = false
+    finishCreate(useAppKeypad, sideMarginsAlways = true)
+    webViewActivity = activity
+    handler = webViewActivity.mainHandler
+    handler?.post(createViews(webViewActivity))
+}
+
+/**
+ * The part of [lifecycleOnCreate] both starts share (a new start and one after the setup dialog): the page body, the
+ * bars and their listeners, hand mode and the event receiver. [sideMarginsAlways]: the side margins are set even
+ * when the landscape setting would leave them. Was written out twice until the 2026-12-10 clean-up.
+ */
+private fun WebViewActivity.finishCreate(useAppKeypad: Boolean, sideMarginsAlways: Boolean) {
+    val activity = this
+    val webViewActivity: WebViewActivity = activity
+    val isApi = MainConst.isApi30
+    var themeColor: Int
+    var themeLight: Int
+    var handTop: Int
+    var body: MyWebBody?
+    var layoutParams: RelativeLayout.LayoutParams?
     activity.onStartPage = START_URL == activity.pageState.pageUrl
     if (TtsSettings.skipKeypad.value) {
         TtsSettings.edit(activity.appContext) { set(TtsSettings.skipKeypad, useAppKeypad) }
@@ -763,25 +652,24 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
             activity.mainHandler,
             webBusyListener(activity)
         )
-        mainAppO = MainApp.from(activity.applicationContext)
+        val mainAppO = MainApp.from(activity.applicationContext)
         if (mainAppO != null) {
             val mainWebDestroy = activity.webDestroy
-            val wvaDownBusyListener = downBusyListener(activity)
+            val downBusyListener = downBusyListener(activity)
             mainAppO.webDestroy = mainWebDestroy
-            mainAppO.downBusyListener = wvaDownBusyListener
+            mainAppO.downBusyListener = downBusyListener
         }
     }
-    myWebBody = activity.pageState.webBody
-    webViewActivity = activity
+    val myWebBody = activity.pageState.webBody
     if (myWebBody != null) {
-        val wvaMainInsetListener = mainInsetListener(activity)
+        val insetListener = mainInsetListener(activity)
         activity.insetView = myWebBody
-        activity.insetListener = wvaMainInsetListener
+        activity.insetListener = insetListener
         activity.initMainScreenOn(activity.webCoord)
         activity.screenOnFresh = true
         activity.updateScreenOn(true)
         activity.pageState.webBody?.setSizeListener(bodySizeListener(activity))
-        webNestLayout = activity.pageLayout
+        val webNestLayout = activity.pageLayout
         if (webNestLayout != null) {
             if (BrowserSettings.fixTop.value) {
                 webNestLayout.translationY = 0.0f
@@ -807,12 +695,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
             activity.miscState.themeLight = 0
         }
         activity.pageBars.tintBarFrames(activity.barsState.themeColor)
-        if (TtsSettings.webLand.value == 0) {
-            val landscape = activity.isLandscapeScreen()
-            activity.applySideMargins(landscape)
-            activity.updateSplitLand(landscape)
-            activity.pageBars.refreshBarFrames()
-        } else {
+        if (sideMarginsAlways || TtsSettings.webLand.value == 0 || TtsSettings.webLand2.value != 0) {
             val landscape = activity.isLandscapeScreen()
             activity.applySideMargins(landscape)
             activity.updateSplitLand(landscape)
@@ -845,19 +728,16 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
         activity.webCoord?.setTouchListener(pageTouchListener(activity))
         activity.pageState.barOffset = 0
         val barScroll = activity.barsState.barScroll
-        appBarLayout = barScroll
-        wvaBarOffsetListener = activity.pageBars.barOffsetListener()
-        if (barScroll != null && !barScroll.offsetListeners.contains(wvaBarOffsetListener)) {
-            barScroll.offsetListeners.add(wvaBarOffsetListener)
+        val offsetListener = activity.pageBars.barOffsetListener()
+        if (barScroll != null && !barScroll.offsetListeners.contains(offsetListener)) {
+            barScroll.offsetListeners.add(offsetListener)
         }
         val sizeItem = screenSize(activity)
         val screenWidth = if (sizeItem != null) sizeItem.width else 0
         activity.updateSplitLand(activity.isLandscapeScreen())
         activity.pageBars.buildMainBars(null, 0, 0, null, screenWidth)
-        val wva = this
-        wva.pageBars.buildBottomBar(null, 0, 0, null, screenWidth)
-        wva.pageBars.refreshBarFrames()
-        webViewActivity = wva
+        activity.pageBars.buildBottomBar(null, 0, 0, null, screenWidth)
+        activity.pageBars.refreshBarFrames()
     }
     if (webViewActivity.miscState.eventReceiver == null) {
         webViewActivity.miscState.eventReceiver = BrowserEventReceiver(webViewActivity)
@@ -871,8 +751,6 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
         intentFilter.addAction(AppActions.SECRET_EXIT)
         ContextCompat.registerReceiver(webViewActivity, webViewActivity.miscState.eventReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
-    handler = webViewActivity.mainHandler
-    handler?.post(createViews(webViewActivity))
 }
 
 fun WebViewActivity.lifecycleOnCreateContextMenu(contextMenu: ContextMenu?, view: View?, contextMenuInfo: ContextMenuInfo?) {

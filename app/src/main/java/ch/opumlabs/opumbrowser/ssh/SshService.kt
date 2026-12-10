@@ -39,7 +39,12 @@ class SshService : Service() {
         // session closed meanwhile
         val count = SshSessions.liveCount()
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(count.coerceAtLeast(1)), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            ServiceCompat.startForeground(
+                this, NOTIFICATION_ID, notification(count.coerceAtLeast(1)),
+                // the special-use type exists from Android 14; before, the manifest's type stands
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                else ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST,
+            )
         } catch (e: Exception) {
             // not allowed from the background on newer Androids: the sessions then live only while the app is open
             AppLog.skipped("SshService.start", e)

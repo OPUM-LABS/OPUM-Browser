@@ -108,8 +108,6 @@ class DialogDownBlob(
     private var progressValue by mutableFloatStateOf(0f)
     private var canceling by mutableStateOf(false)
 
-    /** Background work. */
-
     private fun cancelledToast() {
         if (appContext == null) {
             return

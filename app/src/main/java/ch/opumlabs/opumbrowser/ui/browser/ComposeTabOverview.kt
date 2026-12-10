@@ -3,7 +3,6 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
 import ch.opumlabs.opumbrowser.web.START_URL
-import ch.opumlabs.opumbrowser.web.pagePictureShape
 import ch.opumlabs.opumbrowser.main.AppLog
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +23,6 @@ import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
-import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
@@ -38,7 +36,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,8 +45,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -61,7 +56,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.items as listItems
@@ -118,12 +112,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
@@ -135,13 +127,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -153,7 +142,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookTab
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.dialog.DialogTabEdit
 import ch.opumlabs.opumbrowser.dialog.ListTabListener
-import ch.opumlabs.opumbrowser.web.TabSnapshot
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefSync
 import ch.opumlabs.opumbrowser.web.WebTabItem
@@ -168,17 +156,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.ImageUtil
 
-/**
- * The tab overview, stage 4 (groups): two pages (normal / incognito tabs) of cards for the open tabs and tab groups, the
- * current tab outlined. Tap a tab to switch to it; the X closes a tab, with an Undelete snackbar when tab undelete is on;
- * a group card has a menu (Edit: name and colour, Delete: the whole group) and opens a group popup on a tap: its tabs as
- * cards, each can be closed or taken out of the group, the popup can ungroup all. "Delete all", "New tab", back. Edits are
- * made on this dialog's own list; the page of the current mode is handed to the activity when the dialog is left, the other
- * page is written to the database directly (rows of closed tabs deleted once the undo time is over; links and group
- * fields of the changed tabs updated).
- * Grouping by dragging, multi-select, search, list layout and the rest of the old `DialogTabMain` follow in stage 5; the old
- * dialog is used unless the hidden flag is on ([enabled]).
- */
 /** The view types of the tab overview (`ZoneSettings.tabListType`): value, name, icon. */
 internal val TAB_LAYOUTS = listOf(
     Triple(0, R.string.thumb_mode, R.drawable.outline_grid_view_black_24),
@@ -204,10 +181,6 @@ private const val CAROUSEL_ASPECT = 0.62f
 private const val CAROUSEL_TALL_ASPECT = 0.46f
 
 /** Card shape of the stack (vertical) layout: squarer, so the cards can use most of the screen width (owner's wish). */
-/** The touch length of the fast-scroll handles (the bar inside is 32 dp, like the page scrollbar). */
-private val THUMB_TOUCH = 48.dp
-
-
 private const val STACK_ASPECT = 0.78f
 
 /** Height of the title strip under a card's picture (icon and title). */
@@ -227,6 +200,14 @@ private val CARD_FADE_OUT = androidx.compose.animation.core.tween<Float>(160)
 /** How long the carousel's cards take to slide into the place of a closed one (ms). */
 private const val CAROUSEL_CLOSE_MS = 320
 
+/**
+ * The tab overview: two pages (normal / incognito tabs) of cards for the open tabs and tab groups, in the layouts of
+ * [TAB_LAYOUTS], full screen or as a sheet over the page ([mini]); the current tab outlined. Tap a tab to switch to it,
+ * close it (with Undo), group by dragging, select, search, archive. Edits are made on this dialog's own list; the page of
+ * the current mode is handed to the activity when the dialog is left, the other page is written to the database directly
+ * (rows of closed tabs deleted once the undo time is over; links and group fields of the changed tabs updated).
+ * The cards' pictures and icons: [TabPictures]; parts that need nothing of the overview: TabOverviewParts.kt.
+ */
 class ComposeTabOverview(
     private val activity: WebViewActivity,
     list: ArrayList<WebTabItem?>?,
@@ -371,16 +352,13 @@ class ComposeTabOverview(
         /** The card is being swiped away sideways (swipe delete) instead of dragged. */
         var swipe by mutableStateOf(false)
     }
-    /**
-     * Snapshots taken while the overview is open (the current tab is captured as the overview opens): they replace
-     * what a card loaded. Everything else lives only as long as its card is composed (plus the memory cache), so
-     * scrolling through many tabs does not keep every bitmap alive.
-     */
-    private val fresh: SnapshotStateMap<Long, Bitmap> = mutableStateMapOf()
+
+    /** The cards' page pictures and site icons. */
+    private val pictures = TabPictures(activity)
 
     /** A new snapshot of tab [tabId] (from `StoreTabThumb`, main thread). */
     fun onSnapshot(tabId: Long, bitmap: Bitmap) {
-        if (ImageUtil.isBitmapOk(bitmap)) fresh[tabId] = bitmap
+        if (ImageUtil.isBitmapOk(bitmap)) pictures.fresh[tabId] = bitmap
     }
 
     private val activePane get() = panes[if (SyncSettings.secretMode.value) 1 else 0]
@@ -473,7 +451,7 @@ class ComposeTabOverview(
     init {
         activePane.fill(list, currentIndexOf(SyncSettings.secretMode.value))
         // before [enterPicture] is worked out (it is declared further down, so set later): the zoom starts from this picture
-        if (currentPicture != null && ImageUtil.isBitmapOk(currentPicture)) activePane.currentTab?.let { fresh[it.uid] = currentPicture }
+        if (currentPicture != null && ImageUtil.isBitmapOk(currentPicture)) activePane.currentTab?.let { pictures.fresh[it.uid] = currentPicture }
         // a tab in a group (opened from the group's view): the overview opens on that group again, not on all tabs;
         // Back leads to them (owner, 2026-12-04). The opening zoom shrinks into the tab's card in the group's view.
         val currentGroup = activePane.currentTab?.groupId ?: 0L
@@ -1187,7 +1165,7 @@ class ComposeTabOverview(
                         }.padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val icon by androidx.compose.runtime.produceState(cachedFavicon(first), first.tabUrl) { if (value == null) value = loadFavicon(first) }
+                        val icon by androidx.compose.runtime.produceState(pictures.cachedFavicon(first), first.tabUrl) { if (value == null) value = pictures.loadFavicon(first) }
                         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                             val bitmap = icon
                             if (bitmap != null) androidx.compose.foundation.Image(bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.size(20.dp))
@@ -1266,7 +1244,7 @@ class ComposeTabOverview(
      */
     private val enterPicture: Pair<WebTabItem, Bitmap>? = run {
         val tab = activePane.currentTab
-        val bitmap = tab?.let { (if (hasPicture(it.tabUrl)) fresh[it.uid] else null) ?: cachedSnapshot(it, activePane.secret) }
+        val bitmap = tab?.let { (if (pictures.hasPicture(it.tabUrl)) pictures.fresh[it.uid] else null) ?: pictures.cachedSnapshot(it, activePane.secret) }
         if (mini || tab == null || bitmap == null || !android.animation.ValueAnimator.areAnimatorsEnabled()) null else tab to bitmap
     }
 
@@ -1288,7 +1266,7 @@ class ComposeTabOverview(
     private fun open(pane: Pane, tab: WebTabItem) {
         if (opening != null || finished) return
         val from = cardBounds[tab.uid]
-        val bitmap = (if (hasPicture(tab.tabUrl)) fresh[tab.uid] else null) ?: cachedSnapshot(tab, pane.secret)
+        val bitmap = (if (pictures.hasPicture(tab.tabUrl)) pictures.fresh[tab.uid] else null) ?: pictures.cachedSnapshot(tab, pane.secret)
         // a start page with no picture yet would zoom a blank card: it simply shows when the overview closes
         if (mini || from == null || from.isEmpty || (bitmap == null && tab.tabUrl == START_URL) || !android.animation.ValueAnimator.areAnimatorsEnabled()) { select(pane, tab); return }
         opening = Opening(pane, tab, from, bitmap)
@@ -1310,28 +1288,6 @@ class ComposeTabOverview(
             if (barTop > top && barTop < bottom) bottom = barTop
         }
         return androidx.compose.ui.geometry.Rect(left, top, left + frame.width, bottom)
-    }
-
-    /**
-     * The picture inside a zoom: full width, top aligned, the way both the page and the card ([Thumb]) show it, so
-     * neither end of the zoom jumps.
-     */
-    @Composable
-    private fun ZoomPicture(bitmap: Bitmap) {
-        val image = remember(bitmap) { bitmap.asImageBitmap() }
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            val bw = image.width.toFloat()
-            val bh = image.height.toFloat()
-            if (bw <= 0f || bh <= 0f || size.width <= 0f) return@Canvas
-            val w = size.width
-            val h = w * bh / bw
-            drawImage(
-                image,
-                dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - w) / 2f).roundToInt(), 0),
-                dstSize = androidx.compose.ui.unit.IntSize(w.roundToInt(), h.roundToInt()),
-                filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,
-            )
-        }
     }
 
     /**
@@ -1379,7 +1335,7 @@ class ComposeTabOverview(
                         Modifier.fillMaxWidth().height(row).graphicsLayer { this.alpha = (c / 0.3f).coerceIn(0f, 1f) }.padding(start = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        pictures.Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp, end = 8.dp).weight(1f),
@@ -1541,50 +1497,6 @@ class ComposeTabOverview(
             head?.groupName ?: draft?.second, head?.groupColor ?: draft?.third ?: 0,
         )
         dismiss()
-    }
-
-    // ---- thumbnails ---------------------------------------------------------------------------------------------
-
-    // Loaded straight from the database on a small background pool. (They used to go through MainListLoader, which
-    // drops every request whose view is not a tagged list row; the overview's Compose view has no tag, so no
-    // snapshot or favicon was ever shown.) A card that scrolls away cancels its load.
-
-    // saved pages and the start page get snapshots too (the start page's with a house over it, [StartMark], since
-    // 2026-12-03; before, a plain house that looked like a placeholder); favicons only for web pages
-    private fun hasPicture(url: String?) = !url.isNullOrEmpty()
-    private fun hasFavicon(url: String?) = !(url.isNullOrEmpty() || url.startsWith("file:///") || url.startsWith("/data/"))
-
-    private fun snapshotKey(tab: WebTabItem, secret: Boolean) =
-        TabSnapshot.memoryKey(tab.uid, ch.opumlabs.opumbrowser.glide.ImageCache.key(2, tab.tabUrl + tab.deskMode + secret))
-
-    private fun cachedSnapshot(tab: WebTabItem, secret: Boolean): Bitmap? =
-        if (!hasPicture(tab.tabUrl)) null
-        else ch.opumlabs.opumbrowser.glide.ImageCache.get(snapshotKey(tab, secret))?.takeIf { ImageUtil.isBitmapOk(it) }
-
-    private suspend fun loadSnapshot(tab: WebTabItem, secret: Boolean): Bitmap? {
-        if (!hasPicture(tab.tabUrl)) return null
-        val key = snapshotKey(tab, secret)
-        val context = activity.applicationContext
-        return withContext(pictureLoads) {
-            val row = ch.opumlabs.opumbrowser.db.book.DbTabThumb.thumbBytes(context, tab.uid)
-            // a snapshot of the site the tab showed before is misleading: none instead
-            val bitmap = if (row != null && TabSnapshot.sameSite(row.second, tab.tabUrl)) TabSnapshot.decode(row.first) else null
-            if (ImageUtil.isBitmapOk(bitmap)) ch.opumlabs.opumbrowser.glide.ImageCache.put(key, bitmap)
-            bitmap?.takeIf { ImageUtil.isBitmapOk(it) }
-        }
-    }
-
-    private fun cachedFavicon(tab: WebTabItem): Bitmap? =
-        if (!hasFavicon(tab.tabUrl)) null else ImageUtil.cachedIcon(UrlUtil.shortHostOf(tab.tabUrl))?.takeIf { ImageUtil.isBitmapOk(it) }
-
-    private suspend fun loadFavicon(tab: WebTabItem): Bitmap? {
-        val url = tab.tabUrl
-        if (!hasFavicon(url)) return null
-        val context = activity.applicationContext
-        return withContext(pictureLoads) {
-            val bitmap = try { ImageUtil.loadAlbumThumb(39, tab.uid, context, url) } catch (_: Exception) { null }
-            if (ImageUtil.isBitmapOk(bitmap)) { ImageUtil.cacheIcon(UrlUtil.shortHostOf(url), bitmap); bitmap } else null
-        }
     }
 
     // ---- UI -----------------------------------------------------------------------------------------------------
@@ -2028,7 +1940,7 @@ class ComposeTabOverview(
                 val size = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 0
                 listState.firstVisibleItemIndex + if (size > 0) listState.firstVisibleItemScrollOffset.toFloat() / (size + listState.layoutInfo.mainAxisItemSpacing) else 0f
             },
-            shown.size, Modifier.align(Alignment.CenterEnd), label = { "${it + 1} / ${shown.size}" },
+            shown.size, Modifier.align(Alignment.CenterEnd), label = { "${it + 1} / ${shown.size}" }, overGroup = groupShown,
         ) { pos ->
             // continuous: the row and how far into it
             val index = pos.toInt().coerceIn(0, (shown.size - 1).coerceAtLeast(0))
@@ -2077,6 +1989,9 @@ class ComposeTabOverview(
             if (small) {
                 val focus = pager.currentPage
                 move.from = old.withIndex().associate { (i, e) -> e to i - focus }
+                // a new one on purpose: it has to stand at 1 in this very frame (a snap in the effect comes a frame late
+                // and the cards would flash at their new places)
+                @android.annotation.SuppressLint("RememberInComposition")
                 move.progress = androidx.compose.animation.core.Animatable(1f)
                 move.round++
             }
@@ -2088,7 +2003,7 @@ class ComposeTabOverview(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             // a card about the shape of the page; the space around it shows the neighbours
             // on a wide screen the card takes the page's own shape, so its picture fills it (2026-11-28)
-            val wide = pageShape().takeIf { it > 1f }
+            val wide = pictures.pageShape().takeIf { it > 1f }
             val aspect = wide ?: if (vertical) STACK_ASPECT else CAROUSEL_ASPECT
             // (a wide card's picture is that shape, its title strip comes on top)
             val stripRoom = if (wide != null) CARD_STRIP else 0.dp
@@ -2224,7 +2139,7 @@ class ComposeTabOverview(
                     contentPadding = PaddingValues(vertical = (maxHeight - cardHeight * 0.62f) / 2), beyondViewportPageCount = 4,
                     key = { index -> shown.getOrNull(index)?.let { System.identityHashCode(it) } ?: -1 - index },
                 ) { page -> Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredHeight(cardHeight), contentAlignment = Alignment.Center) { item(page) } }
-                ScrollThumb(at, shown.size, Modifier.align(Alignment.CenterEnd), label = position, min = 2, onRelease = settle, onJump = jump)
+                ScrollThumb(at, shown.size, Modifier.align(Alignment.CenterEnd), label = position, min = 2, overGroup = groupShown, onRelease = settle, onJump = jump)
             } else {
                 HorizontalPager(
                     state = pager, modifier = Modifier.fillMaxSize(), flingBehavior = fling, pageSize = androidx.compose.foundation.pager.PageSize.Fixed(cardWidth * 0.62f),
@@ -2232,65 +2147,6 @@ class ComposeTabOverview(
                     key = { index -> shown.getOrNull(index)?.let { System.identityHashCode(it) } ?: -1 - index },
                 ) { page -> Box(Modifier.zIndex(-abs(page - pager.currentPage - pager.currentPageOffsetFraction)).requiredWidth(cardWidth), contentAlignment = Alignment.Center) { item(page) } }
                 ScrollThumbHorizontal(at, shown.size, Modifier.align(Alignment.BottomCenter), label = position, min = 2, onRelease = settle, onJump = jump)
-            }
-        }
-    }
-
-    /**
-     * The handle itself, drawn like the web page's scrollbar ([ch.opumlabs.opumbrowser.view.MyScrollBar]): a 12 dp wide, 32 dp
-     * long rounded bar in the page bar's colours (lavender on light, near-white on dark, at its alpha); the accent while held.
-     */
-    @Composable
-    private fun ThumbBar(held: Boolean, modifier: Modifier, vertical: Boolean) {
-        val color = if (held) MaterialTheme.colorScheme.primary else (if (AppState.darkUi) Color(0xFFFAFAFA) else Color(ch.opumlabs.opumbrowser.pref.ButtonTint.soft())).copy(alpha = 161f / 255f)
-        val thick = if (held) 14.dp else 12.dp
-        Box(
-            modifier.size(width = if (vertical) thick else 32.dp, height = if (vertical) 32.dp else thick)
-                .clip(RoundedCornerShape(8.dp)).background(color),
-        )
-    }
-
-    /** [ScrollThumb] lying along the bottom edge, for the horizontal carousel: drag it sideways to jump. */
-    @Composable
-    private fun ScrollThumbHorizontal(first: () -> Float, count: Int, modifier: Modifier, label: (Int) -> String, min: Int = 12, onRelease: () -> Unit = {}, onJump: (Float) -> Unit) {
-        if (count < min) return
-        var held by remember { mutableStateOf(false) }
-        androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth().height(36.dp).padding(horizontal = 24.dp)) {
-            val density = LocalDensity.current
-            val trackPx = with(density) { maxWidth.toPx() }
-            val thumbPx = with(density) { THUMB_TOUCH.toPx() }
-            val at = first()
-            val fraction = (at / (count - 1).coerceAtLeast(1)).coerceIn(0f, 1f)
-            val thumbX = with(density) { (fraction * (trackPx - thumbPx)).toDp() }
-            Box(
-                Modifier.fillMaxSize().pointerInput(count) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { held = true },
-                        onDragEnd = { held = false; onRelease() },
-                        onDragCancel = { held = false },
-                    ) { change, _ ->
-                        change.consume()
-                        val fractionValue = ((change.position.x - thumbPx / 2f) / (trackPx - thumbPx)).coerceIn(0f, 1f)
-                        // a position between cards (not a card number): the cards glide with the finger like a scroll
-                        onJump(fractionValue * (count - 1))
-                    }
-                },
-            ) {
-                Box(Modifier.align(Alignment.CenterStart).offset(x = thumbX).size(width = THUMB_TOUCH, height = 36.dp)) {
-                    ThumbBar(held, Modifier.align(Alignment.Center), vertical = false)
-                }
-            }
-            if (held) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 4.dp,
-                    // above the handle
-                    modifier = Modifier.align(Alignment.BottomStart).offset(x = thumbX - 12.dp, y = (-40).dp).wrapContentWidth(Alignment.Start, unbounded = true),
-                ) {
-                    Text(
-                        label(at.roundToInt()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
             }
         }
     }
@@ -2332,13 +2188,13 @@ class ComposeTabOverview(
             Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (picture) {
                     Box(Modifier.padding(vertical = 6.dp, horizontal = 0.dp).width(88.dp).fillMaxHeight().clip(RoundedCornerShape(8.dp))) {
-                        Thumb(frontTab(entry), token, pane.secret)
+                        pictures.Thumb(frontTab(entry), token, pane.secret)
                     }
                     Spacer(Modifier.width(10.dp))
                 }
                 Box(Modifier.size(if (simple) 28.dp else 36.dp).background(iconBackground, CircleShape), contentAlignment = Alignment.Center) {
                     if (entry.group) Image(painterResource(R.drawable.baseline_folder_white_24), contentDescription = null, modifier = Modifier.size(20.dp))
-                    else Favicon(head, token)
+                    else pictures.Favicon(head, token)
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -2472,7 +2328,7 @@ class ComposeTabOverview(
                 state.firstVisibleItemIndex / cols + if (height > 0) state.firstVisibleItemScrollOffset.toFloat() / (height + state.layoutInfo.mainAxisItemSpacing) else 0f
             },
             rows, Modifier.align(Alignment.CenterEnd),
-            label = { row -> "${(row * cols + 1).coerceAtMost(shownCount)} / $shownCount" },
+            label = { row -> "${(row * cols + 1).coerceAtMost(shownCount)} / $shownCount" }, overGroup = groupShown,
         ) { pos ->
             // continuous: the row and how far into it
             val row = pos.toInt()
@@ -2481,61 +2337,6 @@ class ComposeTabOverview(
                 state.scrollToItem((row * cols).coerceIn(0, (shownCount - 1).coerceAtLeast(0)), ((pos - row) * (height + state.layoutInfo.mainAxisItemSpacing)).roundToInt())
             }
         }
-        }
-    }
-
-    /**
-     * A fast-scroll handle at the right edge: shows where the visible part is, drag it to jump ([count] rows, [first] the first
-     * visible one). While it is dragged a bubble beside it shows where the jump goes ([label] of the row).
-     */
-    @Composable
-    private fun ScrollThumb(first: () -> Float, count: Int, modifier: Modifier, label: (Int) -> String, min: Int = 12, onRelease: () -> Unit = {}, onJump: (Float) -> Unit) {
-        if (count < min) return
-        var held by remember { mutableStateOf(false) }
-        androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight().width(36.dp)) {
-            val density = LocalDensity.current
-            val trackPx = with(density) { maxHeight.toPx() }
-            val thumbPx = with(density) { THUMB_TOUCH.toPx() }
-            val at = first()
-            val fraction = (at / (count - 1).coerceAtLeast(1)).coerceIn(0f, 1f)
-            val thumbY = with(density) { (fraction * (trackPx - thumbPx)).toDp() }
-            // where the handle sits on the track now; its touch positions are its own, so the track position adds this
-            val thumbTop by rememberUpdatedState(fraction * (trackPx - thumbPx))
-            Box(Modifier.align(Alignment.TopEnd).fillMaxHeight().width(36.dp)) {
-                // the strip at the screen edge belongs to the system back gesture unless it is excluded. Only the handle
-                // takes touches (2026-12-09): a strip over the whole height covered the close circles of the right-hand
-                // cards and rows once there were enough tabs for the handle to show.
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(y = thumbY).size(width = 36.dp, height = THUMB_TOUCH).then(if (groupShown) Modifier else Modifier.gestureExclusion())
-                        .pointerInput(count, trackPx) {
-                            detectVerticalDragGestures(
-                                onDragStart = { held = true },
-                                onDragEnd = { held = false; onRelease() },
-                                onDragCancel = { held = false },
-                            ) { change, _ ->
-                                change.consume()
-                                val onTrack = thumbTop + change.position.y
-                                val fractionValue = ((onTrack - thumbPx / 2f) / (trackPx - thumbPx)).coerceIn(0f, 1f)
-                                // a position between cards (not a card number): the cards glide with the finger like a scroll
-                                onJump(fractionValue * (count - 1))
-                            }
-                        },
-                ) {
-                    ThumbBar(held, Modifier.align(Alignment.Center), vertical = true)
-                }
-            }
-            if (held) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 4.dp,
-                    // drawn outside the narrow strip, to the left of the handle
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = (-42).dp, y = thumbY + 6.dp).wrapContentWidth(Alignment.End, unbounded = true),
-                ) {
-                    Text(
-                        label(at.roundToInt()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
-            }
         }
     }
 
@@ -2847,11 +2648,11 @@ class ComposeTabOverview(
         Surface(
             shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(if (selected) 2.5.dp else 1.dp, outline),
-            modifier = Modifier.fillMaxWidth().cardSize(aspect, pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier).halo(selected, accent, 14.dp),
+            modifier = Modifier.fillMaxWidth().cardSize(aspect, pictures.pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier).halo(selected, accent, 14.dp),
         ) {
             Column {
                 Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { cardBounds[tab.uid] = it.boundsInWindow() }) {
-                    CardPicture(tab, token, pane.secret, tab.splitTab)
+                    pictures.CardPicture(tab, token, pane.secret, tab.splitTab)
                     if (checked != null) {
                         SelectTick(checked, Modifier.align(Alignment.TopStart).padding(8.dp))
                     } else {
@@ -2864,9 +2665,9 @@ class ComposeTabOverview(
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    pictures.Favicon(tab, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant)
                     // a split tab: the other half's icon next to it
-                    tab.splitTab?.let { side -> Box(Modifier.padding(start = 4.dp)) { Favicon(side, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                    tab.splitTab?.let { side -> Box(Modifier.padding(start = 4.dp)) { pictures.Favicon(side, token, fallbackTint = MaterialTheme.colorScheme.onSurfaceVariant) } }
                     Text(
                         title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp, end = if (extra == null) 8.dp else 0.dp).weight(1f),
@@ -2905,7 +2706,7 @@ class ComposeTabOverview(
         val edges = TabOverviewSizes.stackEdges(tabs.size)
         val step = 7.dp
         val base = MaterialTheme.colorScheme.surfaceContainer
-        Box(Modifier.fillMaxWidth().cardSize(aspect, pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier)) {
+        Box(Modifier.fillMaxWidth().cardSize(aspect, pictures.pageShape().takeIf { it > 1f }, with(LocalDensity.current) { CARD_STRIP.roundToPx() }).then(modifier)) {
         // the deck (owner's choice, 2026-12-03): narrower cards peek out above the front one, lighter further back
         for (i in edges downTo 1) {
             Box(
@@ -2920,7 +2721,7 @@ class ComposeTabOverview(
         ) {
             Column {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    Box(Modifier.fillMaxSize()) { frontTab(entry).let { front -> CardPicture(front, token, pane.secret, front.splitTab) } }
+                    Box(Modifier.fillMaxSize()) { frontTab(entry).let { front -> pictures.CardPicture(front, token, pane.secret, front.splitTab) } }
                     if (checked != null) SelectTick(checked, Modifier.align(Alignment.TopStart).padding(8.dp))
                 }
                 Row(Modifier.fillMaxWidth().height(CARD_STRIP).background(groupColor.copy(alpha = 0.16f)).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -2974,7 +2775,7 @@ class ComposeTabOverview(
         ) {
             Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (tab != null) {
-                    Favicon(tab, token, fallbackTint = colors.onSurfaceVariant)
+                    pictures.Favicon(tab, token, fallbackTint = colors.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
                 }
                 Text(
@@ -2984,134 +2785,6 @@ class ComposeTabOverview(
                 data.visuals.actionLabel?.let { label ->
                     TextButton(onClick = { data.performAction() }) { Text(label, color = colors.primary) }
                 }
-            }
-        }
-    }
-
-    /** A tab's favicon; without one a symbol (house for the start page, globe) in white, or in [fallbackTint] on a card's strip. */
-    @Composable
-    private fun Favicon(tab: WebTabItem, token: View, fallbackTint: Color = Color.Unspecified) {
-        var loadedIcon by remember(tab.uid, tab.tabUrl) { mutableStateOf(cachedFavicon(tab)) }
-        LaunchedEffect(tab.uid, tab.tabUrl) { if (loadedIcon == null) loadedIcon = loadFavicon(tab) }
-        val bitmap = loadedIcon
-        val url = tab.tabUrl
-        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-            if (bitmap != null) {
-                ch.opumlabs.opumbrowser.ui.components.SiteFavicon(bitmap, Modifier.fillMaxSize(), Color.White.copy(alpha = 0.16f))
-            } else {
-                val res = when {
-                    url.isNullOrEmpty() -> R.drawable.outline_public_white_24
-                    START_URL == url -> R.drawable.outline_home_white_24
-                    url.startsWith("file:///") || url.startsWith("/data/") -> R.drawable.outline_offline_pin_white_24
-                    else -> R.drawable.outline_public_white_24
-                }
-                Image(
-                    painterResource(res), contentDescription = null, modifier = Modifier.fillMaxSize(),
-                    colorFilter = if (fallbackTint == Color.Unspecified) null else androidx.compose.ui.graphics.ColorFilter.tint(fallbackTint),
-                )
-            }
-        }
-    }
-
-    /**
-     * The shape (width / height) of a picture of the page as it is now (2026-11-28): the page down to the bottom bar.
-     * Wider than tall on a tablet or a phone on its side; read again when the screen turns.
-     */
-    @Composable
-    private fun pageShape(): Float {
-        val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-        return remember(window) {
-            activity.pageTabs.pagePictureShape().takeIf { it > 0f }
-                // the page not laid out yet: the window's shape
-                ?: if (window.height > 0) window.width.toFloat() / window.height else 0f
-        }
-    }
-
-    /**
-     * A card's size (2026-11-28): [aspect] (width / height) of the whole card, or on a wide screen ([wide], the page's
-     * shape from [pageShape]; null otherwise) the picture in the
-     * page's own shape plus the title strip under it, so a picture of the page fills its part of the card instead of
-     * leaving the lower part empty (pictures taken on a narrower screen fill the width and lose some of their bottom).
-     * [strip]: the title strip's height in pixels.
-     */
-    private fun Modifier.cardSize(aspect: Float, wide: Float?, strip: Int): Modifier {
-        if (wide == null) return aspectRatio(aspect)
-        return layout { measurable, constraints ->
-            val w = constraints.maxWidth
-            val h = (w / wide).roundToInt() + strip
-            val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
-            layout(w, h) { placeable.place(0, 0) }
-        }
-    }
-
-    /**
-     * A card's picture: the tab's, or for a split tab both halves' pictures as they sit on screen (side by side on a
-     * wide screen, else one above the other), sized by the divider and parted by a thin line.
-     */
-    @Composable
-    private fun CardPicture(tab: WebTabItem, token: View, secret: Boolean, side: WebTabItem? = tab.splitTab) {
-        if (side == null) { Thumb(tab, token, secret); return }
-        val first = if (tab.splitHeadFirst) tab else side
-        val second = if (tab.splitHeadFirst) side else tab
-        val share = tab.splitRatio.coerceIn(0.12f, 0.88f)
-        val line = MaterialTheme.colorScheme.outline
-        if (pageShape() > 1f) {
-            Row(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(share).fillMaxHeight()) { Thumb(first, token, secret) }
-                Box(Modifier.width(2.dp).fillMaxHeight().background(line))
-                Box(Modifier.weight(1f - share).fillMaxHeight()) { Thumb(second, token, secret) }
-            }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(share).fillMaxWidth()) { Thumb(first, token, secret) }
-                Box(Modifier.height(2.dp).fillMaxWidth().background(line))
-                Box(Modifier.weight(1f - share).fillMaxWidth()) { Thumb(second, token, secret) }
-            }
-        }
-    }
-
-    @Composable
-    private fun Thumb(tab: WebTabItem, token: View, secret: Boolean) {
-        var loaded by remember(tab.uid, tab.tabUrl, secret) { mutableStateOf(cachedSnapshot(tab, secret)) }
-        LaunchedEffect(tab.uid, tab.tabUrl, secret) { if (loaded == null) loaded = loadSnapshot(tab, secret) }
-        val bitmap = if (hasPicture(tab.tabUrl)) fresh[tab.uid] ?: loaded else null
-        val dark = AppState.darkUi
-        if (bitmap != null) {
-            Box(Modifier.fillMaxSize().background(if (dark) Color.Black else Color.White)) {
-                // the page at its full width, as far down as the card reaches (never cut at the sides; 2026-11-27)
-                Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.FillWidth, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
-                if (tab.tabUrl == START_URL) StartMark(Modifier.align(Alignment.Center))
-            }
-            return
-        }
-        // no snapshot yet (the page has not been shown since the app started): the site's icon and name on its own colour
-        val url = tab.tabUrl
-        val host = hostOf(url)
-        Column(
-            Modifier.fillMaxSize().background(siteColor(host, dark)).padding(8.dp),
-            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            var icon by remember(tab.uid, tab.tabUrl) { mutableStateOf(cachedFavicon(tab)) }
-            LaunchedEffect(tab.uid, tab.tabUrl) { if (icon == null) icon = loadFavicon(tab) }
-            val bitmapIcon = icon
-            if (bitmapIcon != null) {
-                Image(
-                    bitmapIcon.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
-                )
-            } else {
-                val res = when {
-                    START_URL == url -> R.drawable.outline_home_white_24
-                    !url.isNullOrEmpty() && (url.startsWith("file:///") || url.startsWith("/data/")) -> R.drawable.outline_offline_pin_white_24
-                    else -> R.drawable.outline_public_white_24
-                }
-                Icon(painterResource(res), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(44.dp))
-            }
-            if (host != null) {
-                Text(
-                    host, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f), modifier = Modifier.padding(top = 8.dp),
-                )
             }
         }
     }
@@ -3200,7 +2873,7 @@ class ComposeTabOverview(
         editIcon = null
         restoreDialog?.dismiss()
         restoreDialog = null
-        fresh.clear()
+        pictures.fresh.clear()
         super.dismiss()
     }
 
@@ -3214,251 +2887,5 @@ class ComposeTabOverview(
 
         /** The longest the zoomed picture waits for the opened tab's page before the overview closes anyway. */
         private const val HOLD_MAX = 1500L
-
-        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        private val pictureLoads = Dispatchers.IO.limitedParallelism(2)
-
-        /**
-         * The Compose overview is the default; the old `DialogTabMain` stays as a fallback until it is deleted and is used when
-         * the hidden preference `opum_flags` / `compose_tab_overview` is set to false.
-         */
-        @JvmStatic
-        fun enabled(context: Context): Boolean = try {
-            context.getSharedPreferences("opum_flags", Context.MODE_PRIVATE).getBoolean("compose_tab_overview", true)
-        } catch (_: Exception) { true }
     }
-}
-
-/** Keeps the Android back gesture off this element (the screen edge is otherwise the system's), so edge controls can be dragged. */
-@androidx.compose.runtime.Composable
-private fun Modifier.gestureExclusion(): Modifier {
-    val view = androidx.compose.ui.platform.LocalView.current
-    var rect by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<android.graphics.Rect?>(null) }
-    androidx.compose.runtime.DisposableEffect(rect) {
-        val mine = rect
-        if (mine != null) view.systemGestureExclusionRects = view.systemGestureExclusionRects + mine
-        onDispose { if (mine != null) view.systemGestureExclusionRects = view.systemGestureExclusionRects - mine }
-    }
-    return onGloballyPositioned { coordinates ->
-        val bounds = coordinates.boundsInWindow()
-        rect = android.graphics.Rect(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt())
-    }
-}
-
-/** Grid columns for a content width: two on phones, more on wide screens (cards at least about 150 dp wide). */
-/**
- * Two fingers spread or pinched over the cards: [onScale] gets how far, once both are lifted (2026-12-03). The fingers'
- * moves are taken before the cards and the scrolling see them, so a pinch neither moves a card nor scrolls.
- */
-private fun Modifier.pinchColumns(enabled: Boolean, active: () -> Boolean, onScale: (Float) -> Unit): Modifier = if (!enabled) this else pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        // not while a card is held: [active] is read here instead of the modifier coming and going, since taking it off
-        // the grid in the middle of a touch cut the held card off from the finger (swipe delete never closed a card)
-        if (!active()) return@awaitEachGesture
-        var scale = 1f
-        var pinching = false
-        while (true) {
-            val event = awaitPointerEvent(PointerEventPass.Initial)
-            val pressed = event.changes.count { it.pressed }
-            if (pressed == 0) break
-            if (pressed >= 2) {
-                pinching = true
-                scale *= event.calculateZoom()
-            }
-            if (pinching) event.changes.forEach { it.consume() }
-        }
-        if (pinching) onScale(scale)
-    }
-}
-
-/**
- * Swipe a card sideways to close it, as on the overview's main page (owner, 2026-12-08: the group page had none): past
- * 40 % of the card's width or thrown, it flies off and [onClose] runs; otherwise it slides back. Only with the "Swipe to
- * delete" setting on; a vertical move leaves the touch to the scrolling, a second finger to the pinch.
- */
-@Composable
-internal fun Modifier.swipeToClose(key: Any, onClose: () -> Unit): Modifier {
-    val view = androidx.compose.ui.platform.LocalView.current
-    val scope = rememberCoroutineScope()
-    val offset = remember(key) { mutableFloatStateOf(0f) }
-    val close by androidx.compose.runtime.rememberUpdatedState(onClose)
-    return this
-        .pointerInput(key) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                if (!ZoneSettings.swipeDelete.value) return@awaitEachGesture
-                val slop = viewConfiguration.touchSlop
-                while (true) {
-                    val event = awaitPointerEvent()
-                    if (event.changes.count { it.pressed } > 1) return@awaitEachGesture
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-                    if (!change.pressed || change.isConsumed) return@awaitEachGesture
-                    val d = change.position - down.position
-                    if (abs(d.y) > slop && abs(d.y) >= abs(d.x)) return@awaitEachGesture
-                    if (abs(d.x) > slop && abs(d.x) > abs(d.y)) break
-                }
-                val width = size.width.toFloat()
-                val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
-                var past = false
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) { change.consume(); break }
-                    offset.floatValue = change.position.x - down.position.x
-                    tracker.addPosition(change.uptimeMillis, androidx.compose.ui.geometry.Offset(offset.floatValue, 0f))
-                    change.consume()
-                    val nowPast = abs(offset.floatValue) > width * 0.4f
-                    if (nowPast != past) ch.opumlabs.opumbrowser.ui.components.Haptics.tick(view)
-                    past = nowPast
-                }
-                val v = tracker.calculateVelocity().x
-                val dx = offset.floatValue
-                val commit = abs(dx) > width * 0.4f || (abs(v) > 900.dp.toPx() && sign(v) == sign(dx))
-                scope.launch {
-                    val target = if (commit) (if (dx < 0f) -1f else 1f) * width * 1.3f else 0f
-                    androidx.compose.animation.core.animate(dx, target, v, androidx.compose.animation.core.tween(160)) { value, _ -> offset.floatValue = value }
-                    // back in place in case the tab stays (closing refused); a closed card leaves the list in the same frame
-                    if (commit) { close(); offset.floatValue = 0f }
-                }
-            }
-        }
-        // after the touch handling, so the finger is measured against the card's place, not the moved card
-        .graphicsLayer { translationX = offset.floatValue; alpha = (1f - abs(offset.floatValue) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f) }
-}
-
-/**
- * The house over a start page's picture (2026-12-03): a watermark that tells the start page apart from a site,
- * light on any picture (a soft dark halo around it). [alpha] fades it with the card during a zoom. Also on SSH mode's
- * start screen card (2026-12-08).
- */
-@Composable
-internal fun StartMark(modifier: Modifier, alpha: Float = 1f) {
-    if (alpha <= 0f) return
-    // a soft halo, strongest behind the house and gone at the edge, so the house shows on any picture: a white house
-    // on a dark halo for a dark start page, a dark house on a light halo for a light one (the white house was hard
-    // to see in the light theme, owner 2026-12-03)
-    val dark = ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(true)
-    val glow = if (dark) Color.Black else Color.White
-    val halo = androidx.compose.ui.graphics.Brush.radialGradient(
-        0f to glow.copy(alpha = if (dark) 0.5f else 0.75f), 0.6f to glow.copy(alpha = if (dark) 0.35f else 0.55f), 1f to Color.Transparent,
-    )
-    Box(modifier.size(120.dp).graphicsLayer { this.alpha = alpha }.background(halo, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(
-            painterResource(R.drawable.outline_home_white_24), contentDescription = null,
-            tint = if (dark) Color.White.copy(alpha = 0.75f) else Color(0xFF202124).copy(alpha = 0.8f),
-            modifier = Modifier.size(80.dp),
-        )
-    }
-}
-
-/**
- * The start page's background picture behind a tab overview (ZoneSettings.tabPicture, 2026-12-04), dimmed towards the
- * theme's colour so the cards and the buttons stay readable; [share] fades it (on the way to Incognito). Only when the
- * start page has a picture (the mode in use: secret mode keeps its own). The browser's overview and SSH mode's
- * session overview (2026-12-08) both draw it.
- */
-@Composable
-internal fun StartPictureBackdrop(share: () -> Float = { 1f }) {
-    val context = LocalContext.current
-    val on by ZoneSettings.tabPicture.flow.collectAsState()
-    val quickBack by BrowserSettings.quickBack.flow.collectAsState()
-    val quickBackSecret by BrowserSettings.quickBackSecret.flow.collectAsState()
-    val secret by SyncSettings.secretMode.flow.collectAsState()
-    if (!on || !(if (secret) quickBackSecret else quickBack)) return
-    val configuration = LocalConfiguration.current
-    val landscape = configuration.screenWidthDp > configuration.screenHeightDp
-    var picture by remember(landscape, secret) {
-        mutableStateOf(ImageUtil.backupBitmap(context, landscape)?.takeIf { ImageUtil.isBitmapOk(it) })
-    }
-    LaunchedEffect(landscape, secret) {
-        if (picture == null) {
-            val app = context.applicationContext
-            picture = withContext(Dispatchers.IO) { ImageUtil.backupBitmapCopy(app, landscape) }?.takeIf { ImageUtil.isBitmapOk(it) }
-        }
-    }
-    val bitmap = picture ?: return
-    val image = remember(bitmap) { bitmap.asImageBitmap() }
-    val scrim = if (AppState.darkUi) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.6f)
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = share() }) {
-        Image(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(scrim))
-    }
-}
-
-/** The host of [url] without "www.", or null (blank page, files, the start page). */
-private fun hostOf(url: String?): String? {
-    if (url.isNullOrEmpty() || !(url.startsWith("http://") || url.startsWith("https://"))) return null
-    return try { android.net.Uri.parse(url).host?.removePrefix("www.")?.takeIf { it.isNotEmpty() } } catch (_: Exception) { null }
-}
-
-/** A soft colour of its own for each site, behind cards that have no snapshot yet. */
-private fun siteColor(host: String?, dark: Boolean): Color {
-    if (host == null) return if (dark) Color(0xFF1E1F24) else Color(0xFFEDEEF2)
-    val hue = ((host.hashCode() and 0x7fffffff) % 360).toFloat()
-    return Color.hsl(hue, if (dark) 0.28f else 0.45f, if (dark) 0.20f else 0.88f)
-}
-
-/** Same address, ignoring the scheme, "www.", a trailing slash and the #fragment (for "close duplicate tabs"). */
-private fun sameAddressKey(url: String?): String? {
-    if (url.isNullOrEmpty()) return null
-    var key = url.substringBefore('#').removePrefix("https://").removePrefix("http://").removePrefix("www.")
-    while (key.endsWith("/")) key = key.dropLast(1)
-    return key.ifEmpty { null }
-}
-
-/**
- * A soft halo around the current card: rings of [color] fading outwards, breathing slowly (the card is opaque, so only the
- * part outside it shows). [corner] is the card's corner radius.
- */
-@Composable
-internal fun Modifier.halo(on: Boolean, color: Color, corner: androidx.compose.ui.unit.Dp): Modifier {
-    if (!on) return this
-    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "halo").animateFloat(
-        0f, 1f,
-        androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "pulse",
-    )
-    return drawBehind {
-        val p = pulse.value
-        val reach = 10.dp.toPx() * (0.55f + 0.45f * p)
-        val radius = corner.toPx()
-        val rings = 7
-        for (i in rings downTo 1) {
-            val spread = reach * i / rings
-            val alpha = (0.10f + 0.16f * p) * (1f - (i - 1f) / rings)
-            drawRoundRect(
-                color.copy(alpha = alpha),
-                topLeft = androidx.compose.ui.geometry.Offset(-spread, -spread),
-                size = androidx.compose.ui.geometry.Size(size.width + 2 * spread, size.height + 2 * spread),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius + spread),
-            )
-        }
-    }
-}
-
-/** A tab's link and group fields as loaded, to write back only tabs whose fields changed. */
-private data class GroupFields(val parentId: Long, val groupId: Long, val groupName: String?, val groupColor: Int) {
-    companion object {
-        fun of(tab: WebTabItem) = GroupFields(tab.parentId, tab.groupId, tab.groupName, tab.groupColor)
-    }
-}
-
-/**
- * The tick of a selected card or row (2026-12-08, owner liked it over the square checkbox): a round mark, filled with
- * the theme's colour and a check when ticked, a see-through ring that shows on any picture when not. Tab overview and
- * SSH mode's session overview alike.
- */
-@Composable
-internal fun SelectTick(ticked: Boolean, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier.size(24.dp).clip(CircleShape)
-            .background(if (ticked) scheme.primary else Color.Black.copy(alpha = 0.25f))
-            .border(2.dp, if (ticked) scheme.primary else Color.White, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { if (ticked) Icon(Sym.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp)) }
 }

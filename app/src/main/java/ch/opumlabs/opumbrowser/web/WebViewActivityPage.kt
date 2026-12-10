@@ -126,6 +126,7 @@ fun WebViewActivity.injectUserScripts(atEnd: Boolean) {
         return
     }
     val url = pageState.pageUrl
+    currentPage?.scriptsRun?.pageAt(pageState.pageHost)
     val cache = miscState.scriptCache
     var scripts: Array<Script?>? = null
     if (cache != null) {
@@ -173,6 +174,7 @@ fun WebViewActivity.injectUserScripts(atEnd: Boolean) {
         val inject =
             if (atEnd) (runAt.isNullOrEmpty() || "document-end" == runAt) else ("document-start" == runAt)
         if (inject) {
+            currentPage?.scriptsRun?.ran(script.name, script.namespace, pageState.pageHost)
             evalJs(currentPage, buildScript(script, miscState.scriptCacheUrl), true)
         }
     }
@@ -970,6 +972,7 @@ fun WebViewActivity.applyWebSettings(webNestView: WebNestView?, stage: Int) {
     webNestView.overScrollMode = 2
 }
 
+@android.annotation.SuppressLint("RtlHardcoded") // the physical side the user picked, or a screen edge: not mirrored for right-to-left
 fun WebViewActivity.addPullView() {
     if (pageState.pullView != null || webCoord == null || this.currentPage == null) {
         return

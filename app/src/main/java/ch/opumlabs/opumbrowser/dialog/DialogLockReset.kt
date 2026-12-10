@@ -31,7 +31,6 @@ import ch.opumlabs.opumbrowser.main.WebData.clearCookies
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.MainUtil.sameObject
 import ch.opumlabs.opumbrowser.pref.PrefEditor
-import ch.opumlabs.opumbrowser.pref.PrefEditor.Companion.withAlpha
 import ch.opumlabs.opumbrowser.pref.PrefEditor.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSecret
 import ch.opumlabs.opumbrowser.pref.PrefSync

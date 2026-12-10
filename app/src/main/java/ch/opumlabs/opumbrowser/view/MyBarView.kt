@@ -57,7 +57,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.Canvas
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ColorUtil.themeIconColor
 import ch.opumlabs.opumbrowser.main.TextFormat.parseIntList
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
@@ -152,11 +151,6 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
 
     interface BarListener {
         fun onItemClick(id: Int, view: View?, isLong: Boolean)
-    }
-
-    class BarItem {
-        var myBarView: View? = null
-        var index: Int = 0
     }
 
     init {
@@ -532,6 +526,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
                 }
             }
             val measurer = rememberTextMeasurer()
+            val fadePaint = remember { androidx.compose.ui.graphics.Paint() }
             // like the pill: "Reader mode" after the bar's name while the reader is open (Compose state, read here)
             val readerLabel = ch.opumlabs.opumbrowser.ui.state.ReaderState.label
             val spokenNow = if (ch.opumlabs.opumbrowser.ui.state.ReaderState.on && host.faceKind == 1 && readerLabel.isNotEmpty()) {
@@ -551,7 +546,7 @@ class MyBarView(context: Context) : ComposeOverlay(context) {
                     @Suppress("UNUSED_VARIABLE") val faceTickNow = faceTick
                     if (host.faceAlpha < 1f) {
                         drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height),
-                            androidx.compose.ui.graphics.Paint().apply { alpha = host.faceAlpha })
+                            fadePaint.apply { alpha = host.faceAlpha })
                         host.drawComposeFace(this, measurer)
                         drawContext.canvas.restore()
                     } else {

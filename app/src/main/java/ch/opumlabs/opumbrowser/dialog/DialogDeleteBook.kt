@@ -193,7 +193,7 @@ class DialogDeleteBook(
             if (items.size == 1) {
                 val firstItem = deleteItems?.get(0)
                 if (firstItem == null) {
-                    setHead("1" + appContext.getString(AppR.string.items))
+                    setHead(appContext.resources.getQuantityString(AppR.plurals.item_count, 1, 1))
                 } else if (listType == ListKind.SCRIPTS) {
                     val noBadge = firstItem.badge.isNullOrEmpty()
                     if (noBadge) {
@@ -205,11 +205,7 @@ class DialogDeleteBook(
                     setHead(firstItem.name)
                 }
             } else {
-                setHead(
-                    items.size.toString() + appContext.getString(
-                        AppR.string.items
-                    )
-                )
+                setHead(appContext.resources.getQuantityString(AppR.plurals.item_count, items.size, items.size))
             }
             if (listType == ListKind.BLOCKED_SITES || listType == ListKind.SCRIPTS) {
                 val list: MutableList<ChildItem?>? = if (iconImage != null) deleteItems else null

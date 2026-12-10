@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.data.DataUrl.ImgCntItem
 import ch.opumlabs.opumbrowser.dialog.DialogSetImage.ChangedListener
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.ImageUtil

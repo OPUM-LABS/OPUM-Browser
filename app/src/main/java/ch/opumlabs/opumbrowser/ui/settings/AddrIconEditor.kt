@@ -37,7 +37,6 @@ import ch.opumlabs.opumbrowser.image.ImageSizeListener
 import ch.opumlabs.opumbrowser.main.AddrIconAdapter
 import ch.opumlabs.opumbrowser.main.AddrIconAdapter.AddrHolder
 import ch.opumlabs.opumbrowser.main.AddrIconAdapter.AddrListener
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ScreenUtil.dpToPx
 import ch.opumlabs.opumbrowser.main.ColorUtil.themeColorAt
 import ch.opumlabs.opumbrowser.pref.PrefMain

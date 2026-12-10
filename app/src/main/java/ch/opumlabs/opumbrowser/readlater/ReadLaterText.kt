@@ -26,6 +26,11 @@ data class ReadLaterItem(
 
 /** The read-later list's plain parts, without the database (unit-tested). */
 object ReadLaterText {
+    // the lead picture's head tags (built once; they were built for every tag)
+    private val META_TAG = Regex("<meta[^>]+>", RegexOption.IGNORE_CASE)
+    private val IMAGE_NAME = Regex("""(property|name)\s*=\s*["'](og:image|twitter:image)["']""", RegexOption.IGNORE_CASE)
+    private val CONTENT = Regex("""content\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+
     /** Article HTML kept per entry (characters): a row must fit Android's 2 MB cursor window, even in 3-byte scripts. */
     const val MAX_CONTENT = 500_000
     const val MAX_HEAD = 20_000
@@ -64,11 +69,10 @@ object ReadLaterText {
     /** The article's lead picture from the page's head tags (og:image / twitter:image), or null. */
     fun image(head: String?): String? {
         if (head.isNullOrEmpty()) return null
-        val meta = Regex("<meta[^>]+>", RegexOption.IGNORE_CASE)
-        for (tag in meta.findAll(head)) {
+        for (tag in META_TAG.findAll(head)) {
             val t = tag.value
-            if (!Regex("""(property|name)\s*=\s*["'](og:image|twitter:image)["']""", RegexOption.IGNORE_CASE).containsMatchIn(t)) continue
-            val content = Regex("""content\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE).find(t)?.groupValues?.get(1)
+            if (!IMAGE_NAME.containsMatchIn(t)) continue
+            val content = CONTENT.find(t)?.groupValues?.get(1)
             if (!content.isNullOrBlank() && content.startsWith("http")) return content.replace("&amp;", "&")
         }
         return null

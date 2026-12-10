@@ -222,14 +222,5 @@ class SecureSettingsActivity : OpumComposeActivity() {
             if (!SecretSettings.shotSecret.isDefault) SecretSettings.reset(context, listOf(SecretSettings.shotSecret))
         }
 
-        /** Explanation under "what the lock resets"; also used by the settings search index. */
-        @JvmStatic
-        fun lockResetInfo(context: Context?): String? {
-            if (context == null) return null
-            val info = context.getString(R.string.lock_reset_info)
-            // only locked workspaces: a reset clears just those
-            if (!SecretSettings.lockSecret.value) return info
-            return context.getString(R.string.lock_spaces_guide)
-        }
     }
 }

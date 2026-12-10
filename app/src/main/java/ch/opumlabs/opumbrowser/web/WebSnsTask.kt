@@ -717,7 +717,7 @@ class WebSnsTask {
 
         @JvmStatic
         fun itemFromPath(link: String?): DownListItem? {
-            val pathParts = link?.split("/".toRegex())?.dropLastWhile { it.isEmpty() }
+            val pathParts = link?.split("/")?.dropLastWhile { it.isEmpty() }
             if (pathParts.isNullOrEmpty()) return null
             for (length in pathParts.indices.reversed()) {
                 val title = pathParts[length]

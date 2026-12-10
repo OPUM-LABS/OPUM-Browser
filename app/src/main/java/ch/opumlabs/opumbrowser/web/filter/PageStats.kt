@@ -2,7 +2,6 @@ package ch.opumlabs.opumbrowser.web.filter
 
 import android.content.Context
 import android.net.Uri
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap

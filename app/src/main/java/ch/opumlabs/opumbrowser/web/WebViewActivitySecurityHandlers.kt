@@ -207,8 +207,8 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
                     null
                 )
                 if (cursor != null && cursor.moveToFirst()) {
-                    allow = cursor.getInt(cursor.getColumnIndex("_allow"))
-                    block = cursor.getInt(cursor.getColumnIndex("_block"))
+                    allow = cursor.getInt(cursor.getColumnIndexOrThrow("_allow"))
+                    block = cursor.getInt(cursor.getColumnIndexOrThrow("_block"))
                 }
             } catch (e: Exception) {
                 AppLog.skipped("WebViewActivityDialogsHandlers.run", e)

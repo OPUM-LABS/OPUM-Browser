@@ -306,7 +306,7 @@ class DialogWebBookMove(
         when (moveType) {
             2 -> {
                 val count = list?.size ?: 0
-                headName = if (count == 1) name ?: "" else count.toString() + context.getString(AppR.string.items)
+                headName = if (count == 1) name ?: "" else context.resources.getQuantityString(AppR.plurals.item_count, count, count)
                 setupHead(list)
                 mainRes = AppR.string.delete
             }
