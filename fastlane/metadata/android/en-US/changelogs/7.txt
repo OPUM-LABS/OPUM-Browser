@@ -1,0 +1,9 @@
+What's new
+• Back gesture drawn as liquid; pull to refresh lets go
+• Livelier look: springy sheets and menus, the address bar fills as a page loads
+• Buttons, tab bar and accents follow your theme colour
+• Picture-in-picture on every site, YouTube too
+• SSH: split screen, overview search and select, landscape layout
+• Split screen: drag the divider to an edge to move a page into its own tab
+• Make a tab group from the overview's select mode
+• Smoother, and many bug fixes

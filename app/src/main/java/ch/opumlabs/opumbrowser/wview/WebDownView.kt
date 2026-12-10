@@ -89,7 +89,7 @@ class WebDownView(context: Context) : FloatButton(context) {
         }
         hideBlocked = true
         cancelAutoHide()
-        visibility = VISIBLE
+        appear()
         if (pulsing) return
         pulsing = true
         pressDown()

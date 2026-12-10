@@ -1,0 +1,9 @@
+Neu
+• Zurück-Geste als Flüssigkeit; Ziehen zum Aktualisieren lässt los
+• Lebendiger: federnde Blätter und Menüs, die Adressleiste füllt sich beim Laden
+• Tasten, Tableiste und Akzente folgen der Designfarbe
+• Bild-im-Bild auf jeder Website, auch YouTube
+• SSH: geteilter Bildschirm, Suche und Auswahl in der Übersicht, Querformat
+• Geteilter Bildschirm: Trenner an den Rand ziehen macht die Seite zum eigenen Tab
+• Tabgruppe aus dem Auswahlmodus der Übersicht
+• Flüssiger, viele Fehlerbehebungen

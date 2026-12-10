@@ -172,17 +172,34 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
         anim.start()
     }
 
-    /** Shows the button (fading in over up to 400 ms when [fade]) and restarts the auto-hide. */
+    /**
+     * Shows the button and restarts the auto-hide: fading in over up to 400 ms when [fade] (back after an auto-hide),
+     * else [appear] (a short fade when it was hidden).
+     */
     open fun show(fade: Boolean) {
         scheduleHide()
         if (!fade) {
-            visibility = VISIBLE
+            appear()
             return
         }
         fadeInNow()
     }
 
-    protected fun fadeInNow() {
+    /**
+     * Makes the button visible: a button that was hidden fades in over [APPEAR_MS] (2026-12-10; it popped in before),
+     * one fading out fades back from where it is, one already showing is fully shown at once. A fade under way goes on:
+     * scrolling up asks again on every finger move, and setting it visible would cut the fade short.
+     */
+    protected fun appear() {
+        if (fadeIn != null) return
+        if (visibility == VISIBLE && fadeOut == null) {
+            visibility = VISIBLE
+            return
+        }
+        fadeInNow(APPEAR_MS)
+    }
+
+    protected fun fadeInNow(fullMs: Float = 400f) {
         if (fadeIn != null) return
         val out = fadeOut
         if (out != null) {
@@ -193,7 +210,12 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
         }
         val from = if (visibility == VISIBLE) alpha else 0f
         if (from >= 1f) return
-        val anim = ValueAnimator.ofFloat(from, 1f).setDuration(((1f - from) * 400f).toLong())
+        if (visibility != VISIBLE) {
+            // visible (and touchable) right away, starting clear
+            alpha = 0f
+            setOnlyVisibility(VISIBLE)
+        }
+        val anim = ValueAnimator.ofFloat(from, 1f).setDuration(((1f - from) * fullMs).toLong())
         fadeIn = anim
         anim.addUpdateListener {
             if (fadeIn !== anim) return@addUpdateListener
@@ -242,7 +264,7 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
         hideBlocked = blocked
         if (blocked) {
             removeCallbacks(hideRunnable)
-            visibility = VISIBLE
+            appear()
             return
         }
         if (fadeOut == null && (fadeIn != null || visibility == VISIBLE)) scheduleHide()
@@ -598,6 +620,9 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
     protected open fun onHidden() {}
 
     companion object {
+        /** How long a hidden button takes to fade in when it appears. */
+        private const val APPEAR_MS = 200f
+
         /** [px] (a size at 48 dp) times the size setting of the floating buttons. */
         @JvmStatic
         fun scaled(px: Int): Int =
