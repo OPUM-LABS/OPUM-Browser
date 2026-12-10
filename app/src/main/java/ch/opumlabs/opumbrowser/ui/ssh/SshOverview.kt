@@ -41,7 +41,6 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,7 +107,6 @@ import ch.opumlabs.opumbrowser.ui.browser.SelectTick
 import ch.opumlabs.opumbrowser.ui.browser.StartPictureBackdrop
 import ch.opumlabs.opumbrowser.ui.browser.swipeToClose
 import kotlin.math.roundToInt
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -951,24 +949,24 @@ private fun MoreButton(startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -
  * is the one button): a tap opens the workspace menu, where Web and the workspaces lead back to the browser.
  */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 private fun SpaceRow(count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit, inRail: Boolean = false) {
     var menu by remember { mutableStateOf(false) }
     ch.opumlabs.opumbrowser.ui.components.CapFontScale {
         Box(Modifier.fillMaxWidth().padding(horizontal = if (inRail) 0.dp else 12.dp, vertical = 4.dp)) {
-            androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = true, onClick = { menu = true },
-                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(0, 1),
-                    icon = { Icon(SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                    label = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${stringResource(R.string.ssh_title)} $count", maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                            Icon(Sym.ArrowDropDown, contentDescription = null)
-                        }
-                    },
-                )
+            // the browser overview's Material 3 Expressive button (2026-12-10): filled, its corners squish when pressed
+            // and spring back (the one button has no neighbour to widen into)
+            val round = androidx.compose.foundation.shape.CircleShape
+            androidx.compose.material3.ToggleButton(
+                checked = true, onCheckedChange = { menu = true },
+                modifier = Modifier.fillMaxWidth(),
+                shapes = androidx.compose.material3.ToggleButtonShapes(round, androidx.compose.material3.ToggleButtonDefaults.pressedShape, round),
+            ) {
+                Icon(SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp).padding(end = 4.dp))
+                Text("${stringResource(R.string.ssh_title)} $count", maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                Icon(Sym.ArrowDropDown, contentDescription = null)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.ssh_web)) }, leadingIcon = { Icon(SshIcons.Web, null) }, onClick = { menu = false; onWeb() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.workspaces)) }, leadingIcon = { Icon(painterResource(ch.opumlabs.opumbrowser.main.ImageUtil.iconResFor(74, 0)), null) }, onClick = { menu = false; onWorkspaces() })
                 DropdownMenuItem(
