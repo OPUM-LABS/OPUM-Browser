@@ -127,6 +127,8 @@ class ImageEditActivity : OpumComposeActivity() {
     private class TextTarget(val frame: FrameLayout?, val text: String?, val color: Int)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         val data = intent.data
         if (data != null) {
             source = data.toString()

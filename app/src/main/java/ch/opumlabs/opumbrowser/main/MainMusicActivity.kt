@@ -65,6 +65,8 @@ class MainMusicActivity : OpumComposeActivity() {
     private var tick by mutableIntStateOf(0)           // forces a refresh after play state changes
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         val data = intent.data
         uri = data
         if (data == null) {

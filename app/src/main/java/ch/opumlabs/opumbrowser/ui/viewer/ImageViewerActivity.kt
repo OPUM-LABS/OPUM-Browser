@@ -158,6 +158,8 @@ open class ImageViewerActivity : OpumComposeActivity() {
     private val thumbs = LruCache<Int, Bitmap>(80)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         parseIntent()
         super.onCreate(savedInstanceState)
         ScreenUtil.applyViewerOrientation(this)

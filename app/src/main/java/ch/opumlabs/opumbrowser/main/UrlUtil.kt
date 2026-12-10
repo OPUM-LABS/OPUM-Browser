@@ -67,6 +67,40 @@ object UrlUtil {
         }
     }
 
+    /**
+     * A file source another app hands a viewer that points into the app's own data: a private `file:` address or plain
+     * path ([isPrivateFile]), or a `content:` address of the app's own provider (it maps the app's files and cache, and
+     * the app can always read its own provider). Unknown forms count as private.
+     */
+    @JvmStatic
+    fun isPrivateSource(context: android.content.Context?, source: String?): Boolean {
+        if (context == null || source.isNullOrBlank()) return false
+        val text = source.trim()
+        if (text.startsWith("/")) return isPrivateFile(context, "file://$text")
+        return when (android.net.Uri.parse(text).scheme?.lowercase()) {
+            "file" -> isPrivateFile(context, text)
+            "content" -> isPrivateOwnContent(context, android.net.Uri.parse(text))
+            else -> true
+        }
+    }
+
+    /**
+     * A `content:` address of the app's own file provider (res/xml/file_paths.xml) that leads into its private data:
+     * "root" and "external" map storage (checked as files there), the app's files and caches are private. Other apps'
+     * providers are theirs.
+     */
+    private fun isPrivateOwnContent(context: android.content.Context, uri: android.net.Uri): Boolean {
+        if (!uri.authority.orEmpty().startsWith(context.packageName)) return false
+        val segments = uri.pathSegments
+        val rest = segments.drop(1).joinToString("/")
+        return when (segments.firstOrNull()) {
+            "root" -> isPrivateFile(context, "file:///$rest")
+            @Suppress("DEPRECATION")
+            "external" -> isPrivateFile(context, "file://" + android.os.Environment.getExternalStorageDirectory().path + "/" + rest)
+            else -> true
+        }
+    }
+
     /** An address another app sent that is not opened: `javascript:` or a private `file:` ([isPrivateFile]). */
     @JvmStatic
     fun refusedFromOutside(context: android.content.Context?, url: String?): Boolean = isScriptUrl(url) || isPrivateFile(context, url)

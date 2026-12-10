@@ -31,7 +31,7 @@ class SftpUploadShare : ComponentActivity() {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
             Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: emptyList()
             else -> emptyList()
-        }
+        }.filterNot { ch.opumlabs.opumbrowser.main.UrlUtil.isPrivateSource(this, it.toString()) } // not the app's own data
         if (uris.isEmpty() || !MainSettings.sshOn.value) {
             MainUtil.showToast(applicationContext, R.string.sftp_nothing_shared)
             finish()

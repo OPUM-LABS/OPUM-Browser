@@ -233,9 +233,13 @@ class VideoPlayerActivity : OpumComposeActivity() {
     private var cueText by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         readIntent(intent)
         if (uri == null) {
             MainUtil.showToast(this, R.string.invalid_path)
+            // Android requires super.onCreate even when closing at once (it crashed without)
+            super.onCreate(savedInstanceState)
             finish()
             return
         }
@@ -250,6 +254,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this, intent)) return
         // the media notification only brings the player back
         if (intent.data == null) return
         setIntent(intent)

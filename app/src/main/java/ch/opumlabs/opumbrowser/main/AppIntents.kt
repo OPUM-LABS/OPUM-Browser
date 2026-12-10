@@ -789,6 +789,8 @@ object AppIntents {
             intent.setDataAndType(Uri.parse(input), mime)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            // the app's own file may open in its own viewers when the user picks them (OutsideIntents)
+            OutsideIntents.allowOwn(intent)
             if (externalOpen) {
                 activity.startActivity(
                     Intent.createChooser(

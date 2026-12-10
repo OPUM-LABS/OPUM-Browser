@@ -106,6 +106,7 @@ class TransferImportActivity : OpumComposeActivity() {
         } else {
             intent.data
         }
-        return uri?.takeIf { it.scheme == "content" }
+        // not the app's own files (its provider maps them; 2026-12-10)
+        return uri?.takeIf { it.scheme == "content" && !ch.opumlabs.opumbrowser.main.UrlUtil.isPrivateSource(this, it.toString()) }
     }
 }

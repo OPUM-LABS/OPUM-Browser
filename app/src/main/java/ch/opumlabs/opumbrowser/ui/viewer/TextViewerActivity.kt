@@ -154,6 +154,8 @@ class TextViewerActivity : OpumComposeActivity() {
     private var speakLine by mutableIntStateOf(-1)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         readIntent(intent)
         textPercent = ReadSettings.textSize.value.coerceIn(TEXT_MIN, TEXT_MAX)
         super.onCreate(savedInstanceState)
@@ -163,6 +165,7 @@ class TextViewerActivity : OpumComposeActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this, intent)) return
         setIntent(intent)
         stopSpeaking()
         readIntent(intent)

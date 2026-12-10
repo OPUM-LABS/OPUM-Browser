@@ -106,9 +106,15 @@
             android:theme="@style/DialogMusicTheme"
             android:label="@string/audio"
             android:name="ch.opumlabs.opumbrowser.main.MainMusicActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.main.MusicPlayerOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.main.MainMusicActivity"
+            android:label="@string/audio"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -118,7 +124,7 @@
                 <data android:mimeType="application/ogg"/>
                 <data android:mimeType="application/x-ogg"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:theme="@style/SwitchThemeBlack"
             android:name="ch.opumlabs.opumbrowser.main.MainSwitchBlack"
@@ -127,10 +133,18 @@
         <activity
             android:label="@string/doc"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.TextViewerActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
+        </activity>
+        <!-- Other apps open the viewers only through these aliases; the activities are not exported, so an intent
+             naming an alias is from another app (OutsideIntents: its extras are dropped, private files refused). -->
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.TextViewerOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.TextViewerActivity"
+            android:label="@string/doc"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -140,7 +154,7 @@
                 <data android:mimeType="text/xml"/>
                 <data android:mimeType="application/xhtml+xml"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <!-- first-start setup wizard -->
         <activity
             android:name="ch.opumlabs.opumbrowser.ui.onboarding.OnboardingActivity"
@@ -206,10 +220,16 @@
         <activity
             android:label="@string/image"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.ImagePreviewActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.ImagePreviewOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.ImagePreviewActivity"
+            android:label="@string/image"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -217,7 +237,7 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="image/*"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:name="ch.opumlabs.opumbrowser.ui.viewer.BackgroundImageActivity"
             android:launchMode="singleTop"
@@ -618,10 +638,16 @@
         <activity
             android:label="@string/image"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.ImageViewerActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.ZipViewerOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.ImageViewerActivity"
+            android:label="@string/image"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -629,14 +655,20 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="application/zip"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:label="@string/pdf"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.PdfViewerActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.PdfViewerOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.PdfViewerActivity"
+            android:label="@string/pdf"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -644,7 +676,7 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="application/pdf"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:theme="@style/SplashTheme"
             android:name="ch.opumlabs.opumbrowser.web.WebViewActivity"
@@ -788,10 +820,16 @@
         <activity
             android:label="@string/photo_editor"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.ImageEditActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.ImageEditOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.ImageEditActivity"
+            android:label="@string/photo_editor"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.EDIT"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -799,16 +837,22 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="image/*"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:label="@string/video"
             android:name="ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing"
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity"
+            android:label="@string/video"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -816,7 +860,7 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="video/*"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <!-- background playback of the video player (holds its media session for the notification) -->
         <service
             android:name="ch.opumlabs.opumbrowser.ui.viewer.VideoPlaybackService"

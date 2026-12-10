@@ -106,9 +106,14 @@ class ImagePreviewActivity : OpumComposeActivity() {
     private class Shown(val bitmap: Bitmap?, val drawable: Drawable?, val width: Int, val height: Int, val size: Long)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // from another app: only its file, never one of the app's own (OutsideIntents)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         readIntent(intent)
         if (source.isNullOrEmpty()) {
             MainUtil.showToast(this, R.string.invalid_path)
+            // Android requires super.onCreate even when closing at once (it crashed without; finishing here skips
+            // onStart, so the screen is never built)
+            super.onCreate(savedInstanceState)
             finish()
             return
         }
@@ -119,6 +124,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this, intent)) return
         setIntent(intent)
         readIntent(intent)
         if (source.isNullOrEmpty()) {
