@@ -54,6 +54,11 @@ class WebDownView(context: Context) : FloatButton(context) {
         super.hide(fade)
     }
 
+    override fun vanish() {
+        hideBlocked = false
+        super.vanish()
+    }
+
     /** Re-reads the colour, outline and icon transparency settings. */
     fun refreshColors() {
         val color = PrefEditor.iconArgb

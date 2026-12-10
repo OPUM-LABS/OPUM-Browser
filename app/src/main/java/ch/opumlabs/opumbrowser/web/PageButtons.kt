@@ -67,39 +67,40 @@ import java.lang.Exception
 
 /** The floating buttons over the page (up, zoom, RSS, lock, translate, full screen, user buttons, image, list), the scroll bar and scroll arrows, and the gesture hints. */
 class PageButtons(val wa: WebViewActivity) {
+    /** Scrolling down (or dragging the scroll handle): the buttons fade out quickly. */
     fun hideAllButtons() {
         with(wa) {
             val webDownView = floatingState.imageButton
             if (webDownView != null && !webDownView.hideBlocked) {
-                webDownView.hide(false)
+                webDownView.vanish()
             }
             val webFltView = floatingState.userButton1
             if (webFltView != null && !webFltView.isHideBlocked()) {
-                floatingState.userButton1?.hide(false)
+                floatingState.userButton1?.vanish()
             }
             val userButton2 = floatingState.userButton2
             if (userButton2 != null && !userButton2.isHideBlocked()) {
-                floatingState.userButton2?.hide(false)
+                floatingState.userButton2?.vanish()
             }
             val userButton3 = floatingState.userButton3
             if (userButton3 != null && !userButton3.isHideBlocked()) {
-                floatingState.userButton3?.hide(false)
+                floatingState.userButton3?.vanish()
             }
             floatingState.rssButton?.let { rssButton ->
                 val isKeptShown = rssButton.isKeptShown()
                 if (!isKeptShown) {
-                    rssButton.hide(false)
+                    rssButton.vanish()
                 }
             }
             val translateButton = floatingState.translateButton
             if (translateButton != null && !translateButton.isHideBlocked()) {
-                floatingState.translateButton?.hide(false)
+                floatingState.translateButton?.vanish()
             }
             val zoomButton = floatingState.zoomButton
             if (zoomButton == null || zoomButton.isHideBlocked()) {
                 return
             }
-            floatingState.zoomButton?.hide(false)
+            floatingState.zoomButton?.vanish()
 
         }
     }

@@ -142,7 +142,13 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
         fadeOutNow()
     }
 
-    protected fun fadeOutNow() {
+    /** Hides the button with a short fade over [APPEAR_MS] (scrolling down; 2026-12-10, it went at once before). */
+    open fun vanish() {
+        removeCallbacks(hideRunnable)
+        fadeOutNow(APPEAR_MS)
+    }
+
+    protected fun fadeOutNow(fullMs: Float = 400f) {
         if (fadeOut != null) return
         fadeIn?.let { fadeIn = null; it.cancel() }
         if (visibility != VISIBLE) return
@@ -152,7 +158,7 @@ abstract class FloatButton(context: Context) : FloatFaceView(context) {
             return
         }
         owner?.onGone()
-        val anim = ValueAnimator.ofFloat(from, 0f).setDuration((from * 400f).toLong())
+        val anim = ValueAnimator.ofFloat(from, 0f).setDuration((from * fullMs).toLong())
         fadeOut = anim
         anim.addUpdateListener { if (fadeOut === anim) alpha = it.animatedValue as Float }
         anim.addListener(object : AnimatorListenerAdapter() {
