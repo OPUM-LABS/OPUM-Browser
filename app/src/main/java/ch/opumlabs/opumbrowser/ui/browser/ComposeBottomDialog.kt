@@ -40,6 +40,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import ch.opumlabs.opumbrowser.ui.theme.growIn
+import ch.opumlabs.opumbrowser.ui.theme.riseIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -73,6 +76,8 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
             it.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
             it.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             it.setDimAmount(0f)
+            // the sheet / card springs in itself (Compose); the window only fades out on close
+            it.setWindowAnimations(ch.opumlabs.opumbrowser.R.style.SheetWindowAnimation)
             @Suppress("DEPRECATION") it.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             it.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
             WindowCompat.setDecorFitsSystemWindows(it, false)
@@ -134,8 +139,11 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
             @Suppress("UNUSED_VARIABLE") val tick = themeTick.intValue
             OpumTheme(darkTheme = AppState.darkUi) {
                 val none = remember { MutableInteractionSource() }
+                val entrance = ch.opumlabs.opumbrowser.ui.theme.rememberEntrance()
+                val scrim = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()
                 Box(
-                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()))
+                    Modifier.fillMaxSize()
+                        .drawBehind { drawRect(Color.Black.copy(alpha = scrim * entrance.shown)) }
                         .clickable(interactionSource = none, indication = null) { dismissFromScrim() }
                         // a tall sheet stops below the status bar (the scrim still covers it)
                         .statusBarsPadding().padding(top = 32.dp),
@@ -150,6 +158,7 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
                     // cap never applies (sheets ran 2560 px wide on tablets)
                     Surface(
                         Modifier.widthIn(max = 640.dp).fillMaxWidth()
+                            .riseIn(entrance)
                             .backSheet(backPreview)
                             .offset { IntOffset(0, drag.value.roundToInt()) }
                             .clickable(interactionSource = none, indication = null) { },
@@ -194,14 +203,17 @@ open class ComposeBottomDialog(context: Context?) : Dialog(context!!, android.R.
             @Suppress("UNUSED_VARIABLE") val tick = themeTick.intValue
             OpumTheme(darkTheme = AppState.darkUi) {
                 val none = remember { MutableInteractionSource() }
+                val entrance = ch.opumlabs.opumbrowser.ui.theme.rememberEntrance()
+                val scrim = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()
                 Box(
-                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (noDim) 0f else scrimAlpha * backPreview.scrimFactor()))
+                    Modifier.fillMaxSize()
+                        .drawBehind { drawRect(Color.Black.copy(alpha = scrim * entrance.shown)) }
                         .clickable(interactionSource = none, indication = null) { dismissFromScrim() }
                         .systemBarsPadding().imePadding().padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Surface(
-                        Modifier.widthIn(min = 280.dp, max = 400.dp).backCard(backPreview).clickable(interactionSource = none, indication = null) { },
+                        Modifier.widthIn(min = 280.dp, max = 400.dp).growIn(entrance).backCard(backPreview).clickable(interactionSource = none, indication = null) { },
                         shape = RoundedCornerShape(OpumDimens.sheetCorner),
                         // glass look: a little of the page shows through (no blur: see the note above onStop)
                         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (ch.opumlabs.opumbrowser.main.Glass.on()) GLASS_SHEET else 1f),

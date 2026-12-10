@@ -30,7 +30,9 @@ import ch.opumlabs.opumbrowser.ui.browser.LiquidEdge
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class BackLiquid private constructor(activity: android.app.Activity) : ComposeOverlay(activity) {
     private var progress by mutableFloatStateOf(0f)
+    /** Where Android's arrow is (view y): the liquid stays under it. */
     private var fingerY by mutableFloatStateOf(-1f)
+    private var startY = 0f
     private var left by mutableStateOf(true)
     private var held by mutableStateOf(false)
     private var started by mutableIntStateOf(0)
@@ -51,11 +53,10 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
             var lastStart by remember { mutableIntStateOf(-1) }
             LaunchedEffect(fingerY, started) {
                 if (started != lastStart) { lastStart = started; follow.snapTo(fingerY) }
-                else follow.animateTo(fingerY, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
+                else follow.animateTo(fingerY, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium))
             }
-            // Android draws its arrow about 64 dp above the finger: the liquid comes out there, the arrow at its tip
-            val lift = 64f * resources.displayMetrics.density
-            LiquidEdge(out, pop, follow.value - lift, left, null, drop = false)
+            // the liquid comes out where Android's arrow is ([arrowAt]), the arrow at its tip
+            LiquidEdge(out, pop, follow.value, left, null, drop = false)
         }
     }
 
@@ -63,7 +64,8 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     fun started(edge: Int, y: Float) {
         if (edge != BackEvent.EDGE_LEFT && edge != BackEvent.EDGE_RIGHT) return
         left = edge == BackEvent.EDGE_LEFT
-        fingerY = toView(y)
+        startY = toView(y)
+        fingerY = arrowAt(startY)
         progress = 0f
         started++
         held = true
@@ -73,13 +75,19 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     fun moved(value: Float, y: Float) {
         if (!held) return
         progress = value
-        fingerY = toView(y)
+        fingerY = arrowAt(toView(y))
     }
 
     /** Let go or cancelled: the liquid flows back into the edge. */
     fun ended() {
         held = false
     }
+
+    /**
+     * Android's arrow does not follow the finger up and down: it starts 64 dp above it and then moves only about 15 %
+     * of the finger's way (measured 2026-12-10; a liquid that followed the finger ran away from the arrow).
+     */
+    private fun arrowAt(viewY: Float): Float = startY - 64f * resources.displayMetrics.density + (viewY - startY) * 0.15f
 
     private fun toView(windowY: Float): Float {
         val at = IntArray(2)

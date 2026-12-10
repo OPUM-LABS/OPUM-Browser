@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package ch.opumlabs.opumbrowser.ui.browser
 
 import ch.opumlabs.opumbrowser.web.START_URL
@@ -102,8 +104,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -1819,27 +1819,39 @@ class ComposeTabOverview(
                 // the whole view jumped up when the Tabs | Incognito row went away)
                 val hideTop = selecting && !holdSelect
                 KeepRoom(hideTop) { ch.opumlabs.opumbrowser.ui.components.CapFontScale {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                    // Material 3 Expressive connected buttons (2026-12-10): the pressed half widens a little and its
+                    // corners morph, the chosen half is filled
+                    androidx.compose.material3.ButtonGroup(
+                        overflowIndicator = {},
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween),
+                    ) {
                         for (index in 0..1) {
                             val item = panes[index]
                             val count = if (item.loaded) " " + item.entries.sumOf { it.tabs.size } else ""
-                            SegmentedButton(
-                                selected = page == index,
-                                onClick = { if (index == 0 && page == 0) spaceMenu = true else { page = index; openGroup = null; draftGroup = null } },
-                                shape = SegmentedButtonDefaults.itemShape(index, 2),
-                                icon = {
-                                    if (index == 1) Icon(painterResource(R.drawable.outline_secret_mode_white_18), contentDescription = null, modifier = Modifier.size(16.dp))
-                                },
-                                label = {
-                                    if (index == 0) {
-                                        SpaceLabel(count.trim())
-                                    } else {
-                                        Text(
-                                            stringResource(R.string.incognito_short) + count,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
-                                        )
+                            customItem(
+                                {
+                                    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                                    androidx.compose.material3.ToggleButton(
+                                        checked = page == index,
+                                        onCheckedChange = { if (index == 0 && page == 0) spaceMenu = true else { page = index; openGroup = null; draftGroup = null } },
+                                        modifier = Modifier.weight(1f).animateWidth(source),
+                                        interactionSource = source,
+                                        shapes = if (index == 0) androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                            else androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                    ) {
+                                        if (index == 1) Icon(painterResource(R.drawable.outline_secret_mode_white_18), contentDescription = null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+                                        if (index == 0) {
+                                            SpaceLabel(count.trim())
+                                        } else {
+                                            Text(
+                                                stringResource(R.string.incognito_short) + count,
+                                                maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
+                                            )
+                                        }
                                     }
                                 },
+                                {},
                             )
                         }
                     }

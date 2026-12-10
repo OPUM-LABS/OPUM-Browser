@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import ch.opumlabs.opumbrowser.ui.theme.growIn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -108,14 +110,20 @@ fun BubbleMenu(expanded: Boolean, onDismiss: () -> Unit, color: androidx.compose
         }
     }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        val entrance = ch.opumlabs.opumbrowser.ui.theme.rememberEntrance(ready = placed)
+        var menuWidth by remember { mutableFloatStateOf(0f) }
         val radius = with(density) { OpumDimens.popupCorner.toPx() }
         Surface(
             shape = BubbleShape(tailX, below, tail, radius),
             // [color]: a lighter tone where the menu opens over a surface of the same colour (the reader's top bar)
             color = if (color != androidx.compose.ui.graphics.Color.Unspecified) color else MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = 8.dp,
-            // invisible for the first frame, until the position (and so the tail) is known
-            modifier = Modifier.alpha(if (placed) 1f else 0f),
+            // invisible for the first frame, until the position (and so the tail) is known; then it grows out of
+            // its tail with the theme's spring (Material 3 Expressive, 2026-12-10)
+            modifier = Modifier.alpha(if (placed) 1f else 0f).then(
+                if (!placed) Modifier
+                else Modifier.growIn(entrance, androidx.compose.ui.graphics.TransformOrigin(if (menuWidth > 0) (tailX / menuWidth).coerceIn(0f, 1f) else 0.5f, if (below) 0f else 1f)),
+            ).onSizeChanged { menuWidth = it.width.toFloat() },
         ) {
             val pad = with(density) { tail.toDp() }
             Column(

@@ -29,7 +29,14 @@ fun OpumTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(colorScheme = appColorScheme(darkTheme, dynamicColor), shapes = OpumShapes, content = content)
+    // Material 3 Expressive motion (2026-12-10): springs that settle with a small bounce, in every M3 part and in
+    // OPUM's own sheets and menus ([rememberEntrance])
+    MaterialTheme(
+        colorScheme = appColorScheme(darkTheme, dynamicColor),
+        motionScheme = androidx.compose.material3.MotionScheme.expressive(),
+        shapes = OpumShapes,
+        content = content,
+    )
 }
 
 /**
