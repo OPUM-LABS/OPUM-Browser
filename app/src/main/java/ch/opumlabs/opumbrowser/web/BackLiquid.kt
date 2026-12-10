@@ -65,7 +65,8 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
         if (edge != BackEvent.EDGE_LEFT && edge != BackEvent.EDGE_RIGHT) return
         left = edge == BackEvent.EDGE_LEFT
         startY = toView(y)
-        fingerY = arrowAt(startY)
+        startArrow = arrowStart(startY)
+        fingerY = startArrow
         progress = 0f
         started++
         held = true
@@ -84,10 +85,25 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     }
 
     /**
-     * Android's arrow does not follow the finger up and down: it starts 64 dp above it and then moves only about 15 %
+     * Android's arrow does not follow the finger up and down: from where it starts ([arrowStart]) it moves only about 15 %
      * of the finger's way (measured 2026-12-10; a liquid that followed the finger ran away from the arrow).
      */
-    private fun arrowAt(viewY: Float): Float = startY - 64f * resources.displayMetrics.density + (viewY - startY) * 0.15f
+    private fun arrowAt(viewY: Float): Float = startArrow + (viewY - startY) * 0.15f
+
+    /**
+     * Where the arrow appears: 64 dp above the finger, but never closer than about 134 dp to the top or bottom of the
+     * screen (measured 2026-12-10: a swipe that starts near an edge has its arrow held there; the liquid came out
+     * too high / too low before, or in the middle at the very top).
+     */
+    private fun arrowStart(viewY: Float): Float {
+        val dp = resources.displayMetrics.density
+        val margin = 134f * dp
+        val h = height.toFloat()
+        val wanted = viewY - 64f * dp
+        return if (h > 2f * margin) wanted.coerceIn(margin, h - margin) else h / 2f
+    }
+
+    private var startArrow = 0f
 
     private fun toView(windowY: Float): Float {
         val at = IntArray(2)
