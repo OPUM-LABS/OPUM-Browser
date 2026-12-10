@@ -1,9 +1,9 @@
 What's new
-• Back gesture drawn as liquid; pull to refresh lets go
-• Livelier look: springy sheets and menus, the address bar fills as a page loads
+• Security: insecure scripts on https pages are blocked, the browser's helpers are hidden from sites, safer downloads and backups
+• Back gesture drawn as liquid; springy sheets and menus
 • Buttons, tab bar and accents follow your theme colour
 • Picture-in-picture on every site, YouTube too
-• SSH: split screen, overview search and select, landscape layout
-• Split screen: drag the divider to an edge to move a page into its own tab
-• Make a tab group from the overview's select mode
-• Smoother, and many bug fixes
+• SSH: split screen, overview search and select, landscape
+• Split screen: drag the divider to an edge for a new tab
+• Tab groups from the overview's select mode
+• Smoother, many bug fixes

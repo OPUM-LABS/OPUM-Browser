@@ -72,6 +72,8 @@ fun WebViewActivity.handlePermissionRequest(permissionRequest: PermissionRequest
         permissionState.offerMidi = false
         permissionState.offerLocation = false
         permissionState.permissionAllow = 0
+        permissionState.blockedKinds = 0
+        permissionState.askingHost = null
         pageState.permissionBlock = 0
         pageState.permissionOnce = false
         if (permissionRequest != null) {

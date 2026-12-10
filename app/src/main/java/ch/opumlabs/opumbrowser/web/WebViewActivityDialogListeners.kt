@@ -374,11 +374,11 @@ internal fun desktopModeListener(webViewActivity: WebViewActivity): ResultListen
                     webViewActivity.permissionState.promptBlockMask = permissionBlock
                 } else {
                     if (permissionRequest != null) {
-                        permissionRequest.grant(permissionRequest.resources)
+                        webViewActivity.permissionState.grantAllowed(permissionRequest)
                     } else if (callback != null && !permissionOrigin.isNullOrEmpty()) {
                         callback.invoke(permissionOrigin, true, false)
                     }
-                    webViewActivity.pageState.permissionHost = webViewActivity.pageState.pageHost
+                    webViewActivity.pageState.permissionHost = webViewActivity.permissionState.askingHost
                     webViewActivity.pageState.sitePermissionAllow = permissionAllow
                     webViewActivity.pageState.saveBlockMask = permissionBlock
                     webViewActivity.runInBackground(savePermissionTask(webViewActivity))
@@ -406,7 +406,7 @@ internal fun desktopModeListener(webViewActivity: WebViewActivity): ResultListen
                 } else if (callback != null && !permissionOrigin.isNullOrEmpty()) {
                     callback.invoke(permissionOrigin, false, false)
                 }
-                webViewActivity.pageState.permissionHost = webViewActivity.pageState.pageHost
+                webViewActivity.pageState.permissionHost = webViewActivity.permissionState.askingHost
                 webViewActivity.pageState.sitePermissionAllow = permissionAllow
                 webViewActivity.pageState.saveBlockMask = blockMask
                 webViewActivity.runInBackground(savePermissionTask(webViewActivity))

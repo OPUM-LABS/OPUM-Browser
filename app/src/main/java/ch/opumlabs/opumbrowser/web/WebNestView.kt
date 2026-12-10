@@ -658,6 +658,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         this.touchLocation2 = IntArray(2)
         this.alive = true
         this.uiHandler = Handler(Looper.getMainLooper())
+        // every page view (tabs and helpers): the page bridge is not in other sites' frames
+        PageSecret.attachFrameGuard(this)
         MainApp.resumeWebTimers(context, this)
         this.layoutRtl = isRtl(context)
         if (BrowserSettings.deskLock.value) {
@@ -772,11 +774,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     /** The page bridge goes in under this run's secret name ([PageSecret]); the scripts still say `android`. */
     @android.annotation.SuppressLint("JavascriptInterface")
     override fun addJavascriptInterface(obj: Any, name: String) {
-        super.addJavascriptInterface(obj, if (name == PageSecret.SOURCE_BRIDGE) PageSecret.BRIDGE else name)
+        super.addJavascriptInterface(obj, PageSecret.bridgeName(name))
     }
 
     override fun removeJavascriptInterface(name: String) {
-        super.removeJavascriptInterface(if (name == PageSecret.SOURCE_BRIDGE) PageSecret.BRIDGE else name)
+        super.removeJavascriptInterface(PageSecret.bridgeName(name))
     }
 
     fun loadPendingUrl() {

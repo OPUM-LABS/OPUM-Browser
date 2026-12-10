@@ -969,7 +969,6 @@ fun WebViewActivity.addJsBridge(webNestView: WebNestView?) {
     webNestView.uboCosmetic = ch.opumlabs.opumbrowser.web.filter.UboCosmetic.attach(webNestView)
     // pages that claim a dark theme but stay light get the normal web dark mode (WebDarkFix)
     WebDarkFix.attach(webNestView)
-    PageSecret.attachFrameGuard(webNestView)
     translateState.langCheckRunning = false
 }
 

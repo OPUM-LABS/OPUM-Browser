@@ -1,9 +1,9 @@
 Neu
-• Zurück-Geste als Flüssigkeit; Ziehen zum Aktualisieren lässt los
-• Lebendiger: federnde Blätter und Menüs, die Adressleiste füllt sich beim Laden
+• Sicherheit: unsichere Skripte auf https-Seiten blockiert, Browser-Helfer vor Websites verborgen, sicherere Downloads und Backups
+• Zurück-Geste als Flüssigkeit; federnde Blätter und Menüs
 • Tasten, Tableiste und Akzente folgen der Designfarbe
 • Bild-im-Bild auf jeder Website, auch YouTube
-• SSH: geteilter Bildschirm, Suche und Auswahl in der Übersicht, Querformat
-• Geteilter Bildschirm: Trenner an den Rand ziehen macht die Seite zum eigenen Tab
-• Tabgruppe aus dem Auswahlmodus der Übersicht
+• SSH: geteilter Bildschirm, Suche und Auswahl, Querformat
+• Geteilter Bildschirm: Trenner zum Rand ergibt einen Tab
+• Tabgruppen aus dem Auswahlmodus der Übersicht
 • Flüssiger, viele Fehlerbehebungen

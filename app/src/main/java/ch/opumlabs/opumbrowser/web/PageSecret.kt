@@ -11,7 +11,8 @@ import java.security.SecureRandom
  * source; [rewrite] swaps them for this run's random ones when a script goes into a page ([WebNestView] evaluates,
  * the document-start scripts), and the bridges are added under [BRIDGE] / [FILTER_BRIDGE].
  *
- * Other WebViews (reader, translation and news helpers) load the app's own pages or fixed sites and keep `android`.
+ * Every WebNestView (tabs and helpers) and MyWebSafe (background loaders: translation, news, pages read in the
+ * background) use it; only the reader keeps `android` (it shows the app's own HTML).
  */
 object PageSecret {
     private val random = SecureRandom()
@@ -34,7 +35,7 @@ object PageSecret {
     /** The page bridge's name in the scripts' source. */
     const val SOURCE_BRIDGE = "android"
 
-    private val BRIDGE_USE = Regex("""\bandroid(?=\.on[A-Z])|(?<=typeof )android\b""")
+    private val BRIDGE_USE = Regex("""\bandroid(?=\.on[A-Z])|(?<=typeof )android\b|\bandroid(?=\s*(?:&&|\|\|))""")
 
     /** `opum` as part of a flag (`__opumX`), an attribute or id (`data-opum-x`, `opum-x`); not "opumlabs" and the like. */
     private val MARK_USE = Regex("""opum(?=[A-Z\-_"'\]=\s])""")
@@ -54,6 +55,10 @@ object PageSecret {
             ch.opumlabs.opumbrowser.main.AppLog.skipped("PageSecret.attachFrameGuard", e)
         }
     }
+
+    /** The name a bridge really goes in under: `android` becomes [BRIDGE], others stay. */
+    @JvmStatic
+    fun bridgeName(name: String): String = if (name == SOURCE_BRIDGE) BRIDGE else name
 
     /** [script] with this run's names. */
     @JvmStatic

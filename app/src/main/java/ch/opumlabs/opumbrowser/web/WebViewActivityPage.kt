@@ -573,13 +573,11 @@ fun WebViewActivity.pausePage() {
 
 fun WebViewActivity.grantSitePermission(requestCode: Int) {
     if (requestCode != 24) {
-        permissionState.permissionRequest2?.let { permissionRequest ->
-            permissionRequest.grant(permissionRequest.resources)
-        }
+        permissionState.grantAllowed(permissionState.permissionRequest2)
     } else if (permissionState.promptGeoCallback != null && !permissionState.geoOrigin.isNullOrEmpty()) {
         permissionState.promptGeoCallback?.invoke(permissionState.geoOrigin, true, false)
     }
-    val pageHost = pageState.pageHost
+    val pageHost = permissionState.askingHost
     val pendingPermissionAllow = pageState.pendingPermissionAllow
     val permissionKind = this.permissionState.promptBlockMask
     pageState.permissionHost = pageHost

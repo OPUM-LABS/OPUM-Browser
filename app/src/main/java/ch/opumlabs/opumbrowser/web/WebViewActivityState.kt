@@ -1157,4 +1157,26 @@ class WebPermissionState {
     var promptGeoCallback: GeolocationPermissions.Callback? = null
     /** The block mask to save once the system permission prompt is answered. */
     var promptBlockMask: Int = 0
+    /** Kinds blocked for the asking site (saved or switched off for all sites; DbBookPms bits): never granted. */
+    var blockedKinds: Int = 0
+    /** The site that asked: answers are saved for it, not for whatever page is open by then. */
+    var askingHost: String? = null
+
+    /**
+     * Grants what the site asked for except the kinds blocked for it ([blockedKinds]): "Allow" for the microphone
+     * does not also hand over a camera the user blocked. Nothing left → refused (2026-12-10).
+     */
+    fun grantAllowed(request: PermissionRequest?) {
+        request ?: return
+        val blocked = blockedKinds
+        val allowed = request.resources.orEmpty().filter { r ->
+            when (r) {
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE -> blocked and 2 == 0
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE -> blocked and 4 == 0
+                PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> blocked and 16 == 0
+                else -> false
+            }
+        }
+        if (allowed.isEmpty()) request.deny() else request.grant(allowed.toTypedArray())
+    }
 }

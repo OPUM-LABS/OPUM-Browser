@@ -142,7 +142,7 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
                 if (wantsProtected) {
                     if (!webViewActivity.permissionState.offerMidi) {
                         if (wantsProtected && allow) {
-                            permissionRequest?.grant(permissionRequest.resources)
+                            webViewActivity.permissionState.grantAllowed(permissionRequest)
                             return@Runnable
                         } else {
                             permissionRequest?.deny()
@@ -165,7 +165,7 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
                     found = busy
                 }
                 if (found) {
-                    permissionRequest?.grant(permissionRequest.resources)
+                    webViewActivity.permissionState.grantAllowed(permissionRequest)
                     return@Runnable
                 } else {
                     permissionRequest?.deny()
@@ -228,6 +228,8 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
         val blockMic = (effBlock and 4) == 4
         val blockMidi = (effBlock and 16) == 16
         val blockLocation = (effBlock and 8) == 8
+        activity.permissionState.blockedKinds = effBlock
+        activity.permissionState.askingHost = url
         val savedCamera = allowCamera || blockCamera
         val savedMic = allowMic || blockMic
         val savedMidi = allowMidi || blockMidi

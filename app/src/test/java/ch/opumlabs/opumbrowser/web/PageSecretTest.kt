@@ -16,6 +16,12 @@ class PageSecretTest {
     }
 
     @Test
+    fun guardsGetTheSecretName() {
+        val js = PageSecret.rewrite("if(android&&android.onJsResult){}function s(){if(!android||!android.onPageState){return false;}}")
+        assertFalse(js, js.contains("android"))
+    }
+
+    @Test
     fun marksGetTheRunsWord() {
         val js = PageSecret.rewrite(
             "window.__opumSelR=1;m.setAttribute('data-opum-hl',h);document.querySelector('style[data-opum]');" +
