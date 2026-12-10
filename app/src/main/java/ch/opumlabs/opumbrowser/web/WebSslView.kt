@@ -59,7 +59,8 @@ class WebSslView(context: Context) : ComposeOverlay(context) {
             @Suppress("UNUSED_EXPRESSION") shownTick
             SslErrorPage(
                 error = shown,
-                canContinue = !ch.opumlabs.opumbrowser.pref.store.PdfSettings.blockSsl.value,
+                // no Continue when blocked by the setting, or for an error that is never let through (another site's certificate)
+                canContinue = sslHandler != null && !ch.opumlabs.opumbrowser.pref.store.PdfSettings.blockSsl.value,
                 onSettings = { sslListener?.onSettings() },
                 onContinue = {
                     val listener = sslListener ?: return@SslErrorPage

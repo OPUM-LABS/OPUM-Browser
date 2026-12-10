@@ -319,7 +319,7 @@ class WebReadTask(
                 settings.mediaPlaybackRequiresUserGesture = false
                 settings.javaScriptEnabled = true
                 settings.databaseEnabled = true
-                settings.mixedContentMode = 0
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 settings.allowFileAccess = true
                 MainApp.setAcceptCookies(context, true)
                 MainApp.setThirdPartyCookies(context, readWeb, true)

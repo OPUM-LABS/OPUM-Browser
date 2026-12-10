@@ -333,7 +333,7 @@ object WebData {
         settings.javaScriptCanOpenWindowsAutomatically = false
         settings.setSupportMultipleWindows(false)
         settings.mediaPlaybackRequiresUserGesture = !landscape
-        settings.mixedContentMode = 0
+        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         settings.allowFileAccess = true
         settings.loadsImagesAutomatically = landscape
         @android.annotation.SuppressLint("SetJavaScriptEnabled") // a browser: pages need their scripts

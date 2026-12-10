@@ -151,7 +151,7 @@ class WebSnsInsta {
                 settings.mediaPlaybackRequiresUserGesture = true
                 settings.javaScriptEnabled = true
                 settings.databaseEnabled = true
-                settings.mixedContentMode = 0
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 MainApp.setAcceptCookies(appContext, true)
                 MainApp.setThirdPartyCookies(appContext, webSafe, true)
                 val viewGroup = parentView

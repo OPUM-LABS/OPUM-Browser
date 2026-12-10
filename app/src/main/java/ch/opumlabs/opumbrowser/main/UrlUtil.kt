@@ -45,6 +45,10 @@ import kotlin.times
 import kotlin.toString
 
 object UrlUtil {
+    /** A `javascript:` address (any case, leading spaces): never taken from another app. */
+    @JvmStatic
+    fun isScriptUrl(url: String?): Boolean = url != null && url.trimStart().startsWith("javascript:", ignoreCase = true)
+
     @JvmStatic
     fun isHttpUrl(pageUrl: String?): Boolean {
         if (pageUrl.isNullOrEmpty()) {

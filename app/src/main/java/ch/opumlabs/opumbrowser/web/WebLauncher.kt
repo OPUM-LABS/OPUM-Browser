@@ -41,7 +41,8 @@ class WebLauncher : ComponentActivity() {
 
     private fun open(address: String?, external: Boolean, inApp: Boolean) {
         val browser = AppIntents.browserIntent(applicationContext)
-        browser.putExtra("EXTRA_PATH", address)
+        // a javascript: address from another app is not run (2026-12-10)
+        browser.putExtra("EXTRA_PATH", address?.takeIf { !ch.opumlabs.opumbrowser.main.UrlUtil.isScriptUrl(it) } ?: WebViewActivity.homePageUrl())
         if (external) browser.putExtra("EXTRA_EXT", true)
         launchBrowser(this, browser, inApp)
         finish()

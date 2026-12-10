@@ -58,6 +58,7 @@ fun sslErrorDetails(error: SslError?): String {
 /**
  * Full-page SSL certificate warning: go back (default action), continue anyway, or open the site settings. With
  * "Block sites with certificate errors" on, [canContinue] is false: the site was not opened and there is no Continue.
+ * A certificate of another site is never let through either (no Continue, 2026-12-10).
  */
 @Composable
 fun SslErrorPage(
@@ -92,7 +93,8 @@ fun SslErrorPage(
             if (canContinue) {
                 OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.site_continue)) }
                 Spacer(Modifier.height(8.dp))
-            } else {
+            } else if (ch.opumlabs.opumbrowser.pref.store.PdfSettings.blockSsl.value) {
+                // the setting's note; another site's certificate (never let through) needs none
                 Text(stringResource(R.string.ssl_blocked_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
             }
             Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.site_exit)) }

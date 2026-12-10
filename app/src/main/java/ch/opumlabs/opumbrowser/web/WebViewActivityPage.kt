@@ -947,7 +947,9 @@ fun WebViewActivity.applyWebSettings(webNestView: WebNestView?, stage: Int) {
     settings.javaScriptCanOpenWindowsAutomatically = true
     settings.setSupportMultipleWindows(true)
     settings.mediaPlaybackRequiresUserGesture = false
-    settings.mixedContentMode = 0
+    // like Chrome: insecure scripts, frames and requests on an https page are blocked, insecure pictures and media
+    // still show (2026-12-10; everything was let through before, and an http script could change an https page)
+    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
     settings.allowFileAccess = true
     if (ZoneSettings.hideImage.value) {
         settings.loadsImagesAutomatically = false

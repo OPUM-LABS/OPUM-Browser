@@ -176,7 +176,10 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
                     val url = view?.url
                     if (!url.isNullOrEmpty() && url.startsWith("https://")) {
                         sslErrorHandler.cancel()
-                        return@Runnable
+                        // the page itself: the warning says why, without Continue (a blank page with a lock before,
+                        // 2026-12-10); a picture or script of another site just fails
+                        if (hostOf(sslError?.url, false) != hostOf(url, false)) return@Runnable
+                        sslErrorHandler = null
                     }
                 }
             }

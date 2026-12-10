@@ -528,7 +528,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
         WebView.setWebContentsDebuggingEnabled(debugEnabled)
     }
     activity.currentTabIndex = if (SyncSettings.secretMode.value) PrefSync.currentSecretIndex else SyncSettings.normalIndex.value
-    val data = activity.intent.data
+    val data = activity.intent.data?.takeIf { !UrlUtil.isScriptUrl(it.toString()) }
     if (data != null) {
         val newPageUrl = data.toString()
         activity.pageState.pageUrl = newPageUrl
@@ -831,7 +831,9 @@ fun WebViewActivity.lifecycleOnNewIntent(intent: Intent, superOnNewIntent: (Inte
         return
     }
     val data = intent.data
-    val stringExtra = if (data != null) data.toString() else intent.getStringExtra("EXTRA_PATH")
+    // a javascript: address from another app is not run (it would run in the open page's site; 2026-12-10)
+    val stringExtra = (if (data != null) data.toString() else intent.getStringExtra("EXTRA_PATH"))
+        ?.takeIf { !UrlUtil.isScriptUrl(it) }
     if (stringExtra.isNullOrEmpty()) {
         val editAuto: MyEditAuto? = if (TtsSettings.appKeypad.value) this.dialogsState.editAuto else null
         if (TtsSettings.appKeypad.value && editAuto != null) {

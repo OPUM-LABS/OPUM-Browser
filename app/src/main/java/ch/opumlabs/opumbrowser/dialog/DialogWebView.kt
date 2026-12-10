@@ -797,7 +797,7 @@ class DialogWebView(
                 settings.setSupportMultipleWindows(false)
                 settings.mediaPlaybackRequiresUserGesture = false
                 settings.databaseEnabled = true
-                settings.mixedContentMode = 0
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 settings.allowFileAccess = true
                 if (ZoneSettings.hideImage.value) {
                     settings.loadsImagesAutomatically = false

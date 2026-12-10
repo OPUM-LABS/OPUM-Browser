@@ -1189,17 +1189,32 @@ object FileNames {
         return cacheDir.path + "/" + System.currentTimeMillis()
     }
 
+    /**
+     * [full] as a plain file name: decoded first, then the characters a name may not hold (`/` and `\\` among them)
+     * become `-`, and "." / ".." are refused. Until 2026-12-10 it decoded after cleaning, so a title or a server's name
+     * with `%2F` got its slashes back (and a name that did not decode came back as it was): a page could have named a
+     * file "../../…" and had it written outside the download folder.
+     */
     @JvmStatic
     fun safeFileName(full: String?): String? {
         if (full.isNullOrEmpty()) {
             return full
         }
-        try {
-            return trimSpaceDash(URLDecoder.decode(full.replace(NAME_FORBIDDEN, "-"), "UTF-8"))
-        } catch (_: Exception) {
-            return full
-        }
+        val decoded = try { URLDecoder.decode(full, "UTF-8") } catch (_: Exception) { full }
+        return plainName(trimSpaceDash(decoded.replace(NAME_FORBIDDEN, "-")))
     }
+
+    /** Whether [target] lies inside [dir] (after resolving "..", links and the like). */
+    @JvmStatic
+    fun isInside(dir: java.io.File, target: java.io.File): Boolean = try {
+        val base = dir.canonicalPath.trimEnd('/') + "/"
+        target.canonicalPath.startsWith(base)
+    } catch (_: Exception) {
+        false
+    }
+
+    /** [name] unless it is "." or ".." (folder names, not files), then "-". */
+    private fun plainName(name: String?): String? = if (name == "." || name == "..") "-" else name
 
     @JvmStatic
     fun cacheFilePathFor(context: Context?, path: String?): String? {
@@ -1479,11 +1494,9 @@ object FileNames {
         if (decodedName.isNullOrEmpty()) {
             decodedName = disposition.substring(nameStart)
         }
-        try {
-            decodedName = URLDecoder.decode(decodedName, "UTF-8")
-            return decodedName.trim { it <= ' ' }
-        } catch (_: Exception) {
-            return decodedName
-        }
+        decodedName = try { URLDecoder.decode(decodedName, "UTF-8") } catch (_: Exception) { decodedName }
+        // only the name: any folder part the server sent is dropped (RFC 6266), so a download stays in its folder
+        val name = decodedName.substringAfterLast('/').substringAfterLast('\\').trim { it <= ' ' }
+        return if (name.isEmpty()) null else plainName(name)
     }
 }

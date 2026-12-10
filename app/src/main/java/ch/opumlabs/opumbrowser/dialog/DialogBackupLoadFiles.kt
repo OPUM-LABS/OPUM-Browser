@@ -109,8 +109,15 @@ fun DialogBackupLoad.unzipLegacy(keyVersion: Int): Boolean {
         if (fileHeader != null) {
             try {
                 if (!fileHeader.isDirectory) {
+                    // an entry named "../…" must not land outside the unpack folder (2026-12-10)
+                    val target = File(unpackDir, fileHeader.fileName ?: "")
+                    if (!FileNames.isInside(file, target)) {
+                        AppLog.skipped("DialogBackupLoad.unzipLegacy", IllegalArgumentException("outside: " + fileHeader.fileName))
+                        continue
+                    }
                     val zipInputStream = zip.openZip?.getInputStream(fileHeader) ?: break
-                    outputStream = StreamUtil.openFileOutput(unpackDir + "/" + fileHeader.fileName, false)
+                    try { outputStream?.close() } catch (_: Exception) {}
+                    outputStream = StreamUtil.openFileOutput(target.path, false)
                     val bytes = ByteArray(8192)
                     while (true) {
                         val count = zipInputStream.read(bytes, 0, 8192)
