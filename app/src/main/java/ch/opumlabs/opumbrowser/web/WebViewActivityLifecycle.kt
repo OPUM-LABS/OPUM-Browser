@@ -323,7 +323,6 @@ fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration
 }
 
 fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) -> Unit) {
-    var debugEnabled = false
     var pageUrl: String? = null
     var createFlag = false
     var created = false
@@ -519,14 +518,11 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
         if (SecretSettings.checkTab.value) {
             SecretSettings.edit(activity.appContext) { set(SecretSettings.checkTab, false) }
         }
-        debugEnabled = true
     } else {
-        debugEnabled = true
         applyScreenOrientation(activity)
     }
-    if (PdfSettings.debugMode.value) {
-        WebView.setWebContentsDebuggingEnabled(debugEnabled)
-    }
+    // remote debugging of pages only with the developer setting on (Settings › Scripts; off by default)
+    if (PdfSettings.debugMode.value) WebView.setWebContentsDebuggingEnabled(true)
     activity.currentTabIndex = if (SyncSettings.secretMode.value) PrefSync.currentSecretIndex else SyncSettings.normalIndex.value
     val data = activity.intent.data?.takeIf { !UrlUtil.refusedFromOutside(activity, it.toString()) }
     if (data != null) {
