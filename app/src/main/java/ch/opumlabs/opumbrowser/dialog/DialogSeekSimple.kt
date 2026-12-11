@@ -148,13 +148,13 @@ class DialogSeekSimple(
                 Text(shown(value), style = MaterialTheme.typography.titleMedium, color = if (warn) warnColor else MaterialTheme.colorScheme.onSurface)
             }
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease)) }
                 AppSlider(
                     value = value.toFloat(), onValueChange = { change(it.roundToInt()) },
                     valueRange = min.toFloat()..max.toFloat(), modifier = Modifier.weight(1f),
                     colors = if (warn) SliderDefaults.colors(thumbColor = warnColor, activeTrackColor = warnColor) else SliderDefaults.colors(),
                 )
-                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase)) }
             }
             if (seekKind == 2) {
                 Text(

@@ -585,6 +585,20 @@ class PageBars(val wa: WebViewActivity) {
     }
 
     /** The colour setting of the bar that holds the address: the bottom bar's, or the top bar's (the page's theme colour). */
+    /** The address is in the bottom bar (else the top bar). */
+    private fun addressInBottom(): Boolean =
+        TextFormat.parseIntList(ch.opumlabs.opumbrowser.pref.store.MainSettings.botItems.value)?.contains(1) == true
+
+    /** The pill colour the address bar shows right now (0: none yet), for the typing bar. */
+    fun addressPillColor(): Int = with(wa) {
+        (if (addressInBottom()) barsState.bottomBarView else barsState.topBarView)?.addrFace?.pillColor ?: 0
+    }
+
+    /** The tone of the bar holding the address, without a blur behind (0: none yet), for the typing bar. */
+    fun addressBarTone(): Int = with(wa) {
+        (if (addressInBottom()) barsState.bottomBarFrame else barsState.topBarFrame)?.unblurredTone() ?: 0
+    }
+
     fun editorBarSource(): Int {
         with(wa) {
             val address = 1 // the address bar's id in the bar layouts
@@ -667,7 +681,7 @@ class PageBars(val wa: WebViewActivity) {
                             barsState.editorBarDark = darkBars
                             val iconColor = themeIconColor(topTint, pageLight)
                             barsState.editorBar?.applyExtraTint(topTint, iconColor)
-                            barsState.editorBar?.applyColors(topTint, pageLight, darkBars, singleBar)
+                            barsState.editorBar?.applyColors(topTint, pageLight, darkBars, singleBar, addressPillColor(), addressBarTone())
                             this.dialogsState.editAuto?.setTextColor(BarFace.pressColorFor(topTint, false))
                             this.dialogsState.editAuto?.setHintTextColor(BarFace.pressColorFor(topTint, true))
                             this.dialogsState.editAuto?.let { ch.opumlabs.opumbrowser.pref.ButtonTint.tintCursor(it, topTint, BarFace.pressColorFor(topTint, false)) }
@@ -691,11 +705,11 @@ class PageBars(val wa: WebViewActivity) {
                             barsState.deleteIcon?.setBgPreColor(iconColor)
                         } else if (barsState.editorBarDark != darkBars) {
                             barsState.editorBarDark = darkBars
-                            barsState.editorBar?.applyColors(topTint, pageLight, darkBars, singleBar)
+                            barsState.editorBar?.applyColors(topTint, pageLight, darkBars, singleBar, addressPillColor(), addressBarTone())
                         } else {
                             val editorBar = barsState.editorBar
                             if (editorBar != null && singleBar != editorBar.editing) {
-                                editorBar.applyColors(topTint, pageLight, darkBars, singleBar)
+                                editorBar.applyColors(topTint, pageLight, darkBars, singleBar, addressPillColor(), addressBarTone())
                             }
                         }
                         barsState.engineIcon?.updateEngineIcon()

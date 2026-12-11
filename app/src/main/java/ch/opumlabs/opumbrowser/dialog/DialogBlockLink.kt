@@ -163,7 +163,7 @@ class DialogBlockLink(
                     modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
                 )
                 IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = null)
+                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
                 }
             }
             HorizontalDivider()

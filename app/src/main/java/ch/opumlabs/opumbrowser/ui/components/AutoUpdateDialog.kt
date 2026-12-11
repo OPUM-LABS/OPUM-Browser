@@ -73,13 +73,13 @@ fun AutoUpdateDialog(context: Context, scripts: Boolean, onDismiss: () -> Unit) 
                     modifier = Modifier.padding(top = 16.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(enabled = enabled, onClick = { if (days > 1) days-- }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null) }
+                    IconButton(enabled = enabled, onClick = { if (days > 1) days-- }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease)) }
                     AppSlider(
                         enabled = enabled,
                         value = days.toFloat(), onValueChange = { days = it.toInt().coerceIn(1, 100) },
                         valueRange = 1f..100f, modifier = Modifier.weight(1f),
                     )
-                    IconButton(enabled = enabled, onClick = { if (days < 100) days++ }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
+                    IconButton(enabled = enabled, onClick = { if (days < 100) days++ }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase)) }
                 }
             }
         },

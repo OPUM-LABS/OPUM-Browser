@@ -384,7 +384,7 @@ class FilterScriptListActivity : OpumComposeActivity() {
                             }
                         }
                         Box {
-                            IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                            IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = moreMenu, onDismiss = { moreMenu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.update)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_refresh_black_20) }, onClick = { moreMenu = false; updateEnabled() })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.sort)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_sort_black_24) }, onClick = {
@@ -480,7 +480,7 @@ class FilterScriptListActivity : OpumComposeActivity() {
                                 Box {
                                     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                                         Switch(checked = on, onCheckedChange = { toggled[item.id] = it; setEnabled(item, it) })
-                                        IconButton(onClick = { rowMenu = index }) { Icon(Sym.MoreVert, contentDescription = null) }
+                                        IconButton(onClick = { rowMenu = index }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                                     }
                                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = rowMenu == index, onDismiss = { rowMenu = -1 }) {
                                         val network = URLUtil.isNetworkUrl(item.path)

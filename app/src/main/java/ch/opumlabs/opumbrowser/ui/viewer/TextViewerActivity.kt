@@ -487,7 +487,7 @@ class TextViewerActivity : OpumComposeActivity() {
                 AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter)) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)) {
                         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = null) }
+                            IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
                             Text(
                                 name ?: source?.let { Uri.decode(it).substringAfterLast('/') } ?: stringResource(R.string.doc),
                                 Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -527,7 +527,7 @@ class TextViewerActivity : OpumComposeActivity() {
                                 }
                             }) { Icon(painterResource(R.drawable.outline_sticky_note_black_24), contentDescription = stringResource(R.string.open_with), tint = MaterialTheme.colorScheme.onSurface) }
                             Box {
-                                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.font)) }, onClick = {
                                         menu = false
@@ -556,7 +556,7 @@ class TextViewerActivity : OpumComposeActivity() {
                             IconButton(onClick = { sheet = 3 }) { Icon(painterResource(R.drawable.outline_volume_up_black_24), stringResource(R.string.volume), tint = tint) }
                             Box(Modifier.weight(1f))
                             if (speakState != 0) {
-                                IconButton(onClick = { moveSpeaking(-1) }) { Icon(painterResource(R.drawable.baseline_fast_rewind_black_24), null, tint = tint) }
+                                IconButton(onClick = { moveSpeaking(-1) }) { Icon(painterResource(R.drawable.baseline_fast_rewind_black_24), stringResource(R.string.seek_rewind), tint = tint) }
                             }
                             if (speakState == 1) {
                                 IconButton(onClick = { pauseSpeaking() }) { Icon(painterResource(R.drawable.baseline_pause_black_24), stringResource(R.string.pause), tint = tint) }
@@ -569,7 +569,7 @@ class TextViewerActivity : OpumComposeActivity() {
                             }
                             if (speakState != 0) {
                                 IconButton(onClick = { stopSpeaking() }) { Icon(painterResource(R.drawable.baseline_stop_black_24), stringResource(R.string.stop), tint = tint) }
-                                IconButton(onClick = { moveSpeaking(1) }) { Icon(painterResource(R.drawable.baseline_fast_forward_black_24), null, tint = tint) }
+                                IconButton(onClick = { moveSpeaking(1) }) { Icon(painterResource(R.drawable.baseline_fast_forward_black_24), stringResource(R.string.seek_forward), tint = tint) }
                             }
                         }
                     }

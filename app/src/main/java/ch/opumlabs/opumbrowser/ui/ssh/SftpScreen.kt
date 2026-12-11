@@ -517,7 +517,7 @@ private fun TransferRows(connection: SshConnection) {
                     }
                     when {
                         state == SftpTransfers.State.RUNNING -> IconButton(onClick = { t.cancel() }, Modifier.semantics { contentDescription = cancelText }) {
-                            Icon(Sym.Close, null)
+                            Icon(Sym.Close, stringResource(R.string.close))
                         }
                         state == SftpTransfers.State.DONE && t.result != null -> Row {
                             TextButton(onClick = { SftpTransfers.openDownloadFolder(context) }) { Text(stringResource(R.string.sftp_folder)) }

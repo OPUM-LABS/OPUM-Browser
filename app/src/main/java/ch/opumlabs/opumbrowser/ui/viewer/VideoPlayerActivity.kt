@@ -912,7 +912,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
                         .statusBarsPadding().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, null, tint = Color.White) }
+                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up), tint = Color.White) }
                     Text(title ?: "", Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 }
             }

@@ -253,7 +253,7 @@ class DialogEditIcon(mainActivity: android.app.Activity?, type: Int, editorSetLi
                     value = shownSize.toFloat(), onValueChange = { sizeValue = it.roundToInt().coerceIn(minSize, maxSize) },
                     valueRange = minSize.toFloat()..maxSize.toFloat(), modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { if (shownSize < maxSize) sizeValue = shownSize + 1 }) { Icon(Sym.Add, contentDescription = null) }
+                IconButton(onClick = { if (shownSize < maxSize) sizeValue = shownSize + 1 }) { Icon(Sym.Add, contentDescription = stringResource(AppR.string.a11y_increase)) }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 swatches.forEachIndexed { index, argb ->

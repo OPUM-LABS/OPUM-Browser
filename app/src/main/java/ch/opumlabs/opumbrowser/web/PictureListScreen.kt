@@ -94,19 +94,19 @@ internal fun PictureListScreen(host: PictureHost) {
     Surface(Modifier.fillMaxSize(), color = colors.surface, contentColor = colors.onSurface) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { host.onBack() }) { Icon(Sym.ArrowBack, contentDescription = null) }
+                IconButton(onClick = { host.onBack() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
                 Text(
                     if (select) TextFormat.countLabel(adapter.checkedCount, total) else stringResource(R.string.image_list),
                     style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1,
                 )
                 if (select) {
                     IconButton(onClick = { host.onSelectAll() }, enabled = loaded) {
-                        if (adapter.allChecked()) Icon(Sym.Check, contentDescription = null, tint = colors.primary)
-                        else Icon(painterResource(R.drawable.outline_radio_button_unchecked_black_24), contentDescription = null)
+                        if (adapter.allChecked()) Icon(Sym.Check, contentDescription = stringResource(android.R.string.selectAll), tint = colors.primary)
+                        else Icon(painterResource(R.drawable.outline_radio_button_unchecked_black_24), contentDescription = stringResource(android.R.string.selectAll))
                     }
                 } else {
-                    IconButton(onClick = { host.onFilter() }) { Icon(painterResource(R.drawable.outline_filter_list_black_24), contentDescription = null) }
-                    IconButton(onClick = { host.onRefresh() }) { Icon(Sym.Refresh, contentDescription = null) }
+                    IconButton(onClick = { host.onFilter() }) { Icon(painterResource(R.drawable.outline_filter_list_black_24), contentDescription = stringResource(R.string.a11y_filter)) }
+                    IconButton(onClick = { host.onRefresh() }) { Icon(Sym.Refresh, contentDescription = stringResource(R.string.refresh)) }
                 }
             }
             if (host.barVisible) {

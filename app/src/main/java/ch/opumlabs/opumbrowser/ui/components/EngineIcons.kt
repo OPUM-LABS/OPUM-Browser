@@ -6,7 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -86,13 +86,16 @@ object EngineIcons {
     }
 }
 
-/** The engine's site icon in a [size] square with rounded corners, else [fallback]. */
+/**
+ * The engine's site icon as a [size] circle, else [fallback]: most site icons come on a white or coloured square, and
+ * a circle makes them all look alike, the transparent Google one too (owner, 2026-12-11; was rounded squares).
+ */
 @Composable
 fun EngineLogo(index: Int, size: Dp, fallback: @Composable () -> Unit) {
     val context = LocalContext.current
     val bitmap = remember(index) { EngineIcons.get(context, index) }
     if (bitmap != null && ImageUtil.isBitmapOk(bitmap)) {
-        Image(bitmap.asImageBitmap(), null, Modifier.size(size).clip(RoundedCornerShape(size * 0.2f)))
+        Image(bitmap.asImageBitmap(), null, Modifier.size(size).clip(CircleShape))
     } else {
         fallback()
     }

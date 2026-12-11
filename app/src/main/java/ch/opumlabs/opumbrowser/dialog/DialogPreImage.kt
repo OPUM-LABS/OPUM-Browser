@@ -235,7 +235,7 @@ class DialogPreImage(
             }
             Box {
                 androidx.compose.material3.IconButton(onClick = { menuOpen = true }) {
-                    Icon(painterResource(AppR.drawable.outline_more_vert_black_24), null)
+                    Icon(painterResource(AppR.drawable.outline_more_vert_black_24), stringResource(AppR.string.more_options))
                 }
                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
                     // the image menu's own entries (same labels and icons); "Download…" = the download dialog

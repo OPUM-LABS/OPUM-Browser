@@ -162,7 +162,7 @@ class DialogBlockImage(
                     }
                 }
                 IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = null)
+                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
                 }
             }
             SwitchRow(stringResource(AppR.string.item_block_site), site) { setBlock(1, it) }

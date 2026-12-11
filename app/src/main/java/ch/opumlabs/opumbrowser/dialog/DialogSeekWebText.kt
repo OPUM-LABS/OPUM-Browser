@@ -208,12 +208,12 @@ class DialogSeekWebText(
                 Text("$value%", style = MaterialTheme.typography.titleMedium)
             }
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onChange(value - 1) }, enabled = enabled) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null) }
+                IconButton(onClick = { onChange(value - 1) }, enabled = enabled) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease)) }
                 AppSlider(
                     value = value.toFloat(), onValueChange = { onChange(it.roundToInt()) },
                     valueRange = MIN.toFloat()..MAX.toFloat(), enabled = enabled, modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { onChange(value + 1) }, enabled = enabled) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
+                IconButton(onClick = { onChange(value + 1) }, enabled = enabled) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase)) }
             }
         }
     }

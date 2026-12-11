@@ -120,7 +120,7 @@ class PassListSettingsActivity : OpumComposeActivity() {
                             }
                         }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.pass_check)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_vpn_key_black_24) },

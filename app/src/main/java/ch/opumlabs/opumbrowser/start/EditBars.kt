@@ -67,7 +67,7 @@ fun EditBarsContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack, modifier = Modifier.padding(start = edge).size(button)) {
-                Icon(painterResource(R.drawable.outline_chevron_left_black_24), contentDescription = null, tint = textColor)
+                Icon(painterResource(R.drawable.outline_chevron_left_black_24), contentDescription = stringResource(R.string.navigate_up), tint = textColor)
             }
             Text(
                 stringResource(R.string.quick_access), color = textColor, fontSize = 18.sp, maxLines = 1,
@@ -79,7 +79,7 @@ fun EditBarsContent(
             IconButton(onClick = onToggleAll, modifier = Modifier.size(button)) {
                 Icon(
                     painterResource(if (all) R.drawable.baseline_check_circle_black_24 else R.drawable.outline_radio_button_unchecked_black_24),
-                    contentDescription = null, tint = if (all) Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(night)) else textColor,
+                    contentDescription = stringResource(android.R.string.selectAll), tint = if (all) Color(ch.opumlabs.opumbrowser.pref.ButtonTint.accentFor(night)) else textColor,
                 )
             }
         }

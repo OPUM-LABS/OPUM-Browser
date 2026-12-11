@@ -75,9 +75,9 @@ class DialogEditCmd(
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 8.dp)) {
                 IconButton(onClick = { openHelp() }) {
                     if (helpBadge) {
-                        BadgedBox(badge = { Badge() }) { Icon(painterResource(AppR.drawable.outline_help_black_24), contentDescription = null) }
+                        BadgedBox(badge = { Badge() }) { Icon(painterResource(AppR.drawable.outline_help_black_24), contentDescription = stringResource(AppR.string.a11y_help)) }
                     } else {
-                        Icon(painterResource(AppR.drawable.outline_help_black_24), contentDescription = null)
+                        Icon(painterResource(AppR.drawable.outline_help_black_24), contentDescription = stringResource(AppR.string.a11y_help))
                     }
                 }
                 Spacer(Modifier.weight(1f))

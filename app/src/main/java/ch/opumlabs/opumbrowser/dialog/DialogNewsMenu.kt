@@ -219,7 +219,7 @@ class DialogNewsMenu(
                     Row(Modifier.fillMaxWidth().height(with(density) { MainApp.dp48.toDp() }).padding(horizontal = 2.dp)) {
                         Spacer(Modifier.weight(1f))
                         IconButton(onClick = { listener?.onSettings() }) {
-                            Icon(painterResource(R.drawable.outline_language_black_20), null)
+                            Icon(painterResource(R.drawable.outline_language_black_20), stringResource(R.string.news_locale))
                         }
                     }
                     HorizontalDivider()

@@ -92,7 +92,7 @@ class DialogSetMsg : ComposeBottomDialog {
             if (withGear) {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp, end = 8.dp)) {
                     IconButton(onClick = { messages?.onHelp() }, modifier = Modifier.align(Alignment.CenterEnd)) {
-                        Icon(painterResource(R.drawable.outline_settings_black_20), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(painterResource(R.drawable.outline_settings_black_20), contentDescription = stringResource(R.string.setting), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

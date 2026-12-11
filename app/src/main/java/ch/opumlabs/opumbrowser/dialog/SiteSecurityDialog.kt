@@ -1,6 +1,8 @@
 package ch.opumlabs.opumbrowser.dialog
 
 import ch.opumlabs.opumbrowser.async.launchWork
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.IconButton
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.net.http.SslCertificate
 import android.webkit.WebView
@@ -105,20 +107,31 @@ class SiteSecurityDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp),
                 )
-                Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (cert == null) {
-                        Text(stringResource(R.string.no_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Fact(R.string.sec_issued_to, issuedTo)
-                        Fact(R.string.sec_issued_by, issuedBy)
-                        Fact(R.string.sec_valid_until, validUntil)
+                Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (cert == null) {
+                            Text(stringResource(R.string.no_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            Fact(R.string.sec_issued_to, issuedTo)
+                            Fact(R.string.sec_issued_by, issuedBy)
+                            Fact(R.string.sec_valid_until, validUntil)
+                        }
+                    }
+                    // the whole certificate: an icon next to its facts (owner, 2026-12-11; was a "View Certificate"
+                    // button at the bottom), the shield the menus show for it
+                    if (cert != null) {
+                        IconButton(onClick = { dismiss(); onDetails(warned) }) {
+                            Icon(
+                                painterResource(R.drawable.outline_verified_user_black_24), stringResource(R.string.view_certi),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }
             if (host.isNotEmpty()) SiteControls()
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                if (cert != null) TextButton(onClick = { dismiss(); onDetails(warned) }) { Text(stringResource(R.string.view_certi)) }
                 TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.close)) }
             }
         }

@@ -194,7 +194,7 @@ class DialogTransLang(
                     trailingIcon = {
                         if (clearShown) {
                             IconButton(onClick = { onQuery(""); applyClearMode(false); startQuery(null) }) {
-                                Icon(painterResource(AppR.drawable.outline_cancel_black_18), contentDescription = null)
+                                Icon(painterResource(AppR.drawable.outline_cancel_black_18), contentDescription = stringResource(AppR.string.close))
                             }
                         }
                     },
@@ -266,7 +266,7 @@ class DialogTransLang(
             trailingContent = {
                 if (item.rowType == 1) {
                     IconButton(onClick = { adapter.removeRecent(item) }) {
-                        Icon(painterResource(AppR.drawable.outline_close_black_18), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(AppR.drawable.outline_close_black_18), contentDescription = stringResource(AppR.string.close), modifier = Modifier.size(18.dp))
                     }
                 }
             },

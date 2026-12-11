@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -51,13 +52,13 @@ internal fun CopiedTextRow(
         IconButton(onClick = onTogglePreview) {
             Icon(
                 painterResource(if (preview) R.drawable.outline_visibility_off_black_20 else R.drawable.outline_visibility_black_20),
-                null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(R.string.preview), tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         IconButton(onClick = onFill) {
             Icon(
                 painterResource(if (reversed) R.drawable.outline_south_west_black_20 else R.drawable.outline_north_west_black_20),
-                null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(android.R.string.paste), tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

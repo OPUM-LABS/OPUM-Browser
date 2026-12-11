@@ -65,12 +65,12 @@ class DialogSeekAudio(activity: Activity?, dialogSeekListener: DialogSeekListene
                 Text(value.toString(), style = MaterialTheme.typography.titleMedium)
             }
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease)) }
                 AppSlider(
                     value = value.toFloat(), onValueChange = { change(it.roundToInt()) },
                     valueRange = 0f..max.toFloat().coerceAtLeast(1f), steps = (max - 1).coerceAtLeast(0), modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase)) }
             }
         }
         val r = object : BroadcastReceiver() {

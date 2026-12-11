@@ -79,7 +79,7 @@ fun SslErrorPage(
                     modifier = Modifier.padding(start = 16.dp).weight(1f),
                 )
                 IconButton(onClick = onSettings) {
-                    Icon(painterResource(R.drawable.outline_settings_black_20), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.outline_settings_black_20), contentDescription = stringResource(R.string.setting), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Column(Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp)) {

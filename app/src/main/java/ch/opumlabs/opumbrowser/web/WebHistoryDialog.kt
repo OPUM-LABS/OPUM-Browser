@@ -280,7 +280,7 @@ class WebHistoryDialog(activity: MainActivity?, private var listener: ListBookLi
                     },
                     navigationIcon = {
                         IconButton(onClick = { if (selecting) selected.clear() else dismiss() }) {
-                            Icon(if (selecting) Sym.Close else Sym.ArrowBack, null)
+                            Icon(if (selecting) Sym.Close else Sym.ArrowBack, stringResource(if (selecting) R.string.close else R.string.navigate_up))
                         }
                     },
                     actions = {
@@ -293,7 +293,7 @@ class WebHistoryDialog(activity: MainActivity?, private var listener: ListBookLi
                                 Icon(if (searching) Sym.Close else Sym.Search, stringResource(R.string.search_url))
                             }
                             Box {
-                                IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, null) }
+                                IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
                                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = moreMenu, onDismiss = { moreMenu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.sort)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_sort_black_24) }, onClick = { moreMenu = false; sort() })
                                     DropdownMenuItem(
@@ -386,7 +386,7 @@ class WebHistoryDialog(activity: MainActivity?, private var listener: ListBookLi
                 trailingContent = if (selecting) null else ({
                     // the menu belongs to the ⋮ (it opened at the row's start, far from the button; 2026-11-20)
                     Box {
-                        IconButton(onClick = openMenu) { Icon(Sym.MoreVert, null) }
+                        IconButton(onClick = openMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
                         BubbleMenu(expanded = menuOpen, onDismiss = closeMenu) {
                             BubbleMenuItem(stringResource(R.string.new_url), { closeMenu(); open(item, 3) }, icon = R.drawable.outline_add_box_black_24)
                             BubbleMenuItem(stringResource(R.string.group_url), { closeMenu(); open(item, 4) }, icon = R.drawable.outline_library_add_black_24)

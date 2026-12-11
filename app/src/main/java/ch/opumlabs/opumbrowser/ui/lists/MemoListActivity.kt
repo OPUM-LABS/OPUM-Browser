@@ -140,7 +140,7 @@ class MemoListActivity : OpumComposeActivity() {
                     onBack = { finish() },
                     actions = {
                         IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
-                            Icon(if (searching) Sym.Close else Sym.Search, contentDescription = null)
+                            Icon(if (searching) Sym.Close else Sym.Search, contentDescription = stringResource(if (searching) R.string.close else R.string.search_action))
                         }
                         IconButton(onClick = { if (memos.isNotEmpty()) deletingAll = true }) {
                             Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all))

@@ -745,7 +745,7 @@ class WebBookmarksDialog(
                     },
                     navigationIcon = {
                         IconButton(onClick = { if (selecting) selected.clear() else dismiss() }) {
-                            Icon(if (selecting) Sym.Close else Sym.ArrowBack, null)
+                            Icon(if (selecting) Sym.Close else Sym.ArrowBack, stringResource(if (selecting) R.string.close else R.string.navigate_up))
                         }
                     },
                     actions = {
@@ -769,7 +769,7 @@ class WebBookmarksDialog(
                                     }
                                 }
                                 Box {
-                                    IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, null) }
+                                    IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
                                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = moreMenu, onDismiss = { moreMenu = false }) {
                                         DropdownMenuItem(text = { Text(stringResource(R.string.sort)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_sort_black_24) }, onClick = { moreMenu = false; sort() })
                                         DropdownMenuItem(
@@ -958,7 +958,7 @@ class WebBookmarksDialog(
                                 },
                             )
                         }
-                        IconButton(onClick = openMenu) { Icon(Sym.MoreVert, null) }
+                        IconButton(onClick = openMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
                     }
                 }),
                 modifier = Modifier.alpha(if (dim) 0.5f else 1f).combinedClickable(

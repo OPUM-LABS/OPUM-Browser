@@ -169,7 +169,7 @@ class UserFilterListActivity : OpumComposeActivity() {
                             Icon(Sym.Add, contentDescription = stringResource(R.string.add))
                         }
                         Box {
-                            IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                            IconButton(onClick = { moreMenu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = moreMenu, onDismiss = { moreMenu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.used_on)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_verified_user_black_24) }, onClick = { moreMenu = false; setEnabled(items, true) })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.not_used)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_block_black_24) }, onClick = { moreMenu = false; setEnabled(items, false) })

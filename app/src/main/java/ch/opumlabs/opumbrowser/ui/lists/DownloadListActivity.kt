@@ -346,10 +346,10 @@ class DownloadListActivity : OpumComposeActivity() {
                     onBack = { finish() },
                     actions = {
                         IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
-                            Icon(if (searching) Sym.Close else Sym.Search, contentDescription = null)
+                            Icon(if (searching) Sym.Close else Sym.Search, contentDescription = stringResource(if (searching) R.string.close else R.string.search_action))
                         }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                                 if (items.any { it.listType != FileType.SAVED_PAGE && it.status == DownStatus.RUNNING }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.down_pause_all)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.baseline_pause_black_24) }, onClick = { menu = false; pauseAll(items, true) })
@@ -948,7 +948,7 @@ private fun DownloadRow(
         },
         trailingContent = if (selecting) null else if (!active) {
             {
-                IconButton(onClick = onMore) { Icon(Sym.MoreVert, contentDescription = null) }
+                IconButton(onClick = onMore) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
             }
         } else {
             {

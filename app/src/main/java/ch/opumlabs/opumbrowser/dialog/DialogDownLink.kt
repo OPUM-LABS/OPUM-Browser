@@ -72,13 +72,13 @@ class DialogDownLink(
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { previewCallback?.download(linkUrl, null) }) {
-                    Icon(painterResource(R.drawable.outline_open_with_black_24), contentDescription = null)
+                    Icon(painterResource(R.drawable.outline_open_with_black_24), contentDescription = stringResource(R.string.open_with))
                 }
                 IconButton(onClick = { previewCallback?.share(linkUrl) }) {
-                    Icon(painterResource(R.drawable.outline_share_black_24), contentDescription = null)
+                    Icon(painterResource(R.drawable.outline_share_black_24), contentDescription = stringResource(R.string.share))
                 }
                 IconButton(onClick = { MainUtil.copyTextToast(context, R.string.copied_clipboard, "Copied URL", linkUrl) }) {
-                    Icon(painterResource(R.drawable.outline_link_black_24), contentDescription = null)
+                    Icon(painterResource(R.drawable.outline_link_black_24), contentDescription = stringResource(R.string.copy_url))
                 }
             }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))

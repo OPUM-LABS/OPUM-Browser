@@ -316,7 +316,7 @@ fun ActionCatalog(
                         if (isFamily) {
                             // shows the family's members, each can be picked on its own
                             androidx.compose.material3.IconButton(onClick = { if (id in open) open.remove(id) else open.add(id) }) {
-                                Icon(if (id in open) Sym.KeyboardArrowUp else Sym.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(if (id in open) Sym.KeyboardArrowUp else Sym.KeyboardArrowDown, stringResource(if (id in open) R.string.a11y_collapse else R.string.a11y_expand), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

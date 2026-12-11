@@ -125,7 +125,7 @@ fun SeekDialog(mode: SeekMode, value: Int, onApply: (Int) -> Unit, onDismiss: ()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (current > mode.min) current-- }) {
-                        Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null)
+                        Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease))
                     }
                     AppSlider(
                         value = current.toFloat(),
@@ -135,7 +135,7 @@ fun SeekDialog(mode: SeekMode, value: Int, onApply: (Int) -> Unit, onDismiss: ()
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { if (current < mode.max) current++ }) {
-                        Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null)
+                        Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase))
                     }
                 }
                 if (mode == SeekMode.MULTI || mode == SeekMode.ZOOM) {

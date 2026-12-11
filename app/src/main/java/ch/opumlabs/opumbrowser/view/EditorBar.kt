@@ -1,6 +1,14 @@
 package ch.opumlabs.opumbrowser.view
 
 import ch.opumlabs.opumbrowser.ui.browser.BarFace
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import ch.opumlabs.opumbrowser.R
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.ui.state.AppState
 
 import android.content.Context
@@ -79,9 +87,11 @@ class EditorBar(context: Context) : ComposeOverlay(context) {
     fun useExtraIds(ids: IntArray?) { extraIds = ids }
 
     /** Bar colours: [barColor] bar colour setting, [lineColor] accent, [transparent] the bar is transparent over the page, [newEditing] bar at the top. */
-    fun applyColors(barColor: Int, lineColor: Int, transparent: Boolean, newEditing: Boolean) {
-        background = if (transparent) 0 else if (barColor == 0) -1 else if (barColor == 1) 0xFF000000.toInt() else barColor
-        field = BarFace.pillColorFor(barColor, lineColor, false)
+    fun applyColors(barColor: Int, lineColor: Int, transparent: Boolean, newEditing: Boolean, pill: Int = 0, tone: Int = 0) {
+        // the address bar's own tone ([tone], see-through with glass and the transparency slider) and pill ([pill]), so
+        // typing keeps the bar's look instead of a solid bar with a pill of the same white (owner, 2026-12-11)
+        background = if (tone != 0) tone else if (transparent) 0 else if (barColor == 0) -1 else if (barColor == 1) 0xFF000000.toInt() else barColor
+        field = if (pill != 0) pill else BarFace.pillColorFor(barColor, lineColor, false)
         line = if (!transparent && barColor == 0) 0x81E0E0E0.toInt() else 0
         editing = newEditing
     }
@@ -107,14 +117,17 @@ class EditorBar(context: Context) : ComposeOverlay(context) {
     private fun px(value: Int): Dp = with(LocalDensity.current) { value.toDp() }
 
     @Composable
-    private fun Slot(icon: AddrIcon) {
+    private fun Slot(icon: AddrIcon, label: Int) {
         if (!icon.visible) return
+        val text = stringResource(label)
         Box(
-            Modifier.width(px(MainApp.dp48)).height(px(MainApp.dp48)).alpha(icon.alpha).clickable { icon.performClick() },
+            Modifier.width(px(MainApp.dp48)).height(px(MainApp.dp48)).alpha(icon.alpha).clickable { icon.performClick() }
+                .semantics { contentDescription = text; role = Role.Button },
             contentAlignment = Alignment.Center,
         ) {
             val bitmap = icon.bitmap
-            if (bitmap != null) Image(bitmap.asImageBitmap(), null, Modifier.size(24.dp))
+            // the engine's site icon, round like everywhere else ([ch.opumlabs.opumbrowser.ui.components.EngineLogo])
+            if (bitmap != null) Image(bitmap.asImageBitmap(), null, Modifier.size(24.dp).clip(CircleShape))
             else if (icon.res != 0) {
                 // The engine icons (magnifier logos, colour dots) exist only in the dark #212121 ink: on a dark bar (the
                 // "_dark" icon set, extraTint != 0) tint them the light ink of the other bar icons (2026-11-22).
@@ -139,7 +152,7 @@ class EditorBar(context: Context) : ComposeOverlay(context) {
                 )
             }
             Row(Modifier.fillMaxWidth().height(rowHeight).align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-                Slot(engineIcon)
+                Slot(engineIcon, R.string.search_engine)
                 if (editor != null) {
                     AndroidView(
                         factory = { _ ->
@@ -149,9 +162,9 @@ class EditorBar(context: Context) : ComposeOverlay(context) {
                         modifier = Modifier.weight(1f).height(rowHeight),
                     )
                 } else Box(Modifier.weight(1f))
-                Slot(leftIcon)
-                Slot(rightIcon)
-                Slot(deleteIcon)
+                Slot(leftIcon, R.string.clear_list)
+                Slot(rightIcon, android.R.string.copy)
+                Slot(deleteIcon, R.string.delete)
                 val ids = extraIds
                 if (ids != null && extrasShown) {
                     for (index in ids.indices) {

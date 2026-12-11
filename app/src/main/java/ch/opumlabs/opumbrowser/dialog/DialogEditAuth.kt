@@ -74,7 +74,7 @@ class DialogEditAuth(host: Activity?, httpAuthHandler: HttpAuthHandler?) : Compo
                 trailingIcon = {
                     androidx.compose.material3.IconButton(onClick = { visible = !visible }) {
                         androidx.compose.material3.Icon(
-                            androidx.compose.ui.res.painterResource(if (visible) R.drawable.outline_visibility_black_20 else R.drawable.outline_visibility_off_black_20), contentDescription = null,
+                            androidx.compose.ui.res.painterResource(if (visible) R.drawable.outline_visibility_black_20 else R.drawable.outline_visibility_off_black_20), contentDescription = androidx.compose.ui.res.stringResource(if (visible) R.string.a11y_hide_password else R.string.a11y_show_password),
                             tint = if (visible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

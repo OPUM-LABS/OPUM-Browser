@@ -109,6 +109,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -213,7 +215,7 @@ class DialogNewsLocale(
                     trailingIcon = {
                         if (clearShown) {
                             IconButton(onClick = { clearQuery() }) {
-                                Icon(painterResource(AppR.drawable.outline_cancel_black_18), contentDescription = null)
+                                Icon(painterResource(AppR.drawable.outline_cancel_black_18), contentDescription = stringResource(AppR.string.close))
                             }
                         }
                     },
@@ -226,10 +228,11 @@ class DialogNewsLocale(
                 }
                 if (transShown) {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        val translateLabel = stringResource(AppR.string.translate)
                         if (transBusy) {
                             Spinner(Modifier.size(24.dp))
                         } else {
-                            IconButton(onClick = { RefreshTransClick().onClick(null) }) {
+                            IconButton(onClick = { RefreshTransClick().onClick(null) }, modifier = Modifier.semantics { contentDescription = translateLabel }) {
                                 if (transOn) {
                                     Image(painterResource(AppR.drawable.outline_g_translate_color_18), contentDescription = null)
                                 } else {
@@ -320,7 +323,7 @@ class DialogNewsLocale(
             trailingContent = {
                 if (item.rowType == 1 && !adapter.filtered) {
                     IconButton(onClick = { adapter.removeRecent(item) }) {
-                        Icon(painterResource(AppR.drawable.outline_close_black_18), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(AppR.drawable.outline_close_black_18), contentDescription = stringResource(AppR.string.close), modifier = Modifier.size(18.dp))
                     }
                 } else if (selected && !adapter.filtered) {
                     Icon(painterResource(AppR.drawable.outline_check_black_24), contentDescription = null, tint = color)

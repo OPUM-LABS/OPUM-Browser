@@ -482,7 +482,7 @@ class DialogWebView(
                     }) {
                         IconButton(onClick = { openMenu() }) {
                             BadgedBox(badge = { if (menuNoti) Badge() }) {
-                                Icon(painterResource(AppR.drawable.outline_more_vert_black_24), null)
+                                Icon(painterResource(AppR.drawable.outline_more_vert_black_24), stringResource(AppR.string.more_options))
                             }
                         }
                         ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {

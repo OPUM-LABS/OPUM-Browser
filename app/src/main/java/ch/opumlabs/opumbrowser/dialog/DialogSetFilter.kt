@@ -156,7 +156,7 @@ class DialogSetFilter(
                         leadingContent = { Checkbox(checked = on, onCheckedChange = { toggle(k, it) }) },
                         trailingContent = {
                             IconButton(onClick = { openDocs(k) }) {
-                                Icon(painterResource(AppR.drawable.outline_info_black_24), contentDescription = null)
+                                Icon(painterResource(AppR.drawable.outline_info_black_24), contentDescription = stringResource(AppR.string.info))
                             }
                         },
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

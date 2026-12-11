@@ -130,7 +130,7 @@ class SiteListActivity : OpumComposeActivity() {
                         IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
                             Icon(
                                 if (searching) Sym.Close else Sym.Search,
-                                contentDescription = null,
+                                contentDescription = stringResource(if (searching) R.string.close else R.string.search_action),
                             )
                         }
                         IconButton(onClick = { if (entries.isNotEmpty()) deletingAll = true }) {

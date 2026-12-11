@@ -162,7 +162,7 @@ class DialogSetPrivacy(
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp)) {
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { openSettings() }) {
-                        Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = null)
+                        Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
                     }
                 }
             } else {

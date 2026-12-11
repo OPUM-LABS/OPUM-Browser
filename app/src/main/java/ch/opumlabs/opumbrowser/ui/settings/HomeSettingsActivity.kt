@@ -121,9 +121,9 @@ class HomeSettingsActivity : OpumComposeActivity() {
                         keyboardActions = KeyboardActions(onDone = { save() }),
                         trailingIcon = {
                             if (url.isNotEmpty()) {
-                                IconButton(onClick = { url = "" }) { Icon(Sym.Close, contentDescription = null) }
+                                IconButton(onClick = { url = "" }) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
                             } else {
-                                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                                     for (prefix in listOf("https://", "www.")) {
                                         DropdownMenuItem(text = { Text(prefix) }, onClick = { url = prefix; menu = false })

@@ -365,7 +365,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                     Modifier.fillMaxWidth().background(Color(0x99000000)).statusBarsPadding().padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = null, tint = Color.White) }
+                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up), tint = Color.White) }
                     Text(
                         source?.let { Uri.decode(it).substringAfterLast('/').substringBefore('?') } ?: "",
                         Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -377,7 +377,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                         }
                         IconButton(onClick = { share() }) { Icon(Sym.Share, contentDescription = stringResource(R.string.share), tint = Color.White) }
                         Box {
-                            IconButton(onClick = { wallpaperMenu = true }) { Icon(painterResource(R.drawable.outline_wallpaper_white_24), null, tint = Color.White) }
+                            IconButton(onClick = { wallpaperMenu = true }) { Icon(painterResource(R.drawable.outline_wallpaper_white_24), stringResource(R.string.set_wallpaper), tint = Color.White) }
                             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = wallpaperMenu, onDismiss = { wallpaperMenu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.opum_home)) }, onClick = {
                                     wallpaperMenu = false
@@ -395,13 +395,13 @@ class ImagePreviewActivity : OpumComposeActivity() {
                                 })
                             }
                         }
-                        IconButton(onClick = { openCrop() }) { Icon(painterResource(R.drawable.outline_crop_white_24), null, tint = Color.White) }
+                        IconButton(onClick = { openCrop() }) { Icon(painterResource(R.drawable.outline_crop_white_24), stringResource(R.string.crop_save), tint = Color.White) }
                         IconButton(onClick = {
                             edit.launch(
                                 Intent(this@ImagePreviewActivity, ch.opumlabs.opumbrowser.ui.viewer.ImageEditActivity::class.java)
                                     .putExtra("EXTRA_PATH", source).putExtra(Extras.MIME, mime).putExtra("EXTRA_REFERER", referer),
                             )
-                        }) { Icon(painterResource(R.drawable.outline_edit_white_24), null, tint = Color.White) }
+                        }) { Icon(painterResource(R.drawable.outline_edit_white_24), stringResource(R.string.edit), tint = Color.White) }
                     }
                 }
             }

@@ -130,7 +130,7 @@ fun DownRow(
             }
             if (canPlay(item, mode)) {
                 IconButton(onClick = onPlay) {
-                    Icon(painterResource(R.drawable.baseline_play_arrow_black_24), null)
+                    Icon(painterResource(R.drawable.baseline_play_arrow_black_24), stringResource(R.string.play))
                 }
             }
         }

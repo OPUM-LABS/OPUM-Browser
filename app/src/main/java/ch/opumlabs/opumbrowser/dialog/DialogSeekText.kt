@@ -69,12 +69,12 @@ class DialogSeekText(activity: Activity?, dialogSeekListener: DialogSeekListener
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value - 1) }) { Icon(painterResource(R.drawable.outline_remove_black_24), contentDescription = stringResource(R.string.a11y_decrease)) }
                 AppSlider(
                     value = value.toFloat(), onValueChange = { change(it.toInt()) },
                     valueRange = MIN.toFloat()..MAX.toFloat(), modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = null) }
+                IconButton(onClick = { change(value + 1) }) { Icon(painterResource(R.drawable.outline_add_black_24), contentDescription = stringResource(R.string.a11y_increase)) }
             }
             DialogButtonRow {
                 DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)

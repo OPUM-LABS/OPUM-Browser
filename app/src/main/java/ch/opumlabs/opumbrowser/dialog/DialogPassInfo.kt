@@ -152,7 +152,7 @@ class DialogPassInfo(
                     IconButton(onClick = { showPass = !showPass }) {
                         Icon(
                             painterResource(if (showPass) AppR.drawable.outline_visibility_black_24 else AppR.drawable.outline_visibility_off_black_24),
-                            contentDescription = null,
+                            contentDescription = stringResource(if (showPass) AppR.string.a11y_hide_password else AppR.string.a11y_show_password),
                         )
                     }
                     if (itemId != 0L && !editing) CopyButton { ch.opumlabs.opumbrowser.main.SecretClip.copyPassword(appContext, passText) }
@@ -185,7 +185,7 @@ class DialogPassInfo(
     @Composable
     private fun CopyButton(onClick: () -> Unit) {
         IconButton(onClick = onClick) {
-            Icon(painterResource(AppR.drawable.outline_content_copy_black_24), contentDescription = null)
+            Icon(painterResource(AppR.drawable.outline_content_copy_black_24), contentDescription = stringResource(android.R.string.copy))
         }
     }
 

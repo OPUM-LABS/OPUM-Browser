@@ -71,11 +71,11 @@ class DialogSetDark(mainActivity: MainActivity?, setDarkListener: SetDarkListene
         setSheet {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (AppState.webViewHint == 1) {
-                    IconButton(onClick = { help() }) { Icon(painterResource(AppR.drawable.outline_help_black_20), null) }
+                    IconButton(onClick = { help() }) { Icon(painterResource(AppR.drawable.outline_help_black_20), stringResource(AppR.string.a11y_help)) }
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { quick(0) }) { Icon(painterResource(AppR.drawable.outline_sunny_black_20), null) }
-                IconButton(onClick = { quick(1) }) { Icon(painterResource(AppR.drawable.outline_dark_mode_black_20), null) }
+                IconButton(onClick = { quick(0) }) { Icon(painterResource(AppR.drawable.outline_sunny_black_20), stringResource(AppR.string.day_mode)) }
+                IconButton(onClick = { quick(1) }) { Icon(painterResource(AppR.drawable.outline_dark_mode_black_20), stringResource(AppR.string.night_mode)) }
             }
             HorizontalDivider()
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {

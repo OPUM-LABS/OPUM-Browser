@@ -385,17 +385,17 @@ class ImageEditActivity : OpumComposeActivity() {
                     Modifier.fillMaxWidth().background(Color(0xCC000000)).statusBarsPadding().padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { leave() }) { Icon(Sym.ArrowBack, null, tint = Color.White) }
+                    IconButton(onClick = { leave() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up), tint = Color.White) }
                     Box(Modifier.weight(1f))
                     if (hasImage) {
-                        IconButton(onClick = { editor?.undo() }, enabled = canUndo) { Icon(painterResource(R.drawable.outline_undo_white_24), null, tint = if (canUndo) Color.White else Color.Gray) }
-                        IconButton(onClick = { editor?.redo() }, enabled = canRedo) { Icon(painterResource(R.drawable.outline_redo_white_24), null, tint = if (canRedo) Color.White else Color.Gray) }
+                        IconButton(onClick = { editor?.undo() }, enabled = canUndo) { Icon(painterResource(R.drawable.outline_undo_white_24), stringResource(R.string.a11y_undo), tint = if (canUndo) Color.White else Color.Gray) }
+                        IconButton(onClick = { editor?.redo() }, enabled = canRedo) { Icon(painterResource(R.drawable.outline_redo_white_24), stringResource(R.string.a11y_redo), tint = if (canRedo) Color.White else Color.Gray) }
                         IconButton(onClick = { resetAsk = true }) { Icon(painterResource(R.drawable.outline_replay_white_24), stringResource(R.string.reset), tint = Color.White) }
                         IconButton(onClick = { capture(false, false) }) { Icon(painterResource(R.drawable.outline_download_white_24), stringResource(R.string.save), tint = Color.White) }
                         IconButton(onClick = { capture(true, false) }) { Icon(Sym.Share, stringResource(R.string.share), tint = Color.White) }
                     }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, null, tint = Color.White) }
+                        IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options), tint = Color.White) }
                         ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.image)) }, onClick = { menu = false; pickImage() })
                             DropdownMenuItem(text = { Text(stringResource(R.string.camera)) }, onClick = { menu = false; openCamera() })
@@ -423,15 +423,15 @@ class ImageEditActivity : OpumComposeActivity() {
                             }
                         }
                         Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            ToolButton(R.drawable.outline_edit_white_24, !eraser) {
+                            ToolButton(R.drawable.outline_edit_white_24, R.string.a11y_draw, !eraser) {
                                 if (!eraser) sheet = 1 else { eraser = false; editor?.brushView?.setEraseMode(false) }
                             }
-                            ToolButton(R.drawable.baseline_erase_white_24, eraser) {
+                            ToolButton(R.drawable.baseline_erase_white_24, R.string.a11y_eraser, eraser) {
                                 if (eraser) sheet = 2 else { eraser = true; editor?.brushView?.setEraseMode(true) }
                             }
-                            ToolButton(R.drawable.outline_text_format_white_24, false) { textTarget = TextTarget(null, null, 0) }
-                            ToolButton(R.drawable.outline_sentiment_satisfied_white_24, false) { sheet = 3 }
-                            ToolButton(R.drawable.outline_photo_filter_white_24, effects) { effects = !effects }
+                            ToolButton(R.drawable.outline_text_format_white_24, R.string.a11y_text, false) { textTarget = TextTarget(null, null, 0) }
+                            ToolButton(R.drawable.outline_sentiment_satisfied_white_24, R.string.a11y_emoji, false) { sheet = 3 }
+                            ToolButton(R.drawable.outline_photo_filter_white_24, R.string.a11y_effects, effects) { effects = !effects }
                         }
                     }
                 }
@@ -469,11 +469,11 @@ class ImageEditActivity : OpumComposeActivity() {
     }
 
     @Composable
-    private fun ToolButton(icon: Int, active: Boolean, onClick: () -> Unit) {
+    private fun ToolButton(icon: Int, label: Int, active: Boolean, onClick: () -> Unit) {
         IconButton(
             onClick = onClick,
             modifier = Modifier.size(48.dp).clip(CircleShape).background(if (active) Color(0x553F51B5) else Color.Transparent),
-        ) { Icon(painterResource(icon), null, tint = Color.White) }
+        ) { Icon(painterResource(icon), stringResource(label), tint = Color.White) }
     }
 
     @Composable

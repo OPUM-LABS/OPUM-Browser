@@ -133,7 +133,7 @@ class DialogEditArea(
             ) {
                 Box {
                     IconButton(onClick = { help() }) {
-                        Icon(painterResource(AppR.drawable.outline_help_black_24), null)
+                        Icon(painterResource(AppR.drawable.outline_help_black_24), stringResource(AppR.string.a11y_help))
                     }
                     if (notiShown && version >= 0) {
                         Box(

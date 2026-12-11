@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.video
 
 import ch.opumlabs.opumbrowser.ui.components.AppSlider
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.view.MotionEvent
 import androidx.compose.foundation.background
@@ -127,7 +128,7 @@ class VideoSeekControl(context: Context) : ComposeOverlay(context) {
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { skip(if (rtl) 10000 else -10000) }, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.baseline_fast_rewind_white_24), contentDescription = null, tint = white)
+                    Icon(painterResource(R.drawable.baseline_fast_rewind_white_24), contentDescription = stringResource(R.string.seek_rewind), tint = white)
                 }
                 IconButton(onClick = {
                     val l = listener ?: return@IconButton
@@ -136,11 +137,11 @@ class VideoSeekControl(context: Context) : ComposeOverlay(context) {
                 }, modifier = Modifier.padding(horizontal = 32.dp).size(48.dp)) {
                     Icon(
                         painterResource(if (playing) R.drawable.baseline_pause_white_24 else R.drawable.baseline_play_arrow_white_24),
-                        contentDescription = null, tint = white,
+                        contentDescription = stringResource(if (playing) R.string.pause else R.string.play), tint = white,
                     )
                 }
                 IconButton(onClick = { skip(if (rtl) -10000 else 10000) }, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.baseline_fast_forward_white_24), contentDescription = null, tint = white)
+                    Icon(painterResource(R.drawable.baseline_fast_forward_white_24), contentDescription = stringResource(R.string.seek_forward), tint = white)
                 }
             }
             Row(

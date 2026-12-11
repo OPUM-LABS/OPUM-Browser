@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.main
 
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.ui.components.AppSlider
 import android.content.BroadcastReceiver
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -254,7 +255,7 @@ class MainMusicActivity : OpumComposeActivity() {
                     IconButton(onClick = { release(); finish() }, enabled = !seeking) {
                         Icon(
                             painterResource(if (dark) R.drawable.outline_close_dark_24 else R.drawable.outline_close_black_24),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.close),
                             tint = androidx.compose.ui.graphics.Color.Unspecified,
                         )
                     }

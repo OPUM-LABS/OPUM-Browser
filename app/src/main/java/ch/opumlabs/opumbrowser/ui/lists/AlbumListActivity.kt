@@ -289,13 +289,13 @@ class AlbumListActivity : OpumComposeActivity() {
                         onBack = { finish() },
                         actions = {
                             IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
-                                Icon(if (searching) Sym.Close else Sym.Search, contentDescription = null)
+                                Icon(if (searching) Sym.Close else Sym.Search, contentDescription = stringResource(if (searching) R.string.close else R.string.search_action))
                             }
                             IconButton(onClick = { rescan() }) {
                                 Icon(Sym.Refresh, contentDescription = stringResource(R.string.scan_dir))
                             }
                             Box {
-                                IconButton(onClick = { more = true }) { Icon(Sym.MoreVert, contentDescription = null) }
+                                IconButton(onClick = { more = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = more, onDismiss = { more = false }) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.select_dir)) },
@@ -381,7 +381,7 @@ class AlbumListActivity : OpumComposeActivity() {
                                             Text(listOfNotNull(date, size).joinToString("   "))
                                         },
                                         trailingContent = if (selected.isNotEmpty()) null else {
-                                            { IconButton(onClick = { menuFor = item }) { Icon(Sym.MoreVert, contentDescription = null) } }
+                                            { IconButton(onClick = { menuFor = item }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) } }
                                         },
                                         modifier = Modifier.combinedClickable(
                                             onClick = {

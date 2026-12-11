@@ -438,7 +438,7 @@ class QuickAddActivity : OpumComposeActivity() {
                         OutlinedTextField(
                             value = name, onValueChange = { name = it }, singleLine = true,
                             label = { Text(stringResource(R.string.name)) },
-                            trailingIcon = { if (name.isNotEmpty()) IconButton(onClick = { name = "" }) { Icon(Sym.Close, null) } },
+                            trailingIcon = { if (name.isNotEmpty()) IconButton(onClick = { name = "" }) { Icon(Sym.Close, stringResource(R.string.close)) } },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
@@ -446,7 +446,7 @@ class QuickAddActivity : OpumComposeActivity() {
                             label = { Text(stringResource(R.string.url)) },
                             trailingIcon = {
                                 Box {
-                                    if (url.isNotEmpty()) IconButton(onClick = { url = "" }) { Icon(Sym.Close, null) }
+                                    if (url.isNotEmpty()) IconButton(onClick = { url = "" }) { Icon(Sym.Close, stringResource(R.string.close)) }
                                     else TextButton(onClick = { urlMenu = true }) { Text("https://") }
                                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = urlMenu, onDismiss = { urlMenu = false }) {
                                         DropdownMenuItem(text = { Text("https://") }, onClick = { urlMenu = false; url = "https://" })

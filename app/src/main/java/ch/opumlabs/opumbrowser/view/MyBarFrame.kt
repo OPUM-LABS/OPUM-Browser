@@ -421,8 +421,23 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
         setTone(if (tint == 0) BAR_LIGHT else if (tint == 1) BAR_DARK else tint, EditorSettings.topAlpha.value, onStartPage)
     }
 
+    private var toneBase = 0
+    private var toneSlider = 0
+
+    /**
+     * The bar's tone with nothing blurred behind it (0: not set yet): for the typing bar, which stands over the page
+     * without the blur, so it takes the glass look's range for an unblurred page ([Glass.barAlpha]).
+     */
+    fun unblurredTone(): Int {
+        if (toneBase == 0) return 0
+        val coloured = toneBase != BAR_LIGHT && toneBase != BAR_DARK
+        return PrefEditor.withAlpha(toneBase, Glass.barAlpha(toneSlider, blurredPage = false, coloured = coloured))
+    }
+
     /** The bar's colour [base] at the transparency slider's [alpha] ([Glass.barAlpha]), its edge line and its shape. */
     private fun setTone(base: Int, alpha: Int, startPage: Boolean) {
+        toneBase = base
+        toneSlider = alpha
         // the glass look redraws on the start page (its picture may be new)
         var changed = glassRedraw(startPage)
         // over a web page the page behind is blurred, so the bar can be more see-through; a coloured bar looks the same

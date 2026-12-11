@@ -102,7 +102,7 @@ class DialogGuideArea(mainActivity: android.app.Activity?, guideTypeParam: Int, 
                 Body(stringResource(AppR.string.area_guide_3), Modifier.weight(1f))
                 Box {
                     IconButton(onClick = { help() }) {
-                        Icon(painterResource(AppR.drawable.outline_help_black_20), null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(painterResource(AppR.drawable.outline_help_black_20), stringResource(AppR.string.a11y_help), tint = MaterialTheme.colorScheme.primary)
                     }
                     if (helpDot) {
                         Box(Modifier.align(Alignment.TopEnd).offset(x = (-10).dp, y = 10.dp).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))

@@ -357,6 +357,6 @@ class SearchEngineListActivity : OpumComposeActivity() {
 private fun Row2(selected: Boolean, onMore: () -> Unit) {
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
         RadioButton(selected = selected, onClick = null)
-        IconButton(onClick = onMore) { Icon(Sym.MoreVert, contentDescription = null) }
+        IconButton(onClick = onMore) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
     }
 }

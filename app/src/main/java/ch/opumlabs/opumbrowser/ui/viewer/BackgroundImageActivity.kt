@@ -271,7 +271,7 @@ class BackgroundImageActivity : OpumComposeActivity() {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxSize().statusBarsPadding()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = null) }
+                        IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
                         Text(stringResource(R.string.background), style = MaterialTheme.typography.titleLarge)
                     }
                     Column(

@@ -57,7 +57,7 @@ class DialogSetUseTts(mainActivity: MainActivity?, dialogApplyListener: DialogAp
                     val intent = Intent(context, ch.opumlabs.opumbrowser.ui.settings.TtsSettingsActivity::class.java)
                     intent.putExtra("EXTRA_POPUP", true)
                     activity.launchExternalForResult(intent, RequestCode.DIALOG_SETTINGS)
-                }) { Icon(Sym.Settings, contentDescription = null) }
+                }) { Icon(Sym.Settings, contentDescription = stringResource(R.string.setting)) }
             }
             Row(
                 Modifier.fillMaxWidth().clickable { on.value = !on.value; applyMode() }.padding(horizontal = 24.dp, vertical = 12.dp),

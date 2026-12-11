@@ -167,7 +167,7 @@ private fun FrostedDisc(style: StartStyle, modifier: Modifier) {
 private fun BoxScope.AddIcon(style: StartStyle) {
     Image(
         painterResource(if (style.darkIcons) R.drawable.outline_add_dark_24 else R.drawable.outline_add_black_24),
-        null, Modifier.align(Alignment.Center),
+        stringResource(R.string.add), Modifier.align(Alignment.Center),
     )
 }
 

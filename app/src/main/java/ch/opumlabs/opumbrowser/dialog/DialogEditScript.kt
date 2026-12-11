@@ -154,7 +154,7 @@ class DialogEditScript(
                 Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { requestText(true) }, enabled = back.on) {
-                            Icon(painterResource(AppR.drawable.outline_chevron_left_black_24), null)
+                            Icon(painterResource(AppR.drawable.outline_chevron_left_black_24), stringResource(AppR.string.navigate_up))
                         }
                         Text(
                             stringResource(AppR.string.user_script_title), style = MaterialTheme.typography.titleLarge,

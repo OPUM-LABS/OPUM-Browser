@@ -242,7 +242,7 @@ class WidgetSearchActivity : OpumComposeActivity() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = null) }
+                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
                     OutlinedTextField(
                         value = query, onValueChange = { query = it },
                         modifier = Modifier.weight(1f).focusRequester(focus),
@@ -255,8 +255,8 @@ class WidgetSearchActivity : OpumComposeActivity() {
                                 IconButton(onClick = { engineMenu = true }) {
                                     val selected = ZtwoSettings.searchType.value
                                     @Suppress("UNUSED_EXPRESSION") engineTick
-                                    if (selected in 0 until MainConst.engineIcons.size) ch.opumlabs.opumbrowser.ui.components.EngineLogo(selected, 24.dp) { Icon(painterResource(MainConst.engineIcons[selected]), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp)) }
-                                    else Icon(Sym.Search, contentDescription = null)
+                                    if (selected in 0 until MainConst.engineIcons.size) ch.opumlabs.opumbrowser.ui.components.EngineLogo(selected, 24.dp) { Icon(painterResource(MainConst.engineIcons[selected]), contentDescription = stringResource(R.string.search_engine), tint = Color.Unspecified, modifier = Modifier.size(24.dp)) }
+                                    else Icon(Sym.Search, contentDescription = stringResource(R.string.search_engine))
                                 }
                                 ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = engineMenu, onDismiss = { engineMenu = false }) {
                                     val enabled = MainUtil.zoneFlags()
@@ -287,12 +287,12 @@ class WidgetSearchActivity : OpumComposeActivity() {
                             }
                         },
                         trailingIcon = {
-                            if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Sym.Close, contentDescription = null) }
+                            if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
                             else IconButton(onClick = { startVoice { voice.launch(it) } }) { Icon(painterResource(R.drawable.outline_mic_black_24), contentDescription = stringResource(R.string.voice_title), tint = MaterialTheme.colorScheme.onSurface) }
                         },
                     )
                     if (items.any { it.suggestKind == 37 }) {
-                        IconButton(onClick = { clearAsk = true }) { Icon(Sym.Delete, contentDescription = null) }
+                        IconButton(onClick = { clearAsk = true }) { Icon(Sym.Delete, contentDescription = stringResource(R.string.delete)) }
                     }
                 }
                 LazyColumn(Modifier.weight(1f)) {
