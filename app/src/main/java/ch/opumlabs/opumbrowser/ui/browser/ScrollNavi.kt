@@ -6,7 +6,6 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.os.SystemClock
 import android.view.View
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -34,7 +33,7 @@ import kotlin.math.abs
  * The back / forward swipe at the page edge (was `view/MyScrollNavi`, 2026-11-17). The gesture logic is the old one
  * ([onScroll] follows the finger, [hide] lets it go, [isOut] says whether the swipe went far enough); since 2026-12-10
  * (owner: "more eye candy") it is drawn as a drop of thick liquid pulled out of the screen edge at the finger: a wide
- * soft bulge that follows the finger up and down with a springy lag, its tip swelling into a round drop with the arrow
+ * soft bulge that stays at the finger as it moves up and down, its tip swelling into a round drop with the arrow
  * that pops a little further out (with the tick) once letting go would go back / forward. In the theme's button colour.
  */
 class ScrollNavi(context: Context) : ComposeOverlay(context) {
@@ -51,10 +50,6 @@ class ScrollNavi(context: Context) : ComposeOverlay(context) {
     /** Where the finger is, in this view (y); -1 = not known (the middle then). */
     private var fingerY by mutableFloatStateOf(-1f)
 
-    /** Counts the times the liquid came out: each time it starts at the finger instead of trailing from before. */
-    private var shownAt by mutableIntStateOf(0)
-    private var lastShown = -1
-
     init {
         setPage({ true }) {
             val res = icon
@@ -70,13 +65,8 @@ class ScrollNavi(context: Context) : ComposeOverlay(context) {
         val out by animateFloatAsState(reach, spring(dampingRatio = 0.55f, stiffness = 900f), label = "out")
         val armed = reach >= 1f - shownSlop / hidden
         val pop by animateFloatAsState(if (armed) 1f else 0f, spring(dampingRatio = 0.35f, stiffness = 500f), label = "pop")
-        // starts where the finger is, then trails it
-        val follow = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(fingerY) }
-        androidx.compose.runtime.LaunchedEffect(fingerY, shownAt) {
-            if (shownAt != lastShown) { lastShown = shownAt; follow.snapTo(fingerY) }
-            else follow.animateTo(fingerY, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
-        }
-        val shownY = follow.value
+        // stays at the finger: a spring here made it trail the finger and feel laggy (owner, 2026-12-11)
+        val shownY = fingerY
         LiquidEdge(out, pop, shownY, leftSide, painterResource(res))
     }
 
@@ -187,7 +177,6 @@ class ScrollNavi(context: Context) : ComposeOverlay(context) {
             return
         }
         wasOut = false
-        shownAt++
         setVisibility(View.VISIBLE)
     }
 

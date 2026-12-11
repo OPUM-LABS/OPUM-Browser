@@ -5,17 +5,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.window.BackEvent
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import ch.opumlabs.opumbrowser.ui.browser.ComposeOverlay
 import ch.opumlabs.opumbrowser.ui.browser.LiquidEdge
@@ -23,8 +18,8 @@ import ch.opumlabs.opumbrowser.ui.browser.LiquidEdge
 /**
  * The system back gesture in the browser as a drop of thick liquid (2026-12-10, owner: "more eye candy" than the plain
  * arrow). Android draws its own arrow, which apps cannot change; on Android 14 and later the browser follows the
- * gesture (predictive back) and draws a liquid bulge under that arrow: it comes out of the edge at the finger, trails
- * it up and down, swells into a drop once letting go goes back, and flows back into the edge when let go or cancelled.
+ * gesture (predictive back) and draws a liquid bulge under that arrow: it comes out of the edge at the finger, stays under
+ * the arrow as it moves, swells into a drop once letting go goes back, and flows back into the edge when let go or cancelled.
  * Back itself is unchanged: the browser's own back callback (MainActivity.backKeyStep) feeds this and still does the back.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -36,7 +31,6 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     private var startY = 0f
     private var left by mutableStateOf(true)
     private var held by mutableStateOf(false)
-    private var started by mutableIntStateOf(0)
 
     init {
         isClickable = false
@@ -49,15 +43,10 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
                 label = "out",
             )
             val pop by animateFloatAsState(if (held && progress > 0.45f) 1f else 0f, spring(dampingRatio = 0.35f, stiffness = 500f), label = "pop")
-            // starts at the finger, then trails it like something thick
-            val follow = remember { Animatable(fingerY) }
-            var lastStart by remember { mutableIntStateOf(-1) }
-            LaunchedEffect(fingerY, started) {
-                if (started != lastStart) { lastStart = started; follow.snapTo(fingerY) }
-                else follow.animateTo(fingerY, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium))
-            }
+            // stays glued to Android's arrow: a spring on top of the arrow's own animation made it trail behind
+            // the arrow and feel laggy, mostly up and down (owner, 2026-12-11)
             // the liquid comes out where Android's arrow is ([arrowAt]), the arrow at its tip
-            LiquidEdge(out, pop, follow.value, left, null, drop = false)
+            LiquidEdge(out, pop, fingerY, left, null, drop = false)
         }
     }
 
@@ -69,7 +58,6 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
         startArrow = arrowStart(startY)
         fingerY = startArrow
         progress = 0f
-        started++
         held = true
     }
 
