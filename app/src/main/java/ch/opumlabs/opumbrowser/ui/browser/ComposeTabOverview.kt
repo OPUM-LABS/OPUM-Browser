@@ -190,12 +190,12 @@ private val CARD_STRIP = 46.dp
  * Closing a card (2026-12-09, owner): the cards after it glide into the gap instead of jumping, the closed one fades;
  * a card brought back by Undo fades in. The same spring the lists use by default, a little softer.
  */
-private val CARD_GLIDE = androidx.compose.animation.core.spring(
+internal val CARD_GLIDE = androidx.compose.animation.core.spring(
     stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
     visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold,
 )
-private val CARD_FADE_IN = androidx.compose.animation.core.tween<Float>(220)
-private val CARD_FADE_OUT = androidx.compose.animation.core.tween<Float>(160)
+internal val CARD_FADE_IN = androidx.compose.animation.core.tween<Float>(220)
+internal val CARD_FADE_OUT = androidx.compose.animation.core.tween<Float>(160)
 
 /** How long the carousel's cards take to slide into the place of a closed one (ms). */
 private const val CAROUSEL_CLOSE_MS = 320

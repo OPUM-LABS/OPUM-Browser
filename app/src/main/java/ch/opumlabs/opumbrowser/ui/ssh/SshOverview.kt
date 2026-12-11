@@ -61,6 +61,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import ch.opumlabs.opumbrowser.ui.browser.CARD_FADE_IN
+import ch.opumlabs.opumbrowser.ui.browser.CARD_FADE_OUT
+import ch.opumlabs.opumbrowser.ui.browser.CARD_GLIDE
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -281,7 +285,7 @@ fun SshOverview(
         val toggleMini = { ZoneSettings.edit(context) { set(ZoneSettings.tabMiniMode, !ZoneSettings.tabMiniMode.value) }; onDismiss() }
         val searchField: @Composable () -> Unit = {
             val q = query
-            if (q != null && !choice.selecting) {
+            if (q != null) KeepRoom(choice.selecting) {
                 val focus = remember { androidx.compose.ui.focus.FocusRequester() }
                 LaunchedEffect(Unit) { try { focus.requestFocus() } catch (_: Exception) { } }
                 androidx.compose.material3.OutlinedTextField(
@@ -316,7 +320,9 @@ fun SshOverview(
         Column(Modifier.fillMaxSize().padding(top = if (mini) 8.dp else topPadOf(), bottom = bottomPadOf())) {
             if (choice.selecting) SelectHeader(sessions) else Header(sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ }, toggleSearch, toggleMini)
             searchField()
-            if (!choice.selecting) SpaceRow(allPlaces.size, onWeb, onWorkspaces)
+            // while selecting the SSH row (and the search) keep their room, unseen, so the cards stay where they are
+            // (as the tab overview's, owner 2026-12-12: the cards jumped up when select mode started)
+            KeepRoom(choice.selecting) { SpaceRow(allPlaces.size, onWeb, onWorkspaces) }
             cards(Modifier.weight(1f).fillMaxWidth())
             androidx.compose.material3.HorizontalDivider()
             ch.opumlabs.opumbrowser.ui.components.CapFontScale {
@@ -344,6 +350,15 @@ fun SshOverview(
     EnterZoom(zoom, current, front, pageTop, pageBottom, closable(current))
     OpenZoom(zoom, front, pageTop, pageBottom, closable, onPick, onDismiss)
     }
+    }
+}
+
+/** [content] keeps its room while [hidden]: unseen, untouchable and silent for TalkBack (as the tab overview's). */
+@Composable
+private fun KeepRoom(hidden: Boolean, content: @Composable () -> Unit) {
+    Box(if (hidden) Modifier.clearAndSetSemantics {} else Modifier) {
+        Box(Modifier.graphicsLayer { alpha = if (hidden) 0f else 1f }) { content() }
+        if (hidden) Box(Modifier.matchParentSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } })
     }
 }
 
@@ -546,8 +561,9 @@ private fun CardGrid(
             items(places, key = { keyOf(it) }) { c ->
                 Card(
                     c, c?.id == front,
-                    // swipe a card aside to close it, as in the tab overview ("Swipe delete")
-                    Modifier.fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).pickOrTick(c, onPick),
+                    // swipe a card aside to close it, as in the tab overview ("Swipe delete"); the others glide into
+                    // the gap (as the tab overview's, 2026-12-12)
+                    Modifier.animateItem(fadeInSpec = CARD_FADE_IN, placementSpec = CARD_GLIDE, fadeOutSpec = CARD_FADE_OUT).fillMaxWidth().then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier).pickOrTick(c, onPick),
                     // on a wide screen the picture in the page's own shape (as the tab overview's cards)
                     pictureAspect = wide ?: 0.85f, onClose = if (closable(c)) ({ onClose(c) }) else null,
                     onPictureAt = { zoomState.rects[keyOf(c)] = it },
@@ -574,7 +590,8 @@ private fun Rows(
             modifier = Modifier.fillMaxSize(),
         ) {
             items(places, key = { keyOf(it) }) { c ->
-                val swipe = if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier
+                val swipe = Modifier.animateItem(fadeInSpec = CARD_FADE_IN, placementSpec = CARD_GLIDE, fadeOutSpec = CARD_FADE_OUT)
+                    .then(if (closable(c)) Modifier.swipeToClose(keyOf(c)) { onClose(c) } else Modifier)
                 if (c == null) StartRow(front == null, simple, swipe.pickOrTick(null, onPick), if (closable(null)) ({ onClose(null) }) else null)
                 else SessionRow(c, c.id == front, simple, swipe.pickOrTick(c, onPick), { onClose(c) })
             }
@@ -703,10 +720,15 @@ private fun Carousel(
                     detectTapGestures(
                         onLongPress = { if (c != null) { if (!choice.selecting) { choice.selecting = true; choice.chosen.clear() }; choice.toggle(c.id) } },
                     ) {
+                        // a side card comes to the middle and opens there in one tap; in select mode its tick changes at
+                        // once (as the tab overview's, owner 2026-12-12; before, the first tap only brought it over)
                         when {
-                            page != pager.currentPage -> scope.launch { pager.animateScrollToPage(page) }
-                            choice.selecting -> if (c != null) choice.toggle(c.id)
-                            else -> onPick(c)
+                            choice.selecting -> {
+                                if (c != null) choice.toggle(c.id)
+                                if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) }
+                            }
+                            page == pager.currentPage -> onPick(c)
+                            else -> scope.launch { pager.animateScrollToPage(page); onPick(c) }
                         }
                     }
                 }
