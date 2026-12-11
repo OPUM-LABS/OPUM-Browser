@@ -716,6 +716,9 @@ fun WebViewActivity.startEdgeGesture() {
     if (favouritesBack()) {
         return
     }
+    if (TabBarPreviews.close(this)) {
+        return
+    }
     if (tabsState.tabBarSubView != null) {
         pageTabs.closeTabBarSubView()
         return

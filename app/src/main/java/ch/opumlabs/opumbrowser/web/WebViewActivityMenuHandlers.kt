@@ -1437,6 +1437,13 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                85 -> {
+                    // tab previews (web/TabBarPreviews.kt): the tab bar opens into page pictures
+                    webViewActivity.closeMenuDialogs()
+                    TabBarPreviews.toggle(webViewActivity)
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

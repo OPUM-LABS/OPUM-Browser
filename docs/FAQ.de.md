@@ -645,6 +645,21 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
   in der Tab-Leiste. Er kann in einer Gruppe sein, wird als Ganzes archiviert und nach einem Neustart und aus einem
   Backup wiederhergestellt.
 
+### Kann die Tab-Leiste Bilder der Seiten zeigen?
+
+Ja: **Tab-Vorschau** öffnet die Tab-Leiste zu einer Reihe von Karten, über jedem Tab das Bild seiner Seite, direkt
+neben der Tab-Leiste (darunter, wenn die Tab-Leiste oben ist, darüber, wenn sie unten ist).
+
+- **Öffnen**: Zwei Finger auf der Tab-Leiste auseinanderziehen, oder **Tab-Vorschau** unter **Hauptmenü › Alle
+  Aktionen** (mit **Menü bearbeiten** kommt sie ins Menü; sie kann auch auf eine Leisten-Schaltfläche, ein
+  Schaltflächen-Wischen oder ein Wischen auf der Tab-Leiste unter **Einstellungen › Tabs › Tableiste und
+  Tab-Schaltfläche**). Ist keine Tab-Leiste zu sehen, öffnet sich stattdessen die Tab-Übersicht.
+- **Darin** geht alles wie auf der Tab-Leiste: Tippe auf einen Tab, um ihn zu öffnen, wische einen Tab nach oben oder
+  unten für das Tab-Wischen (Tab schließen, außer du hast eine andere Aktion gewählt), halte einen Tab gedrückt, um ihn
+  an eine andere Stelle oder auf einen anderen Tab zu ziehen (das macht eine Gruppe), tippe auf eine Gruppe, um ihre
+  Tabs zu sehen.
+- **Schließen**: Zwei Finger darauf zusammenziehen, Zurück, daneben tippen oder einen Tab öffnen.
+
 ### Wie hole ich Lesezeichen und Passwörter aus einem anderen Browser?
 
 **Einstellungen › Sichern & Wiederherstellen**:

@@ -316,7 +316,9 @@ object MainConst {
             // 83 the SSH client (2026-12-06; only while it is turned on, MenuCatalog.isHidden)
             AppR.string.ssh_title,
             // 84 split screen: two pages in one tab (2026-12-07, web/PageSplit.kt)
-            AppR.string.split_screen
+            AppR.string.split_screen,
+            // 85 tab previews: the tab bar opens into page pictures (2026-12-11, web/TabBarPreviews.kt)
+            AppR.string.tab_previews
         )
         mainMenuIconsBlack = intArrayOf(
             AppR.drawable.outline_border_clear_black_24,
@@ -403,7 +405,8 @@ object MainConst {
             AppR.drawable.outline_highlight_black_24,
             AppR.drawable.baseline_star_bolt_black_24,
             AppR.drawable.outline_terminal_black_24,
-            AppR.drawable.outline_split_screen_black_24
+            AppR.drawable.outline_split_screen_black_24,
+            AppR.drawable.outline_view_carousel_black_24
         )
         mainMenuIconsDark = intArrayOf(
             AppR.drawable.outline_border_clear_dark_24,
@@ -490,7 +493,8 @@ object MainConst {
             AppR.drawable.outline_highlight_dark_24,
             AppR.drawable.baseline_star_bolt_dark_24,
             AppR.drawable.outline_terminal_dark_24,
-            AppR.drawable.outline_split_screen_dark_24
+            AppR.drawable.outline_split_screen_dark_24,
+            AppR.drawable.outline_view_carousel_dark_24
         )
         moreIconsBlack = intArrayOf(AppR.drawable.outline_more_vert_black_24, AppR.drawable.outline_qr_code_black_24, AppR.drawable.outline_mic_black_24)
         moreIconsDark = intArrayOf(AppR.drawable.outline_more_vert_dark_24, AppR.drawable.outline_qr_code_dark_24, AppR.drawable.outline_mic_dark_24)

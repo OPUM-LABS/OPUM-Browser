@@ -2123,6 +2123,7 @@
         <item quantity="other">%d 個檔案：開啟資料夾，然後點按「上傳到這裡」</item>
     </plurals>
     <string name="split_screen">分割畫面</string>
+    <string name="tab_previews">分頁預覽</string>
     <string name="split_pick">另一半要顯示什麼？</string>
     <string name="split_new_tab">新分頁</string>
     <string name="split_open_tabs">已開啟的分頁</string>

@@ -2123,6 +2123,7 @@
         <item quantity="other">%d 个文件：打开文件夹，然后点按“上传到这里”</item>
     </plurals>
     <string name="split_screen">分屏</string>
+    <string name="tab_previews">标签页预览</string>
     <string name="split_pick">另一半显示什么？</string>
     <string name="split_new_tab">新标签页</string>
     <string name="split_open_tabs">已打开的标签页</string>

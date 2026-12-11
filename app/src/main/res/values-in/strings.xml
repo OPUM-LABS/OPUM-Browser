@@ -2124,6 +2124,7 @@ Silakan coba lagi nanti."</string>
         <item quantity="other">%d file: buka foldernya, lalu Unggah di sini</item>
     </plurals>
     <string name="split_screen">Layar terpisah</string>
+    <string name="tab_previews">Pratinjau tab</string>
     <string name="split_pick">Apa yang masuk ke separuh lainnya?</string>
     <string name="split_new_tab">Tab baru</string>
     <string name="split_open_tabs">Tab terbuka</string>

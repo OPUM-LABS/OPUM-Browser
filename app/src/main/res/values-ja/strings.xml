@@ -2123,6 +2123,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
         <item quantity="other">%d 個のファイル：フォルダを開いて「ここにアップロード」</item>
     </plurals>
     <string name="split_screen">画面分割</string>
+    <string name="tab_previews">タブのプレビュー</string>
     <string name="split_pick">もう一方に何を表示しますか？</string>
     <string name="split_new_tab">新しいタブ</string>
     <string name="split_open_tabs">開いているタブ</string>

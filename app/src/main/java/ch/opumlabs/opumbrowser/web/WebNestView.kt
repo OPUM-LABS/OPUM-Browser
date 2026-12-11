@@ -1638,6 +1638,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             // "last" follows the finger even while nothing is consumed, so the bars get only the latest distance and
             // see the direction change when the finger turns back.
             if (barMode) touchY = y - pageMoved
+            // The page has just moved by [pageMoved] with the bars, but this event was measured before: give the WebView
+            // the finger where it is over the moved page. Without it the WebView lagged one event behind the page, so
+            // the content jumped ahead when the bars started sliding and stalled when they stopped (owner 2026-12-11,
+            // tab bar at the top, where the page follows the top bar). Only this event: the next one is measured after.
+            if (barMode && pageMoved != 0) motionEventObtain.offsetLocation(0.0f, -pageMoved.toFloat())
             handled = super.onTouchEvent(motionEventObtain)
             if (dispatchNestedScroll(0, touchLocation[1], 0, dy, touchLocation)) {
                 if (barMode) {

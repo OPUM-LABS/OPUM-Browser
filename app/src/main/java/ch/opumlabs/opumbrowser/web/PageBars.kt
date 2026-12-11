@@ -167,6 +167,8 @@ class PageBars(val wa: WebViewActivity) {
             }
             barsState.touchFrame = MyTouchFrame(this)
             tabsState.tabBarView = ComposeTabBar(this)
+            // two fingers spread apart on the tab bar open the tab previews
+            tabsState.tabBarView?.onSpread = { TabBarPreviews.toggle(this) }
             barsState.touchFrame?.addView(tabsState.tabBarView, -1, -1)
             val tabBar = BrowserSettings.tabBar.value
             if (tabBar != 0) {

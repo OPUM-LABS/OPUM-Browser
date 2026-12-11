@@ -2144,6 +2144,7 @@
         <item quantity="other">%d files: open their folder, then Upload here</item>
     </plurals>
     <string name="split_screen">Split screen</string>
+    <string name="tab_previews">Tab previews</string>
     <string name="split_pick">What goes in the other half?</string>
     <string name="split_new_tab">New tab</string>
     <string name="split_open_tabs">Open tabs</string>

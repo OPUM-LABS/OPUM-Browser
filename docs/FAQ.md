@@ -582,6 +582,19 @@ wider than tall. Phones and tablets alike; you decide where it helps.
 - A split is one tab: one card in the tab overview (both pictures, "Title | Title"), one chip in the tab bar. It can be
   in a group, it is archived as one, and it is restored after a restart and from a backup.
 
+### Can the tab bar show pictures of the pages?
+
+Yes: **Tab previews** opens the tab bar into a row of cards, each tab's page picture above its usual tab, right next
+to the tab bar (under it when the tab bar is at the top, above it when it is at the bottom).
+
+- **Opening it**: spread two fingers apart on the tab bar, or use **Tab previews** from **Main menu › All actions**
+  (**Edit menu** puts it in the menu; it can also go on a bar button, a button swipe or a tab bar swipe in
+  **Settings › Tabs › Tab bar and tab button**). Without a tab bar on screen it opens the tab overview instead.
+- **In it**, everything works as on the tab bar: tap a tab to open it, flick a tab up or down for the tab swipe (close
+  tab, unless you chose another action), hold a tab to drag it to another place or onto another tab to make a group,
+  tap a group to see its tabs.
+- **Closing it**: pinch two fingers together on it, press Back, tap beside it, or open a tab.
+
 ### How do I bring my bookmarks and passwords over from another browser?
 
 **Settings › Backup & restore**:

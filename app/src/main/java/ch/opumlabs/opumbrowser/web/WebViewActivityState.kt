@@ -332,6 +332,8 @@ class WebTabsState {
     var tabBarHeight: Int = 0
     var tabBar: WebTabBar? = null
     var tabBarSubView: WebTabBarSubView? = null
+    /** The tab previews, while open (TabBarPreviews). */
+    var tabBarPreviews: TabBarPreviews? = null
     var tabDragStart: Int = 0
     var animPage: WebNestView? = null
     var pageSwipeForward: Boolean = false

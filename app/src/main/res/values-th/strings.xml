@@ -2122,6 +2122,7 @@
         <item quantity="other">%d ไฟล์: เปิดโฟลเดอร์ แล้วแตะอัปโหลดที่นี่</item>
     </plurals>
     <string name="split_screen">แยกหน้าจอ</string>
+    <string name="tab_previews">ตัวอย่างแท็บ</string>
     <string name="split_pick">จะแสดงอะไรในอีกครึ่งหนึ่ง</string>
     <string name="split_new_tab">แท็บใหม่</string>
     <string name="split_open_tabs">แท็บที่เปิดอยู่</string>

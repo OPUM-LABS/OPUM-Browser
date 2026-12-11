@@ -2177,6 +2177,7 @@ Spróbuj ponownie później."</string>
         <item quantity="other">%d pliku: otwórz folder, potem Wyślij tutaj</item>
     </plurals>
     <string name="split_screen">Podzielony ekran</string>
+    <string name="tab_previews">Podgląd kart</string>
     <string name="split_pick">Co ma być w drugiej połowie?</string>
     <string name="split_new_tab">Nowa karta</string>
     <string name="split_open_tabs">Otwarte karty</string>

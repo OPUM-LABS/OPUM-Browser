@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.view.MyBarFrame
+
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.Context
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -95,6 +97,8 @@ class WebTabBarSubView(context: Context) : ComposeOverlay(context) {
     private var frameY = 0
     private var frameHeight = 0
     private var background = 0
+    /** The popup is light (dark icons and text on it). */
+    private var lightFrame = true
     private var border = 0
     private var barOffsetStart = 0
     private var barOffsetEnd = 0
@@ -303,6 +307,15 @@ class WebTabBarSubView(context: Context) : ComposeOverlay(context) {
                 frameSize = frame
             }
         }
+        // the bar the tab bar sits in decides the look, as in the theme (owner 2026-12-11: the popup was black on dark
+        // pages and in the dark theme, white otherwise, whatever the bars looked like)
+        val holder = (hostContext as? WebViewActivity)?.barsState?.let { if (BrowserSettings.tabBar.value == 1 || BrowserSettings.tabBar.value == 2) it.topBarFrame else it.bottomBarFrame }
+        val tone = holder?.solidTone() ?: 0
+        if (tone != 0) {
+            color = tone or 0xFF000000.toInt()
+            stroke = MyBarFrame.dividerFor(color)
+        }
+        lightFrame = if (tone != 0) ColorUtil.isLightColor(color) else ColorUtil.barTint(tintColor, onStartPage) == 0
         frameY = top
         frameHeight = frame
         background = color
@@ -392,14 +405,13 @@ class WebTabBarSubView(context: Context) : ComposeOverlay(context) {
                             ),
                         ) { AndroidView(factory = { bar }, modifier = Modifier.fillMaxSize()) }
                         if (showPlus) {
-                            val barTone = ColorUtil.barTint(if (BrowserSettings.tabBar.value != 1 || BrowserSettings.tabBar.value == 2) tintColor else 0, onStartPage)
                             Box(
                                 Modifier.align(if (plusAtEnd) Alignment.CenterEnd else Alignment.CenterStart).width(plus).fillMaxSize()
                                     .pointerInput(Unit) { detectTapGestures { onPlus() } },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 androidx.compose.foundation.Image(
-                                    painterResource(if (barTone == 0) ch.opumlabs.opumbrowser.R.drawable.outline_add_black_24 else ch.opumlabs.opumbrowser.R.drawable.outline_add_dark_24),
+                                    painterResource(if (lightFrame) ch.opumlabs.opumbrowser.R.drawable.outline_add_black_24 else ch.opumlabs.opumbrowser.R.drawable.outline_add_dark_24),
                                     contentDescription = null,
                                 )
                             }
@@ -415,7 +427,7 @@ class WebTabBarSubView(context: Context) : ComposeOverlay(context) {
                     border = BorderStroke(with(density) { MainApp.dp1.toDp() }, Color(if (border != 0) border else 0xFFB0B0B0.toInt())),
                 ) {
                     Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(title, maxLines = 1, color = Color(if (ColorUtil.barTint(tintColor, onStartPage) == 0) 0xFF000000.toInt() else -1))
+                        Text(title, maxLines = 1, color = Color(if (lightFrame) 0xFF000000.toInt() else -1))
                     }
                 }
             }

@@ -2159,6 +2159,7 @@ Veuillez réessayer plus tard."</string>
         <item quantity="other">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
     </plurals>
     <string name="split_screen">Écran partagé</string>
+    <string name="tab_previews">Aperçu des onglets</string>
     <string name="split_pick">Que mettre dans l\'autre moitié ?</string>
     <string name="split_new_tab">Nouvel onglet</string>
     <string name="split_open_tabs">Onglets ouverts</string>

@@ -2141,6 +2141,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
         <item quantity="other">%d dosya: klasörünü açın, sonra Buraya yükle</item>
     </plurals>
     <string name="split_screen">Bölünmüş ekran</string>
+    <string name="tab_previews">Sekme önizlemeleri</string>
     <string name="split_pick">Diğer yarıya ne gelsin?</string>
     <string name="split_new_tab">Yeni sekme</string>
     <string name="split_open_tabs">Açık sekmeler</string>

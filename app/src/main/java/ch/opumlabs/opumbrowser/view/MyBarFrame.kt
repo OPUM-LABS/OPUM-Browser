@@ -428,6 +428,9 @@ class MyBarFrame(webViewActivity: WebViewActivity) : FrameLayout(webViewActivity
      * The bar's tone with nothing blurred behind it (0: not set yet): for the typing bar, which stands over the page
      * without the blur, so it takes the glass look's range for an unblurred page ([Glass.barAlpha]).
      */
+    /** The bar's colour without see-through (0 = not known yet): popups that belong to the bar use it. */
+    fun solidTone(): Int = toneBase
+
     fun unblurredTone(): Int {
         if (toneBase == 0) return 0
         val coloured = toneBase != BAR_LIGHT && toneBase != BAR_DARK

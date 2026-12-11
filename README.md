@@ -77,6 +77,7 @@ archive themselves when you stop using them.
 - Close duplicates and old tabs in one go
 - Bigger cards on tablets, and closed groups shown as a stack of cards
 - Split screen: two pages in one tab, side by side or one above the other, with a divider you drag
+- Tab previews: spread two fingers on the tab bar and it opens into pictures of your pages
 
 **Read, watch, listen**
 - Reader mode, page and text translation, read aloud

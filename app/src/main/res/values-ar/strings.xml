@@ -2213,6 +2213,7 @@
         <item quantity="other">%d ملف: افتح المجلد، ثم الرفع هنا</item>
     </plurals>
     <string name="split_screen">تقسيم الشاشة</string>
+    <string name="tab_previews">معاينات علامات التبويب</string>
     <string name="split_pick">ماذا تريد في النصف الآخر؟</string>
     <string name="split_new_tab">علامة تبويب جديدة</string>
     <string name="split_open_tabs">علامات التبويب المفتوحة</string>

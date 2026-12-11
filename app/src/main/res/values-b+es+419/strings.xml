@@ -509,6 +509,7 @@
         <item quantity="other">%d archivos: abre su carpeta y luego Subir aquí</item>
     </plurals>
     <string name="split_screen">Pantalla dividida</string>
+    <string name="tab_previews">Vista previa de pestañas</string>
     <string name="split_pick">¿Qué va en la otra mitad?</string>
     <string name="split_new_tab">Nueva pestaña</string>
     <string name="split_open_tabs">Pestañas abiertas</string>

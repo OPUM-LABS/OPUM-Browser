@@ -2177,6 +2177,7 @@
         <item quantity="other">%d файла: откройте папку, затем Загрузить сюда</item>
     </plurals>
     <string name="split_screen">Разделённый экран</string>
+    <string name="tab_previews">Превью вкладок</string>
     <string name="split_pick">Что открыть во второй половине?</string>
     <string name="split_new_tab">Новая вкладка</string>
     <string name="split_open_tabs">Открытые вкладки</string>

@@ -2141,6 +2141,7 @@ Bitte versuche es später noch einmal."</string>
         <item quantity="other">%d Dateien: öffne ihren Ordner, dann Hier hochladen</item>
     </plurals>
     <string name="split_screen">Geteilter Bildschirm</string>
+    <string name="tab_previews">Tab-Vorschau</string>
     <string name="split_pick">Was kommt in die andere Hälfte?</string>
     <string name="split_new_tab">Neuer Tab</string>
     <string name="split_open_tabs">Offene Tabs</string>

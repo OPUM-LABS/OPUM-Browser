@@ -17,6 +17,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -91,6 +94,18 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
     /** Hides the dragged tab here (the popup draws its own floating copy). */
     var hideDragged by mutableStateOf(false)
     var adapter: WebTabBar? by mutableStateOf<WebTabBar?>(null)
+
+    /**
+     * Tab previews (owner 2026-12-11): set, the bar is the expanded copy that shows every tab with its page picture
+     * above its usual chip ([web/TabBarPreviews]); [previewWidth] is a card's width (px). The gestures stay the tab bar's.
+     */
+    var previewPicture: (@Composable (WebTabItem) -> Unit)? by mutableStateOf(null)
+    var previewWidth by mutableIntStateOf(0)
+    /** After a tap on a tab (the previews close then). */
+    var onTapped: (() -> Unit)? = null
+    /** Two fingers spread apart on the bar (opens the previews), or pinched together (closes them). */
+    var onSpread: (() -> Unit)? = null
+    var onPinch: (() -> Unit)? = null
 
     private val listState = LazyListState()
     private var scrollRequest by mutableStateOf<ScrollRequest?>(null)
@@ -179,7 +194,7 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
                 if (delta != 0f) listState.scrollBy(delta)
             }
         }
-        LazyRow(state = listState, userScrollEnabled = current == null, modifier = Modifier.fillMaxSize()) {
+        LazyRow(state = listState, userScrollEnabled = current == null, modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectSpread() }) {
             itemsIndexed(items, key = { _, item -> System.identityHashCode(item) }) { pos, item ->
                 val tab = item as WebTabItem
                 TabItem(model, tab, pos, version)
@@ -238,7 +253,8 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
         } else {
             if (onFill) R.drawable.outline_close_white_18 else if (ink == 0) R.drawable.outline_close_black_18 else R.drawable.outline_close_dark_18
         }
-        val widthDp = with(density) { widthPx.toDp() }
+        val picture = previewPicture
+        val widthDp = with(density) { (if (picture != null && previewWidth > 0) previewWidth else widthPx).toDp() }
         val swipeUp = swipeAny || BrowserSettings.tabSwipeUp.value == 38
         val swipeDown = swipeAny || BrowserSettings.tabSwipeDown.value == 38
         Box(
@@ -268,6 +284,7 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
                                 val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == pos }
                                 val centre = (info?.offset ?: 0) + (info?.size ?: 0) / 2
                                 model.barListener?.onTabClick(centre, flatIndex, pos, group != null)
+                                onTapped?.invoke()
                             }
                             2 -> {
                                 pressed = false
@@ -351,6 +368,21 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
                     scaleX = scale; scaleY = scale
                 },
         ) {
+            if (picture != null) {
+                // the page picture above the chip, framed in the accent when it is the current tab
+                val chipHeight = with(density) { PdfSettings.tabHeight.value.toDp() }
+                val frame = if (selected) Color(if (accent != 0) accent else press) else Color.Transparent
+                Box(
+                    Modifier.fillMaxSize().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = chipHeight)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(2.dp, frame, RoundedCornerShape(10.dp)),
+                ) {
+                    // a group shows its open tab when it is the current one, else the tab it shows on the bar
+                    val shownTab = if (selected && group != null) model.shownItems?.getOrNull(model.shownIndex) else null
+                    picture(shownTab ?: head ?: tab)
+                }
+            }
+            Box(if (picture != null) Modifier.align(Alignment.BottomStart).fillMaxWidth().height(with(density) { PdfSettings.tabHeight.value.toDp() }) else Modifier.fillMaxSize()) {
             val edgeInset = MainApp.dp4.toFloat()
             val radius = MainApp.dp8.toFloat()
             val groupCount = group?.size ?: 0
@@ -417,6 +449,37 @@ class ComposeTabBar(context: Context) : ComposeOverlay(context) {
                         .clickable { model.barListener?.onCloseTab(flatIndex, anchorAt(pos), group != null) },
                     contentAlignment = Alignment.Center,
                 ) { Image(painterResource(closeIcon), contentDescription = null) }
+            }
+            }
+        }
+    }
+
+    /**
+     * Two fingers on the bar: spread apart opens the tab previews ([onSpread]), pinched together closes them ([onPinch]).
+     * Only watches (nothing is consumed) until the fingers have clearly moved apart or together.
+     */
+    private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectSpread() {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var start = 0f
+            var done = false
+            while (!done) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val down = event.changes.filter { it.pressed }
+                if (down.isEmpty()) break
+                if (down.size < 2) { start = 0f; continue }
+                val distance = (down[0].position - down[1].position).getDistance()
+                if (start == 0f) { start = distance; continue }
+                val enough = 48.dp.toPx()
+                if (distance - start > enough && onSpread != null) {
+                    event.changes.forEach { it.consume() }
+                    done = true
+                    onSpread?.invoke()
+                } else if (start - distance > enough && onPinch != null) {
+                    event.changes.forEach { it.consume() }
+                    done = true
+                    onPinch?.invoke()
+                }
             }
         }
     }
