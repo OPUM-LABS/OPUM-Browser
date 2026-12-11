@@ -661,6 +661,13 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, modi
     }
 }
 
+/** The carousel's sessions as last drawn (their keys), and after a close each one's old place from the card then in focus. */
+private class CarouselMove(var order: List<Long>) {
+    var from: Map<Long, Int> = emptyMap()
+    var progress by mutableStateOf(Animatable(0f))
+    var round by mutableIntStateOf(0)
+}
+
 /**
  * The stack ([vertical]: cards stacked up and down) and the carousel (cover flow), as the tab overview's: one card in
  * focus in the middle, the others smaller and tucked under it, following the swipe. Tap a side card to bring it to the
@@ -677,6 +684,26 @@ private fun Carousel(
     val pager = rememberPagerState(initialPage = start) { count }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // a session closed: the others slide from where they were instead of jumping (as the tab overview's, 2026-12-12);
+    // read here, before the pager measures the new list, its current page is still the one the cards were around
+    val move = remember { CarouselMove(places.map { keyOf(it) }) }
+    val keys = places.map { keyOf(it) }
+    if (move.order != keys) {
+        val old = move.order
+        if (abs(old.size - keys.size) in 1..3 && (keys.all { it in old } || old.all { it in keys })) {
+            val focus = pager.currentPage
+            move.from = old.withIndex().associate { (i, k) -> k to i - focus }
+            // a new one on purpose: it has to stand at 1 in this very frame (a snap in the effect comes a frame late)
+            @android.annotation.SuppressLint("RememberInComposition")
+            move.progress = Animatable(1f)
+            move.round++
+        }
+        move.order = keys
+    }
+    LaunchedEffect(move.round) {
+        move.progress.animateTo(0f, androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // the tab overview's card shapes: squarer in the stack, tall in the carousel; on a wide screen (a phone on its
         // side) the picture in the page's own shape with the title strip under it, so the screen's picture fills it
@@ -686,6 +713,8 @@ private fun Carousel(
             else minOf(maxWidth * 0.62f, (maxHeight * 0.72f - stripRoom) * aspect, if (wide != null) 640.dp else 340.dp)
         val cardHeight = if (wide != null) cardWidth / aspect + CARD_STRIP
             else if (vertical) cardWidth / aspect else minOf(cardWidth / 0.46f, maxHeight * 0.86f)
+        // one page of the pager, along its axis
+        val slot = with(density) { (if (vertical) cardHeight else cardWidth).toPx() * 0.62f }
         val item: @Composable (Int) -> Unit = item@{ page ->
             if (page !in places.indices) return@item
             val c = places[page]
@@ -718,7 +747,13 @@ private fun Carousel(
                 }
                 val tap = Modifier.pointerInput(keyOf(c), page) {
                     detectTapGestures(
-                        onLongPress = { if (c != null) { if (!choice.selecting) { choice.selecting = true; choice.chosen.clear() }; choice.toggle(c.id) } },
+                        onLongPress = {
+                            if (c != null) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                if (!choice.selecting) { choice.selecting = true; choice.chosen.clear() }
+                                choice.toggle(c.id)
+                            }
+                        },
                     ) {
                         // a side card comes to the middle and opens there in one tap; in select mode its tick changes at
                         // once (as the tab overview's, owner 2026-12-12; before, the first tap only brought it over)
@@ -733,16 +768,20 @@ private fun Carousel(
                     }
                 }
                 val transform = Modifier.graphicsLayer {
-                    val d = distance()
+                    // while sliding after a close: how many places the card moved, shown that far back (1 → 0)
+                    val left = move.progress.value
+                    val was = if (left > 0f) move.from[keyOf(c)] else null
+                    val moved = if (was != null) (was - (page - pager.currentPage)) * left else 0f
+                    val d = distance() + moved
                     val far = abs(d)
                     if (vertical) {
-                        translationY = -d * size.height * 0.32f
+                        translationY = -d * size.height * 0.32f + moved * slot
                         val scale = (1f - 0.08f * far).coerceAtLeast(0.6f)
                         scaleX = scale; scaleY = scale
                         translationX = swipe.value
                         alpha = (1f - abs(swipe.value) / size.width).coerceIn(0f, 1f) * (if (far > 3.5f) 0f else 1f)
                     } else {
-                        translationX = -d * size.width * 0.08f
+                        translationX = -d * size.width * 0.08f + moved * slot
                         val scale = (1f - 0.16f * far).coerceAtLeast(0.55f)
                         scaleX = scale; scaleY = scale
                         rotationY = (-d * 32f).coerceIn(-55f, 55f)
