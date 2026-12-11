@@ -153,7 +153,9 @@ internal fun WebNestView.applyStyleTask(): Runnable {
                         viewportJs.append(styleStateDone)
                         viewportJs.append("','btc');}")
                     } else {
-                        viewportJs.append("if(document.head){var tema=document.querySelector(\"meta[name=theme-color]\");if(tema){android.onThemeDet('")
+                        // a site may give one theme colour per light / dark mode (media="(prefers-color-scheme: ...)"): the one that
+                        // applies now, not simply the first (heise.de: the dark one made the bar dark in light mode, 2026-12-11)
+                        viewportJs.append("if(document.head){var tema=null;document.querySelectorAll(\"meta[name=theme-color]\").forEach(function(m){try{if(!tema&&(!m.media||window.matchMedia(m.media).matches))tema=m;}catch(e){}});if(tema){android.onThemeDet('")
                         viewportJs.append(styleStateDone)
                         viewportJs.append("',tema.content);}else{android.onThemeDet('")
                         viewportJs.append(styleStateDone)

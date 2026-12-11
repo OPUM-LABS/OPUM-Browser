@@ -2160,6 +2160,10 @@ Veuillez réessayer plus tard."</string>
     </plurals>
     <string name="split_screen">Écran partagé</string>
     <string name="tab_previews">Aperçu des onglets</string>
+    <string name="tab_bar_screen_top">En haut de l\'écran</string>
+    <string name="tab_bar_screen_bottom">En bas de l\'écran</string>
+    <string name="above_bots">Au-dessus des barres du bas</string>
+    <string name="below_bots">Sous les barres du bas</string>
     <string name="split_pick">Que mettre dans l\'autre moitié ?</string>
     <string name="split_new_tab">Nouvel onglet</string>
     <string name="split_open_tabs">Onglets ouverts</string>

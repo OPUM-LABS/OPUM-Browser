@@ -2160,6 +2160,10 @@ Por favor, tente novamente mais tarde."</string>
     </plurals>
     <string name="split_screen">Ecrã dividido</string>
     <string name="tab_previews">Pré-visualização dos separadores</string>
+    <string name="tab_bar_screen_top">No topo do ecrã</string>
+    <string name="tab_bar_screen_bottom">Na parte de baixo do ecrã</string>
+    <string name="above_bots">Acima das barras inferiores</string>
+    <string name="below_bots">Abaixo das barras inferiores</string>
     <string name="split_pick">O que vai para a outra metade?</string>
     <string name="split_new_tab">Novo separador</string>
     <string name="split_open_tabs">Separadores abertos</string>

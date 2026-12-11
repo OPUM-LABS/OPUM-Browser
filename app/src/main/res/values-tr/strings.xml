@@ -2142,6 +2142,10 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     </plurals>
     <string name="split_screen">Bölünmüş ekran</string>
     <string name="tab_previews">Sekme önizlemeleri</string>
+    <string name="tab_bar_screen_top">Ekranın üstünde</string>
+    <string name="tab_bar_screen_bottom">Ekranın altında</string>
+    <string name="above_bots">Alt çubukların üstünde</string>
+    <string name="below_bots">Alt çubukların altında</string>
     <string name="split_pick">Diğer yarıya ne gelsin?</string>
     <string name="split_new_tab">Yeni sekme</string>
     <string name="split_open_tabs">Açık sekmeler</string>

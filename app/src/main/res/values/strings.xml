@@ -124,6 +124,10 @@
     <string name="baidu">Baidu</string>
     <string name="basic">Basic</string>
     <string name="below_bot">Below bottom bar</string>
+    <string name="tab_bar_screen_top">At the top of the screen</string>
+    <string name="tab_bar_screen_bottom">At the bottom of the screen</string>
+    <string name="above_bots">Above the bottom bars</string>
+    <string name="below_bots">Below the bottom bars</string>
     <string name="below_top">Below top bar</string>
     <string name="best_info">The best size for the current type</string>
     <string name="best_size">Best size</string>

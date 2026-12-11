@@ -147,7 +147,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             item {
                 SettingChoiceRow(
                     title = stringResource(R.string.show_tab_bar),
-                    value = stringResource(tabBarLabels[tabBar.value.coerceIn(0, 4)]),
+                    value = stringResource(tabBarPlaceLabel(tabBar.value)),
                     onClick = { choosing = 1 },
                 )
             }
@@ -242,12 +242,13 @@ class TabBarSettingsActivity : OpumComposeActivity() {
             }
         }
 
+        val places = remember(choosing) { tabBarPlaces() }
         when (choosing) {
             1 -> ChoiceDialog(
                 title = stringResource(R.string.show_tab_bar),
-                options = tabBarOrder.map { stringResource(tabBarLabels[it]) },
-                selectedIndex = tabBarOrder.indexOf(tabBar.value),
-                onSelect = { index -> selected = Part.TABS; tabBar.set(tabBarOrder[index]) },
+                options = places.map { stringResource(it.second) },
+                selectedIndex = placeIndex(places, tabBar.value),
+                onSelect = { index -> selected = Part.TABS; tabBar.set(places[index].first) },
                 onDismiss = { choosing = 0 },
             )
             8 -> ChoiceDialog(
@@ -372,8 +373,42 @@ class TabBarSettingsActivity : OpumComposeActivity() {
         private const val TAB_LIST = 30
 
         /** Order of the tab bar places in the choice, and their labels (index = value: 0 none, 1 / 2 by the top bar, 3 / 4 by the bottom bar). */
-        val tabBarOrder: IntArray = intArrayOf(1, 2, 3, 4, 0)
-        val tabBarLabels: IntArray = intArrayOf(R.string.not_show, R.string.above_top, R.string.below_top, R.string.above_bot, R.string.below_bot)
+        /**
+         * The places the tab bar can go, named after the bars there are now (owner 2026-12-11: "Above top bar" made no
+         * sense without a top bar): (stored value, label). Without a bar at the top, above and below it are the same
+         * place (the screen's top); the same at the bottom; with the top bar moved down both bars are at the bottom.
+         * The stored values stay 0 – 4 (`BrowserSettings.tabBar`), so nothing changes when the bars are moved later.
+         */
+        fun tabBarPlaces(
+            topButtons: Boolean = !ch.opumlabs.opumbrowser.pref.store.MainSettings.topItems.value.isNullOrEmpty(),
+            bottomButtons: Boolean = !ch.opumlabs.opumbrowser.pref.store.MainSettings.botItems.value.isNullOrEmpty(),
+            moved: Boolean = PdfSettings.topToBottom.value,
+        ): List<Pair<Int, Int>> {
+            val places = ArrayList<Pair<Int, Int>>()
+            if (topButtons && !moved) {
+                places += 1 to R.string.above_top
+                places += 2 to R.string.below_top
+            } else {
+                places += 1 to R.string.tab_bar_screen_top
+            }
+            when ((if (bottomButtons) 1 else 0) + (if (topButtons && moved) 1 else 0)) {
+                0 -> places += 3 to R.string.tab_bar_screen_bottom
+                1 -> { places += 3 to R.string.above_bot; places += 4 to R.string.below_bot }
+                else -> { places += 3 to R.string.above_bots; places += 4 to R.string.below_bots }
+            }
+            places += 0 to R.string.not_show
+            return places
+        }
+
+        /** Which of [places] the stored [value] is (a value whose place merged with its neighbour shows as that one). */
+        fun placeIndex(places: List<Pair<Int, Int>>, value: Int): Int {
+            places.indexOfFirst { it.first == value }.takeIf { it >= 0 }?.let { return it }
+            val same = when (value) { 2 -> 1; 4 -> 3; else -> 0 }
+            return places.indexOfFirst { it.first == same }.coerceAtLeast(0)
+        }
+
+        /** The label for the stored tab bar [value] with the bars as they are now. */
+        fun tabBarPlaceLabel(value: Int, places: List<Pair<Int, Int>> = tabBarPlaces()): Int = places[placeIndex(places, value)].second
         /** "Tabs start" in the tab overview, by `ZtwoSettings.tabCurrentPos` (0 follow the address bar, 1 top, 2 bottom). */
         val tabsStartLabels: IntArray = intArrayOf(R.string.pos_like_address, R.string.at_top, R.string.at_bottom)
 

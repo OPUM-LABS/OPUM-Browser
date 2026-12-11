@@ -2124,6 +2124,10 @@
     </plurals>
     <string name="split_screen">分屏</string>
     <string name="tab_previews">标签页预览</string>
+    <string name="tab_bar_screen_top">屏幕顶部</string>
+    <string name="tab_bar_screen_bottom">屏幕底部</string>
+    <string name="above_bots">底部栏上方</string>
+    <string name="below_bots">底部栏下方</string>
     <string name="split_pick">另一半显示什么？</string>
     <string name="split_new_tab">新标签页</string>
     <string name="split_open_tabs">已打开的标签页</string>

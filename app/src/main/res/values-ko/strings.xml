@@ -2125,6 +2125,10 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     </plurals>
     <string name="split_screen">화면 분할</string>
     <string name="tab_previews">탭 미리보기</string>
+    <string name="tab_bar_screen_top">화면 상단</string>
+    <string name="tab_bar_screen_bottom">화면 하단</string>
+    <string name="above_bots">하단 바 위</string>
+    <string name="below_bots">하단 바 아래</string>
     <string name="split_pick">다른 절반에 무엇을 표시할까요?</string>
     <string name="split_new_tab">새 탭</string>
     <string name="split_open_tabs">열린 탭</string>

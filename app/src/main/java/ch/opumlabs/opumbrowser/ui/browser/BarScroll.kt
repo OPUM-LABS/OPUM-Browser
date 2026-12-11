@@ -124,15 +124,29 @@ class BarScroll {
         publish()
     }
 
-    /** Finger lifted: M3 settles the bars (snaps to shown or hidden). */
-    fun stop() {
+    /**
+     * Finger lifted: M3 settles the bars (snaps to shown or hidden). After a flick ([speedY] px/s on screen, + = down,
+     * faster than a fling starts) the bars go the flick's way: up hides them, down shows them. Snapping to the nearer
+     * end moved the page against content that was flinging the other way, which looked like a jump (2026-12-11).
+     */
+    fun stop(speedY: Float = 0f) {
         val bar = behavior ?: return
         val s = scope ?: return
         if (!enabled || rangeState == 0) return
+        // Android calls stop a second time right after the lift (View.dispatchTouchEvent, without a speed): a flick's
+        // slide already under way stays
+        if (expandJob?.isActive == true) return
         val offset = bar.state.heightOffset
         if (offset == 0f || offset == bar.state.heightOffsetLimit) return
+        if (kotlin.math.abs(speedY) > flingSpeed) {
+            setExpanded(speedY > 0)
+            return
+        }
         s.launch { bar.nestedScrollConnection.onPostFling(Velocity.Zero, Velocity.Zero) }
     }
+
+    /** The speed from which a lifted finger counts as a flick (px/s); Android's own fling start. */
+    var flingSpeed = 400f
 
     /** Calls the listeners with the current offset (also re-applies it, e.g. after a bar's fixed / hidden flag changed). */
     fun publish(force: Boolean = false) {

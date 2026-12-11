@@ -1829,6 +1829,10 @@ Por favor, tente novamente mais tarde."</string>
     </plurals>
     <string name="split_screen">Tela dividida</string>
     <string name="tab_previews">Prévias das abas</string>
+    <string name="tab_bar_screen_top">No topo da tela</string>
+    <string name="tab_bar_screen_bottom">Na parte de baixo da tela</string>
+    <string name="above_bots">Acima das barras inferiores</string>
+    <string name="below_bots">Abaixo das barras inferiores</string>
     <string name="split_pick">O que vai na outra metade?</string>
     <string name="split_new_tab">Nova guia</string>
     <string name="split_open_tabs">Guias abertas</string>

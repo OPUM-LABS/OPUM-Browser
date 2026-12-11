@@ -2124,6 +2124,10 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     </plurals>
     <string name="split_screen">画面分割</string>
     <string name="tab_previews">タブのプレビュー</string>
+    <string name="tab_bar_screen_top">画面の上部</string>
+    <string name="tab_bar_screen_bottom">画面の下部</string>
+    <string name="above_bots">下部のバーの上</string>
+    <string name="below_bots">下部のバーの下</string>
     <string name="split_pick">もう一方に何を表示しますか？</string>
     <string name="split_new_tab">新しいタブ</string>
     <string name="split_open_tabs">開いているタブ</string>

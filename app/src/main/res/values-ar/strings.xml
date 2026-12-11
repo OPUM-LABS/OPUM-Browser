@@ -103,6 +103,10 @@
     <string name="baidu">Baidu</string>
     <string name="basic">أساسي</string>
     <string name="below_bot">أسفل الشريط السفلي</string>
+    <string name="tab_bar_screen_top">أعلى الشاشة</string>
+    <string name="tab_bar_screen_bottom">أسفل الشاشة</string>
+    <string name="above_bots">فوق الأشرطة السفلية</string>
+    <string name="below_bots">أسفل الأشرطة السفلية</string>
     <string name="below_top">أسفل الشريط العلوي</string>
     <string name="best_info">أفضل حجم للنوع الحالي</string>
     <string name="best_size">أفضل حجم</string>

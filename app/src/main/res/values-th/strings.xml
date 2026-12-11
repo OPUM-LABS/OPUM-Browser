@@ -2123,6 +2123,10 @@
     </plurals>
     <string name="split_screen">แยกหน้าจอ</string>
     <string name="tab_previews">ตัวอย่างแท็บ</string>
+    <string name="tab_bar_screen_top">ด้านบนของหน้าจอ</string>
+    <string name="tab_bar_screen_bottom">ด้านล่างของหน้าจอ</string>
+    <string name="above_bots">เหนือแถบด้านล่าง</string>
+    <string name="below_bots">ใต้แถบด้านล่าง</string>
     <string name="split_pick">จะแสดงอะไรในอีกครึ่งหนึ่ง</string>
     <string name="split_new_tab">แท็บใหม่</string>
     <string name="split_open_tabs">แท็บที่เปิดอยู่</string>

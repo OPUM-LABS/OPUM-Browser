@@ -2161,6 +2161,10 @@ Riprova tra poco."</string>
     </plurals>
     <string name="split_screen">Schermo diviso</string>
     <string name="tab_previews">Anteprime schede</string>
+    <string name="tab_bar_screen_top">In alto sullo schermo</string>
+    <string name="tab_bar_screen_bottom">In basso sullo schermo</string>
+    <string name="above_bots">Sopra le barre in basso</string>
+    <string name="below_bots">Sotto le barre in basso</string>
     <string name="split_pick">Cosa va nell\'altra metà?</string>
     <string name="split_new_tab">Nuova scheda</string>
     <string name="split_open_tabs">Schede aperte</string>

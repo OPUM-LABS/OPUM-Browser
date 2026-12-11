@@ -2178,6 +2178,10 @@
     </plurals>
     <string name="split_screen">Разделённый экран</string>
     <string name="tab_previews">Превью вкладок</string>
+    <string name="tab_bar_screen_top">Вверху экрана</string>
+    <string name="tab_bar_screen_bottom">Внизу экрана</string>
+    <string name="above_bots">Над нижними панелями</string>
+    <string name="below_bots">Под нижними панелями</string>
     <string name="split_pick">Что открыть во второй половине?</string>
     <string name="split_new_tab">Новая вкладка</string>
     <string name="split_open_tabs">Открытые вкладки</string>

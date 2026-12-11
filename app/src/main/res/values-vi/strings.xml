@@ -2124,6 +2124,10 @@ Vui lòng thử lại sau."</string>
     </plurals>
     <string name="split_screen">Chia đôi màn hình</string>
     <string name="tab_previews">Xem trước thẻ</string>
+    <string name="tab_bar_screen_top">Ở đầu màn hình</string>
+    <string name="tab_bar_screen_bottom">Ở cuối màn hình</string>
+    <string name="above_bots">Phía trên các thanh dưới</string>
+    <string name="below_bots">Phía dưới các thanh dưới</string>
     <string name="split_pick">Nửa còn lại hiển thị gì?</string>
     <string name="split_new_tab">Thẻ mới</string>
     <string name="split_open_tabs">Thẻ đang mở</string>

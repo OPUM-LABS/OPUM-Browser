@@ -356,6 +356,23 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                             ch.opumlabs.opumbrowser.ui.components.TickSwitch(checked = barsSide, onCheckedChange = { barsSide = it })
                         }
                     }
+                    // where the tab bar goes, named after the bars as they are arranged here (2026-12-11); opens its page
+                    run {
+                        var tabBar by remember { mutableIntStateOf(ch.opumlabs.opumbrowser.pref.store.BrowserSettings.tabBar.value) }
+                        ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume { tabBar = ch.opumlabs.opumbrowser.pref.store.BrowserSettings.tabBar.value }
+                        val place = TabBarSettingsActivity.tabBarPlaceLabel(tabBar, TabBarSettingsActivity.tabBarPlaces(top.isNotEmpty(), bot.isNotEmpty(), topToBottom))
+                        Row(
+                            Modifier.fillMaxWidth().clickable { context.startActivity(android.content.Intent(context, TabBarSettingsActivity::class.java)) }
+                                .padding(start = 20.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.show_tab_bar), style = MaterialTheme.typography.bodyLarge)
+                                Text(stringResource(place), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Icon(Sym.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     // which bar's size panel is open (a bar can also be picked by tapping its empty space)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         // bottom bar first, so its chip stays put when the top bar (and its chip) goes away

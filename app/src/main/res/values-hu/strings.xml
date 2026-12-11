@@ -2143,6 +2143,10 @@ Kérlek, próbáld újra később."</string>
     </plurals>
     <string name="split_screen">Osztott képernyő</string>
     <string name="tab_previews">Lapelőnézetek</string>
+    <string name="tab_bar_screen_top">A képernyő tetején</string>
+    <string name="tab_bar_screen_bottom">A képernyő alján</string>
+    <string name="above_bots">Az alsó sávok felett</string>
+    <string name="below_bots">Az alsó sávok alatt</string>
     <string name="split_pick">Mi kerüljön a másik felébe?</string>
     <string name="split_new_tab">Új lap</string>
     <string name="split_open_tabs">Megnyitott lapok</string>

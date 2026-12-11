@@ -959,6 +959,73 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
      */
     private val screenPos = IntArray(2)
 
+    /**
+     * This touch moved the page with the bars. While the page moves with the finger the WebView sees the finger stand
+     * still over its content, so a slow drag read as a long press (text selection, link or image menu) although the
+     * finger travelled: the long press is refused for such a touch (2026-12-11).
+     */
+    private var barsMovedPage = false
+
+    /**
+     * Where this touch went down and whether it has since moved past the touch slop. The bars wait for the slop: the
+     * WebView starts scrolling only after it saw the finger travel that far over its content, and while the page moves
+     * with the bars it sees the finger stand still, so it started 25 px late once the bars stopped (a stall in the
+     * middle of the swipe, owner 2026-12-11, tab bar alone at the top). Now it starts first, as on any drag.
+     */
+    private var downY = 0
+
+    /**
+     * The finger's speed on screen (px/s, + = down) when it lifts, for the bars' snap: a flick takes the bars the way it
+     * goes instead of to the nearer end, so they don't pull the page back against the flinging content (2026-12-11).
+     * Screen coordinates, because the page itself moves with the bars; worked out from the last ~80 ms by hand, since
+     * Android's VelocityTracker gave 0 for a short flick of only a few events.
+     */
+    private val fingerTimes = LongArray(8)
+    private val fingerYs = FloatArray(8)
+    private var fingerCount = 0
+    private var liftSpeedY = 0f
+
+    private fun trackFinger(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { fingerCount = 0; liftSpeedY = 0f }
+            MotionEvent.ACTION_CANCEL -> { fingerCount = 0; liftSpeedY = 0f; return }
+        }
+        val slot = fingerCount % fingerTimes.size
+        fingerTimes[slot] = event.eventTime
+        fingerYs[slot] = event.rawY
+        fingerCount++
+        if (event.actionMasked != MotionEvent.ACTION_UP) return
+        val last = (fingerCount - 1) % fingerTimes.size
+        var first = last
+        for (back in 1 until minOf(fingerCount, fingerTimes.size)) {
+            val i = (fingerCount - 1 - back) % fingerTimes.size
+            if (fingerTimes[last] - fingerTimes[i] > 80) break
+            first = i
+        }
+        val ms = fingerTimes[last] - fingerTimes[first]
+        liftSpeedY = if (ms > 0) (fingerYs[last] - fingerYs[first]) * 1000f / ms else 0f
+    }
+
+    /** Where the page saw the finger touch down, and whether it saw it leave its own slop since (see the lift). */
+    private var pageDownY = 0f
+    private var pageSawMove = false
+    private var pastSlop = false
+    private var downX = 0f
+
+    /** This touch left the slop sideways first (a carousel, a slider): the bars stay out of it (2026-12-11). */
+    private var sideways = false
+    private val barSlop: Int by lazy { android.view.ViewConfiguration.get(getContext()).scaledTouchSlop + MainApp.dp4 }
+
+    override fun performLongClick(): Boolean {
+        if (barsMovedPage) return true
+        return super.performLongClick()
+    }
+
+    override fun performLongClick(x: Float, y: Float): Boolean {
+        if (barsMovedPage) return true
+        return super.performLongClick(x, y)
+    }
+
     /** This view's top on screen (includes the page container's translation). */
     private fun screenY(): Int {
         getLocationInWindow(screenPos)
@@ -1566,8 +1633,14 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             return super.onTouchEvent(motionEvent)
         }
         val y = Math.round(motionEvent.y)
+        trackFinger(motionEvent)
         if (actionMasked == MotionEvent.ACTION_DOWN) {
             this.touchOffsetY = 0
+            barsMovedPage = false
+            downY = y
+            downX = motionEvent.x
+            pastSlop = false
+            sideways = false
             if (BrowserSettings.showStatus.value) {
                 pullAllowed = true
             } else {
@@ -1607,8 +1680,13 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         if (actionMasked == MotionEvent.ACTION_DOWN) {
             handled = super.onTouchEvent(motionEventObtain)
             touchY = y
+            pageDownY = motionEventObtain.y
+            pageSawMove = false
             startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL)
         } else if (actionMasked == MotionEvent.ACTION_UP) {
+            // The bars took the whole move (a short flick): the page saw a finger that hardly moved and would take the
+            // lift as a tap, opening a link or a picture under it (2026-12-11). It is a swipe, so the page gets a cancel.
+            if (barsMovedPage && !pageSawMove) motionEventObtain.action = MotionEvent.ACTION_CANCEL
             val result = super.onTouchEvent(motionEventObtain)
             stopNestedScroll()
             pullAllowed = false
@@ -1624,12 +1702,22 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             // the page moving: the page jumped while the bars slid.
             val barMode = barScroll() != null
             var pageMoved = 0
-            if (dispatchNestedPreScroll(0, dy, scrollConsumed, touchLocation)) {
+            if (!pastSlop) {
+                val across = kotlin.math.abs(motionEvent.x - downX)
+                val along = kotlin.math.abs(y - downY).toFloat()
+                if (along > barSlop || across > barSlop) {
+                    pastSlop = true
+                    sideways = across > along
+                }
+            }
+            val barsTake = !barMode || (pastSlop && !sideways)
+            if (barsTake && dispatchNestedPreScroll(0, dy, scrollConsumed, touchLocation)) {
                 dy -= scrollConsumed[1]
                 val offsetY = touchLocation[1]
                 touchY = y - offsetY
                 if (barMode) {
                     pageMoved = offsetY
+                    if (offsetY != 0) barsMovedPage = true
                 } else {
                     motionEventObtain.offsetLocation(0.0f, -offsetY.toFloat())
                     this.touchOffsetY += touchLocation[1]
@@ -1643,8 +1731,9 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             // the content jumped ahead when the bars started sliding and stalled when they stopped (owner 2026-12-11,
             // tab bar at the top, where the page follows the top bar). Only this event: the next one is measured after.
             if (barMode && pageMoved != 0) motionEventObtain.offsetLocation(0.0f, -pageMoved.toFloat())
+            if (!pageSawMove && kotlin.math.abs(motionEventObtain.y - pageDownY) > barSlop) pageSawMove = true
             handled = super.onTouchEvent(motionEventObtain)
-            if (dispatchNestedScroll(0, touchLocation[1], 0, dy, touchLocation)) {
+            if (barsTake && dispatchNestedScroll(0, touchLocation[1], 0, dy, touchLocation)) {
                 if (barMode) {
                     touchY -= touchLocation[1]
                 } else {
@@ -1860,7 +1949,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     override fun stopNestedScroll() {
         barScroll()?.let { bars ->
-            bars.stop()
+            bars.stop(liftSpeedY)
+            liftSpeedY = 0f
             return
         }
         val nestedScrollingChildHelper = scrollHelper ?: return

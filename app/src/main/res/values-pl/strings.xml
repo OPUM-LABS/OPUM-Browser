@@ -2178,6 +2178,10 @@ Spróbuj ponownie później."</string>
     </plurals>
     <string name="split_screen">Podzielony ekran</string>
     <string name="tab_previews">Podgląd kart</string>
+    <string name="tab_bar_screen_top">Na górze ekranu</string>
+    <string name="tab_bar_screen_bottom">Na dole ekranu</string>
+    <string name="above_bots">Nad dolnymi paskami</string>
+    <string name="below_bots">Pod dolnymi paskami</string>
     <string name="split_pick">Co ma być w drugiej połowie?</string>
     <string name="split_new_tab">Nowa karta</string>
     <string name="split_open_tabs">Otwarte karty</string>

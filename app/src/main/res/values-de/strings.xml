@@ -111,6 +111,10 @@
     <string name="baidu">Baidu</string>
     <string name="basic">Basic</string>
     <string name="below_bot">Unterhalb unterer Leiste</string>
+    <string name="tab_bar_screen_top">Oben am Bildschirm</string>
+    <string name="tab_bar_screen_bottom">Unten am Bildschirm</string>
+    <string name="above_bots">Oberhalb der unteren Leisten</string>
+    <string name="below_bots">Unterhalb der unteren Leisten</string>
     <string name="below_top">Unterhalb oberer Leiste</string>
     <string name="best_info">Die beste Größe für den aktuellen Typ</string>
     <string name="best_size">Beste Größe</string>

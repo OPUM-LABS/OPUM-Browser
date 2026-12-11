@@ -2142,6 +2142,10 @@
     </plurals>
     <string name="split_screen">स्प्लिट स्क्रीन</string>
     <string name="tab_previews">टैब पूर्वावलोकन</string>
+    <string name="tab_bar_screen_top">स्क्रीन के ऊपर</string>
+    <string name="tab_bar_screen_bottom">स्क्रीन के नीचे</string>
+    <string name="above_bots">नीचे की बार के ऊपर</string>
+    <string name="below_bots">नीचे की बार के नीचे</string>
     <string name="split_pick">दूसरे आधे हिस्से में क्या रखें?</string>
     <string name="split_new_tab">नया टैब</string>
     <string name="split_open_tabs">खुले टैब</string>

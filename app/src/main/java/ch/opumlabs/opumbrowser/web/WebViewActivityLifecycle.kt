@@ -440,6 +440,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     // the coordinator; the bars follow its offset through the listener below (formulas of MyBehaviorTop / Bot).
     val barScroll = BarScroll()
     barScroll.setRange(barReserve)
+    barScroll.flingSpeed = android.view.ViewConfiguration.get(activity).scaledMinimumFlingVelocity.toFloat()
     val pageLayout = WebNestLayout(activity)
     webCoord.addView(pageLayout, -1, -1)
     // just switched to this space: the picture of its open tab shows from the first frame on
@@ -479,7 +480,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     }
     activity.pageState.pushBars = pushBars
     barScroll.offsetListeners.add(BarScroll.OffsetListener { top ->
-        topParams.shiftY = barTop.shift(barFrame, top, barScroll.getHeight())
+        topParams.shiftY = barTop.shift(barFrame, top, barScroll.getHeight(), withFinger = activity.barsState.pageFollowsTopBar)
         bottomParams.shiftY = barBot.shift(bottomBarFrame, top, barScroll.getHeight())
         overlayStack.relayout(barFrame)
         overlayStack.relayout(bottomBarFrame)
