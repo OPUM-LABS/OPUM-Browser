@@ -1,0 +1,9 @@
+Neu
+• Tab-Vorschau: zwei Finger auf der Tableiste spreizen zeigt deine Seiten
+• Flüssigeres Scrollen: kein Springen mehr, wenn die Leisten verschwinden
+• Die Zurück-Flüssigkeit folgt dem Pfeil ohne Verzögerung
+• Die Adressleiste behält beim Tippen ihr Aussehen
+• Runde Suchmaschinen-Symbole; Zertifikat-Symbol in den Website-Infos
+• Tabgruppen-Fenster in der Farbe deiner Leiste
+• TalkBack benennt jede Taste
+• Sicherere Dateibetrachter, aktualisierte Bibliotheken

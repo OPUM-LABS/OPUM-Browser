@@ -1,0 +1,9 @@
+What's new
+• Tab previews: spread two fingers on the tab bar to see your pages
+• Smoother scrolling: no more jump when the bars slide away
+• Back gesture liquid follows the arrow without lag
+• Address bar keeps its look while you type
+• Round search engine icons; certificate icon on the site screen
+• Tab group popup in your bar colour
+• TalkBack names every button
+• Safer file viewers, updated libraries
