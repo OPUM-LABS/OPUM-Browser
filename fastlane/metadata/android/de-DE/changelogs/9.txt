@@ -1,0 +1,9 @@
+Neu
+• Scroll-Stick: kleiner Joystick zum Scrollen, Zoomen und Tabs wählen mit dem Daumen, auch im Lesemodus und in SSH
+• Entdecken: zeigt in den Einstellungen, was die App kann
+• Tab-Vorschau: zwei Finger auf der Tableiste spreizen
+• Doppeltippen zoomt in die Seite
+• Flüssigeres Scrollen ohne Sprünge
+• Tab-Übersicht öffnet weicher, keine weißen Seiten
+• Adressleiste behält beim Tippen ihr Aussehen
+• Behoben: schnelle Tipps gingen verloren, und mehr

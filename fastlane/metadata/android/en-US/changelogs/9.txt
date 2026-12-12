@@ -1,0 +1,9 @@
+What's new
+• Scroll stick: a small joystick to scroll, zoom and pick tabs with your thumb, also in reader mode and SSH
+• Discover: a page in Settings that shows what the app can do
+• Tab previews: spread two fingers on the tab bar
+• Double tap a page to zoom in
+• Smoother scrolling: bars follow your flicks, no more jumps
+• Tab overview opens more smoothly, no white pages
+• Address bar keeps its look while you type
+• Fixed: quick taps could get lost, and more
