@@ -1,0 +1,6 @@
+Neu
+• Videos aus der Videoliste öffnen sich sofort im Vollbild; Zurück führt wieder zur Liste
+• Behoben: Manche Videos blieben beim Abspielen aus der Liste schwarz
+• Die Videoliste ist klarer: Sie zeigt Qualität, Länge und Größe, das längste Video steht oben, Teile eines Videos sind eingeklappt
+• Vor dem Herunterladen steht bei jeder Qualität die geschätzte Größe
+• Eintrag gedrückt halten, um den Link zu kopieren oder zu teilen
