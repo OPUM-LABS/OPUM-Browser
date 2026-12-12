@@ -1,9 +1,9 @@
 What's new
-• Tab previews: spread two fingers on the tab bar to see your pages
-• Smoother scrolling: no more jump when the bars slide away
-• Back gesture liquid follows the arrow without lag
+• Scroll stick: a small joystick to scroll, zoom and pick tabs with your thumb, also in reader mode and SSH
+• Discover: a page in Settings that shows what the app can do
+• Tab previews: spread two fingers on the tab bar
+• Double tap a page to zoom in
+• Smoother scrolling: bars follow your flicks, no more jumps
+• Tab overview opens more smoothly, no white pages
 • Address bar keeps its look while you type
-• Round search engine icons; certificate icon on the site screen
-• Tab group popup in your bar colour
-• TalkBack names every button
-• Safer file viewers, updated libraries
+• Fixed: quick taps could get lost, and more
