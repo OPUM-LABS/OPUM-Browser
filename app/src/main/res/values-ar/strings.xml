@@ -2289,4 +2289,8 @@
     <string name="discover_shot">صورة واحدة للصفحة، من الأعلى إلى الأسفل.</string>
     <string name="discover_start">أضف مربعات للطقس والملاحظات والأخبار والمزيد.</string>
     <string name="discover_daily">خلفية جديدة كل يوم من ويكيبيديا أو Bing.</string>
+    <string name="discover_new">جديد</string>
+    <string name="discover_setup">شاهد ما يمكنه فعله أيضًا</string>
+    <string name="tip_discover_title">هناك المزيد لتكتشفه</string>
+    <string name="tip_discover_text">مرّر بإبهام واحد، أو قسّم الشاشة، أو راقب التغييرات في صفحة. كل ذلك في الإعدادات ضمن «اكتشف».</string>
 </resources>

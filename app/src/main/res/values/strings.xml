@@ -2220,4 +2220,8 @@
     <string name="discover_shot">One picture of the page, from top to bottom.</string>
     <string name="discover_start">Add tiles for weather, notes, news and more.</string>
     <string name="discover_daily">A new background from Wikipedia or Bing every day.</string>
+    <string name="discover_new">New</string>
+    <string name="discover_setup">See what else it can do</string>
+    <string name="tip_discover_title">There is more to discover</string>
+    <string name="tip_discover_text">Scroll with one thumb, split the screen or watch a page for changes. It\'s all in the settings, under Discover.</string>
 </resources>

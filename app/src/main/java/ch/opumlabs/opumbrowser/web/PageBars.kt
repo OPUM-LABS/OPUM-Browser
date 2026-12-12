@@ -689,13 +689,13 @@ class PageBars(val wa: WebViewActivity) {
                             this.dialogsState.editAuto?.let { ch.opumlabs.opumbrowser.pref.ButtonTint.tintCursor(it, topTint, BarFace.pressColorFor(topTint, false)) }
                             val addrLeftIcon = barsState.addrLeftIcon
                             if (topTint == 0) {
-                                addrLeftIcon?.setImageResource(AppR.drawable.outline_cancel_black_18)
-                                barsState.addrRightIcon?.setImageResource(AppR.drawable.outline_content_copy_black_18)
-                                barsState.deleteIcon?.setImageResource(AppR.drawable.outline_delete_black_20)
+                                addrLeftIcon?.setImageResource(AppR.drawable.outline_close_black_24)
+                                barsState.addrRightIcon?.setImageResource(AppR.drawable.outline_content_copy_black_24)
+                                barsState.deleteIcon?.setImageResource(AppR.drawable.outline_delete_black_24)
                             } else {
-                                addrLeftIcon?.setImageResource(AppR.drawable.outline_cancel_dark_18)
-                                barsState.addrRightIcon?.setImageResource(AppR.drawable.outline_content_copy_dark_18)
-                                barsState.deleteIcon?.setImageResource(AppR.drawable.outline_delete_dark_20)
+                                addrLeftIcon?.setImageResource(AppR.drawable.outline_close_dark_24)
+                                barsState.addrRightIcon?.setImageResource(AppR.drawable.outline_content_copy_dark_24)
+                                barsState.deleteIcon?.setImageResource(AppR.drawable.outline_delete_dark_24)
                             }
                             val pressScale = BarFace.pressScale(topTint)
                             barsState.addrLeftIcon?.setMaxAlpha(pressScale)
@@ -978,6 +978,20 @@ class PageBars(val wa: WebViewActivity) {
                 gestureEnd(activity)
             }
 
+        }
+    }
+
+    /**
+     * A finger comes down before the end of the last touch was dealt with ([postBarUpdate]; on a busy phone its turn comes
+     * late): do that now. Touches are blocked until then, so the second tap of a double tap got lost (2026-12-12).
+     */
+    fun finishBarUpdate() {
+        with(wa) {
+            val waiting = barsState.barUpdateJob ?: return
+            if (!waiting.isActive) return
+            barsState.barUpdateJob = null
+            waiting.cancel()
+            gestureEnd(this)
         }
     }
 

@@ -119,6 +119,15 @@ fun WebViewActivity.showTip(tip: ch.opumlabs.opumbrowser.ui.tips.Tip, attempt: I
 
 /** The tip's action button: the matching settings page. */
 fun WebViewActivity.openTipAction(tip: ch.opumlabs.opumbrowser.ui.tips.Tip) {
+    if (tip == ch.opumlabs.opumbrowser.ui.tips.Tip.DISCOVER) {
+        // as the settings are opened: it tells what was changed there
+        launchExternalForResult(
+            android.content.Intent(this, ch.opumlabs.opumbrowser.ui.settings.DiscoverSettingsActivity::class.java)
+                .putExtra("EXTRA_PATH", WebViewActivity.checkedPageUrl(currentPageUrl(false))),
+            ch.opumlabs.opumbrowser.main.RequestCode.MAIN_SETTINGS,
+        )
+        return
+    }
     val target = when (tip) {
         ch.opumlabs.opumbrowser.ui.tips.Tip.EDGE_SWIPE -> android.content.Intent(this, ch.opumlabs.opumbrowser.ui.settings.GestureSettingsActivity::class.java)
             .putExtra("EXTRA_NOTI", true).putExtra("EXTRA_INDEX", 1)

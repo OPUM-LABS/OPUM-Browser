@@ -4,6 +4,7 @@ import android.content.Context
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.PrefCore
 import ch.opumlabs.opumbrowser.pref.PrefRead
+import ch.opumlabs.opumbrowser.ui.discover.Feature
 
 /**
  * Settings of the file `PrefRead`, formerly its static fields (2026-11-17). Same keys and defaults. Names come from the keys.
@@ -24,6 +25,11 @@ object ReadSettings : SettingStore() {
     val tipsSeen = string("mTipsSeen") { "" }
     /** Browser starts so far (the tips space themselves out over the first sessions). */
     val tipSessions = int("mTipSessions") { 0 }
+    /**
+     * The newest round of Discover cards the user knows ([Feature.since]): a new install starts with today's, one that
+     * was there before with none, so it gets the dot in the settings.
+     */
+    val featuresSeen = int("mFeaturesSeen", legacy = 0) { Feature.NEWEST }
     val guideSense = bool("mGuideSense") { true }
     val guideCap = bool("mGuideCap2") { true }
     val guideLicense = bool("mGuideLicense") { true }

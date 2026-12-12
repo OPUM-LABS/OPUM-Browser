@@ -2198,4 +2198,8 @@
     <string name="discover_shot">ภาพเดียวของทั้งหน้า ตั้งแต่บนสุดถึงล่างสุด</string>
     <string name="discover_start">เพิ่มไทล์สำหรับสภาพอากาศ โน้ต ข่าว และอื่นๆ</string>
     <string name="discover_daily">พื้นหลังใหม่จาก Wikipedia หรือ Bing ทุกวัน</string>
+    <string name="discover_new">ใหม่</string>
+    <string name="discover_setup">ดูว่าทำอะไรได้อีก</string>
+    <string name="tip_discover_title">ยังมีอีกมากให้ค้นพบ</string>
+    <string name="tip_discover_text">เลื่อนหน้าด้วยนิ้วโป้งนิ้วเดียว แบ่งหน้าจอ หรือติดตามการเปลี่ยนแปลงของหน้าเว็บ ทั้งหมดอยู่ในการตั้งค่า ที่ “ค้นพบ”</string>
 </resources>

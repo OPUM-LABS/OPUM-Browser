@@ -2200,4 +2200,8 @@ Silakan coba lagi nanti."</string>
     <string name="discover_shot">Satu gambar halaman, dari atas ke bawah.</string>
     <string name="discover_start">Tambahkan ubin untuk cuaca, catatan, berita, dan lainnya.</string>
     <string name="discover_daily">Latar belakang baru dari Wikipedia atau Bing setiap hari.</string>
+    <string name="discover_new">Baru</string>
+    <string name="discover_setup">Lihat kemampuan lainnya</string>
+    <string name="tip_discover_title">Masih banyak yang bisa dijelajahi</string>
+    <string name="tip_discover_text">Gulir dengan satu ibu jari, bagi layar, atau pantau perubahan halaman. Semuanya ada di pengaturan, di “Jelajahi”.</string>
 </resources>

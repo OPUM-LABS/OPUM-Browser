@@ -129,7 +129,7 @@ class StickFlowTest {
         assertTrue(Browser.currentTitleIs("Alpha page"))
         Browser.menu(str(R.string.all_actions))
         Browser.tapText(str(R.string.search_actions))
-        Browser.device.executeShellCommand("input text split")
+        find(By.clazz("android.widget.EditText").focused(true)).text = "split"
         Browser.tapText(str(R.string.split_screen))
         Browser.tapText(str(R.string.split_new_tab))
         assertTrue("divider shows", has(By.desc(str(R.string.split_divider)), 10_000))

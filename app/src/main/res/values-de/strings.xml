@@ -2217,4 +2217,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="discover_shot">Ein einziges Bild der Seite, von oben bis unten.</string>
     <string name="discover_start">Füge Kacheln für Wetter, Notizen, Nachrichten und mehr hinzu.</string>
     <string name="discover_daily">Jeden Tag ein neuer Hintergrund von Wikipedia oder Bing.</string>
+    <string name="discover_new">Neu</string>
+    <string name="discover_setup">Das kann die App noch</string>
+    <string name="tip_discover_title">Es gibt noch mehr zu entdecken</string>
+    <string name="tip_discover_text">Scrolle mit einem Daumen, teile den Bildschirm oder lass eine Seite auf Änderungen prüfen. Alles in den Einstellungen unter „Entdecken“.</string>
 </resources>

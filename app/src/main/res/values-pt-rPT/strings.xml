@@ -569,4 +569,8 @@
     <string name="discover_shot">Uma única imagem da página, de cima a baixo.</string>
     <string name="discover_start">Adicione mosaicos de meteorologia, notas, notícias e mais.</string>
     <string name="discover_daily">Todos os dias um novo fundo da Wikipédia ou do Bing.</string>
+    <string name="discover_new">Novo</string>
+    <string name="discover_setup">Veja o que mais ele faz</string>
+    <string name="tip_discover_title">Há mais para descobrir</string>
+    <string name="tip_discover_text">Deslize com um só polegar, divida o ecrã ou acompanhe as alterações de uma página. Está tudo nas definições, em “Descobrir”.</string>
 </resources>

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.background
@@ -26,9 +27,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainUtil
+import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch
@@ -100,8 +107,13 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
         val inUse = remember { mutableStateMapOf<Feature, Boolean>() }
         fun read() = Feature.entries.forEach { inUse[it] = it.inUse(this) }
         remember { read() }
+        // Android's "remove animations" and its battery saver keep the drawings still
+        var moving by remember { mutableStateOf(ValueAnimator.areAnimatorsEnabled()) }
         // a settings page opened from here may have changed it
-        OnScreenResume { read() }
+        OnScreenResume { read(); moving = ValueAnimator.areAnimatorsEnabled() }
+        // what the user knew before this visit: the labels stay until the page closes
+        val seen by rememberSaveable { mutableIntStateOf(ReadSettings.featuresSeen.value) }
+        LaunchedEffect(Unit) { Feature.opened(this@DiscoverSettingsActivity) }
         val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
         val columns = if (width >= TWO_COLUMNS) 2 else 1
 
@@ -115,7 +127,7 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             for (feature in row) {
-                                FeatureCard(feature, inUse[feature] == true, Modifier.weight(1f).fillMaxHeight()) { on ->
+                                FeatureCard(feature, inUse[feature] == true, feature.isNew(seen), moving, Modifier.weight(1f).fillMaxHeight()) { on ->
                                     feature.turn(this@DiscoverSettingsActivity, on)
                                     inUse[feature] = on
                                 }
@@ -130,7 +142,7 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
     }
 
     @Composable
-    private fun FeatureCard(feature: Feature, inUse: Boolean, modifier: Modifier, onTurn: (Boolean) -> Unit) {
+    private fun FeatureCard(feature: Feature, inUse: Boolean, isNew: Boolean, moving: Boolean, modifier: Modifier, onTurn: (Boolean) -> Unit) {
         val control = feature.control
         val title = stringResource(feature.title)
         Row(
@@ -138,11 +150,12 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
                 .background(focusBackground(title)).clickable { run(control) }.padding(14.dp),
         ) {
             Box {
-                FeatureSketch(feature)
+                FeatureSketch(feature, moving)
                 if (inUse) InUseTick(Modifier.align(Alignment.BottomEnd).offset(x = 6.dp, y = 6.dp))
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                if (isNew) NewLabel()
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     stringResource(feature.text), style = MaterialTheme.typography.bodyMedium,
@@ -169,6 +182,13 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
             }
         }
     }
+
+    /** This card came with an update since the last visit. */
+    @Composable
+    private fun NewLabel() = Text(
+        stringResource(R.string.discover_new), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.padding(bottom = 4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 
     /** A tick on the drawing: this is on already. */
     @Composable

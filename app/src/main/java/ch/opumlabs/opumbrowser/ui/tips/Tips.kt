@@ -41,6 +41,8 @@ enum class Tip(val id: String, val title: Int, val text: Int, val action: Int = 
     TRANSLATE("translate", R.string.tip_translate_title, R.string.tip_translate_text, ambient = false),
     /** After the menu was first closed: hold a button to change it (2026-11-26; an "Edit menu" button sat in its top row). */
     MENU("menu", R.string.tip_menu_title, R.string.tip_menu_text, ambient = false),
+    /** The Discover page (Settings): once, unless it was opened before. */
+    DISCOVER("discover", R.string.tip_discover_title, R.string.tip_discover_text, R.string.tip_open),
     /**
      * Rate or recommend OPUM (2026-12-05, after the closed test): once, after two weeks and a few starts; "Rate" only
      * in copies the Play Store installed.
@@ -52,7 +54,7 @@ enum class Tip(val id: String, val title: Int, val text: Int, val action: Int = 
  * When tips show (2026-11-20, replaces the green one-time guides): each tip once, never during the setup wizard,
  * ambient tips at most one per app start and only after a few pages, spread over the first sessions:
  * [Tip.HOLD_BUTTONS] from the first start, [Tip.TABS] once two tabs are open, [Tip.CUSTOMIZE] from the second start,
- * [Tip.INCOGNITO] from the third, [Tip.RATE] from the fifth once the app is [RATE_DAYS] days installed. Everything can
+ * [Tip.INCOGNITO] from the third, [Tip.DISCOVER] from the fourth once the app is [DISCOVER_DAYS] days installed, [Tip.RATE] from the fifth once the app is [RATE_DAYS] days installed. Everything can
  * be turned off (Settings > General > Show tips) and shown again.
  */
 object TipManager {
@@ -71,6 +73,10 @@ object TipManager {
     /** Days since installing, and app starts, before the rate tip may come. */
     const val RATE_DAYS = 14
     private const val RATE_SESSIONS = 5
+
+    /** The same for the Discover tip. */
+    const val DISCOVER_DAYS = 3
+    private const val DISCOVER_SESSIONS = 4
 
     private var sessionCounted = false
     private var shownThisSession = false
@@ -136,6 +142,7 @@ object TipManager {
             !seen(Tip.HOLD_BUTTONS) -> Tip.HOLD_BUTTONS
             !seen(Tip.CUSTOMIZE) && session >= 2 -> Tip.CUSTOMIZE
             !seen(Tip.INCOGNITO) && session >= 3 -> Tip.INCOGNITO
+            !seen(Tip.DISCOVER) && session >= DISCOVER_SESSIONS && daysInstalled >= DISCOVER_DAYS -> Tip.DISCOVER
             !seen(Tip.RATE) && session >= RATE_SESSIONS && daysInstalled >= RATE_DAYS -> Tip.RATE
             else -> null
         }

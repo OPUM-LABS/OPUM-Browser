@@ -2218,4 +2218,8 @@ Kérlek, próbáld újra később."</string>
     <string name="discover_shot">Egyetlen kép az oldalról, a tetejétől az aljáig.</string>
     <string name="discover_start">Adj hozzá csempéket: időjárás, jegyzetek, hírek és még sok más.</string>
     <string name="discover_daily">Minden nap új háttér a Wikipédiáról vagy a Bingről.</string>
+    <string name="discover_new">Új</string>
+    <string name="discover_setup">Nézd meg, mit tud még</string>
+    <string name="tip_discover_title">Van még mit felfedezni</string>
+    <string name="tip_discover_text">Görgess egy hüvelykujjal, oszd meg a képernyőt, vagy figyeld egy oldal változásait. Mindez a beállításokban, a „Felfedezés” alatt.</string>
 </resources>

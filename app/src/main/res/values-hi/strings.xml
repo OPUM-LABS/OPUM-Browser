@@ -2217,4 +2217,8 @@
     <string name="discover_shot">पेज का एक ही चित्र, ऊपर से नीचे तक।</string>
     <string name="discover_start">मौसम, नोट, समाचार और बहुत कुछ के लिए टाइल जोड़ें।</string>
     <string name="discover_daily">हर दिन विकिपीडिया या Bing से नई पृष्ठभूमि।</string>
+    <string name="discover_new">नया</string>
+    <string name="discover_setup">देखें यह और क्या कर सकता है</string>
+    <string name="tip_discover_title">जानने के लिए और भी है</string>
+    <string name="tip_discover_text">एक अंगूठे से स्क्रॉल करें, स्क्रीन बाँटें या किसी पेज के बदलावों पर नज़र रखें। सब कुछ समायोजन में, “खोजें और जानें” में।</string>
 </resources>

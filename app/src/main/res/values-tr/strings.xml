@@ -2217,4 +2217,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="discover_shot">Sayfanın baştan sona tek bir resmi.</string>
     <string name="discover_start">Hava durumu, notlar, haberler ve daha fazlası için kutucuklar ekleyin.</string>
     <string name="discover_daily">Her gün Wikipedia veya Bing\'den yeni bir arka plan.</string>
+    <string name="discover_new">Yeni</string>
+    <string name="discover_setup">Başka neler yapabildiğine bakın</string>
+    <string name="tip_discover_title">Keşfedecek daha çok şey var</string>
+    <string name="tip_discover_text">Tek başparmakla kaydırın, ekranı bölün veya bir sayfadaki değişiklikleri izleyin. Hepsi ayarlarda, “Keşfet” altında.</string>
 </resources>

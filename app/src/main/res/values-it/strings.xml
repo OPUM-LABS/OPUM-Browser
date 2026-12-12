@@ -2236,4 +2236,8 @@ Riprova tra poco."</string>
     <string name="discover_shot">Un\'unica immagine della pagina, dall\'alto in basso.</string>
     <string name="discover_start">Aggiungi riquadri per meteo, note, notizie e altro.</string>
     <string name="discover_daily">Ogni giorno un nuovo sfondo da Wikipedia o Bing.</string>
+    <string name="discover_new">Novità</string>
+    <string name="discover_setup">Scopri cos\'altro sa fare</string>
+    <string name="tip_discover_title">C\'è altro da scoprire</string>
+    <string name="tip_discover_text">Scorri con un solo pollice, dividi lo schermo o controlla se una pagina cambia. È tutto nelle impostazioni, in «Scopri».</string>
 </resources>

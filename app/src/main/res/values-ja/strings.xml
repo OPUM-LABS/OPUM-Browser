@@ -2199,4 +2199,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="discover_shot">ページの上から下までを1枚の画像にします。</string>
     <string name="discover_start">天気、メモ、ニュースなどのタイルを追加できます。</string>
     <string name="discover_daily">毎日、Wikipedia または Bing の新しい背景になります。</string>
+    <string name="discover_new">新着</string>
+    <string name="discover_setup">ほかにできることを見る</string>
+    <string name="tip_discover_title">まだまだあります</string>
+    <string name="tip_discover_text">親指だけのスクロール、画面の分割、ページの変更の見守りなど。設定の「見つける」にまとまっています。</string>
 </resources>

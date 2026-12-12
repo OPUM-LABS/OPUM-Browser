@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,11 +31,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainUtil
+import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.discover.Feature
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -158,6 +163,7 @@ class MainSettingsActivity : OpumComposeActivity() {
     /** The way to the Discover page, set apart from the groups: it leads to features, not to settings. */
     @Composable
     private fun DiscoverRow(onClick: () -> Unit) {
+        val seen by ReadSettings.featuresSeen.flow.collectAsState()
         Surface(
             onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(top = 8.dp),
@@ -168,7 +174,17 @@ class MainSettingsActivity : OpumComposeActivity() {
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.discover), style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.discover), style = MaterialTheme.typography.titleMedium)
+                        // an update brought cards the user has not seen
+                        if (Feature.anyUnseen(seen)) {
+                            val label = stringResource(R.string.discover_new)
+                            Box(
+                                Modifier.padding(start = 8.dp).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error)
+                                    .semantics { contentDescription = label },
+                            )
+                        }
+                    }
                     Text(stringResource(R.string.discover_sum), style = MaterialTheme.typography.bodySmall)
                 }
                 Icon(Sym.KeyboardArrowRight, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(20.dp))

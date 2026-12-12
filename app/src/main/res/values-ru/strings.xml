@@ -2253,4 +2253,8 @@
     <string name="discover_shot">Одно изображение страницы, сверху донизу.</string>
     <string name="discover_start">Добавьте плитки с погодой, заметками, новостями и не только.</string>
     <string name="discover_daily">Каждый день новый фон из Википедии или Bing.</string>
+    <string name="discover_new">Новое</string>
+    <string name="discover_setup">Что ещё он умеет</string>
+    <string name="tip_discover_title">Здесь есть что открыть</string>
+    <string name="tip_discover_text">Прокручивайте одним большим пальцем, делите экран или следите за изменениями страницы. Всё это в настройках, в разделе «Обзор возможностей».</string>
 </resources>

@@ -587,4 +587,8 @@
     <string name="discover_shot">Una sola imagen de la página, de arriba abajo.</string>
     <string name="discover_start">Añade mosaicos con el tiempo, notas, noticias y más.</string>
     <string name="discover_daily">Cada día un fondo nuevo de Wikipedia o Bing.</string>
+    <string name="discover_new">Nuevo</string>
+    <string name="discover_setup">Mira qué más puede hacer</string>
+    <string name="tip_discover_title">Hay más por descubrir</string>
+    <string name="tip_discover_text">Desplázate con un solo pulgar, divide la pantalla o vigila los cambios de una página. Está todo en los ajustes, en «Descubrir».</string>
 </resources>

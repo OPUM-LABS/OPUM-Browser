@@ -9,7 +9,7 @@ object RequestCode {
     /** QuickAddActivity: a new quick-access item. */
     const val QUICK_ADD = 0
 
-    /** MainSettingsActivity: settings that may need a page clean-up or new tabs. */
+    /** MainSettingsActivity, Discover from its tip, or the first-start setup: settings that may need a page clean-up or new tabs. */
     const val MAIN_SETTINGS = 1
 
     /** Lock screen for a locked action: the video's touch lock, or the block-link dialog for the pending link. */

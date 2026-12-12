@@ -4,6 +4,7 @@ import androidx.lifecycle.lifecycleScope
 import ch.opumlabs.opumbrowser.async.launchWork
 import ch.opumlabs.opumbrowser.main.AppPermission
 import ch.opumlabs.opumbrowser.main.AppLog
+import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
@@ -78,6 +79,7 @@ import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUri
 import ch.opumlabs.opumbrowser.main.MainUtil
+import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.pref.PrefZtwo
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
@@ -89,6 +91,8 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ColorWheelPicker
 import ch.opumlabs.opumbrowser.ui.discover.OverviewSketch
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
+import ch.opumlabs.opumbrowser.ui.settings.PageOpener
+import ch.opumlabs.opumbrowser.ui.settings.SettingsPage
 import ch.opumlabs.opumbrowser.ui.settings.TextAssetActivity
 import ch.opumlabs.opumbrowser.ui.settings.rememberBrowserTransfer
 import ch.opumlabs.opumbrowser.ui.theme.ThemeChoice
@@ -106,15 +110,23 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * off), so it shows only once. Opened by the browser on first start ([open]).
  */
 class OnboardingActivity : OpumComposeActivity() {
+    /** For the Discover page on the last step: Back returns here, trying something there ends the setup. */
+    private val opener = PageOpener(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isOpen = true
+        opener.onLeave = { complete() }
         super.onCreate(savedInstanceState)
     }
 
     override fun onDestroy() {
         if (isFinishing) isOpen = false
         super.onDestroy()
+    }
+
+    override fun finish() {
+        opener.result()?.let { setResult(RESULT_OK, it) }
+        super.finish()
     }
 
     /** Ends the wizard for good (also when skipped). */
@@ -691,6 +703,14 @@ class OnboardingActivity : OpumComposeActivity() {
             ssh = it
             MainSettings.edit(this@OnboardingActivity) { set(MainSettings.sshOn, it) }
         }
+        // Discover has a switch for it too
+        OnScreenResume { ssh = MainSettings.sshOn.value }
+        Spacer(Modifier.height(24.dp))
+        OutlinedButton(onClick = { opener.open(SettingsPage.DISCOVER) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Icon(painterResource(R.drawable.outline_lightbulb_24), null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.discover_setup))
+        }
     }
 
     companion object {
@@ -711,7 +731,9 @@ class OnboardingActivity : OpumComposeActivity() {
             if (isOpen) return
             isOpen = true
             try {
-                context.startActivity(Intent(context, OnboardingActivity::class.java))
+                val intent = Intent(context, OnboardingActivity::class.java)
+                // what was changed on the pages opened from its last step, as from the settings
+                if (context is Activity) context.startActivityForResult(intent, RequestCode.MAIN_SETTINGS) else context.startActivity(intent)
             } catch (_: Exception) {
                 isOpen = false
             }

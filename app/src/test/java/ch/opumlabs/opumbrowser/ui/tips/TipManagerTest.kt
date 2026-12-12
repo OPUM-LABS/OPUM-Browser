@@ -87,7 +87,7 @@ class TipManagerTest {
 
     @Test
     fun rateTipWaitsForTwoWeeksAndFiveStarts() {
-        for (t in listOf(Tip.HOLD_BUTTONS, Tip.TABS, Tip.CUSTOMIZE, Tip.INCOGNITO)) TipManager.shown(null, t)
+        for (t in listOf(Tip.HOLD_BUTTONS, Tip.TABS, Tip.CUSTOMIZE, Tip.INCOGNITO, Tip.DISCOVER)) TipManager.shown(null, t)
         repeat(3) { TipManager.newProcessForTest(); TipManager.sessionStarted(null) } // 4th start
         assertNull(rateLoad(3, days = 30))
         TipManager.newProcessForTest(); TipManager.sessionStarted(null) // 5th start
@@ -97,6 +97,19 @@ class TipManagerTest {
         TipManager.shown(null, Tip.RATE)
         TipManager.newProcessForTest(); TipManager.sessionStarted(null)
         assertNull(rateLoad(5, days = 100))
+    }
+
+    @Test
+    fun discoverTipWaitsForThreeDaysAndFourStarts() {
+        for (t in listOf(Tip.HOLD_BUTTONS, Tip.TABS, Tip.CUSTOMIZE, Tip.INCOGNITO)) TipManager.shown(null, t)
+        repeat(2) { TipManager.newProcessForTest(); TipManager.sessionStarted(null) } // 3rd start
+        assertNull(rateLoad(3, days = 30))
+        TipManager.newProcessForTest(); TipManager.sessionStarted(null) // 4th start
+        assertNull(rateLoad(3, days = TipManager.DISCOVER_DAYS - 1L))
+        assertEquals(Tip.DISCOVER, rateLoad(3, days = TipManager.DISCOVER_DAYS.toLong()))
+        // the page was opened without the tip
+        TipManager.markSeen(null, Tip.DISCOVER)
+        assertNull(rateLoad(3, days = TipManager.DISCOVER_DAYS.toLong()))
     }
 
     private fun rateLoad(n: Int, days: Long): Tip? {

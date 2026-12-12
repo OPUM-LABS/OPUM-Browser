@@ -2199,4 +2199,8 @@
     <string name="discover_shot">从上到下，把整个页面保存为一张图片。</string>
     <string name="discover_start">添加天气、笔记、新闻等磁贴。</string>
     <string name="discover_daily">每天从维基百科或 Bing 获取新背景。</string>
+    <string name="discover_new">新</string>
+    <string name="discover_setup">看看还能做什么</string>
+    <string name="tip_discover_title">还有更多功能等你探索</string>
+    <string name="tip_discover_text">单手拇指滚动、分屏浏览，或关注网页的变化。全部都在设置的“探索”中。</string>
 </resources>

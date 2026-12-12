@@ -555,4 +555,8 @@
     <string name="discover_shot">從上到下，把整個頁面儲存為一張圖片。</string>
     <string name="discover_start">新增天氣、筆記、新聞等圖磚。</string>
     <string name="discover_daily">每天從維基百科或 Bing 取得新背景。</string>
+    <string name="discover_new">新</string>
+    <string name="discover_setup">看看還能做什麼</string>
+    <string name="tip_discover_title">還有更多功能等你探索</string>
+    <string name="tip_discover_text">單手拇指捲動、分割畫面，或關注網頁的變化。全部都在設定的「探索」中。</string>
 </resources>

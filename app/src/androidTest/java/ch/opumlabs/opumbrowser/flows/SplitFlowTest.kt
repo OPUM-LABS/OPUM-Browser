@@ -39,7 +39,7 @@ class SplitFlowTest {
     private fun splitScreenSheet() {
         Browser.menu(str(R.string.all_actions))
         Browser.tapText(str(R.string.search_actions))
-        Browser.device.executeShellCommand("input text split")
+        find(By.clazz("android.widget.EditText").focused(true)).text = "split"
         Browser.tapText(str(R.string.split_screen))
     }
 

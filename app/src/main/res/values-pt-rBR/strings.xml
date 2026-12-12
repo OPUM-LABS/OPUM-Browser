@@ -1904,4 +1904,8 @@ Por favor, tente novamente mais tarde."</string>
     <string name="discover_shot">Uma única imagem da página, de cima a baixo.</string>
     <string name="discover_start">Adicione blocos de clima, notas, notícias e mais.</string>
     <string name="discover_daily">Todo dia um novo plano de fundo da Wikipédia ou do Bing.</string>
+    <string name="discover_new">Novo</string>
+    <string name="discover_setup">Veja o que mais ele faz</string>
+    <string name="tip_discover_title">Há mais para descobrir</string>
+    <string name="tip_discover_text">Role com um só polegar, divida a tela ou acompanhe as mudanças de uma página. Está tudo nas configurações, em “Descobrir”.</string>
 </resources>

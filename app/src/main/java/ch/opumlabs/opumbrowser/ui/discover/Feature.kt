@@ -8,6 +8,7 @@ import ch.opumlabs.opumbrowser.pref.FeatureSwitch
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
+import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import ch.opumlabs.opumbrowser.pref.store.Workspaces
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
@@ -17,6 +18,8 @@ import ch.opumlabs.opumbrowser.ui.lists.HighlightsActivity
 import ch.opumlabs.opumbrowser.ui.lists.PageWatchActivity
 import ch.opumlabs.opumbrowser.ui.lists.ReadLaterActivity
 import ch.opumlabs.opumbrowser.ui.settings.SettingsPage
+import ch.opumlabs.opumbrowser.ui.tips.Tip
+import ch.opumlabs.opumbrowser.ui.tips.TipManager
 import ch.opumlabs.opumbrowser.web.TryIt
 
 /** The sections of the Discover page. */
@@ -43,13 +46,15 @@ sealed class FeatureControl {
 /**
  * The cards of the Discover page (Settings › Discover, 2026-12-12; list and texts approved by the owner), in the order
  * shown. A new feature worth finding gets a card here: its title, one sentence, its button and, in [FeatureSketch], a
- * drawing; the settings search finds it by itself.
+ * drawing; the settings search finds it by itself. Its [since] makes the update tell of it.
  */
 enum class Feature(
     val group: FeatureGroup,
     @param:StringRes val title: Int,
     @param:StringRes val text: Int,
     val control: FeatureControl,
+    /** The round of cards it came with: give new cards [NEWEST] + 1 and raise that, then an update points them out. */
+    val since: Int = 1,
 ) {
     STICK(FeatureGroup.ONE_HANDED, R.string.scroll_stick, R.string.discover_stick, FeatureControl.OnOff(SettingsPage.SCROLL_STICK)),
     BUTTON_SWIPES(FeatureGroup.ONE_HANDED, R.string.discover_swipes_title, R.string.discover_swipes, FeatureControl.SetUp(SettingsPage.LAYOUT)),
@@ -76,6 +81,9 @@ enum class Feature(
     START_PAGE(FeatureGroup.TOOLS, R.string.start_page, R.string.discover_start, FeatureControl.SetUp(SettingsPage.QUICK)),
     DAILY_PICTURE(FeatureGroup.TOOLS, R.string.daily_picture, R.string.discover_daily, FeatureControl.OnOff(SettingsPage.QUICK, R.string.daily_picture));
 
+    /** Came with an update since the user last looked ([seen]); someone who never looked knows none of them: no labels. */
+    fun isNew(seen: Int): Boolean = seen > 0 && since > seen
+
     /** In use now, for the features where the app can tell; the others never get a tick. */
     fun inUse(context: Context): Boolean = when (this) {
         STICK -> FloatSettings.stickOn.value
@@ -100,6 +108,20 @@ enum class Feature(
             BACK_PLAY -> FeatureSwitch.backPlay(context, on)
             DAILY_PICTURE -> FeatureSwitch.dailyPicture(context, on)
             else -> {}
+        }
+    }
+
+    companion object {
+        /** The highest [since] of all cards. */
+        const val NEWEST = 1
+
+        /** The Discover page holds cards the user has not seen. */
+        fun anyUnseen(seen: Int): Boolean = seen < NEWEST
+
+        /** The Discover page was opened: no dot any more, and no tip about it. */
+        fun opened(context: Context) {
+            if (anyUnseen(ReadSettings.featuresSeen.value)) ReadSettings.edit(context) { set(ReadSettings.featuresSeen, NEWEST) }
+            TipManager.markSeen(context, Tip.DISCOVER)
         }
     }
 }

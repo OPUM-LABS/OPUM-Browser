@@ -244,7 +244,7 @@ class MyFindView(context: Context) : ComposeOverlay(context) {
                         edit.setText(null as CharSequence?)
                         resetCount()
                         findWeb?.clearMatches()
-                    }) { Image(iconOf(c.lightIcons, R.drawable.outline_cancel_black_18, R.drawable.outline_cancel_dark_18), null) }
+                    }) { Image(iconOf(c.lightIcons, R.drawable.outline_close_black_24, R.drawable.outline_close_dark_24), null) }
                 }
                 Text(
                     "$current / $total",

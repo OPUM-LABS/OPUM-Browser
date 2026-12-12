@@ -2253,4 +2253,8 @@ Spróbuj ponownie później."</string>
     <string name="discover_shot">Jeden obraz strony, od góry do dołu.</string>
     <string name="discover_start">Dodaj kafelki z pogodą, notatkami, wiadomościami i innymi.</string>
     <string name="discover_daily">Codziennie nowe tło z Wikipedii lub Binga.</string>
+    <string name="discover_new">Nowe</string>
+    <string name="discover_setup">Zobacz, co jeszcze potrafi</string>
+    <string name="tip_discover_title">Jest więcej do odkrycia</string>
+    <string name="tip_discover_text">Przewijaj jednym kciukiem, podziel ekran lub obserwuj zmiany na stronie. Wszystko znajdziesz w ustawieniach, w sekcji „Odkrywaj”.</string>
 </resources>

@@ -2199,4 +2199,8 @@ Vui lòng thử lại sau."</string>
     <string name="discover_shot">Một hình duy nhất của trang, từ trên xuống dưới.</string>
     <string name="discover_start">Thêm các ô thời tiết, ghi chú, tin tức và nhiều hơn nữa.</string>
     <string name="discover_daily">Mỗi ngày một hình nền mới từ Wikipedia hoặc Bing.</string>
+    <string name="discover_new">Mới</string>
+    <string name="discover_setup">Xem ứng dụng còn làm được gì</string>
+    <string name="tip_discover_title">Còn nhiều điều để khám phá</string>
+    <string name="tip_discover_text">Cuộn bằng một ngón cái, chia đôi màn hình hoặc theo dõi thay đổi của một trang. Tất cả có trong cài đặt, mục “Khám phá”.</string>
 </resources>

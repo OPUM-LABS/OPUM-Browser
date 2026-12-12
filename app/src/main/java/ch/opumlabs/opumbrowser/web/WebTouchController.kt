@@ -139,6 +139,7 @@ class WebTouchController(val wa: WebViewActivity) {
                 return false
             }
             action = ev.actionMasked
+            if (action == MotionEvent.ACTION_DOWN) wa.pageBars.finishBarUpdate()
             if (wa.pageBars.isBarUpdatePending() == false) {
                 wa.gestureState.blockedTouchDownTime = 0
                 touchX = ev.x

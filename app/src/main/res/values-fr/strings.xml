@@ -2235,4 +2235,8 @@ Veuillez réessayer plus tard."</string>
     <string name="discover_shot">Une seule image de la page, de haut en bas.</string>
     <string name="discover_start">Ajoutez des tuiles pour la météo, les notes, les actualités et plus.</string>
     <string name="discover_daily">Chaque jour un nouvel arrière-plan de Wikipédia ou Bing.</string>
+    <string name="discover_new">Nouveau</string>
+    <string name="discover_setup">Voir tout ce qu\'il sait faire</string>
+    <string name="tip_discover_title">Il reste à découvrir</string>
+    <string name="tip_discover_text">Faites défiler d\'un seul pouce, partagez l\'écran ou surveillez les changements d\'une page. Tout est dans les paramètres, sous « Découvrir ».</string>
 </resources>
