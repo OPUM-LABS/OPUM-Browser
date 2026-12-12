@@ -124,7 +124,7 @@ line on the page side of a button shows that it has a swipe; **Mark buttons that
 turns these lines off. With TalkBack, the swipe action is in the button's actions.
 
 **Scroll stick**: a small joystick on the page, for scrolling with the thumb alone. Turn it on in Settings › Toolbars &
-controls › Buttons on the page › Scroll stick.
+controls › Buttons on the page › Scroll stick. It shows on web pages, the news page and in reader mode, not on the start page.
 
 - Push the knob up or down to scroll, and in any direction on pages wider than the screen or zoomed in. The further you
   push, the faster it goes; let go to stop. Arrows on the sides show that the page goes sideways too. The bars hide and show as they do with a finger.

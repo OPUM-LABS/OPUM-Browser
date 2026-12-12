@@ -388,7 +388,7 @@ fun StickPicture(percent: Int, modifier: Modifier = Modifier) {
 }
 
 /** Draws the stick, its knob at [knobAt] (-1 to 1 both ways). */
-private fun DrawScope.stick(knobAt: Offset, accent: Color, ring: Int, zooming: Boolean, pushing: Boolean, sides: Boolean) {
+internal fun DrawScope.stick(knobAt: Offset, accent: Color, ring: Int, zooming: Boolean, pushing: Boolean, sides: Boolean) {
     val r = size.minDimension / 2f - 1.5f * density
     drawCircle(accent.copy(alpha = 0.34f), r)
     drawCircle(Color.White.copy(alpha = 0.5f), r, style = Stroke(1.25f * density))

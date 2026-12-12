@@ -27,12 +27,11 @@ import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
-import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 
 /**
- * Settings › Toolbars & controls › Buttons on the page › Scroll stick (2026-12-12): on or off, also in the tab overview,
- * its size and speed and what a tap on it does ([ch.opumlabs.opumbrowser.ui.browser.StickView]).
+ * Settings › Toolbars & controls › Buttons on the page › Scroll stick (2026-12-12): on or off, what each gesture does
+ * ([StickGuide]), also in the tab overview, its size and speed and what a tap on it does ([ch.opumlabs.opumbrowser.ui.browser.StickView]).
  */
 class StickSettingsActivity : OpumComposeActivity() {
     @Composable
@@ -60,6 +59,7 @@ class StickSettingsActivity : OpumComposeActivity() {
                     checked = on.value, onCheckedChange = on::set,
                 )
             }
+            item { StickGuide(tap.value) }
             item {
                 SettingSwitchRow(
                     title = stringResource(R.string.stick_tabs),
@@ -93,7 +93,6 @@ class StickSettingsActivity : OpumComposeActivity() {
                     onClick = { picking = true }, enabled = on.value,
                 )
             }
-            settingsFooter(getString(R.string.stick_guide))
         }
 
         if (picking) {

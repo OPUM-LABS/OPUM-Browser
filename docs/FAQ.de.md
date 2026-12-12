@@ -134,7 +134,8 @@ zeigt, dass sie eine Wischaktion hat; **Tasten mit Wischaktion markieren** auf d
 Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 
 **Scroll-Stick**: ein kleiner Joystick auf der Seite, um nur mit dem Daumen zu scrollen. Schalte ihn ein unter
-Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scroll-Stick.
+Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scroll-Stick. Er erscheint auf Webseiten, der
+Nachrichtenseite und im Lesemodus, nicht auf der Startseite.
 
 - Schiebe den Knopf nach oben oder unten, um zu scrollen, auf breiten oder vergrößerten Seiten in jede Richtung. Je
   weiter du schiebst, desto schneller geht es; lass los, um anzuhalten. Pfeile an den Seiten zeigen, dass es auch

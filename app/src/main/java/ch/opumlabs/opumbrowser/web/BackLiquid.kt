@@ -106,9 +106,12 @@ class BackLiquid private constructor(activity: android.app.Activity) : ComposeOv
     companion object {
         /** Adds the liquid over [activity]'s screen (Android 14 and later); its back callback feeds it. */
         fun install(activity: android.app.Activity): BackLiquid? {
-            val decor = activity.window?.decorView as? ViewGroup ?: return null
+            // In the content area, not on the window's decor view: Compose keeps its clock on the outermost view below
+            // the content, and Android keeps the decor view when a screen is rebuilt (another workspace). The new
+            // screen then found the old one's stopped clock there and never drew again (2026-12-12).
+            val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return null
             val liquid = BackLiquid(activity)
-            decor.addView(liquid, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            content.addView(liquid, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             return liquid
         }
     }

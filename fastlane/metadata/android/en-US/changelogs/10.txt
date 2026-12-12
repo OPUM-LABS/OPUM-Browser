@@ -1,5 +1,6 @@
 What's new
 • Videos from the video list open in full screen at once; Back returns to the list
+• Fixed: the app could freeze when switching workspaces
 • Fixed: some videos stayed black when played from the list
 • The video list is clearer: it shows quality, length and size, the longest video comes first, and parts of a video are folded away
 • Before a download, each quality shows its estimated size

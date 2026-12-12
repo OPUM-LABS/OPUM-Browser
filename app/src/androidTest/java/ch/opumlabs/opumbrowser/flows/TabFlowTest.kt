@@ -60,4 +60,24 @@ class TabFlowTest {
         assertTrue("overview closed", Browser.device.wait(Until.gone(By.text(str(R.string.new_group))), 5_000) == true)
         assertTrue("browser toolbar back", has(Browser.tabButton))
     }
+
+    /** The screen is rebuilt in place for another workspace: it must still react (it stood still, 2026-12-12). */
+    @Test
+    fun anotherWorkspaceReacts() {
+        Browser.start()
+        Browser.menu(str(R.string.workspaces))
+        Browser.tapText(str(R.string.space_new))
+        find(By.clazz("android.widget.EditText"))
+        Browser.tapText(str(android.R.string.ok))
+        Thread.sleep(3_000)
+        Browser.overview()
+        assertTrue("in the new workspace", has(By.textStartsWith(str(R.string.space_default_name))))
+        Browser.device.pressBack()
+
+        Browser.menu(str(R.string.workspaces))
+        Browser.tapText(str(R.string.space_main))
+        Thread.sleep(3_000)
+        Browser.overview()
+        assertTrue("back in Main", has(By.textStartsWith(str(R.string.space_main))))
+    }
 }

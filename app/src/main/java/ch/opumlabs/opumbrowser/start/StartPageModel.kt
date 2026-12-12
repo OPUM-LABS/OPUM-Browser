@@ -72,10 +72,10 @@ class StartPageModel(
     /** The page shown is scrolled well down (the browser's up button shows). */
     var farDown = false
 
-    /** Nothing more below (asked by the scroll stick: a page that fits keeps the bars). */
+    /** Nothing more below on the news page (asked by the scroll stick: a page that fits keeps the bars). */
     var atEnd = true
 
-    /** The scroll stick's steps in px, + = down. */
+    /** The scroll stick's steps in px on the news page, + = down. */
     val stickScrolls = kotlinx.coroutines.flow.MutableSharedFlow<Int>(extraBufferCapacity = 16)
 
     /** Scrolls the page shown (favourites or news) to its top ([up]) or down by a screen. */

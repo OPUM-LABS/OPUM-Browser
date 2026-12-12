@@ -37,6 +37,8 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
 
     override fun wanted(): Boolean {
         if (wa.videoFrame != null || reader?.videoImage != null || wa.quickState.editingAddress) return false
+        // nothing to do on the start page (owner, 2026-12-12) or an error page; the news page scrolls
+        if (reader == null && page?.let { it.coversPage() && !newsShown(it) } == true) return false
         return wa.window?.decorView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) != true
     }
 
@@ -59,7 +61,7 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
         }
         val page = page ?: return
         val native = page.coversPage()
-        // down, a start page that fits the screen keeps its bars, as with a finger
+        // down, a news page that fits the screen keeps its bars, as with a finger
         if (native && dy > 0 && page.startHost?.model?.atEnd != false) return
         val before = topOf(page)
         val used = wa.barsState.barScroll?.preScroll(dy) ?: 0
@@ -107,7 +109,10 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
         wa.barsState.barScroll?.stop()
     }
 
-    /** The start page has nothing to zoom. */
+    /** The start page shows the news instead of the favourites. */
+    private fun newsShown(page: WebNestView): Boolean = page.startPage && page.startHost?.model?.newsOpen == true
+
+    /** The news page has nothing to zoom. */
     override fun zooms(): Boolean = reader != null || page?.coversPage() == false
 
     override fun zoom(factor: Float) {

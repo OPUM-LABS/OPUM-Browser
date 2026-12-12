@@ -3,6 +3,7 @@ package ch.opumlabs.opumbrowser.flows
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.flows.Browser.find
 import ch.opumlabs.opumbrowser.flows.Browser.has
@@ -32,7 +33,14 @@ class DiscoverFlowTest {
         find(By.text(str(R.string.set_group_basics)))
         Browser.device.pressBack()
         find(Browser.tabButton)
-        assertTrue("stick on the page", has(By.desc(str(R.string.scroll_stick))))
+        assertTrue("not on the start page", Browser.device.wait(Until.gone(By.desc(str(R.string.scroll_stick))), 5_000) == true)
+        val server = TestServer(mapOf("/alpha.html" to TestServer.article("Alpha page", 80)))
+        try {
+            Browser.open(server.url("/alpha.html"))
+            assertTrue("stick on the page", has(By.desc(str(R.string.scroll_stick)), 20_000))
+        } finally {
+            server.stop()
+        }
     }
 
     @Test

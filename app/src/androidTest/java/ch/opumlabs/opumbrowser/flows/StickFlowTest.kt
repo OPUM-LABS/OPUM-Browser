@@ -46,10 +46,9 @@ class StickFlowTest {
         server = TestServer(mapOf("/alpha.html" to page("alpha"), "/beta.html" to page("beta"), "/wide.html" to wide))
         Browser.start()
         Browser.menu(str(R.string.setting))
-        find(By.desc(str(R.string.search_action))).click()
-        find(By.clazz("android.widget.EditText")).text = str(R.string.stick_tabs)
-        find(By.text(str(R.string.stick_tabs)).clazz("android.widget.TextView")).click()
-        Browser.tapText(str(R.string.stick_sum))
+        Browser.tapText(str(R.string.discover))
+        find(By.checkable(true).hasDescendant(By.desc(str(R.string.scroll_stick)))).click()
+        assertTrue("switched on", has(By.desc(str(R.string.discover_in_use))))
         repeat(4) { if (!has(Browser.tabButton, 1_000)) Browser.device.pressBack() }
         find(Browser.tabButton)
     }
