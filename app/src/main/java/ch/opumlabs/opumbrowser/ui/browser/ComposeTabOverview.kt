@@ -107,6 +107,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import ch.opumlabs.opumbrowser.web.openSsh
+import ch.opumlabs.opumbrowser.web.barsBackFromOverview
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -1278,14 +1279,18 @@ class ComposeTabOverview(
         if (!frame.isAttachedToWindow || frame.width <= 0 || frame.height <= 0) return null
         val at = IntArray(2); frame.getLocationOnScreen(at)
         val origin = IntArray(2); window.rootView.getLocationOnScreen(origin)
-        val left = (at[0] - origin[0]).toFloat(); val top = (at[1] - origin[1]).toFloat()
+        val left = (at[0] - origin[0]).toFloat()
+        var top = (at[1] - origin[1]).toFloat()
         var bottom = top + frame.height
-        // the page runs on under the bottom toolbar: stop above it, so the toolbar stays visible once the overview fades
-        val bar = activity.barsState.bottomBarFrame
-        if (bar != null && bar.isShown && bar.height > 0 && bar.alpha > 0f) { // a toolbar hidden for the picture does not count
+        // the page runs on under the bars: the picture stops at their edges, so they stay visible once the overview fades
+        // and show sliding back in around it (2026-12-12); a toolbar hidden for the picture does not count
+        for (bar in arrayOf(activity.barsState.topBarFrame, activity.barsState.bottomBarFrame)) {
+            if (bar == null || !bar.isShown || bar.height <= 0 || bar.alpha <= 0f) continue
             val barAt = IntArray(2); bar.getLocationOnScreen(barAt)
             val barTop = (barAt[1] - origin[1]).toFloat()
-            if (barTop > top && barTop < bottom) bottom = barTop
+            val barBottom = barTop + bar.height
+            if (barTop <= top && barBottom > top) top = minOf(barBottom, bottom)
+            else if (barTop > top && barTop < bottom) bottom = barTop
         }
         return androidx.compose.ui.geometry.Rect(left, top, left + frame.width, bottom)
     }
@@ -1406,15 +1411,20 @@ class ComposeTabOverview(
         val progress = remember(open) { androidx.compose.animation.core.Animatable(0f) }
         var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
         var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        val target = remember(open) { pageBounds(view) }
+        var target by remember(open) { mutableStateOf(pageBounds(view)) }
         LaunchedEffect(open) {
             progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            // the picture keeps to the page between the bars every frame, so they show sliding back in around it (owner,
+            // 2026-12-12) once the page is there (below; earlier they came with the old tab's address)
+            launch { while (true) { androidx.compose.runtime.withFrameNanos { }; target = pageBounds(view) } }
             launch { behind.animateTo(0f, androidx.compose.animation.core.tween(140)) }
             select(open.pane, open.tab)
         }
         val fade = remember(open) { androidx.compose.animation.core.Animatable(1f) }
         LaunchedEffect(handOver) {
             if (!handOver) return@LaunchedEffect
+            // the bars slid away when the overview opened: back in now, as when the page scrolls
+            activity.barsBackFromOverview()
             fade.animateTo(0f, androidx.compose.animation.core.tween(180))
             close()
         }

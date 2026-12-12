@@ -89,6 +89,28 @@ class BarScroll {
         }
     }
 
+    /**
+     * The tab overview is about to open (owner, 2026-12-12: the bars popped out when it covered them): the bars slide
+     * away as when the page scrolls, then [done] runs. False (and nothing happens) when they can't slide: locked, already
+     * hidden, the reader holding them, or animations off. [cancelled] runs if the slide stops early (a touch on the page).
+     */
+    fun slideAway(done: () -> Unit, cancelled: () -> Unit): Boolean {
+        val bar = behavior ?: return false
+        val s = scope ?: return false
+        if (!enabled || rangeState == 0 || readerHolds() || !android.animation.ValueAnimator.areAnimatorsEnabled()) return false
+        val limit = bar.state.heightOffsetLimit
+        if (bar.state.heightOffset <= limit) return false
+        expandJob?.cancel()
+        val job = s.launch {
+            val anim = Animatable(bar.state.heightOffset)
+            anim.animateTo(limit, tween(200)) { bar.state.heightOffset = value; publish() }
+            done()
+        }
+        job.invokeOnCompletion { cause -> if (cause != null) cancelled() }
+        expandJob = job
+        return true
+    }
+
     /** Was `setExpanded(expanded, false)`: jump without animation. */
     fun setExpandedNow(expanded: Boolean) {
         if (expanded && readerHolds()) return

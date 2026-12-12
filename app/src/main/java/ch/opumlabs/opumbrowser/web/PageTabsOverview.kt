@@ -171,7 +171,15 @@ fun PageTabs.miniTabOverviewListener(): ListTabListener {
 fun PageTabs.showTabOverview() {
     with(wa) {
         if (tabsState.gestureDetector == null || currentPage == null || isClosing || isAnyDialogOpen() || overviewCapturing) {
+            if (barsState.awayForOverview) { barsState.awayForOverview = false; barsState.barScroll?.setExpanded(true) }
             return
+        }
+        // the bars slide away first, as when the page scrolls, instead of popping out when the overview covers them
+        // (owner, 2026-12-12); they slide back when it closes. The picture is then the whole page.
+        if (!barsState.awayForOverview && ZoneSettings.tabListType.value != 2) {
+            barsState.awayForOverview = true
+            if (barsState.barScroll?.slideAway({ showTabOverview() }, { barsState.awayForOverview = false }) == true) return
+            barsState.awayForOverview = false
         }
         // first the page's picture as it is now (one frame): the zoom and the current card show it (2026-11-27)
         val page = currentPage
@@ -221,6 +229,7 @@ fun PageTabs.openTabOverview(picture: android.graphics.Bitmap?, showBar: () -> U
         tabsState.composeOverview = overview
         overview.setOnDismissListener { dialogInterface ->
             showBar()
+            barsBackFromOverview()
             tabsState.composeOverview = null
             tabOverviewDismissed(this).onDismiss(dialogInterface)
         }
@@ -273,4 +282,11 @@ fun PageTabs.closeMiniTabOverview() {
         overview.dismiss()
 
     }
+}
+
+/** The bars slid away for the opening tab overview ([showTabOverview]) slide back in (once). */
+fun WebViewActivity.barsBackFromOverview() {
+    if (!barsState.awayForOverview) return
+    barsState.awayForOverview = false
+    barsState.barScroll?.setExpanded(true)
 }
