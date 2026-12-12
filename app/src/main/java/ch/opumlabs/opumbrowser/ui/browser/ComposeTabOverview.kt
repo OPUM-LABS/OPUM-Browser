@@ -2832,8 +2832,8 @@ class ComposeTabOverview(
     /**
      * Waits (at most [HOLD_MAX] ms) until the opened tab's page is really there, then [close]s: its frame is the current
      * one and on screen (the browser swaps it in through a chain of posts, about half a second for a tab whose page was
-     * freed), its WebView has a page with laid-out content (a freed page starts blank and loads again; a neighbour's frame
-     * may exist with nothing in it yet), and that content has been drawn. A tab whose page is there passes at once.
+     * freed), its WebView's page has finished loading (a freed page starts blank and loads again; a neighbour's frame may
+     * exist with nothing in it yet), and that content has been drawn. A tab whose page is there passes at once.
      */
     private fun holdForPage(open: Opening) {
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -2846,7 +2846,35 @@ class ComposeTabOverview(
             // in case the fade never runs (the window lost its frames): close anyway
             handler.postDelayed({ close() }, 600L)
         }
-        handler.postDelayed({ finish() }, HOLD_MAX)
+        // the page is not there in time: the picture stays on the tab's frame until it is (a freed page loading again
+        // on a slow network faded to white for a second or more, 2026-12-12)
+        fun late() {
+            if (done) return
+            val frame = activity.tabsState.currentFrame
+            val web = if (frame != null && frame === open.tab.webFrame && frame.isShown) firstWebView(frame) else null
+            val win = window
+            val root = win?.decorView
+            val rect = root?.let { pageBounds(it) }
+            if (frame == null || web == null || web.progress >= 100 || win == null || root == null || rect == null || rect.width < 1f || rect.height < 1f) { finish(); return }
+            val src = android.graphics.Rect(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
+            val frameAt = IntArray(2); frame.getLocationOnScreen(frameAt)
+            val rootAt = IntArray(2); root.getLocationOnScreen(rootAt)
+            val bounds = android.graphics.Rect(src).apply { offset(rootAt[0] - frameAt[0], rootAt[1] - frameAt[1]) }
+            val shot = try { androidx.core.graphics.createBitmap((src.width() / 2).coerceAtLeast(1), (src.height() / 2).coerceAtLeast(1)) } catch (_: OutOfMemoryError) { finish(); return }
+            // in case the copy never answers
+            handler.postDelayed({ finish() }, 300L)
+            try {
+                android.view.PixelCopy.request(win, src, shot, { result ->
+                    if (done) return@request
+                    if (result == android.view.PixelCopy.SUCCESS && web.progress < 100) ch.opumlabs.opumbrowser.web.ReloadCover.cover(frame, shot, bounds)
+                    finish()
+                }, handler)
+            } catch (e: Exception) {
+                AppLog.skipped("ComposeTabOverview.late", e)
+                finish()
+            }
+        }
+        handler.postDelayed({ late() }, HOLD_MAX)
         // the picture is only a picture now: touches go to the browser underneath (its bars are already showing)
         window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         fun check() {
@@ -2861,7 +2889,9 @@ class ComposeTabOverview(
                 if (start.isShown && start.width > 0) start.postOnAnimation { handler.post { finish() } } else handler.postDelayed({ check() }, 16L)
                 return
             }
-            if (web != null && web.isAttachedToWindow && web.url != null && (web.contentHeight > 0 || web.progress >= 60)) web.postVisualStateCallback(0L, object : android.webkit.WebView.VisualStateCallback() {
+            // a page that reloads (freed tab): wait until it has loaded, not just begun (at 70 % with a height, Wikipedia
+            // had painted nothing yet: the picture faded onto a white page); [HOLD_MAX] still bounds a slow page
+            if (web != null && web.isAttachedToWindow && web.url != null && web.progress >= 100) web.postVisualStateCallback(0L, object : android.webkit.WebView.VisualStateCallback() {
                 override fun onComplete(requestId: Long) { handler.post { finish() } }
             }) else handler.postDelayed({ check() }, 16L)
         }

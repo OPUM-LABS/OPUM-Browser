@@ -152,6 +152,20 @@ object ReloadCover {
         }
     }
 
+    /**
+     * [bitmap] covers [bounds] (frame pixels) of [frame] while its page still loads: the tab overview's picture of the
+     * tab, handed over when the page had not drawn yet as the overview closed (2026-12-12; after a restart there is no
+     * [Shot] yet). It goes as one from [show] does.
+     */
+    fun cover(frame: WebNestFrame, bitmap: Bitmap, bounds: Rect) {
+        if (frame.coverDrawable != null) return
+        val drawable = bitmap.toDrawable(frame.resources)
+        drawable.bounds = bounds
+        frame.coverDrawable = drawable
+        frame.invalidate()
+        main.postDelayed({ if (frame.coverDrawable === drawable) hide(frame, true) }, MAX_SHOW_MS)
+    }
+
     /** The page has loaded and scrolled back (or the user touched it): the picture goes, faded or at once. */
     fun hide(frame: WebNestFrame, fade: Boolean) {
         val drawable = frame.coverDrawable ?: return
