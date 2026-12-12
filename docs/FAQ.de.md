@@ -449,9 +449,10 @@ Meistens der erste. Bevor die Liste erscheint, sieht sich OPUM Browser jeden Ein
 nach oben:
 
 - **Alle Qualitäten, bis 1080p** ist das ganze Video; der Player wählt die Qualität, die zu deiner Verbindung passt.
-  Beim Herunterladen wählst du die Qualität selbst.
+  Beim Herunterladen wählst du die Qualität selbst; bei jeder steht die Größe („≈“ heißt geschätzt).
 - Die Zeile darunter zeigt die Länge oder die Größe, so erkennst du eine kurze Werbung sofort.
 - Unter **Andere Dateien** steht, was du selten brauchst: einzelne Qualitäten und Teile der Einträge darüber.
+- Halte einen Eintrag gedrückt, um seinen Link zu sehen, zu kopieren, zu teilen oder in einer anderen App zu öffnen.
 
 Die Wiedergabetaste öffnet das Video im Vollbild, **Zurück** führt wieder zur Liste. Für ein kleines Fenster, das beim
 Surfen offen bleibt, nimm Bild-in-Bild im Player.

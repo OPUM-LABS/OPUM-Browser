@@ -35,7 +35,7 @@ import ch.opumlabs.opumbrowser.pref.PrefZtri.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefZtwo.Companion.get
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,7 +48,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -137,7 +136,9 @@ class DialogDownFont(
     @androidx.compose.runtime.Composable
     private fun FontRow(position: Int, item: DownListItem) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { download(position) }.padding(start = 16.dp, end = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .combinedClickable(onLongClickLabel = stringResource(AppR.string.info), onLongClick = { info(position) }) { download(position) }
+                .padding(start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.size(40.dp)) {
@@ -154,9 +155,6 @@ class DialogDownFont(
                 Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(fmt, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                 }
-            }
-            IconButton(onClick = { info(position) }) {
-                Icon(painterResource(AppR.drawable.outline_info_black_24), stringResource(AppR.string.info))
             }
         }
     }

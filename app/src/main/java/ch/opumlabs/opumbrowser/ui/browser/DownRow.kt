@@ -6,7 +6,7 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import android.graphics.Bitmap
 import android.view.View
 import android.widget.ImageView
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +47,7 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * One row of a download list (the Compose version of the old `MainDownAdapter` row): a thumbnail (the poster
  * when there is one, else the row number; downloaded = check, failed = "!"), the name (2 lines) or what the entry is
  * (with its length and size below), a "no sound"
- * icon, the format badge (MP4 for split / m3u8 files) and the info and play buttons. "HDSD" rows have no
+ * icon, the format badge (MP4 for split / m3u8 files) and the play button; a long press opens the link details ([onInfo]). "HDSD" rows have no
  * badge and no buttons. [mode] is the list kind of the old adapter (2 = gif page, 3 = dcinside: Glide posters).
  */
 @Composable
@@ -64,7 +64,8 @@ fun DownRow(
     val fmt = item.fmt
     val hdsd = "HDSD" == fmt
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(start = 16.dp, end = 4.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .combinedClickable(onLongClickLabel = stringResource(R.string.info), onLongClick = { if (!hdsd) onInfo() }, onClick = onClick).padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
@@ -133,9 +134,6 @@ fun DownRow(
                 Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(badge, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                 }
-            }
-            IconButton(onClick = onInfo) {
-                Icon(painterResource(R.drawable.outline_info_black_24), stringResource(R.string.info))
             }
             if (canPlay(item, mode)) {
                 IconButton(onClick = onPlay) {

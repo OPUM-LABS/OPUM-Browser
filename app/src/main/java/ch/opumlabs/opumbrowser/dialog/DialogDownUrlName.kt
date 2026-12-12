@@ -126,7 +126,6 @@ internal fun DialogDownUrl.updateSizeNow() {
     }
     moveAction.visibility = View.VISIBLE
     shareAction.visibility = View.VISIBLE
-    infoAction.visibility = View.VISIBLE
     if (canOpen) {
         playActive = true
         playNode.visibility = View.VISIBLE
@@ -153,7 +152,6 @@ internal fun DialogDownUrl.updateSizeNow() {
     settingsNode.setOnClickListener(settingsNodeClick())
     moveAction.setOnClickListener(moveActionClick())
     shareAction.setOnClickListener(openAppClick())
-    infoAction.setOnClickListener(infoActionClick())
     playAction?.setOnClickListener(PlayActionClick())
     mainButton.setOnClickListener(mainButtonClick())
     msgText?.setOnClickListener(msgTextClick())
@@ -643,7 +641,10 @@ internal fun DialogDownUrl.updateSize() {
         size.visibility = View.VISIBLE
         sizeLabel.visibility = View.GONE
     } else {
-        size.visibility = View.GONE
-        sizeLabel.visibility = View.VISIBLE
+        // looked up by itself; the button (ask again) only when the server did not say
+        val found = sizes.text(downUrl)
+        size.setText(found)
+        size.visibility = if (found != null) View.VISIBLE else View.GONE
+        sizeLabel.visibility = if (found != null || sizes.lookUp(downUrl)) View.GONE else View.VISIBLE
     }
 }

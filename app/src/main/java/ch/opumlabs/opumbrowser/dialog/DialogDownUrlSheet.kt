@@ -189,7 +189,6 @@ internal fun DialogDownUrl.Form() {
         ) {
             Action(moveAction, AppR.drawable.outline_apps_black_24, AppR.string.open_with)
             Action(shareAction, AppR.drawable.outline_share_black_24, AppR.string.share)
-            Action(infoAction, AppR.drawable.outline_info_black_24, AppR.string.info)
             Action(playAction, AppR.drawable.baseline_play_arrow_black_24, AppR.string.play)
         }
     }

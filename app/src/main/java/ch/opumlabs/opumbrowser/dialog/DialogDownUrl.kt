@@ -190,6 +190,9 @@ class DialogDownUrl(
     var imageOpened: Boolean = false
     var iconTinted: Boolean = false
     var dismissed: Boolean = false
+    /** Looks up the sizes shown in the quality list and under the name. */
+    internal val sizes = DownSizes(this)
+    internal val sizeScope get() = taskScope
     var baseName: String? = null
     var smallLayout: Boolean = false
     var hostActivity: android.app.Activity?
@@ -263,7 +266,6 @@ class DialogDownUrl(
     var previewFailed: Boolean = false
     val shareAction = Node(8)
     var snsLoad: WebSnsLoad? = null
-    val infoAction = Node(8)
     var m3u8Url: String? = null
     val playAction: Node? get() = playNode.takeIf { playActive }
     var parseList: DownParseList? = null
@@ -488,16 +490,6 @@ class DialogDownUrl(
                 return@OnClickListener
             }
             handler.post { openAppNow() }
-        }
-    }
-
-    internal fun infoActionClick(): View.OnClickListener {
-        return View.OnClickListener { view ->
-            val firstUrl = firstUrlIn(downUrl)
-            pickedItem = null
-            pickedM3u8 = null
-            pickedFace = null
-            openLinkDialog(firstUrl)
         }
     }
 
@@ -1198,12 +1190,9 @@ class DialogDownUrl(
 
 
 
-    fun pickM3u8(m3u8Item: M3u8Item?) {
+    /** What to download for [m3u8Item]: the page's address with the quality's parts joined to it. */
+    internal fun streamAddress(m3u8Item: M3u8Item): String? {
         val audioUrl: String?
-        if (m3u8Item == null) {
-            return
-        }
-        m3u8Url = joinUrl(this.downUrl, m3u8Item.label)
         val downType = this.downType
         var downUrl: String? = null
         if (downType == 1) {
@@ -1219,7 +1208,6 @@ class DialogDownUrl(
                     downUrl = sb.toString()
                 }
             }
-            this.downUrl = downUrl
         } else if (downType == 3) {
             val src = m3u8Item.src
             val audioUrlNow = m3u8Item.audioUrl
@@ -1227,7 +1215,6 @@ class DialogDownUrl(
                 downUrl =
                     "reddit:$src<,>${if (audioUrlNow.isNullOrEmpty()) "isNull" else audioUrlNow}"
             }
-            this.downUrl = downUrl
         } else if (downType == 5) {
             val downUrlNow = this.downUrl
             val template = m3u8Item.template
@@ -1247,7 +1234,6 @@ class DialogDownUrl(
                     downUrl = sb.toString()
                 }
             }
-            this.downUrl = downUrl
         } else if (downType == 7) {
             val url = m3u8Item.url
             val template = m3u8Item.template
@@ -1267,7 +1253,6 @@ class DialogDownUrl(
                     downUrl = sb.toString()
                 }
             }
-            this.downUrl = downUrl
         } else if (downType == 9) {
             val downUrlNow = this.downUrl
             val base = m3u8Item.base
@@ -1280,8 +1265,16 @@ class DialogDownUrl(
                     downUrl = sb.toString()
                 }
             }
-            this.downUrl = downUrl
         }
+        return downUrl
+    }
+
+    fun pickM3u8(m3u8Item: M3u8Item?) {
+        if (m3u8Item == null) {
+            return
+        }
+        m3u8Url = joinUrl(this.downUrl, m3u8Item.label)
+        this.downUrl = streamAddress(m3u8Item)
         fileSize = m3u8Item.fileSize
         setExtension(m3u8Item.label)
     }
@@ -1304,6 +1297,7 @@ class DialogDownUrl(
             return
         }
         dismissed = true
+        sizes.stop()
         releaseAll()
     }
 

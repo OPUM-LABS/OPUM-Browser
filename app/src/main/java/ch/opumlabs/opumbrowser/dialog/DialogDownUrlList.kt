@@ -271,6 +271,7 @@ internal fun DialogDownUrl.updateList(refresh: Boolean) {
         lineNode.visibility = View.GONE
         formNode.visibility = View.GONE
         listNode.visibility = View.VISIBLE
+        sizes.fillRows()
     } else {
         if (appCode != 0) {
             if (urlListener != null) {

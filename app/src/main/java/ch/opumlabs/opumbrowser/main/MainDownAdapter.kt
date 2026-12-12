@@ -1,5 +1,9 @@
 package ch.opumlabs.opumbrowser.main
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 /**
  * Holder for the download-list row model ([DownListItem]) and its click callbacks ([MainDownListener]: a = row,
  * play, info). The RecyclerView adapter itself is gone: the lists draw their rows with
@@ -24,7 +28,7 @@ class MainDownAdapter private constructor() {
         /** What the entry is ("All qualities, up to 1080p"), when the app could find out; else the [title] is shown. */
         var label: String? = null
         /** Second line: length, size, and the name when [label] took its place. */
-        var detail: String? = null
+        var detail by mutableStateOf<String?>(null)
         /** Only a part of another entry (one of its qualities, its files), or no video: folded away. */
         var part: Boolean = false
 

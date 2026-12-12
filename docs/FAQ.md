@@ -413,9 +413,10 @@ If it still doesn't work, please [report it](#how-do-i-report-a-bug).
 Usually the first one. Before the list opens, OPUM Browser looks at each entry and puts the longest video first:
 
 - **All qualities, up to 1080p** is the whole video; the player picks the quality that suits your connection. When you
-  download it, you choose the quality.
+  download it, you choose the quality; each one shows its size ("≈" means estimated).
 - The line below shows the length or the size, so a short advertisement is easy to tell from the film.
 - **Other files** holds what you rarely need: single qualities and parts of the entries above.
+- Press and hold an entry to see its link, copy or share it, or open it in another app.
 
 The play button opens the video in full screen, **Back** returns to the list. For a small window that stays open while
 you browse, use picture-in-picture in the player.

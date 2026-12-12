@@ -12,6 +12,7 @@ import ch.opumlabs.opumbrowser.db.book.DbBookPdf.Companion.get
 import ch.opumlabs.opumbrowser.down.DownParseDzen
 import ch.opumlabs.opumbrowser.down.DownParseDzen.segmentUrls
 import ch.opumlabs.opumbrowser.down.DownParseKakao
+import ch.opumlabs.opumbrowser.down.DownHls
 import ch.opumlabs.opumbrowser.down.DownParseKakao.parseItemText
 import ch.opumlabs.opumbrowser.down.DownParseKakao.segmentUrls
 import ch.opumlabs.opumbrowser.down.DownParseM3u8
@@ -246,36 +247,31 @@ class MainDownSize {
     }
 
     fun headSize(url: String?, referer: String?): Long {
-        if (url.isNullOrEmpty() || !running) {
-            return 0L
-        }
-        val conn = StreamUtil.openHeadConnection(appContext, url, referer, 0, 0, false, WebData.userAgentPref(), true)
+        if (url.isNullOrEmpty() || !running) return 0L
+        val asked = askSize(url, referer, true)
+        // some servers refuse or leave out the size when only asked for the head
+        return if (asked > 0 || !running) asked else askSize(url, referer, false)
+    }
+
+    /** The size the server names: for the head alone ([head]), or with the first byte of the file. */
+    private fun askSize(url: String, referer: String?, head: Boolean): Long {
+        val conn = StreamUtil.openHeadConnection(appContext, url, referer, 0, 0, false, WebData.userAgentPref(), head) ?: return 0L
         connection = conn
-        if (conn == null) {
-            return 0L
-        }
-        var size: Long = 0
+        var size = 0L
         try {
             conn.doInput = true
-            connection?.connect()
-            var type: String? = null
-            try {
-                type = connection?.contentType
-            } catch (e: Exception) {
-                AppLog.skipped("MainDownSize.headSize", e)
-            }
+            if (!head) conn.setRequestProperty("Range", "bytes=0-0")
+            conn.connect()
             // An HTML page is not the file itself.
-            if (type.isNullOrEmpty() || !type.startsWith("text/html")) {
-                size = connection?.contentLengthLong ?: 0L
+            if (conn.responseCode in 200..299 && conn.contentType?.startsWith("text/html") != true) {
+                size = conn.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: conn.contentLengthLong
             }
         } catch (_: Exception) {
             size = 0
         }
-        if (connection != null) {
-            connection?.disconnect()
-            connection = null
-        }
-        return if (running) size else 0L
+        conn.disconnect()
+        connection = null
+        return if (running) size.coerceAtLeast(0) else 0L
     }
 
     fun m3u8Size(
@@ -355,6 +351,23 @@ class MainDownSize {
         segmentsSize(downItem, list, segments, downSizeListener)
     }
 
+    /**
+     * All pieces of a stream together. Pieces cut out of one file name their length (exact); of the others a few spread
+     * over the stream are asked for, since quiet and busy scenes differ a lot.
+     */
+    private fun listSize(list: List<String?>?, referer: String?): Long {
+        if (list.isNullOrEmpty()) return 0
+        var known = 0L
+        val rest = ArrayList<String?>()
+        for (piece in list) {
+            val length = DownHls.rangeLength(piece)
+            if (length > 0) known += length else rest.add(piece)
+        }
+        if (rest.isEmpty()) return known
+        val sizes = samplePlaces(rest.size).map { headSize(rest[it], referer) }.filter { it > 0 }
+        return if (!running || sizes.isEmpty()) 0 else known + sizes.sum() / sizes.size * rest.size
+    }
+
     fun segmentsSize(
         downItem: DownItem,
         list: MutableList<String?>?,
@@ -374,19 +387,8 @@ class MainDownSize {
             (downSizeListener as SizeForwarder).onSize(0L)
             return
         }
-        val segmentCount = if (segments != null) segments.size else 0
-        if (!running) {
-            (downSizeListener as SizeForwarder).onSize(0L)
-            return
-        }
-        var estimatedSize = headSize(list?.get(size / 2), downItem.referer) * (size.toLong())
-        if (!running) {
-            (downSizeListener as SizeForwarder).onSize(0L)
-            return
-        }
-        if (segmentCount > 0) {
-            estimatedSize += headSize(segments?.get(segmentCount / 2), downItem.referer) * (segmentCount.toLong())
-        }
+        var estimatedSize = listSize(list, downItem.referer)
+        if (estimatedSize > 0 && !segments.isNullOrEmpty()) estimatedSize += listSize(segments, downItem.referer)
         if (running) {
             (downSizeListener as SizeForwarder).onSize(estimatedSize)
         } else {
@@ -402,5 +404,13 @@ class MainDownSize {
             return
         }
         Background.run(context, disconnectTask())
+    }
+
+    companion object {
+        /** Up to four places spread evenly over [count] pieces (not the first and last, which are often short). */
+        internal fun samplePlaces(count: Int): List<Int> {
+            val places = minOf(count, 4)
+            return (0 until places).map { (2 * it + 1) * count / (2 * places) }
+        }
     }
 }
