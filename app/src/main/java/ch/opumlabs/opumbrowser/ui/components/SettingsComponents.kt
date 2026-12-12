@@ -412,7 +412,7 @@ private fun RowFrame(cards: Boolean, first: Boolean, last: Boolean, content: @Co
  * the background to draw behind it.
  */
 @Composable
-private fun focusBackground(title: String): Color {
+internal fun focusBackground(title: String): Color {
     val focus = LocalSettingsFocus.current
     val matches = focus != null && focus.title == title
     if (matches && focus.foundAt < 0) {

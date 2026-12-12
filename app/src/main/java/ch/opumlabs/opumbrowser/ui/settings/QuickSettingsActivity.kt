@@ -67,11 +67,7 @@ class QuickSettingsActivity : OpumComposeActivity() {
         }
         val plus = rememberPref({ ZtriSettings.quickPlus.value }) { ZtriSettings.edit(context) { set(ZtriSettings.quickPlus, it) } }
         val tiles = rememberPref({ ZtwoSettings.tilesUse.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.tilesUse, it) } }
-        // off here takes the picture away too (the start page is redrawn when the browser comes back)
-        val daily = rememberPref({ ch.opumlabs.opumbrowser.quick.DailyPicture.enabled() }) {
-            ch.opumlabs.opumbrowser.quick.DailyPicture.setEnabled(context, it)
-            if (!it) ch.opumlabs.opumbrowser.quick.DailyPicture.clear(applicationContext)
-        }
+        val daily = rememberPref({ ch.opumlabs.opumbrowser.quick.DailyPicture.enabled() }) { ch.opumlabs.opumbrowser.pref.FeatureSwitch.dailyPicture(context, it) }
         val dailySource = rememberPref({ ch.opumlabs.opumbrowser.quick.DailyPicture.source() }) {
             ch.opumlabs.opumbrowser.quick.DailyPicture.setSource(context, it)
         }

@@ -26,6 +26,17 @@ Einstellung lässt sich dort finden. Diese Seite beantwortet die Fragen, für di
 Danach öffnen sich Links, die du in anderen Apps antippst (Mail, Chat, Notizen), in OPUM Browser. Sonst ändert sich nichts, und
 du kannst es jederzeit auf demselben Weg zurückstellen.
 
+### Was kann die App alles?
+
+**Einstellungen › Entdecken** zeigt ihre Funktionen auf Karten, jede mit einer kleinen Zeichnung. Ein Schalter schaltet
+eine Funktion ein, **Ausprobieren** startet sie im Browser, **Liste öffnen** und **Einrichten** führen zur richtigen
+Seite. Ein Häkchen auf der Zeichnung heißt: ist schon an. Viele Funktionen sind aus, bis du sie willst; ein Rundgang
+lohnt sich also.
+
+- **Ausprobieren** beim Lesemodus und beim Screenshot der ganzen Seite braucht eine offene Webseite.
+- Schaltest du das **Bild des Tages** ein, bleibt dein eigener Hintergrund erhalten: Er kommt zurück, wenn du es wieder
+  ausschaltest.
+
 ### Wo ist die Einstellung X?
 
 Tippe oben auf der Seite **Einstellungen** auf die Lupe und gib einen Teil des Namens ein, etwa „dunkel“, „Cookie“ oder

@@ -1,8 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
-import ch.opumlabs.opumbrowser.main.AppActions
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -60,7 +58,6 @@ import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.main.TextFormat
-import ch.opumlabs.opumbrowser.main.WebData
 
 /**
  * Settings › Media (2026-11-26: one video button; YouTube had a button and a page of its own, and until 2026-11-25 the
@@ -84,13 +81,7 @@ class MediaSettingsActivity : ch.opumlabs.opumbrowser.ui.OpumComposeActivity() {
         val speed = rememberPref({ ZoneSettings.youRate.value }) { ZoneSettings.edit(context) { set(ZoneSettings.youRate, it) } }
         val autoPlay = rememberPref({ ZtwoSettings.autoPlay.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.autoPlay, it) } }
         val unmute = rememberPref({ ZtwoSettings.youUnmute.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.youUnmute, it) } }
-        val backPlay = rememberPref({ ZoneSettings.backPlay.value }) {
-            ZoneSettings.edit(context) { set(ZoneSettings.backPlay, it) }
-            if (!it) {
-                WebData.clearHistoryData(context)
-                sendBroadcast(Intent(AppActions.BACK_STOP).setPackage(packageName))
-            }
-        }
+        val backPlay = rememberPref({ ZoneSettings.backPlay.value }) { ch.opumlabs.opumbrowser.pref.FeatureSwitch.backPlay(context, it) }
         val screenOff = rememberPref({ ZoneSettings.backPlayScreenOff.value }) { ZoneSettings.edit(context) { set(ZoneSettings.backPlayScreenOff, it) } }
         var playerName by remember { mutableStateOf(AlbumSettings.playName.value) }
         var choosingPlayer by remember { mutableStateOf(false) }

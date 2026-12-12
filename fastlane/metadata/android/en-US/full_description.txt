@@ -16,11 +16,11 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Scroll stick: scroll, zoom, pick tabs with one thumb
 • Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
 • Glass look: see-through bars with the page softly blurred behind them
-• Every setting can be found with the settings search
+• Discover shows what the app can do, the search finds every setting
 
 <b>Tabs that stay tidy</b>
 • Tab overview as carousel, grid, list or stack, with tab groups
-• Workspaces: separate sets of tabs and logins, for example for work and home
+• Workspaces: separate sets of tabs and logins, such as work and home
 • Throw a tab away with a flick, undo when you close one by mistake
 • Close duplicates and old tabs in one go, or let unused tabs archive themselves
 • Bigger cards on tablets, closed groups as a stack of cards
@@ -30,7 +30,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 <b>A start page that works for you</b>
 • Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later list, page changes and more
 • Small or large, moved where you want them by dragging
-• The picture of the day from Wikipedia or Bing as background, if you like
+• The picture of the day from Wikipedia or Bing as background
 
 <b>Your bookmarks everywhere</b>
 • Sync bookmarks with Chrome, Firefox, Edge and Brave through the floccus extension, on a server of your own: WebDAV (Nextcloud files, a NAS), S3, Git or Nextcloud Bookmarks

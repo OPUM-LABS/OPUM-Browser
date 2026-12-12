@@ -73,7 +73,7 @@ class TabBarSettingsActivity : OpumComposeActivity() {
     @Composable
     override fun Content() {
         val context: Context = this
-        val tabBar = rememberPref({ BrowserSettings.tabBar.value }) { BrowserSettings.edit(context) { set(BrowserSettings.tabBar, it) } }
+        val tabBar = rememberPref({ BrowserSettings.tabBar.value }) { ch.opumlabs.opumbrowser.pref.FeatureSwitch.setTabBarPlace(context, it) }
         val outline = rememberPref({ BrowserSettings.tabAccent.value }) { BrowserSettings.edit(context) { set(BrowserSettings.tabAccent, it) } }
         val color = rememberPref({ BrowserSettings.tabColor.value.let { if (it in MainConst.tabColors.indices) it else ch.opumlabs.opumbrowser.pref.ButtonTint.TAB_THEME } }) {
             BrowserSettings.edit(context) { set(BrowserSettings.tabColor, it) }

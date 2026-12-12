@@ -41,6 +41,9 @@ object SettingSearchIndex {
         SettingsPage.GESTURE, R.string.swipe, 0,
         SettingsPage.GESTURE, R.string.swipe_sense, 0,
         SettingsPage.GESTURE, R.string.tab_gesture, 0,
+        // the page itself; its cards come from their list
+        SettingsPage.DISCOVER, R.string.discover, R.string.discover_sum,
+        *ch.opumlabs.opumbrowser.ui.discover.Feature.entries.flatMap { listOf(SettingsPage.DISCOVER, it.title, it.text) }.toIntArray(),
     )
 
     /** Page names for pages whose own title says nothing in a result list. */

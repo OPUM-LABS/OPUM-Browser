@@ -16,11 +16,11 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Scroll-Stick: scrollen, zoomen, Tabs wählen mit dem Daumen
 • Hell, dunkel und dunkle Webseiten; Farben vom Hintergrundbild oder deine eigene Farbe, Schriftgröße und Schrift
 • Glas-Look: durchscheinende Leisten, die Seite dahinter sanft verschwommen
-• Jede Einstellung lässt sich mit der Einstellungssuche finden
+• „Entdecken“ zeigt, was die App kann, die Suche findet jede Einstellung
 
 <b>Tabs, die aufgeräumt bleiben</b>
 • Tab-Übersicht als Karussell, Raster, Liste oder Stapel, mit Tab-Gruppen
-• Arbeitsbereiche: getrennte Tabs und Anmeldungen, zum Beispiel für Arbeit und Zuhause
+• Arbeitsbereiche: getrennte Tabs und Anmeldungen, etwa für Arbeit und Zuhause
 • Tabs mit einem Wisch wegwerfen und wiederherstellen
 • Doppelte und alte Tabs auf einmal schließen, oder ungenutzte Tabs automatisch archivieren
 • Größere Karten auf Tablets, geschlossene Gruppen als Kartenstapel
@@ -43,7 +43,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Seiten vorlesen lassen
 • Video-Helfer: Vollbild-Steuerung, Geschwindigkeit, Bild-im-Bild, Wiedergabe im Hintergrund
 
-<b>Praktische Werkzeuge</b>
+<b>Werkzeuge</b>
 • Screenshots mit einem Tipp, zum Teilen, Bearbeiten und als langer Screenshot ganzer Seiten
 • QR-Code-Scanner in der Adressleiste
 • Direkt aus der Adressleiste auf der offenen Seite suchen und die Suche einer Seite als Suchmaschine behalten

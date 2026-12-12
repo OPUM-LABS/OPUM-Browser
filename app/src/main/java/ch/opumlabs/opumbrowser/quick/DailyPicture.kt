@@ -38,6 +38,9 @@ object DailyPicture {
     const val WIKIPEDIA = 0
     const val BING = 1
 
+    /** Added to the name of the user's own background while the picture of the day is in its place. */
+    private const val KEPT = ".own"
+
     fun source(): Int = if (BrowserSettings.dailyPictureSource.value == BING) BING else WIKIPEDIA
 
     /** Changes the source; both modes fetch their picture again. */
@@ -56,6 +59,7 @@ object DailyPicture {
 
     fun setEnabled(context: Context?, on: Boolean) {
         val secret = SyncSettings.secretMode.value
+        if (on && !enabled() && context != null) keepOwn(context, secret)
         BrowserSettings.edit(context) {
             set(if (secret) BrowserSettings.dailyPictureSecret else BrowserSettings.dailyPicture, on)
             // a new start fetches the picture again
@@ -71,21 +75,62 @@ object DailyPicture {
     @Volatile
     var themeStale = false
 
-    /** Removes the background picture of the mode in use, as "Not used" does (the files go in the background). */
+    private fun hasBackground(secret: Boolean) = if (secret) BrowserSettings.quickBackSecret.value else BrowserSettings.quickBack.value
+
+    /** The background files of the mode in use, portrait and landscape. */
+    private fun files(context: Context, secret: Boolean): List<File> =
+        listOf(false, true).mapNotNull { land -> FileNames.backupDirPath2(context, secret, land)?.let { File(it) } }
+
+    private fun forgetCached(file: File) = try {
+        ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, file.path))
+    } catch (e: Exception) {
+        AppLog.skipped("DailyPicture.forgetCached", e)
+    }
+
+    /** Before the first picture of the day: puts the user's own background aside, so trying this out does not cost it. */
+    private fun keepOwn(context: Context, secret: Boolean) = keepOwnFiles(files(context, secret), hasBackground(secret))
+
+    /** Copies [files] next to themselves; without a background in use, what an earlier time left goes. */
+    internal fun keepOwnFiles(files: List<File>, inUse: Boolean) {
+        for (file in files) try {
+            val kept = File(file.path + KEPT)
+            kept.delete()
+            if (inUse && file.exists()) file.copyTo(kept, overwrite = true)
+        } catch (e: Exception) {
+            AppLog.skipped("DailyPicture.keepOwnFiles", e)
+        }
+    }
+
+    /** Puts the pictures of [keepOwnFiles] back in their place; false when there are none. */
+    internal fun restoreOwnFiles(files: List<File>): Boolean {
+        var found = false
+        for (file in files) try {
+            val kept = File(file.path + KEPT)
+            if (!kept.exists()) continue
+            file.delete()
+            if (kept.renameTo(file)) found = true
+        } catch (e: Exception) {
+            AppLog.skipped("DailyPicture.restoreOwnFiles", e)
+        }
+        return found
+    }
+
+    /** Turned off in the settings: the user's own background comes back, without one the picture goes ("Not used"). */
     fun clear(context: Context) {
         val secret = SyncSettings.secretMode.value
-        if (!(if (secret) BrowserSettings.quickBackSecret.value else BrowserSettings.quickBack.value)) return
+        if (!hasBackground(secret)) return
+        val files = files(context, secret)
+        if (restoreOwnFiles(files)) {
+            files.forEach { forgetCached(it) }
+            themeStale = true
+            return
+        }
         ch.opumlabs.opumbrowser.pref.PrefWeb.saveQuickBack(context, false)
         themeStale = true
         ch.opumlabs.opumbrowser.main.Background.run(context) {
-            for (land in listOf(false, true)) {
-                val path = FileNames.backupDirPath2(context, secret, land) ?: continue
-                try {
-                    ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path))
-                    File(path).delete()
-                } catch (e: Exception) {
-                    AppLog.skipped("DailyPicture.clear", e)
-                }
+            for (file in files) {
+                forgetCached(file)
+                file.delete()
             }
         }
     }
@@ -119,13 +164,7 @@ object DailyPicture {
             val landscape = FileNames.backupDirPath2(context, secret, true) ?: return false
             if (!write(crop(upright, min(width, height), long), portrait)) return false
             write(crop(wide, long, min(width, height)), landscape)
-            for (path in listOf(portrait, landscape)) {
-                try {
-                    ch.opumlabs.opumbrowser.glide.ImageCache.remove(ch.opumlabs.opumbrowser.glide.ImageCache.key(0, path))
-                } catch (e: Exception) {
-                    AppLog.skipped("DailyPicture.refresh", e)
-                }
-            }
+            files(context, secret).forEach { forgetCached(it) }
         } finally {
             upright.recycle()
             wide.recycle()

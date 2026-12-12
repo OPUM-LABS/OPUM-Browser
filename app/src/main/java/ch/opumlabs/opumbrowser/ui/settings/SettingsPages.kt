@@ -89,6 +89,8 @@ object SettingsPage {
     const val SSH_KEYS = 72
     // 2026-12-12
     const val SCROLL_STICK = 73
+    /** The cards that show what the app can do (2026-12-12). */
+    const val DISCOVER = 74
 }
 
 /** One row on the settings start page: title, one-line summary of what is inside, icon. */
@@ -149,7 +151,7 @@ val settingsPageGroups: List<SettingsPageGroup> = listOf(
 
 /**
  * Builds the intent that opens a settings page, or null for pages that are no screens (rate, share, feedback) and for the
- * pages that first need the app lock (see [MainSettingsActivity]). While a page is still a legacy activity the extras
+ * pages that first need the app lock (see [PageOpener]). While a page is still a legacy activity the extras
  * [EXTRA_NOTI] / [EXTRA_INDEX] make it scroll to and highlight option [option].
  */
 fun settingsPageIntent(context: Context, page: Int, fromSearch: Boolean, option: Int, path: String?, focus: String? = null): Intent? {
@@ -213,6 +215,7 @@ fun settingsPageIntent(context: Context, page: Int, fromSearch: Boolean, option:
         SettingsPage.SEARCH -> SearchSettingsActivity::class.java
         SettingsPage.BUTTONS -> ButtonsSettingsActivity::class.java
         SettingsPage.SCROLL_STICK -> StickSettingsActivity::class.java
+        SettingsPage.DISCOVER -> DiscoverSettingsActivity::class.java
         else -> return null
     }
     val intent = Intent(context, target)

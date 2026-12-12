@@ -1,8 +1,12 @@
 package ch.opumlabs.opumbrowser.flows
 
 import android.graphics.Point
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import ch.opumlabs.opumbrowser.R
@@ -69,9 +73,17 @@ class StickFlowTest {
 
     private fun waitMoved(name: String) = waitTold("$name-moved")
 
+    /** Two taps with set times: on a busy device two clicks can come too far apart to count as a double tap. */
     private fun doubleTap(x: Int, y: Int) {
-        Browser.device.click(x, y)
-        Browser.device.click(x, y)
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val start = SystemClock.uptimeMillis()
+        for (tap in longArrayOf(0L, 120L)) for ((action, after) in listOf(MotionEvent.ACTION_DOWN to 0L, MotionEvent.ACTION_UP to 40L)) {
+            SystemClock.sleep((start + tap + after - SystemClock.uptimeMillis()).coerceAtLeast(0L))
+            val event = MotionEvent.obtain(start + tap, start + tap + after, action, x.toFloat(), y.toFloat(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            ui.injectInputEvent(event, true)
+            event.recycle()
+        }
     }
 
     @Test

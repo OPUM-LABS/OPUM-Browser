@@ -37,6 +37,8 @@ object BrowserSettings : SettingStore() {
     val fixBot = bool("mFixBot") { false }
     /** Tab bar position. */
     val tabBar = int("mTabBar2") { 0 }
+    /** Where the tab bar was before it was hidden (2026-12-12): showing it again brings it back there; 0 = never shown. */
+    val tabBarLast = int("mTabBarLast") { 0 }
     val tabAccent = bool("mTabAccent") { true }
     /** The current tab's colour in the tab bar: an index of `MainConst.tabColors`, or -1 the theme's colour (`ButtonTint.TAB_THEME`). */
     val tabColor = int("mTabColor") { ch.opumlabs.opumbrowser.pref.ButtonTint.TAB_THEME }

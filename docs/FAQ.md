@@ -26,6 +26,15 @@ This page answers the questions that need more than one setting to explain.
 After that, links you tap in other apps (mail, chat, notes) open in OPUM Browser. Nothing else changes, and you can switch back
 the same way at any time.
 
+### What can the app do?
+
+**Settings › Discover** shows its features on cards, each with a small drawing. A switch turns a feature on, **Try it**
+runs it in the browser, **Open list** and **Set up** lead to the right page. A tick on the drawing means it is on already.
+Many features are off until you want them, so a look around is worth it.
+
+- **Try it** for reader mode and the whole-page screenshot needs an open web page.
+- Turning on **Picture of the day** keeps your own background: it comes back when you turn it off again.
+
 ### Where is setting X?
 
 Tap the magnifier at the top of the **Settings** page and type part of its name, such as "dark", "cookie" or "swipe".

@@ -1016,6 +1016,7 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     takeSharedDownload()
     takeReadLaterOpen()
     takeHighlightOpen()
+    takeTryIt()
     val createBusy = miscState.resumeAfterCreate
     miscState.resumeAfterCreate = false
     isPaused = false

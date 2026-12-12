@@ -1,15 +1,10 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
-import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.ui.components.AppListItem
-import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
 import android.app.Activity
-import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -68,26 +63,16 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * `SettingMain` did.
  */
 class MainSettingsActivity : OpumComposeActivity() {
-    private var path: String? = null
-    private var preload = false
-    private var filter = false
-    private var status = false
+    private val opener = PageOpener(this)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
-        path = intent.getStringExtra(EXTRA_PATH)
+        opener.path = intent.getStringExtra(EXTRA_PATH)
+        opener.onLeave = { finish() }
         super.onCreate(savedInstanceState)
     }
 
     override fun finish() {
-        if (preload || status) {
-            val result = Intent()
-            if (preload) {
-                result.putExtra("EXTRA_PRELOAD", true)
-                result.putExtra("EXTRA_FILTER", filter)
-            }
-            if (status) result.putExtra("EXTRA_STATUS", true)
-            setResult(Activity.RESULT_OK, result)
-        }
+        opener.result()?.let { setResult(Activity.RESULT_OK, it) }
         super.finish()
     }
 
@@ -96,41 +81,6 @@ class MainSettingsActivity : OpumComposeActivity() {
     override fun Content() {
         var searching by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
-        // What to start once the app lock has been passed: the page and the option to highlight.
-        var pendingPage by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-        var pendingFromSearch by remember { mutableStateOf(false) }
-
-        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val page = pendingPage
-            pendingPage = null
-            if (result.resultCode != Activity.RESULT_OK || page == null) return@rememberLauncherForActivityResult
-            when (page.first) {
-                // Lock screen passed: open the protected page itself.
-                SettingsPage.SECURITY, SettingsPage.SECRET, SettingsPage.PASSWORD, SettingsPage.ADDRESSES ->
-                    openUnlocked(page.first, pendingFromSearch, page.second)
-            }
-        }
-        val childLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val data = result.data
-                // SettingClean reports that filters changed; the other result-bearing pages only report "changed".
-                if (data != null && data.hasExtra("EXTRA_FILTER")) {
-                    preload = true
-                    if (!filter) filter = data.getBooleanExtra("EXTRA_FILTER", true)
-                } else if (data != null && lastChildWasClean) {
-                    preload = true
-                    filter = true
-                } else {
-                    status = true
-                }
-            }
-        }
-        this.childLauncher = childLauncher
-        lockLauncher = launcher
-        setPending = { page, fromSearch ->
-            pendingPage = page
-            pendingFromSearch = fromSearch
-        }
 
         // the settings-search tip, from the second visit on (ui/tips)
         var tip by remember { mutableStateOf(ch.opumlabs.opumbrowser.ui.tips.TipManager.onSettingsOpened(this)) }
@@ -196,10 +146,32 @@ class MainSettingsActivity : OpumComposeActivity() {
                             ch.opumlabs.opumbrowser.ui.tips.TipCard(shownTip, onDismiss = { tip = null }, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
                         }
                     }
+                    item(key = "discover") { DiscoverRow { openPage(SettingsPage.DISCOVER, fromSearch = false, option = 0) } }
                     items(settingsPageGroups, key = { it.titleRes }) { group ->
                         PageGroup(group) { entry -> openPage(entry.id, fromSearch = false, option = 0) }
                     }
                 }
+            }
+        }
+    }
+
+    /** The way to the Discover page, set apart from the groups: it leads to features, not to settings. */
+    @Composable
+    private fun DiscoverRow(onClick: () -> Unit) {
+        Surface(
+            onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(top = 8.dp),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.outline_lightbulb_24), contentDescription = null, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.discover), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.discover_sum), style = MaterialTheme.typography.bodySmall)
+                }
+                Icon(Sym.KeyboardArrowRight, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(20.dp))
             }
         }
     }
@@ -283,17 +255,8 @@ class MainSettingsActivity : OpumComposeActivity() {
         }
     }
 
-    private lateinit var childLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-    private lateinit var lockLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-    private var setPending: (Pair<Int, Int>?, Boolean) -> Unit = { _, _ -> }
-    private var lastChildWasClean = false
-
-    /** Opens [page], going through the app lock first for the protected pages. */
-    /** Title of the option the search opened a locked page for; handed on once the lock is passed. */
-    private var pendingFocus: String? = null
-
+    /** Opens [page]; a few entries are no pages but actions. */
     private fun openPage(page: Int, fromSearch: Boolean, option: Int, focus: String? = null) {
-        pendingFocus = focus
         when (page) {
             SettingsPage.RATE -> AppIntents.openPlayStore(this, packageName)
             SettingsPage.SHARE -> FileNames.shareText(
@@ -302,36 +265,7 @@ class MainSettingsActivity : OpumComposeActivity() {
                 getString(R.string.app_name),
             )
             SettingsPage.FEEDBACK -> sendFeedback()
-            SettingsPage.SECURITY -> {
-                // only locked workspaces: the lock settings themselves ask (the whole-app lock already asked at start)
-                val lockType = SecretSettings.lockType.value
-                if (lockType == 0 || !SecretSettings.lockSecret.value) openUnlocked(page, fromSearch, option)
-                else startLock(lockType, page, fromSearch, option, password = false)
-            }
-            // saved addresses sit behind the same lock as the passwords
-            SettingsPage.PASSWORD, SettingsPage.ADDRESSES -> {
-                val lockType = SecretSettings.guardType(1)
-                if (lockType == 0) openUnlocked(page, fromSearch, option)
-                else startLock(lockType, page, fromSearch, option, password = true)
-            }
-            else -> openUnlocked(page, fromSearch, option)
-        }
-    }
-
-    private fun startLock(lockType: Int, page: Int, fromSearch: Boolean, option: Int, password: Boolean) {
-        val lock = AppIntents.lockIntent(this, lockType)
-        if (password) lock.putExtra("EXTRA_PASS", SecretSettings.guardPass(1))
-        lock.putExtra(Extras.KIND, LockComposeActivity.VERIFY)
-        setPending(page to option, fromSearch)
-        lockLauncher.launch(lock)
-    }
-
-    private fun openUnlocked(page: Int, fromSearch: Boolean, option: Int) {
-        val intent = settingsPageIntent(this, page, fromSearch, option, path, pendingFocus) ?: return
-        lastChildWasClean = page == SettingsPage.CLEAN
-        when (page) {
-            SettingsPage.CLEAN, SettingsPage.SECRET, SettingsPage.PRIVACY -> childLauncher.launch(intent)
-            else -> startActivity(intent)
+            else -> opener.open(page, fromSearch, option, focus)
         }
     }
 
@@ -341,7 +275,7 @@ class MainSettingsActivity : OpumComposeActivity() {
             intent.data = Uri.parse("mailto:")
             intent.putExtra(Intent.EXTRA_EMAIL, arrayOf("app@opum.ch"))
             intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.feedback))
-            intent.putExtra(Intent.EXTRA_TEXT, FileNames.feedbackText(this, path))
+            intent.putExtra(Intent.EXTRA_TEXT, FileNames.feedbackText(this, opener.path))
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             MainUtil.showToast(this, R.string.apps_none)

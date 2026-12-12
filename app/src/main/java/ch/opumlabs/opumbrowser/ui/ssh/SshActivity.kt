@@ -166,6 +166,8 @@ class SshActivity : OpumComposeActivity() {
 
     override fun onResume() {
         super.onResume()
+        // something to try in the browser, chosen on the Discover page in Settings
+        if (ch.opumlabs.opumbrowser.web.TryIt.pending()) { finish(); return }
         resumed++
         // the divider's accent and the overview's outline may follow a theme changed in Settings
         ch.opumlabs.opumbrowser.pref.ButtonTint.refresh(this)

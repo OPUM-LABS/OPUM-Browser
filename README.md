@@ -61,7 +61,8 @@ archive themselves when you stop using them.
 - Double tap a page to zoom to that spot, also where the page itself allows no zoom
 - Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
 - Glass look: see-through bars with the page softly blurred behind them
-- Every setting can be found with the settings search
+- A Discover page shows what the app can do, with a switch or a button to try each feature; every setting can be found
+  with the settings search
 
 **A start page that works for you**
 - Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later
