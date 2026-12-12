@@ -49,16 +49,20 @@ object FloatSettings : SettingStore() {
 
     /**
      * The scroll stick ([ch.opumlabs.opumbrowser.ui.browser.StickView], 2026-12-12): on, also in the tab overview, its
-     * speed in %, the action of a tap on a page (back to top) and its place, 0–1 of the way between the screen's edges
+     * size in % of 70 dp (its own since 2026-12-12, before it followed [fltSize]), its speed in %, the action of a tap on a page (back to top) and its place, 0–1 of the way between the screen's edges
      * and between the bars.
      */
     val stickOn = bool("mStickOn") { false }
     val stickTabs = bool("mStickTabs") { true }
+    val stickSize = int("mStickSize") { STICK_SIZE }
     val stickSpeed = int("mStickSpeed") { STICK_SPEED }
     val stickAction = int("mStickAction") { STICK_ACTION }
     val stickX = float("mStickX") { 1.0f }
     val stickY = float("mStickY") { 0.8f }
 
+    const val STICK_SIZE = 100
+    const val STICK_SIZE_MIN = 60
+    const val STICK_SIZE_MAX = 200
     const val STICK_SPEED = 100
     const val STICK_SPEED_MIN = 25
     const val STICK_SPEED_MAX = 200

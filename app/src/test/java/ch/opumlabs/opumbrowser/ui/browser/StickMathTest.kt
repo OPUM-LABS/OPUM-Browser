@@ -31,6 +31,32 @@ class StickMathTest {
     }
 
     @Test
+    fun goesInEveryDirection() {
+        fun check(x: Float, y: Float, dx: Float, dy: Float) {
+            val (a, b) = StickMath.direction(dx, dy)
+            assertEquals(x, a, 0.001f)
+            assertEquals(y, b, 0.001f)
+        }
+        check(0f, 0f, 0f, 0f)
+        val half = 0.7071f
+        check(half, half, 40f, 40f)
+        check(-half, half, -40f, 40f)
+        check(-half, -half, -40f, -40f)
+        // nearly straight is straight
+        check(0f, 1f, 8f, 50f)
+        check(-1f, 0f, -50f, 8f)
+        // as fast in every direction, and no step anywhere around the circle
+        var last = StickMath.direction(0f, -1f)
+        for (degree in 1..360) {
+            val turn = Math.toRadians(degree.toDouble())
+            val now = StickMath.direction(kotlin.math.sin(turn).toFloat(), -kotlin.math.cos(turn).toFloat())
+            assertEquals(1f, kotlin.math.hypot(now.first, now.second), 0.001f)
+            assertTrue("step at $degree", kotlin.math.hypot(now.first - last.first, now.second - last.second) < 0.03f)
+            last = now
+        }
+    }
+
+    @Test
     fun keepsItsPlaceWhenTheScreenTurns() {
         assertEquals(930, StickMath.place(1f, 10, 1000, 70))
         assertEquals(2270, StickMath.place(1f, 10, 2340, 70))

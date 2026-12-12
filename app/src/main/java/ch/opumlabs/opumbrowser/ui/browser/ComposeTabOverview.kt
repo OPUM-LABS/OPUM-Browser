@@ -466,7 +466,7 @@ class ComposeTabOverview(
     }
 
     /** What the scroll stick ([StickView]) moves: the layout showing, or the group popup over it. */
-    private class StickHold(val sideways: Boolean, val scroll: (Int, Int) -> Unit, val settle: () -> Unit = {}, val tap: () -> Unit = {})
+    private class StickHold(val ways: StickView.Ways, val scroll: (Int, Int) -> Unit, val settle: () -> Unit = {}, val tap: () -> Unit = {})
 
     /** Where the cards are (window pixels): the stick stays inside, off the header, the rail and the buttons. */
     private var cardsArea by mutableStateOf(androidx.compose.ui.unit.IntRect.Zero)
@@ -498,12 +498,12 @@ class ComposeTabOverview(
     /** The tab the stick has picked among the cards of [lane], moved by its pushes and opened by [tap]; null without a stick. */
     @Composable
     private fun rememberStickPick(
-        pane: Pane?, key: Any?, sideways: Boolean, lane: StickPick.Lane, first: () -> Any?, tap: (Any) -> Unit,
+        pane: Pane?, key: Any?, ways: StickView.Ways, lane: StickPick.Lane, first: () -> Any?, tap: (Any) -> Unit,
     ): StickPick? {
         if (!stickHere) return null
         val scope = rememberCoroutineScope()
         val pick = remember(pane, key) { StickPick(lane, scope, first) { ch.opumlabs.opumbrowser.ui.components.Haptics.tick(window?.decorView) } }
-        StickMoves(pane, key) { StickHold(sideways, pick::scroll, pick::settle) { pick.key?.let(tap) } }
+        StickMoves(pane, key) { StickHold(ways, pick::scroll, pick::settle) { pick.key?.let(tap) } }
         return pick
     }
 
@@ -517,7 +517,7 @@ class ComposeTabOverview(
                 override fun scroll(dx: Int, dy: Int) { now?.scroll?.invoke(dx, dy) }
                 override fun settle() { now?.settle?.invoke() }
                 override fun tap() { now?.tap?.invoke() }
-                override fun sideways() = now?.sideways == true
+                override fun ways() = now?.ways ?: StickView.Ways.UP_DOWN
                 override fun wanted() = window?.decorView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) != true
             })
         }
@@ -1945,7 +1945,7 @@ class ComposeTabOverview(
         val listState = rememberLazyListState()
         val reversed = atBottom
         val pick = rememberStickPick(
-            pane, listState to reversed, false, ListLane(listState, reversed), first = { currentKey(pane) },
+            pane, listState to reversed, StickView.Ways.UP_DOWN, ListLane(listState, reversed), first = { currentKey(pane) },
             tap = { key -> entryOf(pane, key)?.let { onCardTap(pane, it) } },
         )
         // the current row in view; again when the order is turned round (at the bottom the rows stack upwards, the
@@ -2063,7 +2063,7 @@ class ComposeTabOverview(
             var from = -1 // the card in the middle when the push began
             var way = 0
             StickHold(
-                sideways = !vertical,
+                ways = if (vertical) StickView.Ways.UP_DOWN else StickView.Ways.STRAIGHT,
                 scroll = { dx, dy ->
                     if (from < 0) { settling?.cancel(); from = pager.currentPage }
                     way = dy + if (rtl) -dx else dx
@@ -2346,7 +2346,7 @@ class ComposeTabOverview(
     private fun Grid(pane: Pane, token: View, onCloseEntry: (String, Entry) -> Unit, rows: Int = 0) {
         val state = rememberLazyGridState()
         val pick = rememberStickPick(
-            pane, state to atBottom, true, GridLane(state, atBottom), first = { currentKey(pane) },
+            pane, state to atBottom, StickView.Ways.ALL, GridLane(state, atBottom), first = { currentKey(pane) },
             tap = { key -> entryOf(pane, key)?.let { onCardTap(pane, it) } },
         )
         var drag by remember { mutableStateOf<GridDrag?>(null) }
@@ -2664,7 +2664,7 @@ class ComposeTabOverview(
             val groupState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
             val members by androidx.compose.runtime.rememberUpdatedState(entry)
             val pick = rememberStickPick(
-                null, groupState to reversed, true, GridLane(groupState, reversed), first = { pane.currentTab?.uid },
+                null, groupState to reversed, StickView.Ways.ALL, GridLane(groupState, reversed), first = { pane.currentTab?.uid },
                 tap = { key -> members.tabs.firstOrNull { it.uid == key }?.let { open(pane, it) } },
             )
             LaunchedEffect(entry, reversed) {

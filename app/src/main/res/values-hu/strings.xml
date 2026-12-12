@@ -323,9 +323,10 @@ Jó ötlet rendszeresen tisztítani az adatokat."</string>
     <string name="scroll_stick">Görgetőkar</string>
     <string name="stick_sum">Görgetés egy kis joystickkal a hüvelykujjad közelében</string>
     <string name="stick_tabs">A lapok áttekintésében is</string>
+    <string name="stick_size">A kar mérete</string>
     <string name="stick_speed">Görgetési sebesség</string>
     <string name="stick_tap">Koppintás a karra</string>
-    <string name="stick_guide">Told a gombot felfelé vagy lefelé a görgetéshez: minél messzebb tolod, annál gyorsabb. Tartsd egy pillanatig mozdulatlanul, majd húzd a kar áthelyezéséhez. A lapok áttekintésében told a lap kiválasztásához, és koppints a karra a megnyitásához. Weboldalakon és SSH-ban koppints, majd told felfelé vagy lefelé a nagyításhoz vagy kicsinyítéshez; két gyors koppintás visszaállítja a normál méretet.</string>
+    <string name="stick_guide">Told a gombot a görgetéshez, széles vagy nagyított oldalakon bármely irányba: minél messzebb tolod, annál gyorsabb. Tartsd egy pillanatig mozdulatlanul, majd húzd a kar áthelyezéséhez. A lapok áttekintésében told a lap kiválasztásához, és koppints a karra a megnyitásához. Weboldalakon és SSH-ban koppints, majd told felfelé vagy lefelé a nagyításhoz vagy kicsinyítéshez; két gyors koppintás visszaállítja a normál méretet.</string>
     <string name="stick_zoom_in">Nagyítás</string>
     <string name="stick_zoom_out">Kicsinyítés</string>
     <string name="double_tap_zoom">Dupla koppintás a nagyításhoz</string>

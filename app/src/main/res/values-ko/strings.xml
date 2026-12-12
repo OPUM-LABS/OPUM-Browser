@@ -321,9 +321,10 @@
     <string name="scroll_stick">스크롤 스틱</string>
     <string name="stick_sum">엄지손가락 근처의 작은 조이스틱으로 스크롤합니다</string>
     <string name="stick_tabs">탭 개요에서도 사용</string>
+    <string name="stick_size">스틱 크기</string>
     <string name="stick_speed">스크롤 속도</string>
     <string name="stick_tap">스틱 탭하기</string>
-    <string name="stick_guide">손잡이를 위나 아래로 밀면 스크롤됩니다. 멀리 밀수록 빨라집니다. 잠시 움직이지 않고 누른 다음 드래그하면 스틱을 옮길 수 있습니다. 탭 개요에서는 밀어서 탭을 고르고 스틱을 탭하면 열립니다. 웹페이지와 SSH에서는 탭한 다음 위나 아래로 밀면 확대하거나 축소됩니다. 빠르게 두 번 탭하면 원래 크기로 돌아갑니다.</string>
+    <string name="stick_guide">손잡이를 밀면 스크롤됩니다. 넓거나 확대한 페이지에서는 어느 방향으로든 움직입니다. 멀리 밀수록 빨라집니다. 잠시 움직이지 않고 누른 다음 드래그하면 스틱을 옮길 수 있습니다. 탭 개요에서는 밀어서 탭을 고르고 스틱을 탭하면 열립니다. 웹페이지와 SSH에서는 탭한 다음 위나 아래로 밀면 확대하거나 축소됩니다. 빠르게 두 번 탭하면 원래 크기로 돌아갑니다.</string>
     <string name="stick_zoom_in">확대</string>
     <string name="stick_zoom_out">축소</string>
     <string name="double_tap_zoom">두 번 탭하여 확대</string>

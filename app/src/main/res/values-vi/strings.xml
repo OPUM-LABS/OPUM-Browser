@@ -321,9 +321,10 @@ Bạn nên dọn dẹp dữ liệu của mình theo định kỳ."</string>
     <string name="scroll_stick">Cần cuộn</string>
     <string name="stick_sum">Cuộn bằng một cần điều khiển nhỏ gần ngón cái</string>
     <string name="stick_tabs">Cả trong tổng quan thẻ</string>
+    <string name="stick_size">Cỡ cần</string>
     <string name="stick_speed">Tốc độ cuộn</string>
     <string name="stick_tap">Nhấn vào cần</string>
-    <string name="stick_guide">Đẩy núm lên hoặc xuống để cuộn: đẩy càng xa, cuộn càng nhanh. Giữ yên một lúc rồi kéo để di chuyển cần. Trong tổng quan thẻ, đẩy để chọn một thẻ rồi nhấn vào cần để mở. Trên trang web và trong SSH, hãy nhấn rồi đẩy lên hoặc xuống để thu phóng; nhấn nhanh hai lần để trở về cỡ bình thường.</string>
+    <string name="stick_guide">Đẩy núm để cuộn, theo mọi hướng trên trang rộng hoặc đã phóng to: đẩy càng xa, cuộn càng nhanh. Giữ yên một lúc rồi kéo để di chuyển cần. Trong tổng quan thẻ, đẩy để chọn một thẻ rồi nhấn vào cần để mở. Trên trang web và trong SSH, hãy nhấn rồi đẩy lên hoặc xuống để thu phóng; nhấn nhanh hai lần để trở về cỡ bình thường.</string>
     <string name="stick_zoom_in">Phóng to</string>
     <string name="stick_zoom_out">Thu nhỏ</string>
     <string name="double_tap_zoom">Nhấn đúp để thu phóng</string>

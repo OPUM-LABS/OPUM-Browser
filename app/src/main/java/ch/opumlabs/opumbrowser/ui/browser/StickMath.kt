@@ -1,9 +1,14 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** The scroll stick's numbers ([StickView], 2026-12-12): how far a push scrolls, which way, and where the stick sits. */
 object StickMath {
@@ -13,6 +18,9 @@ object StickMath {
 
     /** How steeply the speed grows with the push: most of the way is for reading speeds. */
     private const val CURVE = 2.2f
+
+    /** How far off straight (in degrees) a push still goes straight. */
+    private const val STRAIGHT = 12f
 
     /** Zooming: the growth per second (e to the power of it) just past the dead zone, and at a full push (twice in half a second). */
     private const val ZOOM_SLOW = 0.12f
@@ -47,6 +55,21 @@ object StickMath {
             true -> y <= x * 1.5f
             false -> x > y * 1.5f
         }
+    }
+
+    /**
+     * The direction of a push of [dx], [dy] in any direction, as the sides of a triangle with a longest side of 1. Nearly
+     * straight ([STRAIGHT] degrees) is straight, so a page read downwards does not drift sideways; from there the
+     * direction turns evenly up to the slanted one, without a step.
+     */
+    fun direction(dx: Float, dy: Float): Pair<Float, Float> {
+        if (hypot(dx, dy) == 0f) return 0f to 0f
+        val across = abs(dx) > abs(dy)
+        val off = atan2(minOf(abs(dx), abs(dy)), maxOf(abs(dx), abs(dy))) * 180f / PI.toFloat()
+        val turned = ((off - STRAIGHT).coerceAtLeast(0f) * 45f / (45f - STRAIGHT)) * PI.toFloat() / 180f
+        val x = if (across) cos(turned) else sin(turned)
+        val y = if (across) sin(turned) else cos(turned)
+        return (if (dx < 0f) -x else x) to (if (dy < 0f) -y else y)
     }
 
     /** Where a stick of [side] px goes between [from] and [to] for its stored place [part] (0–1 of the free way). */

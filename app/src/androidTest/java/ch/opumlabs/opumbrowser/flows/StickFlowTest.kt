@@ -7,12 +7,15 @@ import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.flows.Browser.find
 import ch.opumlabs.opumbrowser.flows.Browser.has
 import ch.opumlabs.opumbrowser.flows.Browser.str
+import ch.opumlabs.opumbrowser.web.WebViewActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,9 +36,14 @@ class StickFlowTest {
     private fun page(name: String) = TestServer.article(name.replaceFirstChar { it.uppercase() } + " page", 80)
         .replace("</body>", "<script>addEventListener('scroll',function(){if(scrollY>20&&!window.t)window.t=setTimeout(function(){window.t=0;fetch('/$name-moved')},100)});var z=0;visualViewport.addEventListener('resize',function(){var l=visualViewport.scale>1.3?1:visualViewport.scale<1.05?0:z;if(l!=z){z=l;fetch(z?'/$name-larger':'/$name-normal')}})</script></body>")
 
+    /** Larger than the screen both ways; tells when it was scrolled both ways. */
+    private val wide = "<!doctype html><html><head><title>Wide page</title><meta name=viewport content='width=device-width,initial-scale=1,minimum-scale=1'></head>" +
+        "<body><div style='width:4000px;height:6000px;background:linear-gradient(135deg,#fff,#48c)'></div><script>addEventListener('scroll',function(){" +
+        "if(scrollX>20&&scrollY>20&&!window.t){window.t=1;fetch('/wide-slanted')}})</script></body></html>"
+
     @Before
     fun setUp() {
-        server = TestServer(mapOf("/alpha.html" to page("alpha"), "/beta.html" to page("beta")))
+        server = TestServer(mapOf("/alpha.html" to page("alpha"), "/beta.html" to page("beta"), "/wide.html" to wide))
         Browser.start()
         Browser.menu(str(R.string.setting))
         find(By.desc(str(R.string.search_action))).click()
@@ -53,9 +61,9 @@ class StickFlowTest {
 
     private val stick get() = find(By.desc(str(R.string.scroll_stick))).visibleCenter
 
-    /** Pushes the knob by [dy] and holds it for a while. */
-    private fun push(dy: Int, from: Point = stick) {
-        val to = Point(from.x, from.y + dy)
+    /** Pushes the knob by [dy] (and [dx]) and holds it for a while. */
+    private fun push(dy: Int, from: Point = stick, dx: Int = 0) {
+        val to = Point(from.x + dx, from.y + dy)
         // 5 ms a step: there quickly, then held
         Browser.device.swipe(arrayOf(from, to, to, to, to, to, to), 30)
         Browser.device.waitForIdle()
@@ -95,6 +103,14 @@ class StickFlowTest {
     }
 
     @Test
+    fun aSlantedPushGoesBothWays() {
+        Browser.open(server.url("/wide.html"))
+        assertTrue(Browser.currentTitleIs("Wide page"))
+        push(150, dx = 60)
+        assertTrue("scrolled both ways", waitTold("wide-slanted"))
+    }
+
+    @Test
     fun aTapAndAPushZoomAndTwoTapsGoBack() {
         Browser.open(server.url("/alpha.html"))
         assertTrue(Browser.currentTitleIs("Alpha page"))
@@ -121,6 +137,33 @@ class StickFlowTest {
         Thread.sleep(700)
         doubleTap(x, y)
         assertTrue("back to normal", waitTold("beta-normal"))
+    }
+
+    /** How far the article in the reader is scrolled. */
+    private fun articleAt(): Int {
+        var at = 0
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val browser = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<WebViewActivity>().first()
+            at = browser.dialogsState.viewReadDialog?.page?.scrollY ?: -1
+        }
+        return at
+    }
+
+    @Test
+    fun scrollsTheArticleInReaderMode() {
+        Browser.open(server.url("/alpha.html"))
+        assertTrue(Browser.currentTitleIs("Alpha page"))
+        Browser.tapDesc(str(R.string.reader_mode))
+        assertTrue("reader open", has(By.text("127.0.0.1"), 15_000))
+        Thread.sleep(1_500)
+        push(150)
+        assertTrue("the article scrolled", articleAt() > 100)
+        assertEquals("the page behind it did not", 0, moved("alpha"))
+        // a tap: back to the start
+        val at = stick
+        Browser.device.click(at.x, at.y)
+        Thread.sleep(2_500)
+        assertEquals("at the start again", 0, articleAt())
     }
 
     @Test

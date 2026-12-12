@@ -126,8 +126,8 @@ turns these lines off. With TalkBack, the swipe action is in the button's action
 **Scroll stick**: a small joystick on the page, for scrolling with the thumb alone. Turn it on in Settings › Toolbars &
 controls › Buttons on the page › Scroll stick.
 
-- Push the knob up or down to scroll, sideways on pages wider than the screen. The further you push, the faster it
-  goes; let go to stop. The bars hide and show as they do with a finger.
+- Push the knob up or down to scroll, and in any direction on pages wider than the screen or zoomed in. The further you
+  push, the faster it goes; let go to stop. Arrows on the sides show that the page goes sideways too. The bars hide and show as they do with a finger.
 - A tap goes back to the top, or does what you choose under **Tap on the stick**.
 - To zoom, tap the stick and then push: up is larger, down is smaller, and the knob shows a + or −. Two quick taps go
   back to the normal size.
@@ -135,10 +135,11 @@ controls › Buttons on the page › Scroll stick.
 - In the tab overview the stick highlights a tab: push to move the highlight (a short nudge is one tab), tap to open it.
   This works in thumbnails, both lists and an open group. In the stack and the carousel it runs through the cards, and
   a tap opens the one in the middle. While you select tabs, a tap ticks the highlighted one.
+- In reader mode a push scrolls the article, a tap goes back to its top, and a tap and then a push changes the text size.
 - In an SSH session a push scrolls through the output (in programs such as less or vim, through the program), a tap goes
   to the newest line, and a tap and then a push changes the text size. In a split it scrolls the selected half.
-- Its size follows **Button size** of the floating buttons, its colour the theme. It hides while you type, in full-screen
-  video and in reader mode, and it is not in screenshots. With TalkBack, its actions scroll up and down and
+- **Stick size** makes it smaller or larger; its colour follows the theme. It hides while you type and in
+  full-screen video, and it is not in screenshots. With TalkBack, its actions scroll up and down and
   zoom in and out.
 
 **Double tap to zoom**: a double tap on a page zooms to that spot, another one goes back to the normal size. Where the

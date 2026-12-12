@@ -323,9 +323,10 @@
     <string name="scroll_stick">Alavanca de rolagem</string>
     <string name="stick_sum">Role com um pequeno joystick perto do polegar</string>
     <string name="stick_tabs">Também na visão geral das abas</string>
+    <string name="stick_size">Tamanho da alavanca</string>
     <string name="stick_speed">Velocidade de rolagem</string>
     <string name="stick_tap">Toque na alavanca</string>
-    <string name="stick_guide">Empurre o botão para cima ou para baixo para rolar: quanto mais empurrar, mais rápido vai. Segure-o parado por um momento e arraste para mover a alavanca. Na visão geral das abas, empurre para escolher uma aba e toque na alavanca para abri-la. Nas páginas da web e no SSH, toque e depois empurre para cima ou para baixo para ampliar ou reduzir; dois toques rápidos voltam ao tamanho normal.</string>
+    <string name="stick_guide">Empurre o botão para rolar, em qualquer direção nas páginas largas ou ampliadas: quanto mais empurrar, mais rápido vai. Segure-o parado por um momento e arraste para mover a alavanca. Na visão geral das abas, empurre para escolher uma aba e toque na alavanca para abri-la. Nas páginas da web e no SSH, toque e depois empurre para cima ou para baixo para ampliar ou reduzir; dois toques rápidos voltam ao tamanho normal.</string>
     <string name="stick_zoom_in">Ampliar</string>
     <string name="stick_zoom_out">Reduzir</string>
     <string name="double_tap_zoom">Toque duplo para ampliar</string>

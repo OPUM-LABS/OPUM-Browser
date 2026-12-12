@@ -79,12 +79,14 @@ class StickPick(
             pushing = true
             settling?.cancel()
             from = key
+            wayX = 0
+            wayY = 0
             val start = slots.firstOrNull { it.key == key }
             x = start?.x ?: (lane.width / 2f)
             y = start?.y ?: (lane.height / 2f)
         }
-        wayX = dx
-        wayY = dy
+        wayX += dx
+        wayY += dy
         x = (x + dx).coerceIn(0f, lane.width.toFloat())
         if (dy != 0) {
             val step = StickMath.steer(y, dy.toFloat(), lane.height.toFloat())
@@ -109,6 +111,8 @@ class StickPick(
         if (!pushing) return
         pushing = false
         val nudge = key == from
+        // a nudge is one card, however slanted: the stronger way counts
+        if (abs(wayX) > abs(wayY)) wayY = 0 else wayX = 0
         settling = scope.launch {
             if (nudge) {
                 val slots = lane.slots()

@@ -44,6 +44,7 @@ import ch.opumlabs.opumbrowser.db.book.DbBookUser.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.setIcon
 import ch.opumlabs.opumbrowser.db.book.DbTabThumb.Companion.get
+import ch.opumlabs.opumbrowser.dialog.scrollArticle
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.Background
 import ch.opumlabs.opumbrowser.main.ColorUtil
@@ -222,6 +223,8 @@ fun WebViewActivity.resolvePageLink(url: String?): String? {
 }
 
 fun WebViewActivity.pageScroll(up: kotlin.Boolean, smooth: kotlin.Boolean): kotlin.Boolean {
+    // the article in front, not the page it lies over
+    PageStick.openReader(this)?.let { it.scrollArticle(up, smooth); return true }
     var barThreshold: Int = 0
     var scrollThreshold: Int = 0
     val webPage = this.currentPage

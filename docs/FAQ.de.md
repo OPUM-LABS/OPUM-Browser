@@ -136,8 +136,9 @@ Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 **Scroll-Stick**: ein kleiner Joystick auf der Seite, um nur mit dem Daumen zu scrollen. Schalte ihn ein unter
 Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scroll-Stick.
 
-- Schiebe den Knopf nach oben oder unten, um zu scrollen, auf zu breiten Seiten auch seitwärts. Je weiter du schiebst,
-  desto schneller geht es; lass los, um anzuhalten. Die Leisten verschwinden und kommen wieder wie beim Wischen.
+- Schiebe den Knopf nach oben oder unten, um zu scrollen, auf breiten oder vergrößerten Seiten in jede Richtung. Je
+  weiter du schiebst, desto schneller geht es; lass los, um anzuhalten. Pfeile an den Seiten zeigen, dass es auch
+  seitwärts geht. Die Leisten verschwinden und kommen wieder wie beim Wischen.
 - Ein Tipp führt zurück an den Anfang oder macht, was du unter **Tippen auf den Stick** wählst.
 - Zum Zoomen tippst du kurz auf den Stick und schiebst dann: nach oben wird es größer, nach unten kleiner, und der Knopf
   zeigt ein + oder −. Zweimal schnell tippen stellt die normale Größe wieder her.
@@ -146,11 +147,13 @@ Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scrol
   ein Tipp öffnet ihn. Das geht bei den Vorschaubildern, in beiden Listen und in einer offenen Gruppe. Im Stapel und im
   Karussell läuft er durch die Karten, und ein Tipp öffnet die mittlere. Während du Tabs auswählst, hakt ein Tipp den
   hervorgehobenen Tab an.
+- Im Lesemodus scrollt Schieben den Artikel, ein Tipp führt an seinen Anfang, und kurz tippen und dann schieben ändert die
+  Textgröße.
 - In einer SSH-Sitzung scrollt Schieben durch die Ausgabe (in Programmen wie less oder vim durch das Programm), ein Tipp
   führt zur neusten Zeile, und kurz tippen und dann schieben ändert die Textgröße. Im geteilten Bildschirm scrollt er die
   gewählte Hälfte.
-- Seine Größe folgt der **Knopfgröße** der schwebenden Tasten, seine Farbe dem Design. Beim Tippen, im Vollbildvideo und im
-  Lesemodus ist er ausgeblendet, und auf Screenshots ist er nicht zu sehen. Mit TalkBack scrollen seine Aktionen nach
+- Mit **Größe des Sticks** machst du ihn kleiner oder größer; seine Farbe folgt dem Design. Beim Tippen und im Vollbildvideo
+  ist er ausgeblendet, und auf Screenshots ist er nicht zu sehen. Mit TalkBack scrollen seine Aktionen nach
   oben und unten, vergrößern und verkleinern.
 
 **Doppeltippen zum Zoomen**: Doppeltippen auf eine Seite vergrößert diese Stelle, nochmals doppeltippen stellt die normale

@@ -321,9 +321,10 @@ Sebaiknya bersihkan data Anda secara berkala."</string>
     <string name="scroll_stick">Stik gulir</string>
     <string name="stick_sum">Gulir dengan joystick kecil di dekat ibu jari</string>
     <string name="stick_tabs">Juga di ikhtisar tab</string>
+    <string name="stick_size">Ukuran stik</string>
     <string name="stick_speed">Kecepatan gulir</string>
     <string name="stick_tap">Ketukan pada stik</string>
-    <string name="stick_guide">Dorong kenop ke atas atau ke bawah untuk menggulir: makin jauh didorong, makin cepat. Tahan diam sebentar, lalu seret untuk memindahkan stik. Di ikhtisar tab, dorong untuk memilih tab lalu ketuk stik untuk membukanya. Di halaman web dan SSH, ketuk lalu dorong ke atas atau ke bawah untuk zoom; dua ketukan cepat mengembalikan ukuran normal.</string>
+    <string name="stick_guide">Dorong kenop untuk menggulir, ke segala arah di halaman yang lebar atau diperbesar: makin jauh didorong, makin cepat. Tahan diam sebentar, lalu seret untuk memindahkan stik. Di ikhtisar tab, dorong untuk memilih tab lalu ketuk stik untuk membukanya. Di halaman web dan SSH, ketuk lalu dorong ke atas atau ke bawah untuk zoom; dua ketukan cepat mengembalikan ukuran normal.</string>
     <string name="stick_zoom_in">Perbesar</string>
     <string name="stick_zoom_out">Perkecil</string>
     <string name="double_tap_zoom">Ketuk dua kali untuk zoom</string>

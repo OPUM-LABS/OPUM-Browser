@@ -15,6 +15,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,15 +28,16 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.ButtonTint
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
 import ch.opumlabs.opumbrowser.ui.components.Haptics
 import ch.opumlabs.opumbrowser.ui.state.AppState
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
  * The scroll stick (owner's idea, 2026-12-12): a floating button that works like a small joystick. Pushing its knob
@@ -59,13 +61,21 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         fun zoom(factor: Float) {}
         /** Back to the normal size. */
         fun zoomBack() {}
-        /** A push to the side scrolls too (else only up and down count). */
-        fun sideways(): Boolean = false
+        /** The ways a push may go now. */
+        fun ways(): Ways = Ways.UP_DOWN
         /** Whether the stick may show now; asked before each frame. */
         fun wanted(): Boolean = true
         /** One screenful, for TalkBack's scroll actions. */
         fun page(): Int = resourcesHeight() * 3 / 4
         private fun resourcesHeight(): Int = android.content.res.Resources.getSystem().displayMetrics.heightPixels
+    }
+
+    enum class Ways {
+        UP_DOWN,
+        /** Up and down or sideways, one at a time (cards in a row). */
+        STRAIGHT,
+        /** Every direction (owner, 2026-12-12). */
+        ALL,
     }
 
     /** A finger is on the stick (the browser keeps its page gestures away then). */
@@ -76,9 +86,10 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
 
     private val dp = resources.displayMetrics.density
     private val slop = 8f * dp
-    private val reach = 46f * dp
+    /** The way to a full push; longer on a large stick. */
+    private val reach: Float get() = 46f * dp * (side / (BASE_DP * dp)).coerceAtLeast(1f)
 
-    val side: Int get() = sidePx(context)
+    val side: Int get() = (sideDp(FloatSettings.stickSize.value) * dp).roundToInt()
 
     /** A finger is down, for the stick itself ([touching] may be cleared by the browser). */
     private var down = false
@@ -104,6 +115,8 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     private var held by mutableStateOf(false)
     /** The finger came down right after a tap: this push zooms. */
     private var zooming by mutableStateOf(false)
+    /** The arrows to the sides show: what is under the stick goes that way too. */
+    private var sides by mutableStateOf(false)
     private var knobX by mutableFloatStateOf(0f)
     private var knobY by mutableFloatStateOf(0f)
     /** Bumped when a setting it is drawn from may have changed. */
@@ -205,6 +218,7 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
                 touching = true
                 down = true
                 held = true
+                sides = target.ways() != Ways.UP_DOWN
                 downX = x; downY = y; lastX = x; lastY = y
                 zooming = tappedAt != 0L && event.eventTime - tappedAt < SECOND_TAP_MS && target.zooms()
                 tappedAt = 0L
@@ -267,13 +281,19 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
             if (factor != 1f) target.zoom(factor)
             return
         }
-        val sideways = StickMath.sideways(pushX, pushY, wasSideways, target.sideways())
-        wasSideways = sideways
-        val push = if (sideways) pushX else pushY
-        val speed = StickMath.speed(StickMath.strength(push, slop, reach), FloatSettings.stickSpeed.value) * dp
-        val way = (if (push < 0f) -speed else speed) * seconds
+        val ways = target.ways()
+        fun way(push: Float) = StickMath.speed(StickMath.strength(push, slop, reach), FloatSettings.stickSpeed.value) * dp * seconds
         // whole pixels now, the rest with the next frame: a slow push stays even
-        if (sideways) { restX += way; restY = 0f } else { restY += way; restX = 0f }
+        if (ways == Ways.ALL) {
+            val (x, y) = StickMath.direction(pushX, pushY)
+            val way = way(hypot(pushX, pushY))
+            restX = if (x == 0f) 0f else restX + x * way
+            restY = if (y == 0f) 0f else restY + y * way
+        } else {
+            val sideways = StickMath.sideways(pushX, pushY, wasSideways, ways == Ways.STRAIGHT)
+            wasSideways = sideways
+            if (sideways) { restX += way(pushX) * pushX.sign; restY = 0f } else { restY += way(pushY) * pushY.sign; restX = 0f }
+        }
         val dx = restX.toInt()
         val dy = restY.toInt()
         if (dx == 0 && dy == 0) return
@@ -346,46 +366,7 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         val accent = Color(ButtonTint.accent or (0xFF shl 24))
         val ring = ButtonTint.ringFor(ButtonTint.accent, false)
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = shown; scaleX = size; scaleY = size }) {
-            val r = this.size.minDimension / 2f - 1.5f * density
-            drawCircle(accent.copy(alpha = 0.34f), r)
-            drawCircle(Color.White.copy(alpha = 0.5f), r, style = Stroke(1.25f * density))
-            drawCircle(accent.copy(alpha = 0.7f), r - 1.25f * density, style = Stroke(1.25f * density))
-            val knob = r * 0.52f
-            val at = center + Offset(x, y) * (r - knob)
-            marks(r, at - center, accent)
-            drawCircle(accent, knob, at)
-            if (ring != 0) drawCircle(Color(ring), knob, at, style = Stroke(1f * density))
-            // the grip
-            val grip = Color.White.copy(alpha = 0.85f)
-            if (zooming && pushing) {
-                // the knob covers the sign it is pushed onto, so it carries it
-                val arm = knob * 0.4f
-                drawLine(grip, at - Offset(arm, 0f), at + Offset(arm, 0f), 2f * density, StrokeCap.Round)
-                if (knobY < 0f) drawLine(grip, at - Offset(0f, arm), at + Offset(0f, arm), 2f * density, StrokeCap.Round)
-            } else {
-                drawCircle(grip, knob * 0.2f, at)
-            }
-        }
-    }
-
-    /** Small arrows at the edge, up and down (while zooming a plus and a minus), the pushed one brighter. */
-    private fun DrawScope.marks(r: Float, push: Offset, accent: Color) {
-        val w = r * 0.13f
-        for (way in intArrayOf(-1, 1)) {
-            val lit = abs(push.y) > r * 0.05f && (push.y < 0) == (way < 0)
-            val tip = center + Offset(0f, way * r * 0.86f)
-            // a light rim around the theme colour: seen on light and dark pages
-            for ((color, wide) in listOf(Color.White.copy(alpha = if (lit) 1f else 0.6f) to 3.4f, accent.copy(alpha = if (lit) 1f else 0.85f) to 1.6f)) {
-                if (zooming) {
-                    // plus above, minus below, a little further in than the arrows' tips
-                    val middle = tip + Offset(0f, -way * w * 0.5f)
-                    drawLine(color, middle - Offset(w, 0f), middle + Offset(w, 0f), wide * density, StrokeCap.Round)
-                    if (way < 0) drawLine(color, middle - Offset(0f, w), middle + Offset(0f, w), wide * density, StrokeCap.Round)
-                    continue
-                }
-                drawLine(color, tip, tip + Offset(-w, -way * w), wide * density, StrokeCap.Round)
-                drawLine(color, tip, tip + Offset(w, -way * w), wide * density, StrokeCap.Round)
-            }
+            stick(Offset(x, y), accent, ring, zooming, pushing, sides)
         }
     }
 
@@ -393,8 +374,70 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         /** How soon a second tap (or a push) has to follow a tap. */
         private const val SECOND_TAP_MS = 280L
 
-        /** The stick's side: 56 dp times the floating buttons' size setting. */
-        fun sidePx(context: Context): Int =
-            (56f * context.resources.displayMetrics.density * FloatSettings.fltSize.value.coerceIn(FloatSettings.SIZE_MIN, FloatSettings.SIZE_MAX) / 100f).roundToInt()
+        /** The stick's side at 100 %. */
+        private const val BASE_DP = 70f
+
+        /** The stick's side in dp at a size setting of [percent]. */
+        fun sideDp(percent: Int): Float = BASE_DP * percent.coerceIn(FloatSettings.STICK_SIZE_MIN, FloatSettings.STICK_SIZE_MAX) / 100f
     }
 }
+
+/** The stick as it stands on the page, [percent] large, for its settings page. */
+@androidx.compose.runtime.Composable
+fun StickPicture(percent: Int, modifier: Modifier = Modifier) {
+    val accent = Color(ButtonTint.accent or (0xFF shl 24))
+    val ring = ButtonTint.ringFor(ButtonTint.accent, false)
+    // 0.9: as small as the stick is drawn while it is not being moved
+    Canvas(modifier.size(StickView.sideDp(percent).dp).graphicsLayer { scaleX = 0.9f; scaleY = 0.9f }) {
+        stick(Offset.Zero, accent, ring, zooming = false, pushing = false, sides = true)
+    }
+}
+
+/** Draws the stick, its knob at [knobAt] (-1 to 1 both ways). */
+private fun DrawScope.stick(knobAt: Offset, accent: Color, ring: Int, zooming: Boolean, pushing: Boolean, sides: Boolean) {
+    val r = size.minDimension / 2f - 1.5f * density
+    drawCircle(accent.copy(alpha = 0.34f), r)
+    drawCircle(Color.White.copy(alpha = 0.5f), r, style = Stroke(1.25f * density))
+    drawCircle(accent.copy(alpha = 0.7f), r - 1.25f * density, style = Stroke(1.25f * density))
+    val knob = r * 0.52f
+    val at = center + knobAt * (r - knob)
+    marks(r, at - center, accent, zooming, sides)
+    drawCircle(accent, knob, at)
+    if (ring != 0) drawCircle(Color(ring), knob, at, style = Stroke(1f * density))
+    // the grip
+    val grip = Color.White.copy(alpha = 0.85f)
+    if (zooming && pushing) {
+        // the knob covers the sign it is pushed onto, so it carries it
+        val arm = knob * 0.4f
+        drawLine(grip, at - Offset(arm, 0f), at + Offset(arm, 0f), 2f * density, StrokeCap.Round)
+        if (knobAt.y < 0f) drawLine(grip, at - Offset(0f, arm), at + Offset(0f, arm), 2f * density, StrokeCap.Round)
+    } else {
+        drawCircle(grip, knob * 0.2f, at)
+    }
+}
+
+/** Small arrows at the edge, up and down and with [sides] left and right (while zooming a plus and a minus), the pushed ones brighter. */
+private fun DrawScope.marks(r: Float, push: Offset, accent: Color, zooming: Boolean, sides: Boolean) {
+    val w = r * 0.13f
+    for (way in WAYS) {
+        if (way.x != 0f && (zooming || !sides)) continue
+        // how far the knob is pushed this way; a slanted push lights two
+        val lit = push.x * way.x + push.y * way.y > maxOf(r * 0.05f, push.getDistance() * 0.35f)
+        val tip = center + way * (r * 0.86f)
+        val side = Offset(way.y, way.x) * w
+        // a light rim around the theme colour: seen on light and dark pages
+        for ((color, wide) in listOf(Color.White.copy(alpha = if (lit) 1f else 0.6f) to 3.4f, accent.copy(alpha = if (lit) 1f else 0.85f) to 1.6f)) {
+            if (zooming) {
+                // plus above, minus below, a little further in than the arrows' tips
+                val middle = tip - way * (w * 0.5f)
+                drawLine(color, middle - Offset(w, 0f), middle + Offset(w, 0f), wide * density, StrokeCap.Round)
+                if (way.y < 0f) drawLine(color, middle - Offset(0f, w), middle + Offset(0f, w), wide * density, StrokeCap.Round)
+                continue
+            }
+            drawLine(color, tip, tip - way * w + side, wide * density, StrokeCap.Round)
+            drawLine(color, tip, tip - way * w - side, wide * density, StrokeCap.Round)
+        }
+    }
+}
+
+private val WAYS = listOf(Offset(0f, -1f), Offset(0f, 1f), Offset(-1f, 0f), Offset(1f, 0f))

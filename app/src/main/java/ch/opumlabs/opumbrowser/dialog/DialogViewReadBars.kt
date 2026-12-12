@@ -21,9 +21,22 @@ internal fun DialogViewRead.barsOnScroll(oldY: Int, newY: Int) {
 /** Shows ([shown]) or hides the browser's bars under the reader (also when the user keeps them fixed). */
 internal fun DialogViewRead.browserBars(shown: Boolean) {
     val browser = activity as? ch.opumlabs.opumbrowser.web.WebViewActivity ?: return
+    // the scroll stick keeps clear of the reader's bars while it is open
+    browser.floatingState.stick?.let { it.post(it.onMoved) }
     val bars = browser.barsState.barScroll ?: return
     if ((bars.getTop() == 0) == shown) return
     bars.setExpanded(shown)
     // the reader's own bars sit next to the browser's: place them again once the slide (250 ms) is over
     speakBar?.postDelayed({ fitToBrowserBars() }, 300L)
+}
+
+/** "Back to top" and its like (also the volume keys) while the reader is open: to the end with [full], else a screen. */
+internal fun DialogViewRead.scrollArticle(up: Boolean, full: Boolean) {
+    val page = this.page ?: return
+    if (ch.opumlabs.opumbrowser.pref.store.ZtwoSettings.scrollAnim.value) {
+        if (up) page.pageUp(full) else page.pageDown(full)
+        return
+    }
+    val step = if (full) page.computeVerticalScrollRange() else page.height * 9 / 10
+    page.stickScroll(0, if (up) -step else step)
 }

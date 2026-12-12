@@ -321,9 +321,10 @@
     <string name="scroll_stick">滚动摇杆</string>
     <string name="stick_sum">用拇指旁的小摇杆滚动</string>
     <string name="stick_tabs">也用于标签页概览</string>
+    <string name="stick_size">摇杆大小</string>
     <string name="stick_speed">滚动速度</string>
     <string name="stick_tap">点按摇杆</string>
-    <string name="stick_guide">向上或向下推动摇杆即可滚动：推得越远，滚动越快。按住不动片刻再拖动，可移动摇杆的位置。在标签页概览中，推动可选择标签页，点按摇杆即可打开。在网页和 SSH 中，点按后再向上或向下推动即可缩放；快速点按两次可恢复正常大小。</string>
+    <string name="stick_guide">推动摇杆即可滚动，在较宽或已放大的网页上可朝任意方向滚动：推得越远，滚动越快。按住不动片刻再拖动，可移动摇杆的位置。在标签页概览中，推动可选择标签页，点按摇杆即可打开。在网页和 SSH 中，点按后再向上或向下推动即可缩放；快速点按两次可恢复正常大小。</string>
     <string name="stick_zoom_in">放大</string>
     <string name="stick_zoom_out">缩小</string>
     <string name="double_tap_zoom">双击缩放</string>
