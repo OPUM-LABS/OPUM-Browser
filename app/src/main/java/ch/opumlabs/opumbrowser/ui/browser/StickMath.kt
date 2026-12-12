@@ -13,11 +13,17 @@ import kotlin.math.sin
 /** The scroll stick's numbers ([StickView], 2026-12-12): how far a push scrolls, which way, and where the stick sits. */
 object StickMath {
     /** Scrolling speed in dp per second just past the dead zone, and at a full push (at 100 %). */
-    const val SLOW = 40f
+    const val SLOW = 30f
     const val FAST = 2600f
 
-    /** How steeply the speed grows with the push: most of the way is for reading speeds. */
-    private const val CURVE = 2.2f
+    /** The finger's way from the dead zone to a full push, in dp (on a large stick longer, [StickView]). */
+    const val REACH = 56f
+
+    /**
+     * How steeply the speed grows with the push: the first third of the way is for reading speeds (owner, 2026-12-12: slow
+     * was hard to hit with 2.2 and a way of 46 dp).
+     */
+    private const val CURVE = 3f
 
     /** How far off straight (in degrees) a push still goes straight. */
     private const val STRAIGHT = 12f

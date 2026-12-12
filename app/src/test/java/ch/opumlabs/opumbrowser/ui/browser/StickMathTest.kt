@@ -20,6 +20,16 @@ class StickMathTest {
     }
 
     @Test
+    fun slowIsEasyToHit() {
+        fun at(dp: Float) = StickMath.speed(StickMath.strength(8f + dp, 8f, StickMath.REACH), 100)
+        // a third of the way stays at reading speed, two thirds are still well below the fastest
+        assertTrue(at(10f) < 50f)
+        assertTrue(at(20f) < 160f)
+        assertTrue(at(37f) < StickMath.FAST / 3)
+        assertEquals(StickMath.FAST, at(StickMath.REACH), 0.1f)
+    }
+
+    @Test
     fun staysWithItsDirection() {
         assertFalse(StickMath.sideways(50f, 10f, null, allowed = false))
         assertTrue(StickMath.sideways(50f, 10f, null, allowed = true))

@@ -87,7 +87,7 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     private val dp = resources.displayMetrics.density
     private val slop = 8f * dp
     /** The way to a full push; longer on a large stick. */
-    private val reach: Float get() = 46f * dp * (side / (BASE_DP * dp)).coerceAtLeast(1f)
+    private val reach: Float get() = StickMath.REACH * dp * (side / (BASE_DP * dp)).coerceAtLeast(1f)
 
     val side: Int get() = (sideDp(FloatSettings.stickSize.value) * dp).roundToInt()
 
