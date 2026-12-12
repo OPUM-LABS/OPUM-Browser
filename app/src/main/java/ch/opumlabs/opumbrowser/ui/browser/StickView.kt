@@ -34,7 +34,6 @@ import ch.opumlabs.opumbrowser.pref.ButtonTint
 import ch.opumlabs.opumbrowser.pref.store.FloatSettings
 import ch.opumlabs.opumbrowser.ui.components.Haptics
 import ch.opumlabs.opumbrowser.ui.state.AppState
-import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -85,7 +84,8 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     var onMoved: () -> Unit = {}
 
     private val dp = resources.displayMetrics.density
-    private val slop = 8f * dp
+    /** The way before a touch counts as a push, then the dead zone around the middle: [StickPush]. */
+    private val push = StickPush(8f * dp, 2f * dp)
     /** The way to a full push; longer on a large stick. */
     private val reach: Float get() = StickMath.REACH * dp * (side / (BASE_DP * dp)).coerceAtLeast(1f)
 
@@ -93,12 +93,8 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
 
     /** A finger is down, for the stick itself ([touching] may be cleared by the browser). */
     private var down = false
-    private var downX = 0f
-    private var downY = 0f
     private var lastX = 0f
     private var lastY = 0f
-    private var pushX = 0f
-    private var pushY = 0f
     private var wasSideways: Boolean? = null
     private var lastFrame = 0L
     private var restX = 0f
@@ -219,7 +215,7 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
                 down = true
                 held = true
                 sides = target.ways() != Ways.UP_DOWN
-                downX = x; downY = y; lastX = x; lastY = y
+                push.down(x, y); lastX = x; lastY = y
                 zooming = tappedAt != 0L && event.eventTime - tappedAt < SECOND_TAP_MS && target.zooms()
                 tappedAt = 0L
                 removeCallbacks(tap)
@@ -230,14 +226,12 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
                 if (moving) {
                     move(x - lastX, y - lastY)
                 } else {
-                    pushX = x - downX
-                    pushY = y - downY
-                    val far = hypot(pushX, pushY)
-                    if (!pushing && far > slop) startPush()
+                    push.move(x, y, reach, round = !zooming && target.ways() == Ways.ALL)
+                    if (!pushing && push.on) startPush()
                     if (pushing) {
-                        val out = min(far / (slop + reach), 1f) / far.coerceAtLeast(1f)
-                        knobX = pushX * out
-                        knobY = pushY * out
+                        val out = min(push.far / (push.dead + reach), 1f) / push.far.coerceAtLeast(1f)
+                        knobX = push.x * out
+                        knobY = push.y * out
                     }
                 }
                 lastX = x; lastY = y
@@ -277,22 +271,22 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     /** Scrolls for a frame of [seconds]. */
     private fun step(seconds: Float) {
         if (zooming) {
-            val factor = StickMath.zoom(StickMath.strength(pushY, slop, reach), pushY, seconds)
+            val factor = StickMath.zoom(StickMath.strength(push.y, push.dead, reach), push.y, seconds)
             if (factor != 1f) target.zoom(factor)
             return
         }
         val ways = target.ways()
-        fun way(push: Float) = StickMath.speed(StickMath.strength(push, slop, reach), FloatSettings.stickSpeed.value) * dp * seconds
+        fun way(far: Float) = StickMath.speed(StickMath.strength(far, push.dead, reach), FloatSettings.stickSpeed.value) * dp * seconds
         // whole pixels now, the rest with the next frame: a slow push stays even
         if (ways == Ways.ALL) {
-            val (x, y) = StickMath.direction(pushX, pushY)
-            val way = way(hypot(pushX, pushY))
+            val (x, y) = StickMath.direction(push.x, push.y)
+            val way = way(push.far)
             restX = if (x == 0f) 0f else restX + x * way
             restY = if (y == 0f) 0f else restY + y * way
         } else {
-            val sideways = StickMath.sideways(pushX, pushY, wasSideways, ways == Ways.STRAIGHT)
+            val sideways = StickMath.sideways(push.x, push.y, wasSideways, ways == Ways.STRAIGHT)
             wasSideways = sideways
-            if (sideways) { restX += way(pushX) * pushX.sign; restY = 0f } else { restY += way(pushY) * pushY.sign; restX = 0f }
+            if (sideways) { restX += way(push.x) * push.x.sign; restY = 0f } else { restY += way(push.y) * push.y.sign; restX = 0f }
         }
         val dx = restX.toInt()
         val dy = restY.toInt()

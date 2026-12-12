@@ -314,7 +314,7 @@ private fun Home(
             }
             for (favourite in favourites) {
                 item(key = favourite.path) {
-                    Cell(favourite.path, drag) { press ->
+                    Cell(favourite.path, drag, model.editing) { press ->
                         FavouriteTile(
                             favourite, style, look, model.editing, favourite.path in model.checked,
                             Modifier.onGloballyPositioned { bounds[favourite.path] = it.boundsInRoot() }.clip(RoundedCornerShape(8.dp)).indication(press, ripple())

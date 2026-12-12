@@ -18,8 +18,8 @@ import ch.opumlabs.opumbrowser.ui.state.ReaderState
 import kotlin.math.roundToInt
 
 /**
- * The scroll stick on the page ([StickView], 2026-12-12). The bars take their part of a push first, as with a finger;
- * the rest scrolls the page in front (in a split the half in use). A page that can't scroll itself, because its content
+ * The scroll stick on the page ([StickView], 2026-12-12). The bars slide along with a push, as with a finger; it
+ * scrolls the page in front (in a split the half in use). A page that can't scroll itself, because its content
  * sits in a scrolling box, gets mouse wheel steps in its middle instead: the web engine then scrolls the box there. Only
  * then, so a map in the middle of an article is not zoomed by the stick. While reader mode is open in full, the stick
  * moves the article instead, and zooming is its text size.
@@ -61,8 +61,11 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
         val native = page.coversPage()
         // down, a start page that fits the screen keeps its bars, as with a finger
         if (native && dy > 0 && page.startHost?.model?.atEnd != false) return
+        val before = topOf(page)
         val used = wa.barsState.barScroll?.preScroll(dy) ?: 0
-        val rest = dy - used
+        // Where the page moves with the top bar, that is part of the way; the rest is scrolled at once, as with a finger.
+        // Leaving all the bars took to them held the page still until they were done: a delay at each turn (2026-12-12).
+        val rest = dy + topOf(page) - before
         if (used != 0) barsMoved = SystemClock.uptimeMillis()
         if (dx == 0 && rest == 0) return
         when {
@@ -76,6 +79,14 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
                 if ((across != 0 || rest != 0) && engineReady(page)) wheel(page, across, rest)
             }
         }
+    }
+
+    private val spot = IntArray(2)
+
+    /** The top of [page] in the window, with the slide of its container. */
+    private fun topOf(page: WebNestView): Int {
+        page.getLocationInWindow(spot)
+        return spot[1]
     }
 
     /**

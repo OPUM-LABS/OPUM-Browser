@@ -1,6 +1,15 @@
 package ch.opumlabs.opumbrowser.start
 
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.StartOffsetType
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
@@ -13,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,12 +37,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 
-/** A favourite's cell: follows the finger while dragged, grows while another one is held over it. */
+/**
+ * A favourite's cell: follows the finger while dragged, grows while another one is held over it, and wiggles while the
+ * favourites are edited ([editing]; owner, 2026-12-12), so it is plain to see that they can be moved now.
+ */
 @Composable
-internal fun Cell(key: String, drag: GridDrag, content: @Composable (MutableInteractionSource) -> Unit) {
+internal fun Cell(key: String, drag: GridDrag, editing: Boolean, content: @Composable (MutableInteractionSource) -> Unit) {
     val press = remember { MutableInteractionSource() }
     val dragged = drag.key == key
-    val hover by animateFloatAsState(if (drag.hoverKey == key) 1.2f else 1f, label = "hover")
+    // the held one is lifted and still, so it is easy to place
+    val size by animateFloatAsState(if (drag.hoverKey == key) 1.2f else if (dragged) 1.1f else 1f, label = "size")
+    val wiggle = if (editing && !dragged && ValueAnimator.areAnimatorsEnabled()) rememberWiggle(key) else null
     Box(
         Modifier.zIndex(if (dragged) 1f else 0f).graphicsLayer {
             if (dragged) {
@@ -44,11 +59,27 @@ internal fun Cell(key: String, drag: GridDrag, content: @Composable (MutableInte
                 translationX = 0f
                 translationY = 0f
             }
-            scaleX = hover
-            scaleY = hover
+            scaleX = size
+            scaleY = size
+            rotationZ = wiggle?.value ?: 0f
         },
     ) { content(press) }
 }
+
+/** The angle of a wiggling cell in degrees; each [key] has its own pace and start, so they don't swing in step. */
+@Composable
+private fun rememberWiggle(key: String): State<Float> {
+    val seed = remember(key) { (key.hashCode() and 0x7fffffff) % 100 }
+    val half = WIGGLE_MS + seed % 5 * 8
+    return rememberInfiniteTransition(label = "wiggle").animateFloat(
+        -WIGGLE_DEGREES, WIGGLE_DEGREES,
+        infiniteRepeatable(tween(half, easing = FastOutSlowInEasing), RepeatMode.Reverse, StartOffset(half * 2 * seed / 100, StartOffsetType.FastForward)),
+        label = "wiggle",
+    )
+}
+
+private const val WIGGLE_MS = 130
+private const val WIGGLE_DEGREES = 1.6f
 
 /**
  * A tap clicks; a long press starts editing with the favourite selected and the same finger then drags it ([drag]

@@ -87,9 +87,10 @@ object Browser {
 
     /**
      * True when the current tab's card in the overview shows [title] (page text inside the WebView is not in the
-     * accessibility tree here, the card title is). Opens the overview and closes it again.
+     * accessibility tree here, the card title is). Opens the overview and closes it again. Patient: the first page after a
+     * fresh install waits for the web engine and the filter lists, 12 seconds and more on a busy emulator.
      */
-    fun currentTitleIs(title: String, timeout: Long = 15_000): Boolean {
+    fun currentTitleIs(title: String, timeout: Long = 40_000): Boolean {
         val end = System.currentTimeMillis() + timeout
         while (System.currentTimeMillis() < end) {
             overview()

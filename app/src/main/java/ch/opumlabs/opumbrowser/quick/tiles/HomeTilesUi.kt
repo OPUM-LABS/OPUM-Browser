@@ -1,5 +1,12 @@
 package ch.opumlabs.opumbrowser.quick.tiles
 
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import ch.opumlabs.opumbrowser.quick.glassBackdrop
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -286,7 +293,17 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     val haptic = LocalHapticFeedback.current
     val latest by rememberUpdatedState(all)
     val held = drag.id == tile.id
-    val lift by animateFloatAsState(if (held) 1.04f else 1f, label = "tileLift")
+    // The long press shows (owner, 2026-12-12: only a buzz told that it took effect): the tile sinks in while the finger
+    // waits, then springs up with a ring in its colour, which stays while it is dragged or its menu is open.
+    var picked by remember { mutableStateOf(false) }
+    val pressed by press.collectIsPressedAsState()
+    val up = picked || held || menu
+    val lift by animateFloatAsState(
+        if (up) 1.05f else if (pressed) 0.96f else 1f,
+        // not at once: a tap or a scroll should not make it move
+        if (pressed && !up) tween(260, delayMillis = 120) else spring(0.5f, 500f), label = "tileLift",
+    )
+    val ring by animateFloatAsState(if (up) 1f else 0f, tween(if (up) 90 else 200), label = "tileRing")
     // tiles are moved by dragging (owner, 2026-12-04: no move items in the menu); a screen reader gets the moves as actions
     val earlier = stringResource(R.string.tile_move_earlier)
     val later = stringResource(R.string.tile_move_later)
@@ -297,7 +314,7 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
     Box(
         Modifier.onGloballyPositioned { drag.bounds[tile.id] = it.boundsInRoot() }
             .semantics { customActions = moves }
-            .zIndex(if (held) 1f else 0f)
+            .zIndex(if (up) 1f else 0f)
             .graphicsLayer {
                 val shift = drag.shift(tile.id)
                 translationX = shift.x
@@ -307,11 +324,21 @@ private fun TileCard(tile: HomeTile, all: List<HomeTile>, dark: Boolean, colors:
             }
             .fillMaxHeight().clip(RoundedCornerShape(16.dp)).glassBackdrop(colors.glass, frost = ch.opumlabs.opumbrowser.quick.FrostedGlass.FROST).background(colors.card).background(accent.copy(alpha = colors.tintAlpha))
             .then(colors.edge?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier)
+            .drawWithContent {
+                drawContent()
+                if (ring > 0f) {
+                    val wide = 3.dp.toPx()
+                    drawRoundRect(
+                        accent.copy(alpha = ring), Offset(wide / 2, wide / 2), Size(this.size.width - wide, this.size.height - wide),
+                        CornerRadius(16.dp.toPx() - wide / 2), style = Stroke(wide),
+                    )
+                }
+            }
             .indication(press, LocalIndication.current)
             .pointerInput(tile.id) {
                 tileTouch(
                     tile.id, drag, { latest }, press, enabled = { !host.inert() },
-                    onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+                    onPicked = { on -> picked = on; if (on) haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                     onTap = { tap(context, tile, host, { details = true }) { settings = true } },
                     onMenu = { menu = true },
                 )

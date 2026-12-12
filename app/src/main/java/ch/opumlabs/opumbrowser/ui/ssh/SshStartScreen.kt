@@ -184,7 +184,7 @@ fun SshStartScreen(
                     }
                     for (favourite in favourites) {
                         item(key = favourite.path) {
-                            Cell(favourite.path, drag) { press ->
+                            Cell(favourite.path, drag, model.editing) { press ->
                                 Box {
                                     FavouriteTile(
                                         favourite, style, look, model.editing, favourite.path in model.checked,

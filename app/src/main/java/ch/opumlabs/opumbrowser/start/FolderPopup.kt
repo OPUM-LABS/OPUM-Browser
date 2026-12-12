@@ -133,7 +133,7 @@ fun FolderPopup(model: StartPageModel, actions: StartActions, style: StartStyle,
             ) {
                 for (site in sites) {
                     item(key = site.path) {
-                        Cell(site.path, drag) { press ->
+                        Cell(site.path, drag, model.folderEditing) { press ->
                             val dragged = drag.key == site.path && drag.out
                             FavouriteTile(
                                 site, style, look, model.folderEditing, site.path in model.folderChecked,

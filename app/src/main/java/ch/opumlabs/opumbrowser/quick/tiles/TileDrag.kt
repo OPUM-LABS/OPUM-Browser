@@ -88,11 +88,12 @@ internal class TileDrag(private val onOrder: (List<HomeTile>) -> Unit) {
 
 /**
  * A tile's touch: a tap does [onTap] (unless a line inside the tile took it); a long press picks it up for [drag] once
- * the finger moves, or opens the menu ([onMenu]) when it is let go first. [enabled] false (the page is busy): nothing.
+ * the finger moves, or opens the menu ([onMenu]) when it is let go first; [onPicked] tells when the long press took
+ * effect (true) and when the finger is gone (false). [enabled] false (the page is busy): nothing.
  */
 internal suspend fun PointerInputScope.tileTouch(
     tileId: Int, drag: TileDrag, tiles: () -> List<HomeTile>, press: MutableInteractionSource, enabled: () -> Boolean,
-    onLongPress: () -> Unit, onTap: () -> Unit, onMenu: () -> Unit,
+    onPicked: (Boolean) -> Unit, onTap: () -> Unit, onMenu: () -> Unit,
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
@@ -112,24 +113,28 @@ internal suspend fun PointerInputScope.tileTouch(
         }
         press.tryEmit(PressInteraction.Release(pressed))
         if (!enabled()) return@awaitEachGesture
-        onLongPress()
         // from here the tile has the finger: taken before the lines inside it see anything, so none of them opens
         var moved = Offset.Zero
         var dragging = false
-        while (true) {
-            val event = awaitPointerEvent(PointerEventPass.Initial)
-            val change = event.changes.firstOrNull { it.id == long.id } ?: break
-            val step = change.positionChange()
-            change.consume()
-            if (!change.pressed) break
-            moved += step
-            if (!dragging && moved.getDistance() > viewConfiguration.touchSlop) {
-                dragging = drag.start(tileId, tiles())
-                if (dragging) drag.by(moved)
-            } else if (dragging) {
-                drag.by(step)
+        try {
+            onPicked(true)
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == long.id } ?: break
+                val step = change.positionChange()
+                change.consume()
+                if (!change.pressed) break
+                moved += step
+                if (!dragging && moved.getDistance() > viewConfiguration.touchSlop) {
+                    dragging = drag.start(tileId, tiles())
+                    if (dragging) drag.by(moved)
+                } else if (dragging) {
+                    drag.by(step)
+                }
             }
+            if (dragging) drag.end() else onMenu()
+        } finally {
+            onPicked(false)
         }
-        if (dragging) drag.end() else onMenu()
     }
 }
