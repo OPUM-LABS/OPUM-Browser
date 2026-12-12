@@ -588,6 +588,35 @@ public final class TerminalView extends View {
         }
     }
 
+    /** The height of a row in pixels (for the scroll stick). */
+    public int getRowHeight() {
+        return mRenderer == null ? 0 : mRenderer.mFontLineSpacing;
+    }
+
+    /** Scrolling is up to the program on the screen: it gets wheel steps or arrow keys. */
+    public boolean programScrolls() {
+        return mEmulator != null && (mEmulator.isMouseTrackingActive() || mEmulator.isAlternateBufferActive());
+    }
+
+    /** Scrolls by rows without a finger on the terminal, as a wheel in its middle would; + = down. */
+    public void scrollRows(int rows) {
+        if (mEmulator == null) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        MotionEvent event = MotionEvent.obtain(now, now, MotionEvent.ACTION_SCROLL, getWidth() / 2f, getHeight() / 2f, 0);
+        try {
+            doScroll(event, rows);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    /** Down to the newest line. */
+    public void scrollToNewest() {
+        if (mEmulator == null || mTopRow == 0) return;
+        setTopRow(0);
+        invalidate();
+    }
+
     /** Overriding {@link View#onGenericMotionEvent(MotionEvent)}. */
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {

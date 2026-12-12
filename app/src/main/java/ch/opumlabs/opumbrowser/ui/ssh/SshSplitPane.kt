@@ -69,10 +69,12 @@ fun SshSplitPane(
     onOut: (Long) -> Unit,
     onClose: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    /** On the two terminals, without the key row. */
+    screen: Modifier = Modifier,
 ) {
     val focusedConnection = if (split.focused == second.id) second else first
     Column(modifier) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().then(screen)) {
             val side = maxWidth > maxHeight
             val length = if (side) maxWidth else maxHeight
             // the divider follows the finger; the split's own ratio is written when it is let go

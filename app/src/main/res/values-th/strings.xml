@@ -323,7 +323,10 @@
     <string name="stick_tabs">ใช้ในภาพรวมแท็บด้วย</string>
     <string name="stick_speed">ความเร็วในการเลื่อน</string>
     <string name="stick_tap">การแตะจอยสติ๊ก</string>
-    <string name="stick_guide">ดันปุ่มขึ้นหรือลงเพื่อเลื่อน ยิ่งดันไกลยิ่งเร็ว กดค้างไว้นิ่งๆ สักครู่แล้วลากเพื่อย้ายจอยสติ๊ก ในภาพรวมแท็บ ให้ดันเพื่อเลือกแท็บ แล้วแตะจอยสติ๊กเพื่อเปิด</string>
+    <string name="stick_guide">ดันปุ่มขึ้นหรือลงเพื่อเลื่อน ยิ่งดันไกลยิ่งเร็ว กดค้างไว้นิ่งๆ สักครู่แล้วลากเพื่อย้ายจอยสติ๊ก ในภาพรวมแท็บ ให้ดันเพื่อเลือกแท็บ แล้วแตะจอยสติ๊กเพื่อเปิด ในหน้าเว็บและ SSH ให้แตะแล้วดันขึ้นหรือลงเพื่อซูม แตะเร็วๆ สองครั้งเพื่อกลับเป็นขนาดปกติ</string>
+    <string name="stick_zoom_in">ซูมเข้า</string>
+    <string name="stick_zoom_out">ซูมออก</string>
+    <string name="double_tap_zoom">แตะสองครั้งเพื่อซูม</string>
     <string name="page_buttons_info">แต่ละปุ่มตั้งค่าพร้อมกับฟีเจอร์ของปุ่มนั้น แตะปุ่มเพื่อเปิดการตั้งค่า</string>
     <string name="btn_read_stop">ปุ่มหยุดการอ่านออกเสียง</string>
     <string name="btn_text_zoom">ปุ่มซูมข้อความ</string>

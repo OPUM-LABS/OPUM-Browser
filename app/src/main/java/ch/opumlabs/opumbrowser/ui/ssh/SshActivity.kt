@@ -82,6 +82,7 @@ import ch.opumlabs.opumbrowser.web.BarSwipe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * The SSH client in SSH mode (2026-12-06): it looks and works like the browser, as another workspace would. The
@@ -238,6 +239,17 @@ class SshActivity : OpumComposeActivity() {
         var focusQuick by remember { mutableIntStateOf(0) }
         val sticky = remember { StickyKeys() }
         var liveSp by remember { androidx.compose.runtime.mutableFloatStateOf(fontSp.toFloat()) }
+        // the size two taps on the scroll stick go back to: the one found here, or picked in the Text size sheet
+        var normalSp by remember { androidx.compose.runtime.mutableFloatStateOf(fontSp.toFloat()) }
+        val stickOn by ch.opumlabs.opumbrowser.pref.store.FloatSettings.stickOn.flow.collectAsState()
+        var stick by remember { mutableStateOf<ch.opumlabs.opumbrowser.ui.browser.StickView?>(null) }
+        var terminalArea by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
+        val stickArea = remember {
+            Modifier.onGloballyPositioned { at ->
+                val from = at.positionInWindow()
+                terminalArea = androidx.compose.ui.unit.IntRect(androidx.compose.ui.unit.IntOffset(from.x.roundToInt(), from.y.roundToInt()), at.size)
+            }
+        }
         fun setTextSize(sp: Float) {
             liveSp = sp
             MainSettings.edit(context) { set(MainSettings.sshFont, sp.toInt()) }
@@ -280,7 +292,10 @@ class SshActivity : OpumComposeActivity() {
                 val root = window?.decorView ?: return
                 if (root.width <= 0 || root.height <= 0) return
                 try {
-                    val full = root.drawToBitmap()
+                    // the picture is of the terminals: without the stick
+                    val shown = stick?.alpha ?: 1f
+                    stick?.alpha = 0f
+                    val full = try { root.drawToBitmap() } finally { stick?.alpha = shown }
                     val top = barsPx[0].coerceIn(0, full.height - 1)
                     val height = (full.height - top - barsPx[1]).coerceAtLeast(1)
                     val page = android.graphics.Bitmap.createBitmap(full, 0, top, full.width, height)
@@ -460,7 +475,7 @@ class SshActivity : OpumComposeActivity() {
 
         fun textSizeSheet() {
             sheet?.dismiss()
-            sheet = SshTextSizeSheet(this, liveSp) { setTextSize(it) }
+            sheet = SshTextSizeSheet(this, liveSp) { normalSp = it; setTextSize(it) }
         }
 
         fun act(id: Int) {
@@ -607,15 +622,24 @@ class SshActivity : OpumComposeActivity() {
                             onOut = { SshSessions.moveOut(it); MainUtil.showToast(this@SshActivity, R.string.split_moved_out) },
                             onClose = { id -> sessions.firstOrNull { it.id == id }?.let { close(it) } },
                             modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
+                            screen = stickArea,
                         )
                     } else androidx.compose.runtime.key(front.id) {
                         SshTerminal(
                             connection = front, client = clientOf(front), sticky = sticky, textSizePx = textPx, keepAwake = keepAwake,
                             onReconnect = { reconnect(context, front) },
                             modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
+                            screen = stickArea,
                         )
                     }
                 }
+            }
+
+            if (front != null && stickOn) {
+                SshStick(
+                    terminal = { clientOf(front).view }, textSize = { liveSp }, normalSize = { normalSp }, onTextSize = { setTextSize(it) },
+                    area = { terminalArea }, onStick = { stick = it },
+                )
             }
 
             // the bars, see-through over the start screen's picture (with Glass: the picture blurred behind them)

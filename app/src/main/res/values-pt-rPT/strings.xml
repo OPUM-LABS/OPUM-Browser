@@ -527,5 +527,8 @@
     <string name="stick_tabs">Também na vista geral dos separadores</string>
     <string name="stick_speed">Velocidade de deslocamento</string>
     <string name="stick_tap">Toque no manípulo</string>
-    <string name="stick_guide">Empurre o botão para cima ou para baixo para deslocar: quanto mais empurrar, mais rápido anda. Mantenha-o parado um momento e arraste para mover o manípulo. Na vista geral dos separadores, empurre para escolher um separador e toque no manípulo para o abrir.</string>
+    <string name="stick_guide">Empurre o botão para cima ou para baixo para deslocar: quanto mais empurrar, mais rápido anda. Mantenha-o parado um momento e arraste para mover o manípulo. Na vista geral dos separadores, empurre para escolher um separador e toque no manípulo para o abrir. Nas páginas web e no SSH, toque e depois empurre para cima ou para baixo para ampliar ou reduzir; dois toques rápidos repõem o tamanho normal.</string>
+    <string name="stick_zoom_in">Ampliar</string>
+    <string name="stick_zoom_out">Reduzir</string>
+    <string name="double_tap_zoom">Toque duplo para ampliar</string>
 </resources>

@@ -211,6 +211,13 @@ class GestureSettingsActivity : OpumComposeActivity() {
                             onCheckedChange = { write(ZoneSettings.pullRefresh, it) },
                         )
                     }
+                    item {
+                        @Suppress("UNUSED_VARIABLE") val readAgain = tick
+                        ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow(
+                            title = stringResource(R.string.double_tap_zoom), checked = ZoneSettings.doubleTapZoom.value,
+                            onCheckedChange = { write(ZoneSettings.doubleTapZoom, it) },
+                        )
+                    }
                     // a faint line at the page side of each bar button that has a swipe (2026-12-06, Settings › Layout)
                     item {
                         @Suppress("UNUSED_VARIABLE") val readAgain = tick
@@ -726,7 +733,7 @@ class GestureSettingsActivity : OpumComposeActivity() {
     private fun resetToDefaults(context: Context) {
         ZoneSettings.reset(context, zoneActions + portSizes + landSizes + diagonals.flatMap { listOf(it.setting, it.last) } + twos.flatMap { listOf(it.setting, it.last) })
         ZtwoSettings.reset(context, senses)
-        ZoneSettings.reset(context, listOf(ZoneSettings.pullRefresh))
+        ZoneSettings.reset(context, listOf(ZoneSettings.pullRefresh, ZoneSettings.doubleTapZoom))
         BrowserSettings.reset(context, listOf(BrowserSettings.tabMulti))
         MainSettings.reset(context, listOf(MainSettings.swipeMarks))
     }

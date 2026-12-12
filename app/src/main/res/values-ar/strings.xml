@@ -337,7 +337,10 @@
     <string name="stick_tabs">أيضًا في نظرة عامة على علامات التبويب</string>
     <string name="stick_speed">سرعة التمرير</string>
     <string name="stick_tap">النقر على العصا</string>
-    <string name="stick_guide">ادفع المقبض لأعلى أو لأسفل للتمرير: كلما دفعته أبعد زادت السرعة. اضغط عليه بثبات للحظة ثم اسحب لتحريك العصا. في نظرة عامة على علامات التبويب، ادفع لاختيار علامة تبويب وانقر على العصا لفتحها.</string>
+    <string name="stick_guide">ادفع المقبض لأعلى أو لأسفل للتمرير: كلما دفعته أبعد زادت السرعة. اضغط عليه بثبات للحظة ثم اسحب لتحريك العصا. في نظرة عامة على علامات التبويب، ادفع لاختيار علامة تبويب وانقر على العصا لفتحها. في صفحات الويب وفي SSH، انقر ثم ادفع لأعلى أو لأسفل للتكبير أو التصغير؛ ونقرتان سريعتان تعيدان الحجم العادي.</string>
+    <string name="stick_zoom_in">تكبير</string>
+    <string name="stick_zoom_out">تصغير</string>
+    <string name="double_tap_zoom">النقر المزدوج للتكبير</string>
     <string name="page_buttons_info">يُضبط كل زر مع ميزته. انقر على أحدها لفتح إعداداته.</string>
     <string name="btn_read_stop">زر إيقاف القراءة بصوت عالٍ</string>
     <string name="btn_text_zoom">زر تكبير النص</string>

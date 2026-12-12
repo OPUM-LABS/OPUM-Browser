@@ -323,7 +323,10 @@
     <string name="stick_tabs">也用於分頁總覽</string>
     <string name="stick_speed">捲動速度</string>
     <string name="stick_tap">輕觸搖桿</string>
-    <string name="stick_guide">向上或向下推動搖桿即可捲動：推得越遠，捲動越快。按住不動片刻再拖曳，可移動搖桿的位置。在分頁總覽中，推動可選擇分頁，輕觸搖桿即可開啟。</string>
+    <string name="stick_guide">向上或向下推動搖桿即可捲動：推得越遠，捲動越快。按住不動片刻再拖曳，可移動搖桿的位置。在分頁總覽中，推動可選擇分頁，輕觸搖桿即可開啟。在網頁和 SSH 中，輕觸後再向上或向下推動即可縮放；快速輕觸兩下可恢復正常大小。</string>
+    <string name="stick_zoom_in">放大</string>
+    <string name="stick_zoom_out">縮小</string>
+    <string name="double_tap_zoom">點兩下縮放</string>
     <string name="page_buttons_info">每個按鈕都在其功能中設定。輕觸一個即可開啟其設定。</string>
     <string name="btn_read_stop">朗讀停止按鈕</string>
     <string name="btn_text_zoom">文字縮放按鈕</string>

@@ -461,7 +461,13 @@ object PageScripts {
                 // namu.wiki starts slightly zoomed in (before 2026-12-01 its line was overwritten at once by the 1.0 line)
                 val startZoom = if (!pageHost.isNullOrEmpty() && pageHost.endsWith("namu.wiki")) "1.1" else "1.0"
                 sb.append("evp.setAttribute('content','width=device-width,initial-scale=").append(startZoom)
-                    .append(",minimum-scale=1.0,maximum-scale=5.0,user-scalable=yes');}}")
+                    .append(",minimum-scale=1.0,maximum-scale=5.0,user-scalable=yes');")
+                // the engine takes the new limits over with the page's next layout, and a page that stands still has
+                // none: it could not be zoomed (2026-12-12). An invisible dot, there for a moment, brings one about.
+                sb.append("var zmNudge=function(){if(!document.body)return;var d=document.createElement('div');")
+                    .append("d.style.cssText='position:absolute;width:1px;height:1px;visibility:hidden;pointer-events:none';")
+                    .append("document.body.appendChild(d);setTimeout(function(){d.remove();},60);};")
+                    .append("if(document.readyState==='complete')zmNudge();else window.addEventListener('load',zmNudge,{once:true});}}")
                 return sb
             }
         }

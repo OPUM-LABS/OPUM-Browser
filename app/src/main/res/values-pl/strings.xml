@@ -329,7 +329,10 @@ Warto okresowo czyścić dane."</string>
     <string name="stick_tabs">Także w przeglądzie kart</string>
     <string name="stick_speed">Szybkość przewijania</string>
     <string name="stick_tap">Dotknięcie drążka</string>
-    <string name="stick_guide">Przesuń gałkę w górę lub w dół, aby przewijać: im dalej, tym szybciej. Przytrzymaj ją chwilę nieruchomo, a potem przeciągnij, aby przenieść drążek. W przeglądzie kart przesuń gałkę, aby wybrać kartę, i dotknij drążka, aby ją otworzyć.</string>
+    <string name="stick_guide">Przesuń gałkę w górę lub w dół, aby przewijać: im dalej, tym szybciej. Przytrzymaj ją chwilę nieruchomo, a potem przeciągnij, aby przenieść drążek. W przeglądzie kart przesuń gałkę, aby wybrać kartę, i dotknij drążka, aby ją otworzyć. Na stronach internetowych i w SSH dotknij, a potem przesuń w górę lub w dół, aby powiększyć lub pomniejszyć; dwa szybkie dotknięcia przywracają normalny rozmiar.</string>
+    <string name="stick_zoom_in">Powiększ</string>
+    <string name="stick_zoom_out">Pomniejsz</string>
+    <string name="double_tap_zoom">Dwukrotne dotknięcie powiększa</string>
     <string name="page_buttons_info">Każdy przycisk ustawia się przy jego funkcji. Dotknij go, aby otworzyć jego ustawienia.</string>
     <string name="btn_read_stop">Przycisk zatrzymania czytania na głos</string>
     <string name="btn_text_zoom">Przycisk powiększania tekstu</string>

@@ -325,7 +325,10 @@ Jó ötlet rendszeresen tisztítani az adatokat."</string>
     <string name="stick_tabs">A lapok áttekintésében is</string>
     <string name="stick_speed">Görgetési sebesség</string>
     <string name="stick_tap">Koppintás a karra</string>
-    <string name="stick_guide">Told a gombot felfelé vagy lefelé a görgetéshez: minél messzebb tolod, annál gyorsabb. Tartsd egy pillanatig mozdulatlanul, majd húzd a kar áthelyezéséhez. A lapok áttekintésében told a lap kiválasztásához, és koppints a karra a megnyitásához.</string>
+    <string name="stick_guide">Told a gombot felfelé vagy lefelé a görgetéshez: minél messzebb tolod, annál gyorsabb. Tartsd egy pillanatig mozdulatlanul, majd húzd a kar áthelyezéséhez. A lapok áttekintésében told a lap kiválasztásához, és koppints a karra a megnyitásához. Weboldalakon és SSH-ban koppints, majd told felfelé vagy lefelé a nagyításhoz vagy kicsinyítéshez; két gyors koppintás visszaállítja a normál méretet.</string>
+    <string name="stick_zoom_in">Nagyítás</string>
+    <string name="stick_zoom_out">Kicsinyítés</string>
+    <string name="double_tap_zoom">Dupla koppintás a nagyításhoz</string>
     <string name="page_buttons_info">Minden gomb a saját funkciójánál állítható. Koppints egyre a beállításaihoz.</string>
     <string name="btn_read_stop">Felolvasás leállítása gomb</string>
     <string name="btn_text_zoom">Szövegnagyítás gomb</string>

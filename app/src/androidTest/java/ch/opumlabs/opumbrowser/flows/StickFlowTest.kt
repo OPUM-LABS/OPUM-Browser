@@ -18,8 +18,8 @@ import org.junit.runner.RunWith
 
 /**
  * The scroll stick end to end (2026-12-12): switched on in the settings, a push scrolls the page; in a split it scrolls
- * the half in use and never changes which one that is; in the tab overview it picks a tab and a tap opens it.
- * The pages tell the test server when they scroll.
+ * the half in use and never changes which one that is; in the tab overview it picks a tab and a tap opens it; a tap and
+ * then a push zooms, as a double tap on the page does. The pages tell the test server when they scroll or zoom.
  */
 @RunWith(AndroidJUnit4::class)
 @LargeTest
@@ -27,7 +27,7 @@ class StickFlowTest {
     private lateinit var server: TestServer
 
     private fun page(name: String) = TestServer.article(name.replaceFirstChar { it.uppercase() } + " page", 80)
-        .replace("</body>", "<script>addEventListener('scroll',function(){if(scrollY>20&&!window.t)window.t=setTimeout(function(){window.t=0;fetch('/$name-moved')},100)})</script></body>")
+        .replace("</body>", "<script>addEventListener('scroll',function(){if(scrollY>20&&!window.t)window.t=setTimeout(function(){window.t=0;fetch('/$name-moved')},100)});var z=0;visualViewport.addEventListener('resize',function(){var l=visualViewport.scale>1.3?1:visualViewport.scale<1.05?0:z;if(l!=z){z=l;fetch(z?'/$name-larger':'/$name-normal')}})</script></body>")
 
     @Before
     fun setUp() {
@@ -50,20 +50,28 @@ class StickFlowTest {
     private val stick get() = find(By.desc(str(R.string.scroll_stick))).visibleCenter
 
     /** Pushes the knob by [dy] and holds it for a while. */
-    private fun push(dy: Int) {
-        val from = stick
+    private fun push(dy: Int, from: Point = stick) {
         val to = Point(from.x, from.y + dy)
         // 5 ms a step: there quickly, then held
         Browser.device.swipe(arrayOf(from, to, to, to, to, to, to), 30)
         Browser.device.waitForIdle()
     }
 
-    private fun moved(name: String) = synchronized(server.requests) { server.requests.count { it == "/$name-moved" } }
+    private fun told(what: String) = synchronized(server.requests) { server.requests.count { it == "/$what" } }
 
-    private fun waitMoved(name: String): Boolean {
+    private fun moved(name: String) = told("$name-moved")
+
+    private fun waitTold(what: String): Boolean {
         val end = System.currentTimeMillis() + 5_000
-        while (System.currentTimeMillis() < end) { if (moved(name) > 0) return true; Thread.sleep(100) }
+        while (System.currentTimeMillis() < end) { if (told(what) > 0) return true; Thread.sleep(100) }
         return false
+    }
+
+    private fun waitMoved(name: String) = waitTold("$name-moved")
+
+    private fun doubleTap(x: Int, y: Int) {
+        Browser.device.click(x, y)
+        Browser.device.click(x, y)
     }
 
     @Test
@@ -72,6 +80,35 @@ class StickFlowTest {
         assertTrue(Browser.currentTitleIs("Alpha page"))
         push(150)
         assertTrue("scrolled", waitMoved("alpha"))
+    }
+
+    @Test
+    fun aTapAndAPushZoomAndTwoTapsGoBack() {
+        Browser.open(server.url("/alpha.html"))
+        assertTrue(Browser.currentTitleIs("Alpha page"))
+        Thread.sleep(1_000)
+        val at = stick
+        Browser.device.click(at.x, at.y)
+        // at once: looking the stick up again may take longer than a tap waits for the push
+        push(-150, at)
+        assertTrue("larger", waitTold("alpha-larger"))
+        Thread.sleep(700)
+        doubleTap(at.x, at.y)
+        assertTrue("back to normal", waitTold("alpha-normal"))
+    }
+
+    @Test
+    fun aDoubleTapOnThePageZooms() {
+        Browser.open(server.url("/beta.html"))
+        assertTrue(Browser.currentTitleIs("Beta page"))
+        Thread.sleep(1_000)
+        val x = Browser.device.displayWidth / 3
+        val y = Browser.device.displayHeight / 2
+        doubleTap(x, y)
+        assertTrue("larger", waitTold("beta-larger"))
+        Thread.sleep(700)
+        doubleTap(x, y)
+        assertTrue("back to normal", waitTold("beta-normal"))
     }
 
     @Test

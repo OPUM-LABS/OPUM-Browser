@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -13,6 +14,11 @@ object StickMath {
     /** How steeply the speed grows with the push: most of the way is for reading speeds. */
     private const val CURVE = 2.2f
 
+    /** Zooming: the growth per second (e to the power of it) just past the dead zone, and at a full push (twice in half a second). */
+    private const val ZOOM_SLOW = 0.12f
+    private const val ZOOM_FAST = 1.4f
+    private const val ZOOM_CURVE = 1.6f
+
     /** The finger's way past [slop] (the dead zone) as 0–1 of [reach]. */
     fun strength(distance: Float, slop: Float, reach: Float): Float =
         if (reach <= 0f) 0f else ((abs(distance) - slop) / reach).coerceIn(0f, 1f)
@@ -20,6 +26,13 @@ object StickMath {
     /** dp per second for a push of [strength] (0–1) with the speed setting [percent]; 0 in the dead zone. */
     fun speed(strength: Float, percent: Int): Float =
         if (strength <= 0f) 0f else (SLOW + (FAST - SLOW) * strength.coerceAtMost(1f).pow(CURVE)) * percent / 100f
+
+    /** How much larger (or smaller, [push] downwards) a frame of [seconds] makes things at a push of [strength] (0–1). */
+    fun zoom(strength: Float, push: Float, seconds: Float): Float {
+        if (strength <= 0f) return 1f
+        val rate = ZOOM_SLOW + (ZOOM_FAST - ZOOM_SLOW) * strength.coerceAtMost(1f).pow(ZOOM_CURVE)
+        return exp((if (push < 0f) rate else -rate) * seconds)
+    }
 
     /**
      * Whether a push of [dx], [dy] scrolls sideways: the stronger direction, and it stays with the one it has ([was],

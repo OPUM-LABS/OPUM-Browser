@@ -337,7 +337,10 @@ Es ist eine gute Idee, Ihre Daten regelmäßig zu bereinigen."</string>
     <string name="stick_tabs">Auch in der Tab-Übersicht</string>
     <string name="stick_speed">Scrollgeschwindigkeit</string>
     <string name="stick_tap">Tippen auf den Stick</string>
-    <string name="stick_guide">Schiebe den Knopf nach oben oder unten, um zu scrollen: je weiter, desto schneller. Halte ihn kurz still und ziehe dann, um den Stick zu verschieben. In der Tab-Übersicht wählst du damit einen Tab aus; ein Tipp auf den Stick öffnet ihn.</string>
+    <string name="stick_guide">Schiebe den Knopf nach oben oder unten, um zu scrollen: je weiter, desto schneller. Halte ihn kurz still und ziehe dann, um den Stick zu verschieben. In der Tab-Übersicht wählst du damit einen Tab aus; ein Tipp auf den Stick öffnet ihn. Auf Webseiten und in SSH zoomst du, indem du kurz tippst und dann nach oben oder unten schiebst; zweimal schnell tippen stellt die normale Größe wieder her.</string>
+    <string name="stick_zoom_in">Vergrößern</string>
+    <string name="stick_zoom_out">Verkleinern</string>
+    <string name="double_tap_zoom">Doppeltippen zum Zoomen</string>
     <string name="page_buttons_info">Jede Schaltfläche wird bei ihrer Funktion eingestellt. Tippe auf eine, um ihre Einstellungen zu öffnen.</string>
     <string name="btn_read_stop">Stopp-Schaltfläche beim Vorlesen</string>
     <string name="btn_text_zoom">Textzoom-Schaltfläche</string>

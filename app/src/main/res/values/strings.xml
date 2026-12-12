@@ -347,7 +347,10 @@
     <string name="stick_tabs">Also in the tab overview</string>
     <string name="stick_speed">Scrolling speed</string>
     <string name="stick_tap">Tap on the stick</string>
-    <string name="stick_guide">Push the knob up or down to scroll: the further you push, the faster it goes. Hold it still for a moment, then drag, to move the stick. In the tab overview, push to choose a tab and tap the stick to open it.</string>
+    <string name="stick_guide">Push the knob up or down to scroll: the further you push, the faster it goes. Hold it still for a moment, then drag, to move the stick. In the tab overview, push to choose a tab and tap the stick to open it. On web pages and in SSH, tap and then push up or down to zoom; two quick taps go back to the normal size.</string>
+    <string name="stick_zoom_in">Zoom in</string>
+    <string name="stick_zoom_out">Zoom out</string>
+    <string name="double_tap_zoom">Double tap to zoom</string>
     <string name="page_buttons_info">Each button is set up with its feature. Tap one to open its settings.</string>
     <string name="btn_read_stop">Read-aloud stop button</string>
     <string name="btn_text_zoom">Text zoom button</string>

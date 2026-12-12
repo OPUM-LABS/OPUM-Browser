@@ -327,7 +327,10 @@
     <string name="stick_tabs">Também na visão geral das abas</string>
     <string name="stick_speed">Velocidade de rolagem</string>
     <string name="stick_tap">Toque na alavanca</string>
-    <string name="stick_guide">Empurre o botão para cima ou para baixo para rolar: quanto mais empurrar, mais rápido vai. Segure-o parado por um momento e arraste para mover a alavanca. Na visão geral das abas, empurre para escolher uma aba e toque na alavanca para abri-la.</string>
+    <string name="stick_guide">Empurre o botão para cima ou para baixo para rolar: quanto mais empurrar, mais rápido vai. Segure-o parado por um momento e arraste para mover a alavanca. Na visão geral das abas, empurre para escolher uma aba e toque na alavanca para abri-la. Nas páginas da web e no SSH, toque e depois empurre para cima ou para baixo para ampliar ou reduzir; dois toques rápidos voltam ao tamanho normal.</string>
+    <string name="stick_zoom_in">Ampliar</string>
+    <string name="stick_zoom_out">Reduzir</string>
+    <string name="double_tap_zoom">Toque duplo para ampliar</string>
     <string name="page_buttons_info">Cada botão é configurado com a sua função. Toque num para abrir as definições.</string>
     <string name="btn_read_stop">Botão para parar a leitura em voz alta</string>
     <string name="btn_text_zoom">Botão de zoom do texto</string>

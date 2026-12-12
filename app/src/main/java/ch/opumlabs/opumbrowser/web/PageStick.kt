@@ -66,6 +66,13 @@ class PageStick(private val wa: WebViewActivity) : StickView.Target {
         wa.barsState.barScroll?.stop()
     }
 
+    /** The start page has nothing to zoom. */
+    override fun zooms(): Boolean = page?.coversPage() == false
+
+    override fun zoom(factor: Float) { page?.let { PageZoom.by(it, factor) } }
+
+    override fun zoomBack() { page?.let { PageZoom.reset(it) } }
+
     override fun tap() {
         wa.runMenuItem(wa.floatingState.stick, FloatSettings.stickAction.value)
     }

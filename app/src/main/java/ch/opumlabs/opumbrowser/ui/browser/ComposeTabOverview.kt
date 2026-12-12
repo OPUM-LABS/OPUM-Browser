@@ -512,10 +512,6 @@ class ComposeTabOverview(
     @Composable
     private fun Stick() {
         if (!stickHere || !entered || opening != null) return
-        val place = remember { mutableIntStateOf(0) }
-        val density = LocalDensity.current
-        val bars = androidx.compose.foundation.layout.WindowInsets.safeDrawing
-        val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
         val stick = remember {
             StickView(activity, object : StickView.Target {
                 private val now: StickHold? get() = if (openGroup != null || draftGroup != null) stickGroup else stickPages[panes[page]]
@@ -524,24 +520,9 @@ class ComposeTabOverview(
                 override fun tap() { now?.tap?.invoke() }
                 override fun sideways() = now?.sideways == true
                 override fun wanted() = window?.decorView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) != true
-            }).also { it.onMoved = { place.intValue++ } }
+            })
         }
-        // a layout around it, not a modifier on it: the view is then no bigger than the stick for touches and TalkBack
-        androidx.compose.ui.layout.Layout(content = { androidx.compose.ui.viewinterop.AndroidView(factory = { stick }) }) { measurables, constraints ->
-            place.intValue
-            val side = stick.side
-            val placeable = measurables.first().measure(androidx.compose.ui.unit.Constraints.fixed(side, side))
-            val gap = 4.dp.roundToPx()
-            // placed as on the page (between its bars), then kept among the cards
-            val cards = cardsArea
-            stick.keep = if (cards.width <= side || cards.height <= side) null
-                else android.graphics.Rect(cards.left + gap, cards.top + gap, cards.right - gap, cards.bottom - gap)
-            val (x, y) = stick.placeIn(
-                bars.getLeft(density, direction) + gap, bars.getTop(density) + ch.opumlabs.opumbrowser.main.ScreenUtil.topBarHeight() + gap,
-                constraints.maxWidth - bars.getRight(density, direction) - gap, constraints.maxHeight - ch.opumlabs.opumbrowser.main.ScreenUtil.bottomInsetTotal() - gap,
-            )
-            layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(x, y) }
-        }
+        StickLayer(stick) { cardsArea }
     }
 
     /** Loads the other page's tabs from the database. */

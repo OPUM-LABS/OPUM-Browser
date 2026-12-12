@@ -57,7 +57,8 @@ archive themselves when you stop using them.
 - Gestures on the screen edges for back, forward and switching tabs
 - Button swipes: swipe from any bar button toward the page for an action you choose (open the tabs from the address
   bar, bookmark a page at once from the star), with a glowing trail that shows what will happen
-- Scroll stick: a small joystick near your thumb scrolls pages, and in the tab overview chooses a tab and opens it
+- Scroll stick: a small joystick near your thumb scrolls and zooms pages and SSH sessions, and in the tab overview chooses a tab and opens it
+- Double tap a page to zoom to that spot, also where the page itself allows no zoom
 - Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
 - Glass look: see-through bars with the page softly blurred behind them
 - Every setting can be found with the settings search

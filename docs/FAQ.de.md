@@ -128,14 +128,23 @@ Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scrol
 - Schiebe den Knopf nach oben oder unten, um zu scrollen, auf zu breiten Seiten auch seitwärts. Je weiter du schiebst,
   desto schneller geht es; lass los, um anzuhalten. Die Leisten verschwinden und kommen wieder wie beim Wischen.
 - Ein Tipp führt zurück an den Anfang oder macht, was du unter **Tippen auf den Stick** wählst.
+- Zum Zoomen tippst du kurz auf den Stick und schiebst dann: nach oben wird es größer, nach unten kleiner, und der Knopf
+  zeigt ein + oder −. Zweimal schnell tippen stellt die normale Größe wieder her.
 - Halte ihn kurz still und ziehe dann, um ihn zu verschieben. Er bleibt dort, auch in der Tab-Übersicht.
 - In der Tab-Übersicht hebt der Stick einen Tab hervor: Schieben bewegt die Hervorhebung (ein kurzer Stups ist ein Tab),
   ein Tipp öffnet ihn. Das geht bei den Vorschaubildern, in beiden Listen und in einer offenen Gruppe. Im Stapel und im
   Karussell läuft er durch die Karten, und ein Tipp öffnet die mittlere. Während du Tabs auswählst, hakt ein Tipp den
   hervorgehobenen Tab an.
+- In einer SSH-Sitzung scrollt Schieben durch die Ausgabe (in Programmen wie less oder vim durch das Programm), ein Tipp
+  führt zur neusten Zeile, und kurz tippen und dann schieben ändert die Textgröße. Im geteilten Bildschirm scrollt er die
+  gewählte Hälfte.
 - Seine Größe folgt der **Knopfgröße** der schwebenden Tasten, seine Farbe dem Design. Beim Tippen, im Vollbildvideo und im
   Lesemodus ist er ausgeblendet, und auf Screenshots ist er nicht zu sehen. Mit TalkBack scrollen seine Aktionen nach
-  oben und unten.
+  oben und unten, vergrößern und verkleinern.
+
+**Doppeltippen zum Zoomen**: Doppeltippen auf eine Seite vergrößert diese Stelle, nochmals doppeltippen stellt die normale
+Größe wieder her. Wo die Seite Tippen selbst braucht (Links, Schaltflächen, Karten, Videos), passiert nichts. Ausschalten
+kannst du es unter Einstellungen › Leisten & Steuerung › Gesten › Doppeltippen zum Zoomen.
 
 ---
 

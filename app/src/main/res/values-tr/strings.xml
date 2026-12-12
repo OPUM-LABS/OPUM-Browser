@@ -325,7 +325,10 @@ Verilerinizi düzenli aralıklarla temizlemek iyi bir fikirdir."</string>
     <string name="stick_tabs">Sekme genel görünümünde de</string>
     <string name="stick_speed">Kaydırma hızı</string>
     <string name="stick_tap">Kola dokunma</string>
-    <string name="stick_guide">Kaydırmak için topuzu yukarı veya aşağı itin: ne kadar iterseniz o kadar hızlanır. Kolu taşımak için bir an sabit tutup sürükleyin. Sekme genel görünümünde sekme seçmek için itin, açmak için kola dokunun.</string>
+    <string name="stick_guide">Kaydırmak için topuzu yukarı veya aşağı itin: ne kadar iterseniz o kadar hızlanır. Kolu taşımak için bir an sabit tutup sürükleyin. Sekme genel görünümünde sekme seçmek için itin, açmak için kola dokunun. Web sayfalarında ve SSH’de yakınlaştırmak veya uzaklaştırmak için dokunup ardından yukarı veya aşağı itin; iki hızlı dokunuş normal boyuta döndürür.</string>
+    <string name="stick_zoom_in">Yakınlaştır</string>
+    <string name="stick_zoom_out">Uzaklaştır</string>
+    <string name="double_tap_zoom">Yakınlaştırmak için çift dokunma</string>
     <string name="page_buttons_info">Her düğme kendi özelliğinde ayarlanır. Ayarlarını açmak için birine dokunun.</string>
     <string name="btn_read_stop">Sesli okumayı durdurma düğmesi</string>
     <string name="btn_text_zoom">Metin yakınlaştırma düğmesi</string>

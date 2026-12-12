@@ -127,6 +127,8 @@ fun SshTerminal(
     modifier: Modifier = Modifier,
     keyRow: Boolean = true,
     focused: Boolean = true,
+    /** On the terminal alone, without the key row. */
+    screen: Modifier = Modifier,
 ) {
     val state by connection.state.collectAsState()
     Column(modifier) {
@@ -143,7 +145,7 @@ fun SshTerminal(
                 }
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth().then(screen)) {
             AndroidView(
                 factory = { ctx ->
                     TerminalView(ctx, null).apply {

@@ -40,7 +40,8 @@ import kotlin.math.roundToInt
 /**
  * The scroll stick (owner's idea, 2026-12-12): a floating button that works like a small joystick. Pushing its knob
  * scrolls what [target] shows, faster the further it is pushed, until the finger lifts; holding it still first moves the
- * stick; a tap is [Target.tap]. One view for the page ([ch.opumlabs.opumbrowser.web.PageStick]) and the tab overview (its
+ * stick; a tap is [Target.tap]. Where the target zooms, a quick tap and then a push zooms (up: larger) and two taps go
+ * back to the normal size. One view for the page ([ch.opumlabs.opumbrowser.web.PageStick]) and the tab overview (its
  * own window), with one stored place ([FloatSettings.stickX] / [FloatSettings.stickY], 0–1 of the free way), so it sits at
  * the same spot in both. Whoever hosts it places it with [placeIn], again whenever [onMoved] runs.
  */
@@ -52,6 +53,12 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         /** The finger lifted after a push. */
         fun settle() {}
         fun tap()
+        /** A tap and then a push zooms; a tap alone then waits for a moment whether a second one follows. */
+        fun zooms(): Boolean = false
+        /** Makes what it shows larger (above 1) or smaller. */
+        fun zoom(factor: Float) {}
+        /** Back to the normal size. */
+        fun zoomBack() {}
         /** A push to the side scrolls too (else only up and down count). */
         fun sideways(): Boolean = false
         /** Whether the stick may show now; asked before each frame. */
@@ -95,6 +102,8 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     private var pushing by mutableStateOf(false)
     private var moving by mutableStateOf(false)
     private var held by mutableStateOf(false)
+    /** The finger came down right after a tap: this push zooms. */
+    private var zooming by mutableStateOf(false)
     private var knobX by mutableFloatStateOf(0f)
     private var knobY by mutableFloatStateOf(0f)
     /** Bumped when a setting it is drawn from may have changed. */
@@ -107,6 +116,10 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         moving = true
         Haptics.longPress(this)
     }
+
+    /** When the last tap was lifted, 0 = none to follow up on. */
+    private var tappedAt = 0L
+    private val tap = Runnable { tappedAt = 0L; performClick() }
 
     private val frames = object : Choreographer.FrameCallback {
         override fun doFrame(now: Long) {
@@ -193,7 +206,10 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
                 down = true
                 held = true
                 downX = x; downY = y; lastX = x; lastY = y
-                postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
+                zooming = tappedAt != 0L && event.eventTime - tappedAt < SECOND_TAP_MS && target.zooms()
+                tappedAt = 0L
+                removeCallbacks(tap)
+                if (zooming) Haptics.tick(this) else postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!down) return true
@@ -214,8 +230,15 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
             }
             MotionEvent.ACTION_UP -> {
                 val tapped = down && !pushing && !moving
+                val second = zooming
+                val short = event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout()
                 letGo()
-                if (tapped) performClick()
+                when {
+                    !tapped -> Unit
+                    second -> if (short) target.zoomBack()
+                    target.zooms() -> { tappedAt = event.eventTime; postDelayed(tap, SECOND_TAP_MS) }
+                    else -> performClick()
+                }
             }
             MotionEvent.ACTION_CANCEL -> letGo()
         }
@@ -239,6 +262,11 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
 
     /** Scrolls for a frame of [seconds]. */
     private fun step(seconds: Float) {
+        if (zooming) {
+            val factor = StickMath.zoom(StickMath.strength(pushY, slop, reach), pushY, seconds)
+            if (factor != 1f) target.zoom(factor)
+            return
+        }
         val sideways = StickMath.sideways(pushX, pushY, wasSideways, target.sideways())
         wasSideways = sideways
         val push = if (sideways) pushX else pushY
@@ -266,17 +294,21 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     /** The finger is gone (lifted, or the stick went away under it). */
     private fun letGo() {
         removeCallbacks(hold)
+        removeCallbacks(tap)
+        tappedAt = 0L
         val pushed = pushing
         val moved = moving
+        val zoomed = zooming
         touching = false
         down = false
         pushing = false
         moving = false
         held = false
+        zooming = false
         knobX = 0f
         knobY = 0f
         Choreographer.getInstance().removeFrameCallback(frames)
-        if (pushed) target.settle()
+        if (pushed && !zoomed) target.settle()
         if (moved) FloatSettings.edit(context) {
             set(FloatSettings.stickX, FloatSettings.stickX.value)
             set(FloatSettings.stickY, FloatSettings.stickY.value)
@@ -288,9 +320,15 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
         info.className = "android.widget.Button"
         info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.stick_scroll_up, context.getString(R.string.scroll_up)))
         info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.stick_scroll_down, context.getString(R.string.scroll_down)))
+        if (target.zooms()) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.stick_zoom_in, context.getString(R.string.stick_zoom_in)))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.stick_zoom_out, context.getString(R.string.stick_zoom_out)))
+        }
     }
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        if (action == R.id.stick_zoom_in) { target.zoom(1.25f); return true }
+        if (action == R.id.stick_zoom_out) { target.zoom(0.8f); return true }
         val way = when (action) { R.id.stick_scroll_up -> -1; R.id.stick_scroll_down -> 1; else -> return super.performAccessibilityAction(action, arguments) }
         target.scroll(0, way * target.page())
         target.settle()
@@ -318,11 +356,19 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
             drawCircle(accent, knob, at)
             if (ring != 0) drawCircle(Color(ring), knob, at, style = Stroke(1f * density))
             // the grip
-            drawCircle(Color.White.copy(alpha = 0.85f), knob * 0.2f, at)
+            val grip = Color.White.copy(alpha = 0.85f)
+            if (zooming && pushing) {
+                // the knob covers the sign it is pushed onto, so it carries it
+                val arm = knob * 0.4f
+                drawLine(grip, at - Offset(arm, 0f), at + Offset(arm, 0f), 2f * density, StrokeCap.Round)
+                if (knobY < 0f) drawLine(grip, at - Offset(0f, arm), at + Offset(0f, arm), 2f * density, StrokeCap.Round)
+            } else {
+                drawCircle(grip, knob * 0.2f, at)
+            }
         }
     }
 
-    /** Small arrows at the edge, up and down, the pushed one brighter. */
+    /** Small arrows at the edge, up and down (while zooming a plus and a minus), the pushed one brighter. */
     private fun DrawScope.marks(r: Float, push: Offset, accent: Color) {
         val w = r * 0.13f
         for (way in intArrayOf(-1, 1)) {
@@ -330,6 +376,13 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
             val tip = center + Offset(0f, way * r * 0.86f)
             // a light rim around the theme colour: seen on light and dark pages
             for ((color, wide) in listOf(Color.White.copy(alpha = if (lit) 1f else 0.6f) to 3.4f, accent.copy(alpha = if (lit) 1f else 0.85f) to 1.6f)) {
+                if (zooming) {
+                    // plus above, minus below, a little further in than the arrows' tips
+                    val middle = tip + Offset(0f, -way * w * 0.5f)
+                    drawLine(color, middle - Offset(w, 0f), middle + Offset(w, 0f), wide * density, StrokeCap.Round)
+                    if (way < 0) drawLine(color, middle - Offset(0f, w), middle + Offset(0f, w), wide * density, StrokeCap.Round)
+                    continue
+                }
                 drawLine(color, tip, tip + Offset(-w, -way * w), wide * density, StrokeCap.Round)
                 drawLine(color, tip, tip + Offset(w, -way * w), wide * density, StrokeCap.Round)
             }
@@ -337,6 +390,9 @@ class StickView(context: Context, private val target: Target) : ComposeOverlay(c
     }
 
     companion object {
+        /** How soon a second tap (or a push) has to follow a tap. */
+        private const val SECOND_TAP_MS = 280L
+
         /** The stick's side: 56 dp times the floating buttons' size setting. */
         fun sidePx(context: Context): Int =
             (56f * context.resources.displayMetrics.density * FloatSettings.fltSize.value.coerceIn(FloatSettings.SIZE_MIN, FloatSettings.SIZE_MAX) / 100f).roundToInt()

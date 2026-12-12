@@ -323,7 +323,10 @@
     <string name="stick_tabs">タブ一覧でも使う</string>
     <string name="stick_speed">スクロール速度</string>
     <string name="stick_tap">スティックのタップ</string>
-    <string name="stick_guide">ノブを上下に倒すとスクロールします。大きく倒すほど速くなります。動かさずに少し長押ししてからドラッグすると、スティックを移動できます。タブ一覧では、倒してタブを選び、スティックをタップすると開きます。</string>
+    <string name="stick_guide">ノブを上下に倒すとスクロールします。大きく倒すほど速くなります。動かさずに少し長押ししてからドラッグすると、スティックを移動できます。タブ一覧では、倒してタブを選び、スティックをタップすると開きます。ウェブページと SSH では、タップしてから上下に倒すと拡大・縮小できます。すばやく 2 回タップすると元の大きさに戻ります。</string>
+    <string name="stick_zoom_in">拡大</string>
+    <string name="stick_zoom_out">縮小</string>
+    <string name="double_tap_zoom">ダブルタップで拡大</string>
     <string name="page_buttons_info">各ボタンはその機能の設定で変更します。タップすると設定を開きます。</string>
     <string name="btn_read_stop">読み上げ停止ボタン</string>
     <string name="btn_text_zoom">文字ズームボタン</string>

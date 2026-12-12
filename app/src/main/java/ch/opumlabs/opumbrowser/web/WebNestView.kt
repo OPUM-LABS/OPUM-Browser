@@ -1630,7 +1630,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     }
 
     override fun onTouchEvent(motionEvent: MotionEvent?): Boolean {
-        if (motionEvent != null) stuckScroll.trackStuckScroll(motionEvent)
+        if (motionEvent != null) { stuckScroll.trackStuckScroll(motionEvent); doubleTap.track(motionEvent) }
         if (swipeOffset > 0.0f) {
             return super.onTouchEvent(motionEvent)
         }
@@ -1771,6 +1771,8 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
 
     /** Locked-page detection. */
     val stuckScroll = PageStuckScroll(this)
+
+    private val doubleTap = PageDoubleTap(this)
 
 
 

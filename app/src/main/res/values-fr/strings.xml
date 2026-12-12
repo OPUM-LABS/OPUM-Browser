@@ -327,7 +327,10 @@ C'est une bonne idée de nettoyer régulièrement vos données."</string>
     <string name="stick_tabs">Aussi dans l’aperçu des onglets</string>
     <string name="stick_speed">Vitesse de défilement</string>
     <string name="stick_tap">Appui sur le stick</string>
-    <string name="stick_guide">Poussez le bouton vers le haut ou le bas pour faire défiler : plus vous poussez, plus c’est rapide. Maintenez-le immobile un instant, puis faites glisser pour déplacer le stick. Dans l’aperçu des onglets, poussez pour choisir un onglet et touchez le stick pour l’ouvrir.</string>
+    <string name="stick_guide">Poussez le bouton vers le haut ou le bas pour faire défiler : plus vous poussez, plus c’est rapide. Maintenez-le immobile un instant, puis faites glisser pour déplacer le stick. Dans l’aperçu des onglets, poussez pour choisir un onglet et touchez le stick pour l’ouvrir. Sur les pages web et en SSH, touchez puis poussez vers le haut ou le bas pour zoomer ; deux touches rapides rétablissent la taille normale.</string>
+    <string name="stick_zoom_in">Agrandir</string>
+    <string name="stick_zoom_out">Réduire</string>
+    <string name="double_tap_zoom">Toucher deux fois pour zoomer</string>
     <string name="page_buttons_info">Chaque bouton se règle avec sa fonction. Touchez-en un pour ouvrir ses réglages.</string>
     <string name="btn_read_stop">Bouton d\'arrêt de la lecture à voix haute</string>
     <string name="btn_text_zoom">Bouton de zoom du texte</string>

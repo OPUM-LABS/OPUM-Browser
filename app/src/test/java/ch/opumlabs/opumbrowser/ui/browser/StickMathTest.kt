@@ -99,4 +99,14 @@ class StickMathTest {
         assertEquals(60f, StickMath.overhang(860f, 1060f, 1000f), 0f)
         assertEquals(40f, StickMath.overhang(40f, 1240f, 1000f), 0f)
     }
+
+    @Test
+    fun zoomGrowsUpwardsAndWithThePush() {
+        assertEquals(1f, StickMath.zoom(0f, -10f, 0.016f), 0f)
+        assertTrue(StickMath.zoom(0.5f, -10f, 0.016f) > 1f)
+        assertTrue(StickMath.zoom(0.5f, 10f, 0.016f) < 1f)
+        assertTrue(StickMath.zoom(1f, -10f, 0.016f) > StickMath.zoom(0.3f, -10f, 0.016f))
+        // up and down for as long undo each other
+        assertEquals(1f, StickMath.zoom(0.7f, -10f, 0.5f) * StickMath.zoom(0.7f, 10f, 0.5f), 0.001f)
+    }
 }

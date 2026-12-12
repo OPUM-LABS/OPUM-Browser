@@ -327,7 +327,10 @@ Es una buena idea limpiar sus datos periódicamente."</string>
     <string name="stick_tabs">También en la vista de pestañas</string>
     <string name="stick_speed">Velocidad de desplazamiento</string>
     <string name="stick_tap">Toque en la palanca</string>
-    <string name="stick_guide">Empuja el botón hacia arriba o hacia abajo para desplazarte: cuanto más empujes, más rápido irá. Mantenlo quieto un momento y arrastra para mover la palanca. En la vista de pestañas, empuja para elegir una pestaña y toca la palanca para abrirla.</string>
+    <string name="stick_guide">Empuja el botón hacia arriba o hacia abajo para desplazarte: cuanto más empujes, más rápido irá. Mantenlo quieto un momento y arrastra para mover la palanca. En la vista de pestañas, empuja para elegir una pestaña y toca la palanca para abrirla. En las páginas web y en SSH, toca y luego empuja hacia arriba o hacia abajo para ampliar o reducir; dos toques rápidos vuelven al tamaño normal.</string>
+    <string name="stick_zoom_in">Ampliar</string>
+    <string name="stick_zoom_out">Reducir</string>
+    <string name="double_tap_zoom">Doble toque para ampliar</string>
     <string name="page_buttons_info">Cada botón se ajusta con su función. Toca uno para abrir sus ajustes.</string>
     <string name="btn_read_stop">Botón para detener la lectura en voz alta</string>
     <string name="btn_text_zoom">Botón de zoom del texto</string>

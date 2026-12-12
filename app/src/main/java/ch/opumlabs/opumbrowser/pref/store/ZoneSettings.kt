@@ -34,6 +34,8 @@ object ZoneSettings : SettingStore() {
     val scrollPos = int("mScrollPos") { if (rtl) 1 else 3 }
     val showUpPos = int("mShowUpPos") { 2 }
     val pullRefresh = bool("mPullRefresh") { true }
+    /** A double tap zooms on pages made for phones too ([ch.opumlabs.opumbrowser.web.PageDoubleTap], 2026-12-12). */
+    val doubleTapZoom = bool("mDoubleTapZoom") { true }
     val notiShort = bool("mNotiShort") { true }
     val volScroll = bool("mVolScroll") { false }
     val tabListType = int("mTabListType") { 0 }

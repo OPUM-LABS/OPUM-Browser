@@ -328,7 +328,10 @@ Pranzo d'acqua fa volti sghembi"</string>
     <string name="stick_tabs">Anche nella panoramica delle schede</string>
     <string name="stick_speed">Velocità di scorrimento</string>
     <string name="stick_tap">Tocco sulla levetta</string>
-    <string name="stick_guide">Spingi il pomello in alto o in basso per scorrere: più lo spingi, più va veloce. Tienilo fermo un istante, poi trascina per spostare la levetta. Nella panoramica delle schede, spingi per scegliere una scheda e tocca la levetta per aprirla.</string>
+    <string name="stick_guide">Spingi il pomello in alto o in basso per scorrere: più lo spingi, più va veloce. Tienilo fermo un istante, poi trascina per spostare la levetta. Nella panoramica delle schede, spingi per scegliere una scheda e tocca la levetta per aprirla. Nelle pagine web e in SSH, tocca e poi spingi in alto o in basso per lo zoom; due tocchi rapidi ripristinano la dimensione normale.</string>
+    <string name="stick_zoom_in">Ingrandisci</string>
+    <string name="stick_zoom_out">Riduci</string>
+    <string name="double_tap_zoom">Doppio tocco per lo zoom</string>
     <string name="page_buttons_info">Ogni pulsante si imposta con la sua funzione. Toccane uno per aprire le sue impostazioni.</string>
     <string name="btn_read_stop">Pulsante per fermare la lettura ad alta voce</string>
     <string name="btn_text_zoom">Pulsante zoom del testo</string>
