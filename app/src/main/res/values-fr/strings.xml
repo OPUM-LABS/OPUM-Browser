@@ -322,6 +322,12 @@ C'est une bonne idée de nettoyer régulièrement vos données."</string>
     <string name="tip_translate_text">Touchez l\'icône de traduction dans la barre d\'adresse pour lire cette page dans votre langue.</string>
     <string name="page_buttons">Boutons sur la page</string>
     <string name="page_buttons_sum">Boutons flottants, traduction, zoom, mot de passe et plus</string>
+    <string name="scroll_stick">Stick de défilement</string>
+    <string name="stick_sum">Faire défiler avec un petit joystick près du pouce</string>
+    <string name="stick_tabs">Aussi dans l’aperçu des onglets</string>
+    <string name="stick_speed">Vitesse de défilement</string>
+    <string name="stick_tap">Appui sur le stick</string>
+    <string name="stick_guide">Poussez le bouton vers le haut ou le bas pour faire défiler : plus vous poussez, plus c’est rapide. Maintenez-le immobile un instant, puis faites glisser pour déplacer le stick. Dans l’aperçu des onglets, poussez pour choisir un onglet et touchez le stick pour l’ouvrir.</string>
     <string name="page_buttons_info">Chaque bouton se règle avec sa fonction. Touchez-en un pour ouvrir ses réglages.</string>
     <string name="btn_read_stop">Bouton d\'arrêt de la lecture à voix haute</string>
     <string name="btn_text_zoom">Bouton de zoom du texte</string>

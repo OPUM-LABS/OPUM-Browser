@@ -323,6 +323,12 @@ Pranzo d'acqua fa volti sghembi"</string>
     <string name="tip_translate_text">Tocca l\'icona di traduzione nella barra degli indirizzi per leggere questa pagina nella tua lingua.</string>
     <string name="page_buttons">Pulsanti sulla pagina</string>
     <string name="page_buttons_sum">Pulsanti mobili, traduzione, zoom, password e altro</string>
+    <string name="scroll_stick">Levetta di scorrimento</string>
+    <string name="stick_sum">Scorri con un piccolo joystick vicino al pollice</string>
+    <string name="stick_tabs">Anche nella panoramica delle schede</string>
+    <string name="stick_speed">Velocità di scorrimento</string>
+    <string name="stick_tap">Tocco sulla levetta</string>
+    <string name="stick_guide">Spingi il pomello in alto o in basso per scorrere: più lo spingi, più va veloce. Tienilo fermo un istante, poi trascina per spostare la levetta. Nella panoramica delle schede, spingi per scegliere una scheda e tocca la levetta per aprirla.</string>
     <string name="page_buttons_info">Ogni pulsante si imposta con la sua funzione. Toccane uno per aprire le sue impostazioni.</string>
     <string name="btn_read_stop">Pulsante per fermare la lettura ad alta voce</string>
     <string name="btn_text_zoom">Pulsante zoom del testo</string>

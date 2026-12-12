@@ -13,6 +13,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Leisten oben oder unten, Schaltflächen auswählen und gruppieren, das Menü anpassen
 • Gesten an den Bildschirmrändern für zurück, vorwärts und Tabwechsel
 • Von jeder Leistentaste wischen für eine Aktion deiner Wahl
+• Scroll-Stick: mit einem kleinen Joystick scrollen und Tabs wählen
 • Hell, dunkel und dunkle Webseiten; Farben vom Hintergrundbild oder deine eigene Farbe, Schriftgröße und Schrift
 • Glas-Look: durchscheinende Leisten, die Seite dahinter sanft verschwommen
 • Jede Einstellung lässt sich mit der Einstellungssuche finden
@@ -20,14 +21,14 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 <b>Tabs, die aufgeräumt bleiben</b>
 • Tab-Übersicht als Karussell, Raster, Liste oder Stapel, mit Tab-Gruppen
 • Arbeitsbereiche: getrennte Tabs und Anmeldungen, zum Beispiel für Arbeit und Zuhause
-• Einen Tab mit einem Wisch wegwerfen, aus Versehen geschlossene Tabs wiederherstellen
+• Tabs mit einem Wisch wegwerfen und wiederherstellen
 • Doppelte und alte Tabs auf einmal schließen, oder ungenutzte Tabs automatisch archivieren
 • Größere Karten auf Tablets, geschlossene Gruppen als Kartenstapel
 
 <b>Eine Startseite, die für dich arbeitet</b>
 • Kacheln für Wetter, Notizen, eine To-do-Liste, einen Rechner, die Weltuhr, Wechselkurse, Newsfeeds, deine Leseliste, Seitenänderungen und mehr
 • Klein oder groß, per Ziehen dort, wo du sie willst
-• Auf Wunsch das Bild des Tages von Wikipedia oder Bing als Hintergrund
+• Das Bild des Tages von Wikipedia oder Bing als Hintergrund
 
 <b>Deine Lesezeichen überall</b>
 • Lesezeichen mit Chrome, Firefox, Edge und Brave synchronisieren, über die Erweiterung floccus, auf deinem eigenen Server: WebDAV (Nextcloud-Dateien, ein NAS), S3, Git oder Nextcloud Bookmarks

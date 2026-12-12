@@ -101,6 +101,8 @@ fun NewsPage(model: StartPageModel, news: StartNews, actions: StartActions, styl
     val bottomBars = with(density) { (if (BrowserSettings.fixBot.value) 0 else ScreenUtil.bottomInsetTotal()).toDp() }
     val state = rememberLazyListState()
     LaunchedEffect(news.tab) { state.scrollToItem(0) }
+    LaunchedEffect(state) { androidx.compose.runtime.snapshotFlow { state.canScrollForward }.collect { model.atEnd = !it } }
+    LaunchedEffect(state) { model.stickScrolls.collect { state.dispatchRawDelta(it.toFloat()) } }
     LaunchedEffect(state) {
         model.pageScrolls.collect { up ->
             if (up) {

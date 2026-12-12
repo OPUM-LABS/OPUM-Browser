@@ -318,6 +318,12 @@
     <string name="tip_translate_text">アドレスバーの翻訳アイコンをタップすると、このページを自分の言語で読めます。</string>
     <string name="page_buttons">ページ上のボタン</string>
     <string name="page_buttons_sum">フローティングボタン、翻訳、ズーム、パスワードなど</string>
+    <string name="scroll_stick">スクロールスティック</string>
+    <string name="stick_sum">親指の近くの小さなジョイスティックでスクロールします</string>
+    <string name="stick_tabs">タブ一覧でも使う</string>
+    <string name="stick_speed">スクロール速度</string>
+    <string name="stick_tap">スティックのタップ</string>
+    <string name="stick_guide">ノブを上下に倒すとスクロールします。大きく倒すほど速くなります。動かさずに少し長押ししてからドラッグすると、スティックを移動できます。タブ一覧では、倒してタブを選び、スティックをタップすると開きます。</string>
     <string name="page_buttons_info">各ボタンはその機能の設定で変更します。タップすると設定を開きます。</string>
     <string name="btn_read_stop">読み上げ停止ボタン</string>
     <string name="btn_text_zoom">文字ズームボタン</string>

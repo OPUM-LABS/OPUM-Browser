@@ -105,7 +105,9 @@ object SpaceCover {
             val width = decor.width
             val height = decor.height
             val bitmap = androidx.core.graphics.createBitmap((width / 2).coerceAtLeast(1), (height / 2).coerceAtLeast(1))
+            val eraser = PageStick.eraser(wa, Rect(0, 0, width, height))
             PixelCopy.request(window, bitmap, { code ->
+                if (code == PixelCopy.SUCCESS) eraser?.invoke(bitmap)
                 if (code != PixelCopy.SUCCESS || TabSnapshot.isBlank(bitmap)) {
                     bitmap.recycle()
                     result(null)

@@ -490,6 +490,8 @@ class WebFloatingState {
     /** The floating button size the buttons were drawn with (FloatSettings.fltSize). */
     var savedSize: Int = ch.opumlabs.opumbrowser.pref.store.FloatSettings.fltSize.value
     var upButton: WebUpView? = null
+    /** The scroll stick ([PageStick]), while it is on. */
+    var stick: ch.opumlabs.opumbrowser.ui.browser.StickView? = null
     var imageButton: WebDownView? = null
     var sideButton: IconButton? = null
     var leftScrollNavi: ScrollNavi? = null

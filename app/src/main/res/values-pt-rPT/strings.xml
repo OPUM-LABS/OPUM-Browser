@@ -522,4 +522,10 @@
     <string name="button_color_theme">Segue a cor do tema</string>
     <string name="button_alpha_theme">Segue a transparência do tema</string>
     <string name="pip_tap_full">Toque no botão de ecrã inteiro do vídeo: este abrirá no modo PIP.</string>
+    <string name="scroll_stick">Manípulo de deslocamento</string>
+    <string name="stick_sum">Desloque a página com um pequeno joystick perto do polegar</string>
+    <string name="stick_tabs">Também na vista geral dos separadores</string>
+    <string name="stick_speed">Velocidade de deslocamento</string>
+    <string name="stick_tap">Toque no manípulo</string>
+    <string name="stick_guide">Empurre o botão para cima ou para baixo para deslocar: quanto mais empurrar, mais rápido anda. Mantenha-o parado um momento e arraste para mover o manípulo. Na vista geral dos separadores, empurre para escolher um separador e toque no manípulo para o abrir.</string>
 </resources>

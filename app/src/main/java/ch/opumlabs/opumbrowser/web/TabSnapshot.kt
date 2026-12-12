@@ -71,8 +71,10 @@ object TabSnapshot {
         val bitmap = try {
             androidx.core.graphics.createBitmap(Math.round(src.width() * SCALE).coerceAtLeast(1), Math.round(src.height() * SCALE).coerceAtLeast(1))
         } catch (_: OutOfMemoryError) { done(null); return }
+        val eraser = PageStick.eraser(activity, src)
         try {
             android.view.PixelCopy.request(window, src, bitmap, { result ->
+                if (result == android.view.PixelCopy.SUCCESS) eraser?.invoke(bitmap)
                 done(if (result == android.view.PixelCopy.SUCCESS && !isBlank(bitmap)) bitmap else null)
             }, android.os.Handler(android.os.Looper.getMainLooper()))
         } catch (_: Exception) {
@@ -94,8 +96,10 @@ object TabSnapshot {
         val src = android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
         if (!src.intersect(0, 0, decor.width, minOf(decor.height, bottomLimit)) || src.width() <= 0 || src.height() <= 0) { done(null); return }
         val bitmap = try { androidx.core.graphics.createBitmap(src.width(), src.height()) } catch (_: OutOfMemoryError) { done(null); return }
+        val eraser = PageStick.eraser(activity, src)
         try {
             android.view.PixelCopy.request(window, src, bitmap, { result ->
+                if (result == android.view.PixelCopy.SUCCESS) eraser?.invoke(bitmap)
                 done(if (result == android.view.PixelCopy.SUCCESS) bitmap else null)
             }, android.os.Handler(android.os.Looper.getMainLooper()))
         } catch (_: Exception) {

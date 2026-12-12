@@ -318,6 +318,12 @@
     <string name="tip_translate_text">แตะไอคอนแปลภาษาในแถบที่อยู่เพื่ออ่านหน้านี้เป็นภาษาของคุณ</string>
     <string name="page_buttons">ปุ่มบนหน้าเว็บ</string>
     <string name="page_buttons_sum">ปุ่มลอย แปลภาษา ซูม รหัสผ่าน และอื่นๆ</string>
+    <string name="scroll_stick">จอยสติ๊กเลื่อนหน้า</string>
+    <string name="stick_sum">เลื่อนหน้าด้วยจอยสติ๊กเล็กๆ ใกล้นิ้วหัวแม่มือ</string>
+    <string name="stick_tabs">ใช้ในภาพรวมแท็บด้วย</string>
+    <string name="stick_speed">ความเร็วในการเลื่อน</string>
+    <string name="stick_tap">การแตะจอยสติ๊ก</string>
+    <string name="stick_guide">ดันปุ่มขึ้นหรือลงเพื่อเลื่อน ยิ่งดันไกลยิ่งเร็ว กดค้างไว้นิ่งๆ สักครู่แล้วลากเพื่อย้ายจอยสติ๊ก ในภาพรวมแท็บ ให้ดันเพื่อเลือกแท็บ แล้วแตะจอยสติ๊กเพื่อเปิด</string>
     <string name="page_buttons_info">แต่ละปุ่มตั้งค่าพร้อมกับฟีเจอร์ของปุ่มนั้น แตะปุ่มเพื่อเปิดการตั้งค่า</string>
     <string name="btn_read_stop">ปุ่มหยุดการอ่านออกเสียง</string>
     <string name="btn_text_zoom">ปุ่มซูมข้อความ</string>

@@ -106,6 +106,7 @@ fun WebViewActivity.addFloatingButtons() {
         pageButtons.addUserButton(6)
         pageButtons.addUserButton(7)
         pageButtons.addUserButton(8)
+        PageStick.sync(this)
         if (ZtwoSettings.newsUse.value && ZtriSettings.newsIcon.value && !NewsSource.isCustomNewsUrl()) {
             pageButtons.addRssButton()
         }

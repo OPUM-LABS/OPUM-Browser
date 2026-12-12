@@ -322,6 +322,12 @@ Es una buena idea limpiar sus datos periódicamente."</string>
     <string name="tip_translate_text">Toca el icono de traducir en la barra de direcciones para leer esta página en tu idioma.</string>
     <string name="page_buttons">Botones en la página</string>
     <string name="page_buttons_sum">Botones flotantes, traducir, zoom, contraseña y más</string>
+    <string name="scroll_stick">Palanca de desplazamiento</string>
+    <string name="stick_sum">Desplázate con un pequeño joystick cerca del pulgar</string>
+    <string name="stick_tabs">También en la vista de pestañas</string>
+    <string name="stick_speed">Velocidad de desplazamiento</string>
+    <string name="stick_tap">Toque en la palanca</string>
+    <string name="stick_guide">Empuja el botón hacia arriba o hacia abajo para desplazarte: cuanto más empujes, más rápido irá. Mantenlo quieto un momento y arrastra para mover la palanca. En la vista de pestañas, empuja para elegir una pestaña y toca la palanca para abrirla.</string>
     <string name="page_buttons_info">Cada botón se ajusta con su función. Toca uno para abrir sus ajustes.</string>
     <string name="btn_read_stop">Botón para detener la lectura en voz alta</string>
     <string name="btn_text_zoom">Botón de zoom del texto</string>

@@ -122,6 +122,21 @@ Lass los, um sie auszuführen, oder wische zurück, um abzubrechen. Ein kurzer S
 zeigt, dass sie eine Wischaktion hat; **Tasten mit Wischaktion markieren** auf der Seite „Gesten“ blendet diese
 Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 
+**Scroll-Stick**: ein kleiner Joystick auf der Seite, um nur mit dem Daumen zu scrollen. Schalte ihn ein unter
+Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scroll-Stick.
+
+- Schiebe den Knopf nach oben oder unten, um zu scrollen, auf zu breiten Seiten auch seitwärts. Je weiter du schiebst,
+  desto schneller geht es; lass los, um anzuhalten. Die Leisten verschwinden und kommen wieder wie beim Wischen.
+- Ein Tipp führt zurück an den Anfang oder macht, was du unter **Tippen auf den Stick** wählst.
+- Halte ihn kurz still und ziehe dann, um ihn zu verschieben. Er bleibt dort, auch in der Tab-Übersicht.
+- In der Tab-Übersicht hebt der Stick einen Tab hervor: Schieben bewegt die Hervorhebung (ein kurzer Stups ist ein Tab),
+  ein Tipp öffnet ihn. Das geht bei den Vorschaubildern, in beiden Listen und in einer offenen Gruppe. Im Stapel und im
+  Karussell läuft er durch die Karten, und ein Tipp öffnet die mittlere. Während du Tabs auswählst, hakt ein Tipp den
+  hervorgehobenen Tab an.
+- Seine Größe folgt der **Knopfgröße** der schwebenden Tasten, seine Farbe dem Design. Beim Tippen, im Vollbildvideo und im
+  Lesemodus ist er ausgeblendet, und auf Screenshots ist er nicht zu sehen. Mit TalkBack scrollen seine Aktionen nach
+  oben und unten.
+
 ---
 
 ## Privatsphäre und Arbeitsbereiche

@@ -318,6 +318,12 @@
     <string name="tip_translate_text">輕觸網址列中的翻譯圖示，即可用你的語言閱讀此頁面。</string>
     <string name="page_buttons">頁面上的按鈕</string>
     <string name="page_buttons_sum">浮動按鈕、翻譯、縮放、密碼等</string>
+    <string name="scroll_stick">捲動搖桿</string>
+    <string name="stick_sum">用拇指旁的小搖桿捲動</string>
+    <string name="stick_tabs">也用於分頁總覽</string>
+    <string name="stick_speed">捲動速度</string>
+    <string name="stick_tap">輕觸搖桿</string>
+    <string name="stick_guide">向上或向下推動搖桿即可捲動：推得越遠，捲動越快。按住不動片刻再拖曳，可移動搖桿的位置。在分頁總覽中，推動可選擇分頁，輕觸搖桿即可開啟。</string>
     <string name="page_buttons_info">每個按鈕都在其功能中設定。輕觸一個即可開啟其設定。</string>
     <string name="btn_read_stop">朗讀停止按鈕</string>
     <string name="btn_text_zoom">文字縮放按鈕</string>

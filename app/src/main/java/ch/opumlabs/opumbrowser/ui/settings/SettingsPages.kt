@@ -87,6 +87,8 @@ object SettingsPage {
     const val BOOKMARK_SYNC = 71
     // 2026-12-06: the SSH key row editor (Toolbars & controls)
     const val SSH_KEYS = 72
+    // 2026-12-12
+    const val SCROLL_STICK = 73
 }
 
 /** One row on the settings start page: title, one-line summary of what is inside, icon. */
@@ -210,6 +212,7 @@ fun settingsPageIntent(context: Context, page: Int, fromSearch: Boolean, option:
         SettingsPage.START_PAGES -> StartPagesSettingsActivity::class.java
         SettingsPage.SEARCH -> SearchSettingsActivity::class.java
         SettingsPage.BUTTONS -> ButtonsSettingsActivity::class.java
+        SettingsPage.SCROLL_STICK -> StickSettingsActivity::class.java
         else -> return null
     }
     val intent = Intent(context, target)

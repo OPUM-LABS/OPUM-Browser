@@ -68,6 +68,13 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                 )
             }
             item {
+                SettingRow(
+                    title = stringResource(R.string.scroll_stick),
+                    summary = "$tick".let { onOff(FloatSettings.stickOn.value) },
+                    onClick = { startActivity(Intent(context, StickSettingsActivity::class.java)) },
+                )
+            }
+            item {
                 val place = "$tick".let { ZoneSettings.showUpPos.value.coerceIn(0, 3) }
                 SettingRow(
                     title = stringResource(R.string.show_up),
@@ -182,6 +189,7 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                     FloatSettings.flt1LtX, FloatSettings.flt1RtX, FloatSettings.flt1UpY, FloatSettings.flt1DnY,
                     FloatSettings.flt2LtX, FloatSettings.flt2RtX, FloatSettings.flt2UpY, FloatSettings.flt2DnY,
                     FloatSettings.flt3LtX, FloatSettings.flt3RtX, FloatSettings.flt3UpY, FloatSettings.flt3DnY,
+                    FloatSettings.stickX, FloatSettings.stickY,
                 ),
             )
             ZtriSettings.reset(
@@ -206,6 +214,7 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
         @JvmStatic
         fun resetToDefaults(context: Context) {
             FloatSettingsActivity.resetToDefaults(context)
+            StickSettingsActivity.resetToDefaults(context)
             ZoneSettings.reset(context, listOf(ZoneSettings.showUpPos, ZoneSettings.downPos))
             EditorSettings.reset(
                 context,

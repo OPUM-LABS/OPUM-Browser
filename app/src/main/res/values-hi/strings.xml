@@ -320,6 +320,12 @@
     <string name="tip_translate_text">इस पेज को अपनी भाषा में पढ़ने के लिए पता बार में अनुवाद आइकन पर टैप करें।</string>
     <string name="page_buttons">पेज पर बटन</string>
     <string name="page_buttons_sum">फ़्लोटिंग बटन, अनुवाद, ज़ूम, पासवर्ड और अधिक</string>
+    <string name="scroll_stick">स्क्रॉल स्टिक</string>
+    <string name="stick_sum">अंगूठे के पास छोटी जॉयस्टिक से स्क्रॉल करें</string>
+    <string name="stick_tabs">टैब अवलोकन में भी</string>
+    <string name="stick_speed">स्क्रॉल की गति</string>
+    <string name="stick_tap">स्टिक पर टैप</string>
+    <string name="stick_guide">स्क्रॉल करने के लिए नॉब को ऊपर या नीचे धकेलें: जितना ज़्यादा धकेलेंगे, गति उतनी तेज़ होगी। स्टिक को हटाने के लिए उसे पल भर स्थिर दबाए रखें, फिर खींचें। टैब अवलोकन में टैब चुनने के लिए धकेलें और उसे खोलने के लिए स्टिक पर टैप करें।</string>
     <string name="page_buttons_info">हर बटन उसकी सुविधा के साथ सेट होता है। उसकी सेटिंग खोलने के लिए किसी पर टैप करें।</string>
     <string name="btn_read_stop">पढ़कर सुनाना रोकने का बटन</string>
     <string name="btn_text_zoom">टेक्स्ट ज़ूम बटन</string>

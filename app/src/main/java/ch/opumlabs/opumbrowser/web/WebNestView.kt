@@ -808,6 +808,21 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         return extent
     }
 
+    /** The page itself scrolls up and down by more than a sliver (else its content sits in a scrolling box). */
+    fun scrollsItself(): Boolean {
+        val extent = super.computeVerticalScrollExtent()
+        return super.computeVerticalScrollRange() - extent > extent / 8
+    }
+
+    /** Scrolls the page for the scroll stick, up to its ends. */
+    fun stickScroll(dx: Int, dy: Int) {
+        val maxX = (super.computeHorizontalScrollRange() - super.computeHorizontalScrollExtent()).coerceAtLeast(0)
+        val maxY = (super.computeVerticalScrollRange() - super.computeVerticalScrollExtent()).coerceAtLeast(0)
+        val x = if (dx == 0) scrollX else (scrollX + dx).coerceIn(0, maxX)
+        val y = if (dy == 0) scrollY else (scrollY + dy).coerceIn(0, maxY)
+        if (x != scrollX || y != scrollY) scrollTo(x, y)
+    }
+
     public override fun computeVerticalScrollOffset(): Int {
         return super.computeVerticalScrollOffset()
     }

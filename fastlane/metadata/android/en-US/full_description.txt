@@ -12,8 +12,9 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 <b>Yours to shape</b>
 • Put the bars at the top or the bottom, choose the buttons and group them, edit the menu
 • Gestures on the screen edges for back, forward and switching tabs
-• Swipe from any bar button toward the page for an action you choose, with a glowing trail
-• Light, dark and dark web pages; follow your wallpaper colours or pick your own colour, text size and font
+• Swipe from any bar button toward the page for an action you choose
+• Scroll stick: scroll and pick tabs with a small joystick
+• Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
 • Glass look: see-through bars with the page softly blurred behind them
 • Every setting can be found with the settings search
 
@@ -22,7 +23,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Workspaces: separate sets of tabs and logins, for example for work and home
 • Throw a tab away with a flick, undo when you close one by mistake
 • Close duplicates and old tabs in one go, or let unused tabs archive themselves
-• Bigger cards on tablets, and closed groups shown as a stack of cards
+• Bigger cards on tablets, closed groups as a stack of cards
 • Split screen: two pages in one tab, side by side or one above the other
 • Tab previews: the tab bar opens into pictures of your pages
 

@@ -137,6 +137,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.db.book.DbBookTab
@@ -458,11 +459,89 @@ class ComposeTabOverview(
         val currentGroup = activePane.currentTab?.groupId ?: 0L
         if (!mini && currentGroup != 0L && activePane.entries.any { it.group && it.tabs[0].groupId == currentGroup }) openGroup = currentGroup
         setPage {
-            Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().graphicsLayer { alpha = behind.value }) { Page() }; EnterZoom(); OpenZoom() }
+            Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().graphicsLayer { alpha = behind.value }) { Page() }; Stick(); EnterZoom(); OpenZoom() }
             // the overview covers the browser once the opening zoom is over (one frame later it is on screen)
             LaunchedEffect(entered) { if (entered) { androidx.compose.runtime.withFrameNanos { }; onCovered() } }
         }
         show()
+    }
+
+    /** What the scroll stick ([StickView]) moves: the layout showing, or the group popup over it. */
+    private class StickHold(val sideways: Boolean, val scroll: (Int, Int) -> Unit, val settle: () -> Unit = {}, val tap: () -> Unit = {})
+
+    /** Where the cards are (window pixels): the stick stays inside, off the header, the rail and the buttons. */
+    private var cardsArea by mutableStateOf(androidx.compose.ui.unit.IntRect.Zero)
+    private val stickArea = Modifier.onGloballyPositioned { at ->
+        val from = at.positionInWindow()
+        cardsArea = androidx.compose.ui.unit.IntRect(androidx.compose.ui.unit.IntOffset(from.x.roundToInt(), from.y.roundToInt()), at.size)
+    }
+
+    private val stickPages = HashMap<Pane, StickHold>() // both pages may be laid out at once
+    private var stickGroup: StickHold? = null
+
+    /** Lets the stick move [hold] while this layout of [pane] (null: the group popup) shows; [key] as for `remember`. */
+    @Composable
+    private fun StickMoves(pane: Pane?, key: Any?, hold: () -> StickHold) {
+        androidx.compose.runtime.DisposableEffect(pane, key) {
+            val mine = hold()
+            if (pane == null) stickGroup = mine else stickPages[pane] = mine
+            onDispose { if (pane == null) { if (stickGroup === mine) stickGroup = null } else if (stickPages[pane] === mine) stickPages.remove(pane) }
+        }
+    }
+
+    private fun currentKey(pane: Pane): Any? = pane.currentTab?.let { tab -> pane.entries.firstOrNull { it.tabs.contains(tab) } }?.let { System.identityHashCode(it) }
+
+    private fun entryOf(pane: Pane, key: Any): Entry? = pane.entries.firstOrNull { System.identityHashCode(it) == key }
+
+    private val stickHere: Boolean
+        get() = !mini && ch.opumlabs.opumbrowser.pref.store.FloatSettings.stickOn.value && ch.opumlabs.opumbrowser.pref.store.FloatSettings.stickTabs.value
+
+    /** The tab the stick has picked among the cards of [lane], moved by its pushes and opened by [tap]; null without a stick. */
+    @Composable
+    private fun rememberStickPick(
+        pane: Pane?, key: Any?, sideways: Boolean, lane: StickPick.Lane, first: () -> Any?, tap: (Any) -> Unit,
+    ): StickPick? {
+        if (!stickHere) return null
+        val scope = rememberCoroutineScope()
+        val pick = remember(pane, key) { StickPick(lane, scope, first) { ch.opumlabs.opumbrowser.ui.components.Haptics.tick(window?.decorView) } }
+        StickMoves(pane, key) { StickHold(sideways, pick::scroll, pick::settle) { pick.key?.let(tap) } }
+        return pick
+    }
+
+    /** The scroll stick over the tabs, at the same place as on the page (2026-12-12). */
+    @Composable
+    private fun Stick() {
+        if (!stickHere || !entered || opening != null) return
+        val place = remember { mutableIntStateOf(0) }
+        val density = LocalDensity.current
+        val bars = androidx.compose.foundation.layout.WindowInsets.safeDrawing
+        val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+        val stick = remember {
+            StickView(activity, object : StickView.Target {
+                private val now: StickHold? get() = if (openGroup != null || draftGroup != null) stickGroup else stickPages[panes[page]]
+                override fun scroll(dx: Int, dy: Int) { now?.scroll?.invoke(dx, dy) }
+                override fun settle() { now?.settle?.invoke() }
+                override fun tap() { now?.tap?.invoke() }
+                override fun sideways() = now?.sideways == true
+                override fun wanted() = window?.decorView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) != true
+            }).also { it.onMoved = { place.intValue++ } }
+        }
+        // a layout around it, not a modifier on it: the view is then no bigger than the stick for touches and TalkBack
+        androidx.compose.ui.layout.Layout(content = { androidx.compose.ui.viewinterop.AndroidView(factory = { stick }) }) { measurables, constraints ->
+            place.intValue
+            val side = stick.side
+            val placeable = measurables.first().measure(androidx.compose.ui.unit.Constraints.fixed(side, side))
+            val gap = 4.dp.roundToPx()
+            // placed as on the page (between its bars), then kept among the cards
+            val cards = cardsArea
+            stick.keep = if (cards.width <= side || cards.height <= side) null
+                else android.graphics.Rect(cards.left + gap, cards.top + gap, cards.right - gap, cards.bottom - gap)
+            val (x, y) = stick.placeIn(
+                bars.getLeft(density, direction) + gap, bars.getTop(density) + ch.opumlabs.opumbrowser.main.ScreenUtil.topBarHeight() + gap,
+                constraints.maxWidth - bars.getRight(density, direction) - gap, constraints.maxHeight - ch.opumlabs.opumbrowser.main.ScreenUtil.bottomInsetTotal() - gap,
+            )
+            layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(x, y) }
+        }
     }
 
     /** Loads the other page's tabs from the database. */
@@ -1702,7 +1781,7 @@ class ComposeTabOverview(
                         if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             searchField()
-                            pages(Modifier.weight(1f).fillMaxWidth())
+                            pages(Modifier.weight(1f).fillMaxWidth().then(stickArea))
                         }
                         if (railRight) { androidx.compose.material3.VerticalDivider(); rail() }
                     }
@@ -1774,7 +1853,7 @@ class ComposeTabOverview(
                 } }
                 KeepRoom(hideTop) { CleanUpHint(pane) }
                 KeepRoom(hideTop) { ArchivedRow(pane) }
-                pages(Modifier.weight(1f).fillMaxWidth())
+                pages(Modifier.weight(1f).fillMaxWidth().then(stickArea))
                 HorizontalDivider()
                 ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1885,11 +1964,16 @@ class ComposeTabOverview(
         if (wideRows) { Grid(pane, token, onCloseEntry, rows = layout); return }
         val listState = rememberLazyListState()
         val reversed = atBottom
+        val pick = rememberStickPick(
+            pane, listState to reversed, false, ListLane(listState, reversed), first = { currentKey(pane) },
+            tap = { key -> entryOf(pane, key)?.let { onCardTap(pane, it) } },
+        )
         // the current row in view; again when the order is turned round (at the bottom the rows stack upwards, the
         // current one resting at the bottom edge)
         LaunchedEffect(pane, reversed) {
             val target = shown.indexOfFirst { pane.currentTab != null && it.tabs.contains(pane.currentTab) }
             if (target > 0) listState.scrollToItem(target)
+            pick?.watch()
         }
         var drag by remember { mutableStateOf<GridDrag?>(null) }
         val density = LocalDensity.current
@@ -1942,6 +2026,7 @@ class ComposeTabOverview(
                         else if (hovered) { scaleX = 1.04f; scaleY = 1.04f }
                     }
                     .zIndex(if (mine) 1f else 0f)
+                    .stickPicked(pick, System.identityHashCode(entry))
                 EntryRow(pane, entry, token, layout == 2, modifier) { title -> onCloseEntry(title, entry) }
             }
         }
@@ -1990,6 +2075,30 @@ class ComposeTabOverview(
         val count by androidx.compose.runtime.rememberUpdatedState(shown.size)
         val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = start) { count }
         val scope = rememberCoroutineScope()
+        // the stick runs through the cards, pushed along them or up and down, then they settle; a tap opens the middle one
+        val cards by androidx.compose.runtime.rememberUpdatedState(shown)
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        StickMoves(pane, Triple(pager, vertical, rtl)) {
+            var settling: kotlinx.coroutines.Job? = null
+            var from = -1 // the card in the middle when the push began
+            var way = 0
+            StickHold(
+                sideways = !vertical,
+                scroll = { dx, dy ->
+                    if (from < 0) { settling?.cancel(); from = pager.currentPage }
+                    way = dy + if (rtl) -dx else dx
+                    pager.dispatchRawDelta(way.toFloat())
+                },
+                settle = {
+                    // a nudge too short to reach the next card still goes there
+                    val to = if (from == pager.currentPage) (from + way.compareTo(0)).coerceIn(0, (count - 1).coerceAtLeast(0)) else pager.currentPage
+                    from = -1
+                    way = 0
+                    settling = scope.launch { pager.animateScrollToPage(to) }
+                },
+                tap = { cards.getOrNull(pager.currentPage)?.let { onCardTap(pane, it) } },
+            )
+        }
         // a card closed (or brought back by Undo): the others slide from where they were instead of jumping (2026-12-09);
         // read here, before the pager measures the new list, its current page is still the one the cards were around
         val move = remember { CarouselMove(shown) }
@@ -2256,6 +2365,10 @@ class ComposeTabOverview(
     @Composable
     private fun Grid(pane: Pane, token: View, onCloseEntry: (String, Entry) -> Unit, rows: Int = 0) {
         val state = rememberLazyGridState()
+        val pick = rememberStickPick(
+            pane, state to atBottom, true, GridLane(state, atBottom), first = { currentKey(pane) },
+            tap = { key -> entryOf(pane, key)?.let { onCardTap(pane, it) } },
+        )
         var drag by remember { mutableStateOf<GridDrag?>(null) }
         val density = LocalDensity.current
         val scope = rememberCoroutineScope()
@@ -2265,6 +2378,7 @@ class ComposeTabOverview(
         LaunchedEffect(pane, reversed) {
             val target = pane.entries.indexOfFirst { pane.currentTab != null && it.tabs.contains(pane.currentTab) }
             if (target > 1) state.scrollToItem(target)
+            pick?.watch()
         }
         // on the screen, top down: a reversed grid reports its offsets from the bottom edge
         val gridSlots = {
@@ -2319,6 +2433,7 @@ class ComposeTabOverview(
                         else if (hovered) { scaleX = 1.06f; scaleY = 1.06f }
                     }
                     .zIndex(if (mine) 1f else 0f)
+                    .stickPicked(pick, System.identityHashCode(entry))
                 val checked: Boolean? = if (selecting) selected.contains(entry) else null
                 if (rows != 0) {
                     EntryRow(pane, entry, token, rows == 2, modifier) { title -> onCloseEntry(title, entry) }
@@ -2567,9 +2682,15 @@ class ComposeTabOverview(
             // the group's cards follow the overview's order: stacked from the bottom when the tabs start there
             val reversed = atBottom
             val groupState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            val members by androidx.compose.runtime.rememberUpdatedState(entry)
+            val pick = rememberStickPick(
+                null, groupState to reversed, true, GridLane(groupState, reversed), first = { pane.currentTab?.uid },
+                tap = { key -> members.tabs.firstOrNull { it.uid == key }?.let { open(pane, it) } },
+            )
             LaunchedEffect(entry, reversed) {
                 val target = entry.tabs.indexOfFirst { it === pane.currentTab }
                 if (target > 0) groupState.scrollToItem(target)
+                pick?.watch()
             }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
@@ -2581,7 +2702,7 @@ class ComposeTabOverview(
                     val ctx = LocalContext.current
                     TabCard(
                         pane, tab, token,
-                        Modifier.swipeToClose(tab) { onCloseMember(cardTitle(ctx, tab), entry, tab) }.clickable { open(pane, tab) },
+                        Modifier.swipeToClose(tab) { onCloseMember(cardTitle(ctx, tab), entry, tab) }.clickable { open(pane, tab) }.stickPicked(pick, tab.uid),
                         onClose = { t -> onCloseMember(t, entry, tab) },
                         extra = { dismissMenu -> DropdownMenuItem(text = { Text(stringResource(R.string.group_none)) }, onClick = { dismissMenu(); removeFromGroup(pane, entry, tab) }) },
                     )

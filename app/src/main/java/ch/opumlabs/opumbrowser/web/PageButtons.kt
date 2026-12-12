@@ -652,6 +652,7 @@ class PageButtons(val wa: WebViewActivity) {
             if (webDownView != null && webDownView.touching) {
                 return true
             }
+            if (floatingState.stick?.touching == true) return true
             val userButton1 = floatingState.userButton1
             if (userButton1 != null && userButton1.touching) {
                 return true
@@ -696,6 +697,7 @@ class PageButtons(val wa: WebViewActivity) {
             speechState.ttsButton?.touching = false
             floatingState.upButton?.touching = false
             floatingState.imageButton?.touching = false
+            floatingState.stick?.touching = false
             floatingState.userButton1?.touching = false
             floatingState.userButton2?.touching = false
             floatingState.userButton3?.touching = false

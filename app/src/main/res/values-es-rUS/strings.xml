@@ -535,4 +535,10 @@
     <string name="button_color_theme">Sigue el color del tema</string>
     <string name="button_alpha_theme">Sigue la transparencia del tema</string>
     <string name="pip_tap_full">Toca el botón de pantalla completa del video: se abrirá en modo PIP.</string>
+    <string name="scroll_stick">Palanca de desplazamiento</string>
+    <string name="stick_sum">Desplázate con un pequeño joystick cerca del pulgar</string>
+    <string name="stick_tabs">También en la vista de pestañas</string>
+    <string name="stick_speed">Velocidad de desplazamiento</string>
+    <string name="stick_tap">Toque en la palanca</string>
+    <string name="stick_guide">Empuja el botón hacia arriba o hacia abajo para desplazarte: cuanto más empujes, más rápido irá. Mantenlo quieto un momento y arrastra para mover la palanca. En la vista de pestañas, empuja para elegir una pestaña y toca la palanca para abrirla.</string>
 </resources>

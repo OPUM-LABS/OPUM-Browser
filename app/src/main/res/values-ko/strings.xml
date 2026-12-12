@@ -318,6 +318,12 @@
     <string name="tip_translate_text">주소창의 번역 아이콘을 탭하면 이 페이지를 내 언어로 읽을 수 있습니다.</string>
     <string name="page_buttons">페이지의 버튼</string>
     <string name="page_buttons_sum">플로팅 버튼, 번역, 확대, 비밀번호 등</string>
+    <string name="scroll_stick">스크롤 스틱</string>
+    <string name="stick_sum">엄지손가락 근처의 작은 조이스틱으로 스크롤합니다</string>
+    <string name="stick_tabs">탭 개요에서도 사용</string>
+    <string name="stick_speed">스크롤 속도</string>
+    <string name="stick_tap">스틱 탭하기</string>
+    <string name="stick_guide">손잡이를 위나 아래로 밀면 스크롤됩니다. 멀리 밀수록 빨라집니다. 잠시 움직이지 않고 누른 다음 드래그하면 스틱을 옮길 수 있습니다. 탭 개요에서는 밀어서 탭을 고르고 스틱을 탭하면 열립니다.</string>
     <string name="page_buttons_info">각 버튼은 해당 기능에서 설정합니다. 버튼을 탭하면 설정이 열립니다.</string>
     <string name="btn_read_stop">소리 내어 읽기 중지 버튼</string>
     <string name="btn_text_zoom">텍스트 확대 버튼</string>

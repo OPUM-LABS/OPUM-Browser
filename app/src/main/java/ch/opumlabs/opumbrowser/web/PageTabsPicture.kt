@@ -78,9 +78,11 @@ fun PageTabs.copyPageUnderBars(page: WebNestView, done: (android.graphics.Bitmap
         }
         val alpha = bar.alpha
         var shown = false
-        val showBar: () -> Unit = { if (!shown) { shown = true; if (bar.alpha == 0f) bar.alpha = alpha } }
+        val stick = floatingState.stick // it lies over the page too
+        val showBar: () -> Unit = { if (!shown) { shown = true; if (bar.alpha == 0f) bar.alpha = alpha; stick?.alpha = 1f } }
         var over = false
         bar.alpha = 0f
+        stick?.alpha = 0f
         // once the frame without the toolbar is on screen, copy it
         decor.viewTreeObserver.registerFrameCommitCallback {
             if (!over) TabSnapshot.copyFromScreen(this, page) { picture -> if (!over) { over = true; done(picture, showBar) } }

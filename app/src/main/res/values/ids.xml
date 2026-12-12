@@ -5,6 +5,8 @@
     <item type="id" name="item_frame_view"/>
     <item type="id" name="photo_editor_image"/>
     <item type="id" name="quick_view_set"/>
+    <item type="id" name="stick_scroll_down"/>
+    <item type="id" name="stick_scroll_up"/>
     <item type="id" name="web_bot_view"/>
     <item type="id" name="web_cast_ctrl"/>
     <item type="id" name="web_top_view"/>

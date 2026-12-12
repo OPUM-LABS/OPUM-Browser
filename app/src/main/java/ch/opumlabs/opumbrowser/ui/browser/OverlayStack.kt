@@ -42,6 +42,8 @@ class OverlayParams(var width: Int, var height: Int) {
     var rightMargin = 0
     var bottomMargin = 0
     var shiftY = 0f
+    /** Says itself where the view goes (left, top) in an area of this width and height, instead of all the above. */
+    var place: ((Int, Int) -> Pair<Int, Int>)? = null
     /** Draw outside the slot (only for views that move / scale themselves, the pull disc); others are clipped to it
      *  like their old parent clipped them (some, e.g. the bars, draw far past their bounds). */
     var unclipped = false
@@ -268,7 +270,10 @@ class OverlayStack(private val body: View) {
 
     @Composable
     internal fun Layer() {
-        Box(Modifier.fillMaxSize()) {
+        // Every place below counts from the left edge, in right-to-left languages too: so the children start there
+        // (until 2026-12-12 small ones were pushed off the screen in Arabic).
+        val topLeft = androidx.compose.ui.AbsoluteAlignment.TopLeft
+        Box(Modifier.fillMaxSize(), contentAlignment = topLeft) {
             // The coordinator band lives in the coordinator's area and is clipped to it, as the coordinator clipped its
             // children (a sliding top bar must not draw over the status bar).
             Box(
@@ -280,6 +285,7 @@ class OverlayStack(private val body: View) {
                         layout(w, h) { placeable.place(coordLeft, coordTop) }
                     }
                     .clipToBounds(),
+                contentAlignment = topLeft,
             ) {
                 for (slot in coordSlots) key(slot) { CoordSlot(slot) }
             }
@@ -313,7 +319,8 @@ class OverlayStack(private val body: View) {
                 )
                 val width = placeable.width
                 val height = placeable.height
-                val (view, y) = if (p.anchor != OverlayParams.NO_ANCHOR) anchored(p, width, height, areaW, areaH) else plain(p, width, height, areaW, areaH)
+                val own = p.place
+                val (view, y) = if (own != null) own(areaW, areaH) else if (p.anchor != OverlayParams.NO_ANCHOR) anchored(p, width, height, areaW, areaH) else plain(p, width, height, areaW, areaH)
                 layout(width, height) {
                     if (slot.shown) {
                         placeable.place(view, y + p.shiftY.roundToInt())

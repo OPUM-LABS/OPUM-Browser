@@ -248,6 +248,8 @@ private fun Home(
     }
     val state = rememberLazyGridState()
     LaunchedEffect(state) { snapshotFlow { state.canScrollBackward }.collect { model.atTop = !it } }
+    LaunchedEffect(state) { snapshotFlow { state.canScrollForward }.collect { model.atEnd = !it } }
+    LaunchedEffect(state) { model.stickScrolls.collect { state.dispatchRawDelta(it.toFloat()) } }
     LaunchedEffect(state) {
         model.pageScrolls.collect { up ->
             if (up) {

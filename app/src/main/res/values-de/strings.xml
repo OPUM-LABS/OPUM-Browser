@@ -332,6 +332,12 @@ Es ist eine gute Idee, Ihre Daten regelmäßig zu bereinigen."</string>
     <string name="tip_translate_text">Tippe auf das Übersetzen-Symbol in der Adressleiste, um diese Seite in deiner Sprache zu lesen.</string>
     <string name="page_buttons">Schaltflächen auf der Seite</string>
     <string name="page_buttons_sum">Schwebende Schaltflächen, Übersetzen, Zoom, Passwort und mehr</string>
+    <string name="scroll_stick">Scroll-Stick</string>
+    <string name="stick_sum">Mit einem kleinen Joystick in Daumennähe scrollen</string>
+    <string name="stick_tabs">Auch in der Tab-Übersicht</string>
+    <string name="stick_speed">Scrollgeschwindigkeit</string>
+    <string name="stick_tap">Tippen auf den Stick</string>
+    <string name="stick_guide">Schiebe den Knopf nach oben oder unten, um zu scrollen: je weiter, desto schneller. Halte ihn kurz still und ziehe dann, um den Stick zu verschieben. In der Tab-Übersicht wählst du damit einen Tab aus; ein Tipp auf den Stick öffnet ihn.</string>
     <string name="page_buttons_info">Jede Schaltfläche wird bei ihrer Funktion eingestellt. Tippe auf eine, um ihre Einstellungen zu öffnen.</string>
     <string name="btn_read_stop">Stopp-Schaltfläche beim Vorlesen</string>
     <string name="btn_text_zoom">Textzoom-Schaltfläche</string>

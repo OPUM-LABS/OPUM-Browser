@@ -114,6 +114,19 @@ action's name, and it lights up once you have swiped far enough. Let go to run i
 line on the page side of a button shows that it has a swipe; **Mark buttons that have a swipe** on the Gesture page
 turns these lines off. With TalkBack, the swipe action is in the button's actions.
 
+**Scroll stick**: a small joystick on the page, for scrolling with the thumb alone. Turn it on in Settings › Toolbars &
+controls › Buttons on the page › Scroll stick.
+
+- Push the knob up or down to scroll, sideways on pages wider than the screen. The further you push, the faster it
+  goes; let go to stop. The bars hide and show as they do with a finger.
+- A tap goes back to the top, or does what you choose under **Tap on the stick**.
+- Hold it still for a moment, then drag, to move it. It stays there, also in the tab overview.
+- In the tab overview the stick highlights a tab: push to move the highlight (a short nudge is one tab), tap to open it.
+  This works in thumbnails, both lists and an open group. In the stack and the carousel it runs through the cards, and
+  a tap opens the one in the middle. While you select tabs, a tap ticks the highlighted one.
+- Its size follows **Button size** of the floating buttons, its colour the theme. It hides while you type, in full-screen
+  video and in reader mode, and it is not in screenshots. With TalkBack, its actions scroll up and down.
+
 ---
 
 ## Privacy and workspaces

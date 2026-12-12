@@ -684,6 +684,7 @@ fun WebViewActivity.applySettingsChange(themeOnly: kotlin.Boolean) {
                 savedSettings.savedFlt3Argb = flt3Argb
                 floatingState.userButton3?.refreshColors()
             }
+            PageStick.sync(this)
             pageButtons.showUserButtons(true)
             val oldHeadMode = savedSettings.savedThemeHead
             val headMode = BrowserSettings.headMode()

@@ -106,7 +106,9 @@ object ReloadCover {
             val w = frame.width
             val h = frame.height
             val bitmap = androidx.core.graphics.createBitmap(Math.round(shown.width() * SCALE).coerceAtLeast(1), Math.round(shown.height() * SCALE).coerceAtLeast(1))
+            val eraser = PageStick.eraser(activity, shown)
             PixelCopy.request(window, shown, bitmap, { result ->
+                if (result == PixelCopy.SUCCESS) eraser?.invoke(bitmap)
                 if (result != PixelCopy.SUCCESS || TabSnapshot.isBlank(bitmap)) {
                     bitmap.recycle()
                     return@request

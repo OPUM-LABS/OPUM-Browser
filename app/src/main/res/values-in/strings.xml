@@ -318,6 +318,12 @@ Sebaiknya bersihkan data Anda secara berkala."</string>
     <string name="tip_translate_text">Ketuk ikon terjemah di bilah alamat untuk membaca halaman ini dalam bahasa Anda.</string>
     <string name="page_buttons">Tombol di halaman</string>
     <string name="page_buttons_sum">Tombol mengambang, terjemah, zoom, sandi, dan lainnya</string>
+    <string name="scroll_stick">Stik gulir</string>
+    <string name="stick_sum">Gulir dengan joystick kecil di dekat ibu jari</string>
+    <string name="stick_tabs">Juga di ikhtisar tab</string>
+    <string name="stick_speed">Kecepatan gulir</string>
+    <string name="stick_tap">Ketukan pada stik</string>
+    <string name="stick_guide">Dorong kenop ke atas atau ke bawah untuk menggulir: makin jauh didorong, makin cepat. Tahan diam sebentar, lalu seret untuk memindahkan stik. Di ikhtisar tab, dorong untuk memilih tab lalu ketuk stik untuk membukanya.</string>
     <string name="page_buttons_info">Setiap tombol diatur bersama fiturnya. Ketuk salah satu untuk membuka setelannya.</string>
     <string name="btn_read_stop">Tombol berhenti membaca keras</string>
     <string name="btn_text_zoom">Tombol zoom teks</string>

@@ -342,6 +342,12 @@
     <string name="tip_translate_text">Tap the translate icon in the address bar to read this page in your language.</string>
     <string name="page_buttons">Buttons on the page</string>
     <string name="page_buttons_sum">Floating buttons, translate, zoom, password and more</string>
+    <string name="scroll_stick">Scroll stick</string>
+    <string name="stick_sum">Scroll with a small joystick near your thumb</string>
+    <string name="stick_tabs">Also in the tab overview</string>
+    <string name="stick_speed">Scrolling speed</string>
+    <string name="stick_tap">Tap on the stick</string>
+    <string name="stick_guide">Push the knob up or down to scroll: the further you push, the faster it goes. Hold it still for a moment, then drag, to move the stick. In the tab overview, push to choose a tab and tap the stick to open it.</string>
     <string name="page_buttons_info">Each button is set up with its feature. Tap one to open its settings.</string>
     <string name="btn_read_stop">Read-aloud stop button</string>
     <string name="btn_text_zoom">Text zoom button</string>

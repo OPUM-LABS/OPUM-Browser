@@ -324,6 +324,12 @@ Warto okresowo czyścić dane."</string>
     <string name="tip_translate_text">Dotknij ikony tłumaczenia na pasku adresu, aby przeczytać tę stronę w swoim języku.</string>
     <string name="page_buttons">Przyciski na stronie</string>
     <string name="page_buttons_sum">Przyciski pływające, tłumaczenie, powiększenie, hasło i więcej</string>
+    <string name="scroll_stick">Drążek przewijania</string>
+    <string name="stick_sum">Przewijaj małym joystickiem blisko kciuka</string>
+    <string name="stick_tabs">Także w przeglądzie kart</string>
+    <string name="stick_speed">Szybkość przewijania</string>
+    <string name="stick_tap">Dotknięcie drążka</string>
+    <string name="stick_guide">Przesuń gałkę w górę lub w dół, aby przewijać: im dalej, tym szybciej. Przytrzymaj ją chwilę nieruchomo, a potem przeciągnij, aby przenieść drążek. W przeglądzie kart przesuń gałkę, aby wybrać kartę, i dotknij drążka, aby ją otworzyć.</string>
     <string name="page_buttons_info">Każdy przycisk ustawia się przy jego funkcji. Dotknij go, aby otworzyć jego ustawienia.</string>
     <string name="btn_read_stop">Przycisk zatrzymania czytania na głos</string>
     <string name="btn_text_zoom">Przycisk powiększania tekstu</string>

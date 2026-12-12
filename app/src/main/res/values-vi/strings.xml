@@ -318,6 +318,12 @@ Bạn nên dọn dẹp dữ liệu của mình theo định kỳ."</string>
     <string name="tip_translate_text">Nhấn biểu tượng dịch trên thanh địa chỉ để đọc trang này bằng ngôn ngữ của bạn.</string>
     <string name="page_buttons">Nút trên trang</string>
     <string name="page_buttons_sum">Nút nổi, dịch, thu phóng, mật khẩu và hơn nữa</string>
+    <string name="scroll_stick">Cần cuộn</string>
+    <string name="stick_sum">Cuộn bằng một cần điều khiển nhỏ gần ngón cái</string>
+    <string name="stick_tabs">Cả trong tổng quan thẻ</string>
+    <string name="stick_speed">Tốc độ cuộn</string>
+    <string name="stick_tap">Nhấn vào cần</string>
+    <string name="stick_guide">Đẩy núm lên hoặc xuống để cuộn: đẩy càng xa, cuộn càng nhanh. Giữ yên một lúc rồi kéo để di chuyển cần. Trong tổng quan thẻ, đẩy để chọn một thẻ rồi nhấn vào cần để mở.</string>
     <string name="page_buttons_info">Mỗi nút được cài đặt cùng tính năng của nó. Nhấn vào một nút để mở cài đặt.</string>
     <string name="btn_read_stop">Nút dừng đọc to</string>
     <string name="btn_text_zoom">Nút thu phóng chữ</string>

@@ -508,4 +508,10 @@
     <string name="button_color_theme">跟隨主題顏色</string>
     <string name="button_alpha_theme">跟隨主題透明度</string>
     <string name="pip_tap_full">輕按影片的全螢幕按鈕，影片隨後會以子母畫面模式開啟。</string>
+    <string name="scroll_stick">捲動搖桿</string>
+    <string name="stick_sum">用拇指旁的小搖桿捲動</string>
+    <string name="stick_tabs">也用於分頁總覽</string>
+    <string name="stick_speed">捲動速度</string>
+    <string name="stick_tap">輕觸搖桿</string>
+    <string name="stick_guide">向上或向下推動搖桿即可捲動：推得越遠，捲動越快。按住不動片刻再拖曳，可移動搖桿的位置。在分頁總覽中，推動可選擇分頁，輕觸搖桿即可開啟。</string>
 </resources>

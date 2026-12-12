@@ -148,12 +148,12 @@ private fun WebViewActivity.setUpSidePage(page: WebNestView) {
 private fun WebViewActivity.splitCoveredBottom(layout: WebNestLayout): Int {
     val bar = barsState.bottomBarFrame ?: return 0
     if (bar.visibility != View.VISIBLE || bar.height == 0 || layout.height == 0) return 0
-    val at = IntArray(2)
-    layout.getLocationOnScreen(at)
-    val layoutBottom = at[1] + layout.height
-    bar.getLocationOnScreen(at)
-    val barTop = at[1] - bar.translationY.toInt()
-    return (layoutBottom - barTop).coerceIn(0, layout.height / 2)
+    val area = webCoord?.height ?: return 0
+    // both at rest, wherever scrolling has slid them by now: else the divider jumps when the halves are laid out again
+    // with the bars away (a tap into the other half)
+    val top = barsState.topBarFrame
+    val layoutTop = layout.top + if (barsState.pageFollowsTopBar) (if (top == null || top.visibility == View.GONE) 0 else top.height) else layout.translationY.toInt()
+    return (layoutTop + layout.height - (area - bar.height)).coerceIn(0, layout.height / 2)
 }
 
 private fun WebViewActivity.splitAccent(): Int {

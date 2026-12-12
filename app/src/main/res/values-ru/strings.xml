@@ -324,6 +324,12 @@
     <string name="tip_translate_text">Нажмите значок перевода в адресной строке, чтобы читать эту страницу на своём языке.</string>
     <string name="page_buttons">Кнопки на странице</string>
     <string name="page_buttons_sum">Плавающие кнопки, перевод, масштаб, пароль и другое</string>
+    <string name="scroll_stick">Джойстик прокрутки</string>
+    <string name="stick_sum">Прокрутка маленьким джойстиком под большим пальцем</string>
+    <string name="stick_tabs">Также в обзоре вкладок</string>
+    <string name="stick_speed">Скорость прокрутки</string>
+    <string name="stick_tap">Нажатие на джойстик</string>
+    <string name="stick_guide">Сдвиньте ручку вверх или вниз, чтобы прокручивать: чем дальше, тем быстрее. Задержите палец на месте, затем потяните, чтобы переместить джойстик. В обзоре вкладок сдвигом выбирается вкладка, а нажатие на джойстик открывает её.</string>
     <string name="page_buttons_info">Каждая кнопка настраивается вместе со своей функцией. Нажмите на кнопку, чтобы открыть её настройки.</string>
     <string name="btn_read_stop">Кнопка остановки чтения вслух</string>
     <string name="btn_text_zoom">Кнопка масштаба текста</string>

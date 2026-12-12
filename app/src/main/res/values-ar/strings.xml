@@ -332,6 +332,12 @@
     <string name="tip_translate_text">انقر على أيقونة الترجمة في شريط العناوين لقراءة هذه الصفحة بلغتك.</string>
     <string name="page_buttons">الأزرار على الصفحة</string>
     <string name="page_buttons_sum">الأزرار العائمة، الترجمة، التكبير، كلمة المرور والمزيد</string>
+    <string name="scroll_stick">عصا التمرير</string>
+    <string name="stick_sum">مرّر باستخدام عصا تحكم صغيرة قرب إبهامك</string>
+    <string name="stick_tabs">أيضًا في نظرة عامة على علامات التبويب</string>
+    <string name="stick_speed">سرعة التمرير</string>
+    <string name="stick_tap">النقر على العصا</string>
+    <string name="stick_guide">ادفع المقبض لأعلى أو لأسفل للتمرير: كلما دفعته أبعد زادت السرعة. اضغط عليه بثبات للحظة ثم اسحب لتحريك العصا. في نظرة عامة على علامات التبويب، ادفع لاختيار علامة تبويب وانقر على العصا لفتحها.</string>
     <string name="page_buttons_info">يُضبط كل زر مع ميزته. انقر على أحدها لفتح إعداداته.</string>
     <string name="btn_read_stop">زر إيقاف القراءة بصوت عالٍ</string>
     <string name="btn_text_zoom">زر تكبير النص</string>

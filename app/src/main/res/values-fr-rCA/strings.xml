@@ -522,4 +522,10 @@
     <string name="button_color_theme">Suit la couleur du thème</string>
     <string name="button_alpha_theme">Suit la transparence du thème</string>
     <string name="pip_tap_full">Touchez le bouton plein écran de la vidéo : elle s’ouvrira en mode PIP.</string>
+    <string name="scroll_stick">Stick de défilement</string>
+    <string name="stick_sum">Faire défiler avec un petit joystick près du pouce</string>
+    <string name="stick_tabs">Aussi dans l’aperçu des onglets</string>
+    <string name="stick_speed">Vitesse de défilement</string>
+    <string name="stick_tap">Appui sur le stick</string>
+    <string name="stick_guide">Poussez le bouton vers le haut ou le bas pour faire défiler : plus vous poussez, plus c’est rapide. Maintenez-le immobile un instant, puis faites glisser pour déplacer le stick. Dans l’aperçu des onglets, poussez pour choisir un onglet et touchez le stick pour l’ouvrir.</string>
 </resources>
