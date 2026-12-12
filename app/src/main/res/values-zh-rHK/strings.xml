@@ -560,4 +560,8 @@
     <string name="discover_setup">看看還能做什麼</string>
     <string name="tip_discover_title">還有更多功能等你探索</string>
     <string name="tip_discover_text">單手拇指捲動、分割畫面，或關注網頁的變化。全部都在設定的「探索」中。</string>
+    <string name="media_all_to">所有畫質，最高 %1$s</string>
+    <string name="media_all">所有畫質</string>
+    <string name="media_live">直播</string>
+    <string name="media_parts">其他檔案 (%1$d)</string>
 </resources>

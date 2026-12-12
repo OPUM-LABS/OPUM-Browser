@@ -574,4 +574,8 @@
     <string name="discover_setup">Voir tout ce qu\'il sait faire</string>
     <string name="tip_discover_title">Il reste à découvrir</string>
     <string name="tip_discover_text">Faites défiler d\'un seul pouce, partagez l\'écran ou surveillez les changements d\'une page. Tout est dans les paramètres, sous « Découvrir ».</string>
+    <string name="media_all_to">Toutes les qualités, jusqu\'à %1$s</string>
+    <string name="media_all">Toutes les qualités</string>
+    <string name="media_live">En direct</string>
+    <string name="media_parts">Autres fichiers (%1$d)</string>
 </resources>

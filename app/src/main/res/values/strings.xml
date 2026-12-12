@@ -2225,4 +2225,8 @@
     <string name="discover_setup">See what else it can do</string>
     <string name="tip_discover_title">There is more to discover</string>
     <string name="tip_discover_text">Scroll with one thumb, split the screen or watch a page for changes. It\'s all in the settings, under Discover.</string>
+    <string name="media_all_to">All qualities, up to %1$s</string>
+    <string name="media_all">All qualities</string>
+    <string name="media_live">Live</string>
+    <string name="media_parts">Other files (%1$d)</string>
 </resources>

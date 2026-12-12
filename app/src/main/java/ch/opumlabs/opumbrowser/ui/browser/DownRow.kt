@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.ImageView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -44,7 +45,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * One row of a download list (the Compose version of the old `MainDownAdapter` row): a thumbnail (the poster
- * when there is one, else the row number; downloaded = check, failed = "!"), the name (2 lines), a "no sound"
+ * when there is one, else the row number; downloaded = check, failed = "!"), the name (2 lines) or what the entry is
+ * (with its length and size below), a "no sound"
  * icon, the format badge (MP4 for split / m3u8 files) and the info and play buttons. "HDSD" rows have no
  * badge and no buttons. [mode] is the list kind of the old adapter (2 = gif page, 3 = dcinside: Glide posters).
  */
@@ -106,10 +108,17 @@ fun DownRow(
                 }
             }
         }
-        Text(
-            item.title ?: "", maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        val detail = item.detail
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                item.label ?: item.title ?: "", maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            if (detail != null) Text(
+                detail, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (item.isHidden) {
             Icon(
                 painterResource(R.drawable.outline_no_sound_black_24), null,

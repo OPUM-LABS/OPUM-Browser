@@ -2223,4 +2223,8 @@ Kérlek, próbáld újra később."</string>
     <string name="discover_setup">Nézd meg, mit tud még</string>
     <string name="tip_discover_title">Van még mit felfedezni</string>
     <string name="tip_discover_text">Görgess egy hüvelykujjal, oszd meg a képernyőt, vagy figyeld egy oldal változásait. Mindez a beállításokban, a „Felfedezés” alatt.</string>
+    <string name="media_all_to">Minden minőség, legfeljebb %1$s</string>
+    <string name="media_all">Minden minőség</string>
+    <string name="media_live">Élő</string>
+    <string name="media_parts">Egyéb fájlok (%1$d)</string>
 </resources>

@@ -2222,4 +2222,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="discover_setup">Das kann die App noch</string>
     <string name="tip_discover_title">Es gibt noch mehr zu entdecken</string>
     <string name="tip_discover_text">Scrolle mit einem Daumen, teile den Bildschirm oder lass eine Seite auf Änderungen prüfen. Alles in den Einstellungen unter „Entdecken“.</string>
+    <string name="media_all_to">Alle Qualitäten, bis %1$s</string>
+    <string name="media_all">Alle Qualitäten</string>
+    <string name="media_live">Live</string>
+    <string name="media_parts">Andere Dateien (%1$d)</string>
 </resources>

@@ -2205,4 +2205,8 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="discover_setup">또 무엇을 할 수 있는지 보기</string>
     <string name="tip_discover_title">아직 더 많은 기능이 있습니다</string>
     <string name="tip_discover_text">엄지 하나로 스크롤하고, 화면을 나누고, 페이지의 변경을 지켜보세요. 모두 설정의 ‘둘러보기’에 있습니다.</string>
+    <string name="media_all_to">모든 화질, 최대 %1$s</string>
+    <string name="media_all">모든 화질</string>
+    <string name="media_live">라이브</string>
+    <string name="media_parts">기타 파일 (%1$d)</string>
 </resources>

@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.main.VideoType
 import ch.opumlabs.opumbrowser.main.UrlSites
 import android.content.DialogInterface
 import android.content.Intent
@@ -756,6 +757,10 @@ class PageVideo(val wa: WebViewActivity) {
         webViewActivity.openDownloadDialog(url, null, "video/*", 0L, 5, url)
     }
 
+    /** A playlist found by its content ("m3fake:" address): its name does not say so, the player has to be told. */
+    private fun streamType(source: String?): String? =
+        if (source?.startsWith("m3fake:") == true) "application/x-mpegurl" else null
+
     fun playVideoInPlayerTask(external: Boolean = false, url: String? = null, referer: String? = null): Runnable {
         return Runnable {
             val videoPos: Int
@@ -786,7 +791,7 @@ class PageVideo(val wa: WebViewActivity) {
                         val posterUrl = webViewActivity.currentPage?.videoPoster(videoPos)
                         val intent =
                             Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity::class.java)
-                        intent.data = Uri.parse(url)
+                        intent.setDataAndType(Uri.parse(url), streamType(referer))
                         intent.putExtra("EXTRA_ORG", referer)
                         intent.putExtra("EXTRA_PIP", pip)
                         intent.putExtra("EXTRA_POPUP", true)
@@ -815,7 +820,7 @@ class PageVideo(val wa: WebViewActivity) {
                     }
                     val posterUrl = webViewActivity.currentPage?.videoPoster(videoPos)
                     val intent = Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity::class.java)
-                    intent.data = Uri.parse(url)
+                    intent.setDataAndType(Uri.parse(url), streamType(referer))
                     intent.putExtra("EXTRA_ORG", referer)
                     intent.putExtra("EXTRA_PIP", pip)
                     intent.putExtra("EXTRA_POPUP", true)
@@ -913,7 +918,9 @@ class PageVideo(val wa: WebViewActivity) {
                 if (isLive) {
                     webViewActivity.openTextViewer(url, info)
                 } else {
-                    webViewActivity.showPreviewDialog(url, null, true)
+                    // what the list says about the entry; without a hint it is a video (it is the video list)
+                    val mime = VideoType.typeOfAddress(url) ?: VideoType.typeOfAddress(info) ?: "video/*"
+                    webViewActivity.showPreviewDialog(url, mime, true)
                 }
             }
         }

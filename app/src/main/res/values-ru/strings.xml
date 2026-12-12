@@ -2258,4 +2258,8 @@
     <string name="discover_setup">Что ещё он умеет</string>
     <string name="tip_discover_title">Здесь есть что открыть</string>
     <string name="tip_discover_text">Прокручивайте одним большим пальцем, делите экран или следите за изменениями страницы. Всё это в настройках, в разделе «Обзор возможностей».</string>
+    <string name="media_all_to">Все варианты качества, до %1$s</string>
+    <string name="media_all">Все варианты качества</string>
+    <string name="media_live">Прямой эфир</string>
+    <string name="media_parts">Другие файлы (%1$d)</string>
 </resources>

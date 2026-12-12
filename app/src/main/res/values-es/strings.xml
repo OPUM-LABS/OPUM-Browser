@@ -2240,4 +2240,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="discover_setup">Mira qué más puede hacer</string>
     <string name="tip_discover_title">Hay más por descubrir</string>
     <string name="tip_discover_text">Desplázate con un solo pulgar, divide la pantalla o vigila los cambios de una página. Está todo en los ajustes, en «Descubrir».</string>
+    <string name="media_all_to">Todas las calidades, hasta %1$s</string>
+    <string name="media_all">Todas las calidades</string>
+    <string name="media_live">En directo</string>
+    <string name="media_parts">Otros archivos (%1$d)</string>
 </resources>

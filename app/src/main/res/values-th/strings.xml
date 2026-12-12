@@ -2203,4 +2203,8 @@
     <string name="discover_setup">ดูว่าทำอะไรได้อีก</string>
     <string name="tip_discover_title">ยังมีอีกมากให้ค้นพบ</string>
     <string name="tip_discover_text">เลื่อนหน้าด้วยนิ้วโป้งนิ้วเดียว แบ่งหน้าจอ หรือติดตามการเปลี่ยนแปลงของหน้าเว็บ ทั้งหมดอยู่ในการตั้งค่า ที่ “ค้นพบ”</string>
+    <string name="media_all_to">ทุกความละเอียด สูงสุด %1$s</string>
+    <string name="media_all">ทุกความละเอียด</string>
+    <string name="media_live">สด</string>
+    <string name="media_parts">ไฟล์อื่นๆ (%1$d)</string>
 </resources>

@@ -2204,4 +2204,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="discover_setup">ほかにできることを見る</string>
     <string name="tip_discover_title">まだまだあります</string>
     <string name="tip_discover_text">親指だけのスクロール、画面の分割、ページの変更の見守りなど。設定の「見つける」にまとまっています。</string>
+    <string name="media_all_to">すべての画質（最高 %1$s）</string>
+    <string name="media_all">すべての画質</string>
+    <string name="media_live">ライブ</string>
+    <string name="media_parts">その他のファイル (%1$d)</string>
 </resources>

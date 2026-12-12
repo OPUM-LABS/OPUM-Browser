@@ -2,6 +2,7 @@
 
 package ch.opumlabs.opumbrowser.ui.lists
 
+import ch.opumlabs.opumbrowser.main.VideoType
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.async.launchWork
@@ -728,9 +729,22 @@ class DownloadListActivity : OpumComposeActivity() {
         })
     }
 
+    /** The video player; [referer] the page the video is from (some servers only answer their own pages). */
+    private fun playInPlayer(url: String?, referer: String?) {
+        startActivity(
+            Intent(applicationContext, ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity::class.java)
+                .setData(android.net.Uri.parse(url)).putExtra("EXTRA_POPUP", true).putExtra("EXTRA_URL", referer)
+                .putExtra("EXTRA_HOST", UrlUtil.hostOfUrl(url, true)).putExtra("EXTRA_INDEX", 0)
+        )
+    }
+
     private fun showPreview(url: String?, referer: String?, name: String?, mime: String?) {
         if (url.isNullOrEmpty()) {
             MainUtil.showToast(this, R.string.invalid_url)
+            return
+        }
+        if (VideoType.opensInPlayer(url, mime)) {
+            playInPlayer(UrlExtract.firstUrlIn(url), referer)
             return
         }
         var dialog: DialogPreview? = null
@@ -747,11 +761,7 @@ class DownloadListActivity : OpumComposeActivity() {
                                 .putExtra("EXTRA_PATH", url).putExtra("EXTRA_REFERER", referer).putExtra("EXTRA_POPUP", false)
                         )
                     } else {
-                        startActivity(
-                            Intent(applicationContext, ch.opumlabs.opumbrowser.ui.viewer.VideoPlayerActivity::class.java)
-                                .setData(android.net.Uri.parse(url)).putExtra("EXTRA_POPUP", true)
-                                .putExtra("EXTRA_HOST", UrlUtil.hostOfUrl(url, true)).putExtra("EXTRA_INDEX", 0)
-                        )
+                        playInPlayer(url, referer)
                     }
                 }
                 override fun download(url: String?, mimeType: String?) {

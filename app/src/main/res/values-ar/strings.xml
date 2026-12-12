@@ -2294,4 +2294,8 @@
     <string name="discover_setup">شاهد ما يمكنه فعله أيضًا</string>
     <string name="tip_discover_title">هناك المزيد لتكتشفه</string>
     <string name="tip_discover_text">مرّر بإبهام واحد، أو قسّم الشاشة، أو راقب التغييرات في صفحة. كل ذلك في الإعدادات ضمن «اكتشف».</string>
+    <string name="media_all_to">كل الجودات، حتى %1$s</string>
+    <string name="media_all">كل الجودات</string>
+    <string name="media_live">بث مباشر</string>
+    <string name="media_parts">ملفات أخرى (%1$d)</string>
 </resources>

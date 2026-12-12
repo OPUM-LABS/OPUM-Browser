@@ -2204,4 +2204,8 @@ Vui lòng thử lại sau."</string>
     <string name="discover_setup">Xem ứng dụng còn làm được gì</string>
     <string name="tip_discover_title">Còn nhiều điều để khám phá</string>
     <string name="tip_discover_text">Cuộn bằng một ngón cái, chia đôi màn hình hoặc theo dõi thay đổi của một trang. Tất cả có trong cài đặt, mục “Khám phá”.</string>
+    <string name="media_all_to">Mọi chất lượng, tối đa %1$s</string>
+    <string name="media_all">Mọi chất lượng</string>
+    <string name="media_live">Trực tiếp</string>
+    <string name="media_parts">Các tệp khác (%1$d)</string>
 </resources>

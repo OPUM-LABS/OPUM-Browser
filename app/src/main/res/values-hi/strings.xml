@@ -2222,4 +2222,8 @@
     <string name="discover_setup">देखें यह और क्या कर सकता है</string>
     <string name="tip_discover_title">जानने के लिए और भी है</string>
     <string name="tip_discover_text">एक अंगूठे से स्क्रॉल करें, स्क्रीन बाँटें या किसी पेज के बदलावों पर नज़र रखें। सब कुछ समायोजन में, “खोजें और जानें” में।</string>
+    <string name="media_all_to">सभी क्वालिटी, %1$s तक</string>
+    <string name="media_all">सभी क्वालिटी</string>
+    <string name="media_live">लाइव</string>
+    <string name="media_parts">अन्य फ़ाइलें (%1$d)</string>
 </resources>

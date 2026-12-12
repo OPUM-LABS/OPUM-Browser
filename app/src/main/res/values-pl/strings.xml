@@ -2258,4 +2258,8 @@ Spróbuj ponownie później."</string>
     <string name="discover_setup">Zobacz, co jeszcze potrafi</string>
     <string name="tip_discover_title">Jest więcej do odkrycia</string>
     <string name="tip_discover_text">Przewijaj jednym kciukiem, podziel ekran lub obserwuj zmiany na stronie. Wszystko znajdziesz w ustawieniach, w sekcji „Odkrywaj”.</string>
+    <string name="media_all_to">Wszystkie jakości, do %1$s</string>
+    <string name="media_all">Wszystkie jakości</string>
+    <string name="media_live">Na żywo</string>
+    <string name="media_parts">Inne pliki (%1$d)</string>
 </resources>

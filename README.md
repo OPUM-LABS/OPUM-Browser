@@ -86,7 +86,7 @@ archive themselves when you stop using them.
 - Reader mode, page and text translation, read aloud
 - Read later: save articles to read offline, and pick up where you stopped
 - Highlights and notes in pages and in the reader, in one list you can search and share
-- Video helpers: full-screen controls, speed, picture-in-picture, background playback
+- Video helpers: full-screen controls, speed, picture-in-picture, background playback; the list of a page's videos shows quality, length and size, the longest first
 
 **Handy tools**
 - Screenshots in one tap, also of whole pages

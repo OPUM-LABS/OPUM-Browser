@@ -106,7 +106,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
 /**
  * Media preview (download list / browser / save sheets; [pageUrl] the URL, [referer] referer, [bitmap] a ready picture,
  * [mimeType] the MIME type): a black card in the middle of a dimmed screen with the picture (zoomable, SVG too), video
- * (the app's player with the seek bar, or the page's own video in a WebView for blobs / failed players) or audio
+ * (only unknown types and blobs, known videos open in the video player at once, see [ch.opumlabs.opumbrowser.main.VideoType]:
+ * Android's player with the seek bar, or a WebView for blobs / failed players) or audio
  * (WebView player); a tap shows the actions for a few seconds: download, move, share, copy link, open (each through
  * [PreviewListener]). The media logic (players, Glide, WebView, zoom) is the old
  * code on the old views; the card, the action buttons and their fading are Compose. Same constructor, shows itself.

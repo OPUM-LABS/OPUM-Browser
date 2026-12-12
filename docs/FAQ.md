@@ -408,6 +408,18 @@ If it still doesn't work, please [report it](#how-do-i-report-a-bug).
   tap YouTube's full-screen button next and the video goes straight into the PIP window.
 - **YouTube autoplay** and **Unmute YouTube** are there too.
 
+### The list of videos has several entries. Which one is right?
+
+Usually the first one. Before the list opens, OPUM Browser looks at each entry and puts the longest video first:
+
+- **All qualities, up to 1080p** is the whole video; the player picks the quality that suits your connection. When you
+  download it, you choose the quality.
+- The line below shows the length or the size, so a short advertisement is easy to tell from the film.
+- **Other files** holds what you rarely need: single qualities and parts of the entries above.
+
+The play button opens the video in full screen, **Back** returns to the list. For a small window that stays open while
+you browse, use picture-in-picture in the player.
+
 ### How do I report a bug?
 
 **Settings › About › Send feedback** opens an e-mail to app@opum.ch with the app and Android version already filled in

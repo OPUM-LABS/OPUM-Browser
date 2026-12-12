@@ -21,6 +21,12 @@ class MainDownAdapter private constructor() {
         var quality: Int = 0
         var fileSize: Long = 0
         var group: Int = 0
+        /** What the entry is ("All qualities, up to 1080p"), when the app could find out; else the [title] is shown. */
+        var label: String? = null
+        /** Second line: length, size, and the name when [label] took its place. */
+        var detail: String? = null
+        /** Only a part of another entry (one of its qualities, its files), or no video: folded away. */
+        var part: Boolean = false
 
         constructor(index: Int, title: String?, fmt: String?) {
             this.index = index

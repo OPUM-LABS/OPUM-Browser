@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.main.VideoType
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
@@ -57,6 +58,7 @@ import ch.opumlabs.opumbrowser.dialog.DialogWebCerti
 import ch.opumlabs.opumbrowser.dialog.DialogWebView
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.UrlUtil
+import ch.opumlabs.opumbrowser.main.UrlExtract.firstUrlIn
 import ch.opumlabs.opumbrowser.main.UrlExtract.googleRedirectTarget
 import ch.opumlabs.opumbrowser.main.UrlUtil.hasFragmentPage
 import ch.opumlabs.opumbrowser.main.UrlSites.hmgPageNumber
@@ -414,6 +416,11 @@ fun WebViewActivity.showPreviewDialog(url: String?, dirName: String?, fromLink: 
     closePreviewDialog()
     if (url.isNullOrEmpty()) {
         showToast(this, AppR.string.invalid_url)
+        return
+    }
+    // videos: full screen at once; the sheet it came from stays open, Back returns to it
+    if (VideoType.opensInPlayer(url, dirName)) {
+        playVideoInPlayer(firstUrlIn(url), url, false)
         return
     }
     dialogsState.previewDialogFromLink = fromLink

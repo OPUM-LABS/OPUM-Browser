@@ -443,6 +443,19 @@ Geht es dann immer noch nicht, [melde es bitte](#wie-melde-ich-einen-fehler).
   PIP-Fenster.
 - **YouTube-Autoplay** und **Stummschaltung von YouTube aufheben** findest du dort auch.
 
+### In der Videoliste stehen mehrere Einträge. Welcher ist der richtige?
+
+Meistens der erste. Bevor die Liste erscheint, sieht sich OPUM Browser jeden Eintrag an und stellt das längste Video
+nach oben:
+
+- **Alle Qualitäten, bis 1080p** ist das ganze Video; der Player wählt die Qualität, die zu deiner Verbindung passt.
+  Beim Herunterladen wählst du die Qualität selbst.
+- Die Zeile darunter zeigt die Länge oder die Größe, so erkennst du eine kurze Werbung sofort.
+- Unter **Andere Dateien** steht, was du selten brauchst: einzelne Qualitäten und Teile der Einträge darüber.
+
+Die Wiedergabetaste öffnet das Video im Vollbild, **Zurück** führt wieder zur Liste. Für ein kleines Fenster, das beim
+Surfen offen bleibt, nimm Bild-in-Bild im Player.
+
 ### Wie melde ich einen Fehler?
 
 **Einstellungen › Über die App › Feedback senden** öffnet eine E-Mail an app@opum.ch, in der die Version von App und

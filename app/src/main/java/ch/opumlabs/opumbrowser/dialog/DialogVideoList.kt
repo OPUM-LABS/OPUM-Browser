@@ -53,7 +53,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.rotate
+import ch.opumlabs.opumbrowser.down.MediaArrange
+import ch.opumlabs.opumbrowser.down.StreamProbe
+import ch.opumlabs.opumbrowser.main.TextFormat
+import ch.opumlabs.opumbrowser.ui.components.Sym
+import java.util.Locale
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -79,7 +87,7 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * reads the page's found media in the background ([parseResults], per-site rules for soundcloud, onlyfans, pornhub, giphy,
  * dcinside, izle; or a vkv list through [startVkv]), then shows the rows ([DownRow]: tap = [VideoListListener.download], info =
  * the link details in [DialogDownLink] (download / preview), play = [VideoListListener.showInfo]). A single item is used
- * at once; none says "no video" and asks the page for more ([VideoListListener.onScanEmpty]). Callers set the page kind
+ * at once (to play, also one whose other entries are all parts of it, see [arranged]); none says "no video" and asks the page for more ([VideoListListener.onScanEmpty]). Callers set the page kind
  * ([startScan], [startVkv], [scanState] / [foundItems]) right after the constructor; the sheet shows on the next main-loop turn and reads it
  * then, like the old one. Compose now (on [ComposeBottomDialog]); same constructor.
  */
@@ -123,6 +131,9 @@ class DialogVideoList(
     private var items by mutableStateOf<List<DownListItem>>(emptyList())
     private var listMode by mutableIntStateOf(0)
     private var emptyText by mutableIntStateOf(0)
+    /** The folded entries (only parts of another one, or no video) are shown too. */
+    private var partsOpen by mutableStateOf(false)
+    private var lookJob: Job? = null
 
     init {
         run init@{
@@ -176,15 +187,39 @@ class DialogVideoList(
                 }
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+                val parts = items.count { it.part }
                 items.forEachIndexed { pos, item ->
-                    DownRow(
-                        hostActivity, item, pos, listMode, pageUrl,
-                        onClick = { download(item.index) }, onInfo = { info(item.index) }, onPlay = { play(item.index) },
-                    )
+                    if (!item.part) EntryRow(item, pos)
+                }
+                if (parts > 0) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { partsOpen = !partsOpen }.padding(start = 24.dp, end = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Sym.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.rotate(if (partsOpen) 180f else 0f),
+                        )
+                        Text(
+                            stringResource(AppR.string.media_parts, parts), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 24.dp),
+                        )
+                    }
+                    if (partsOpen) items.forEachIndexed { pos, item ->
+                        if (item.part) EntryRow(item, pos)
+                    }
                 }
             }
         }
         ui.post { start() }
+    }
+
+    @Composable
+    private fun EntryRow(item: DownListItem, pos: Int) {
+        DownRow(
+            hostActivity, item, pos, listMode, pageUrl,
+            onClick = { download(item.index) }, onInfo = { info(item.index) }, onPlay = { play(item.index) },
+        )
     }
 
     /** show, then load by page kind. */
@@ -783,13 +818,65 @@ class DialogVideoList(
         val foundList = foundItems
         val stateNow = foundState
         foundItems = null
+        lookJob?.cancel()
+        // several entries of a page's player: look at them first, so the list can say which is which
+        if (foundList != null && foundList.size > 1 && scanState != 5 && (stateNow == 0 || stateNow == 1) && hasVideo(foundList)) {
+            applyBusy(true)
+            lookJob = taskScope.launch {
+                val list = arranged(foundList.filterNotNull())
+                applyList(ArrayList(list), stateNow)
+            }
+            return
+        }
+        applyList(foundList, stateNow)
+    }
+
+    private fun hasVideo(list: List<DownListItem?>): Boolean = list.any { it != null && !it.isLive && !isAudio(it) }
+
+    private fun isAudio(item: DownListItem): Boolean =
+        FileNames.mimeForExt(item.fmt)?.startsWith("audio") == true
+
+    /** The entries with what they are (quality, length, size), the most likely first, parts of others marked and last. */
+    private suspend fun arranged(list: List<DownListItem>): List<DownListItem> {
+        val app = appContext?.applicationContext ?: return list
+        val infos = StreamProbe.look(app, taskScope, list.filter { !it.isLive }.mapNotNull { it.url }, pageUrl)
+        if (infos.isEmpty()) return list
+        val rows = MediaArrange.arrange(list.map { MediaArrange.Entry(it.url.orEmpty(), infos[it.url], isAudio(it), it.isLive) }, infos)
+        val sorted = rows.sortedBy { it.part }.map { row ->
+            val item = list[row.from]
+            item.part = row.part
+            item.label = when {
+                row.allQualities && row.height > 0 -> app.getString(AppR.string.media_all_to, "${row.height}p")
+                row.allQualities -> app.getString(AppR.string.media_all)
+                row.height > 0 -> "${row.height}p"
+                else -> null
+            }
+            item.detail = listOfNotNull(
+                if (row.live) app.getString(AppR.string.media_live) else if (row.seconds > 0) length(row.seconds) else null,
+                if (row.size > 0) TextFormat.sizeTextShort(row.size) else null,
+                if (item.label != null) item.title else null,
+            ).joinToString(" · ").ifEmpty { null }
+            item
+        }
+        sorted.forEachIndexed { index, item -> item.index = index }
+        return sorted
+    }
+
+    private fun length(seconds: Int): String =
+        if (seconds >= 3600) String.format(Locale.US, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+        else String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60)
+
+    private fun applyList(foundList: ArrayList<DownListItem?>?, stateNow: Int) {
+        if (!live) return
         applyBusy(false)
         if (foundList.isNullOrEmpty()) {
             if (scanState == 0) videoListener?.onScanEmpty()
             showEmpty()
             return
         }
-        if (foundList.size != 1) {
+        // playing: everything else is only a part of the first entry, so there is nothing to choose
+        val onlyOne = mode != MODE_DOWNLOAD && foundList.drop(1).all { it?.part == true }
+        if (foundList.size != 1 && !onlyOne) {
             shownItems = foundList
             listMode = stateNow
             items = foundList.map { it as DownListItem }
@@ -829,6 +916,7 @@ class DialogVideoList(
         }
         closeDownLink()
         parseJob?.cancel()
+        lookJob?.cancel()
         stopVkv()
         hostActivity = null
         appContext = null

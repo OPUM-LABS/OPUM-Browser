@@ -2204,4 +2204,8 @@
     <string name="discover_setup">看看还能做什么</string>
     <string name="tip_discover_title">还有更多功能等你探索</string>
     <string name="tip_discover_text">单手拇指滚动、分屏浏览，或关注网页的变化。全部都在设置的“探索”中。</string>
+    <string name="media_all_to">所有画质，最高 %1$s</string>
+    <string name="media_all">所有画质</string>
+    <string name="media_live">直播</string>
+    <string name="media_parts">其他文件 (%1$d)</string>
 </resources>

@@ -2222,4 +2222,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="discover_setup">Başka neler yapabildiğine bakın</string>
     <string name="tip_discover_title">Keşfedecek daha çok şey var</string>
     <string name="tip_discover_text">Tek başparmakla kaydırın, ekranı bölün veya bir sayfadaki değişiklikleri izleyin. Hepsi ayarlarda, “Keşfet” altında.</string>
+    <string name="media_all_to">Tüm kaliteler, en fazla %1$s</string>
+    <string name="media_all">Tüm kaliteler</string>
+    <string name="media_live">Canlı</string>
+    <string name="media_parts">Diğer dosyalar (%1$d)</string>
 </resources>
