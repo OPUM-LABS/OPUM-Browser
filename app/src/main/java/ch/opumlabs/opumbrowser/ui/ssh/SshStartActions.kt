@@ -35,6 +35,10 @@ class SshStartActions(
         fun editServer(hostId: Long, saved: () -> Unit)
         fun editFolder(folderId: Long, saved: () -> Unit)
         fun confirmDelete(count: Int, single: Favourite?, yes: () -> Unit)
+        /** Leaves SSH for workspace [number]. */
+        fun openSpace(number: Int)
+        /** Opens the form for a new workspace. */
+        fun newSpace()
         /** Opens the screen that picks an own picture (its answer: [ownPictureSet]). */
         fun pickPicture(intent: Intent)
     }
@@ -134,6 +138,10 @@ class SshStartActions(
         menu?.dismissNow()
         menu = null
     }
+
+    override fun openSpace(number: Int) = host.openSpace(number)
+    override fun newSpace() = host.newSpace()
+    override fun openSsh() = Unit
 
     // the browser's start page parts SSH doesn't have (news, bookmarks, tiles, pull to refresh, hiding bars)
     override fun openAllBooks() = Unit

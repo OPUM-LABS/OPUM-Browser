@@ -1365,7 +1365,7 @@ Silakan coba lagi nanti."</string>
     <string name="space_in_use">Sedang dipakai</string>
     <string name="space_delete">Hapus ruang kerja</string>
     <string name="space_delete_ask">Hapus \"%1$s\" beserta tab, riwayat, bookmark, akses cepat, sandi, cookie, dan data situsnya? File yang diunduh tetap ada.</string>
-    <string name="space_delete_current">Buka ruang kerja lain sebelum menghapus yang ini</string>
+    <string name="space_delete_current">Setelah itu Utama terbuka</string>
     <string name="space_info">Setiap ruang kerja punya tab, riwayat, bookmark, akses cepat, sandi tersimpan, cookie, dan data situs sendiri. Setelan dipakai bersama. Cadangan mencakup semua ruang kerja, tetapi tidak cookie dan data situs.</string>
     <string name="space_open_info">Ruang kerja dibuka dengan tindakan \"Ruang kerja\" di menu (\"Edit menu\" menambahkannya ke menu atau bilah). Browser dimulai ulang di dalamnya.</string>
     <string name="space_open_main">Buka Utama</string>

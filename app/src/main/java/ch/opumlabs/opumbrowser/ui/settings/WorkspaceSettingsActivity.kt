@@ -1,7 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
 import ch.opumlabs.opumbrowser.main.Extras
-import ch.opumlabs.opumbrowser.main.Background
 import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
 import android.content.Context
 import androidx.compose.foundation.layout.padding
@@ -16,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSecret
@@ -35,8 +33,8 @@ import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
-import ch.opumlabs.opumbrowser.web.WebProfiles
 import ch.opumlabs.opumbrowser.web.WorkspaceData
+import ch.opumlabs.opumbrowser.web.WorkspaceSwitch
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.AppIntents
 
@@ -170,7 +168,6 @@ class WorkspaceSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.space_delete),
                     summary = if (inUse) stringResource(R.string.space_delete_current) else null,
-                    enabled = !inUse,
                     onClick = { deleting = edited.number; close() },
                 )
             }
@@ -203,7 +200,12 @@ class WorkspaceSettingsActivity : OpumComposeActivity() {
         val doomed = spaces.firstOrNull { it.number == deleting } ?: return
         ConfirmDialog(
             message = getString(R.string.space_delete_ask, doomed.name),
-            onConfirm = { delete(context, doomed.number); tick++ },
+            onConfirm = {
+                if (doomed.number == current && !incognito) leaveToDelete(doomed.number) else {
+                    WorkspaceData.delete(context, doomed.number)
+                    tick++
+                }
+            },
             onDismiss = { deleting = -1 },
         )
     }
@@ -211,16 +213,10 @@ class WorkspaceSettingsActivity : OpumComposeActivity() {
     /** Some workspace is locked and the app has a lock. */
     private fun needsLock(): Boolean = SecretSettings.lockType.value != 0 && Workspaces.all().any { it.locked }
 
-    /** Takes the workspace off the list, then deletes its rows and its WebView profile. */
-    private fun delete(context: Context, number: Int) {
-        if (!Workspaces.remove(context, number)) return
-        ch.opumlabs.opumbrowser.web.SpaceCover.forget(context, number)
-        val app = context.applicationContext
-        Background.run(app, Runnable {
-            WorkspaceData.deleteRows(app, number)
-            // its WebView profile: now, or at the next start in normal mode
-            MainApp.postToMain(app, Runnable { WebProfiles.dropDeleted(app) })
-        })
+    /** The workspace in use: the settings close and the browser deletes it once it is in Main (owner, 2026-12-13). */
+    private fun leaveToDelete(number: Int) {
+        WorkspaceSwitch.leaveToDelete(number)
+        setResult(RESULT_OK, android.content.Intent().putExtra(PageOpener.EXTRA_LEAVE, true))
+        finish()
     }
 }
-

@@ -110,15 +110,7 @@ fun HomeStrip(
 ) {
     val dark = style.dark
     val text = if (dark) Color(0xFFF0F0F0) else Color(0xFF1B1B1B)
-    // with the glass look on a picture the chips are see-through like the tiles' glass (dark or light with the theme),
-    // so their text reads on any photo; otherwise solid in the theme's colour, like the tiles and favourites (2026-12-05)
-    // how see-through follows the transparency slider a little (owner, 2026-12-06)
-    val slider by ch.opumlabs.opumbrowser.pref.store.EditorSettings.topAlpha.flow.collectAsState()
-    val chip = if (style.picture && style.glass) {
-        (if (dark) Color(0xFF101317) else Color(0xFFF4F5F7)).copy(alpha = ch.opumlabs.opumbrowser.main.Glass.chipOpacity(slider))
-    } else {
-        ch.opumlabs.opumbrowser.quick.FrostedGlass.solid(dark)
-    }
+    val chip = chipBack(style, dark)
     BoxWithConstraints(modifier.fillMaxWidth().height(STRIP_DP.dp)) {
         val full = maxWidth
         Row(
@@ -148,6 +140,20 @@ fun HomeStrip(
                 }
             }
         }
+    }
+}
+
+/** The colour behind the start page's chips (the strip's and the workspace's). */
+@Composable
+internal fun chipBack(style: StartStyle, dark: Boolean): Color {
+    // with the glass look on a picture the chips are see-through like the tiles' glass (dark or light with the theme),
+    // so their text reads on any photo; otherwise solid in the theme's colour, like the tiles and favourites (2026-12-05)
+    // how see-through follows the transparency slider a little (owner, 2026-12-06)
+    val slider by ch.opumlabs.opumbrowser.pref.store.EditorSettings.topAlpha.flow.collectAsState()
+    return if (style.picture && style.glass) {
+        (if (dark) Color(0xFF101317) else Color(0xFFF4F5F7)).copy(alpha = ch.opumlabs.opumbrowser.main.Glass.chipOpacity(slider))
+    } else {
+        ch.opumlabs.opumbrowser.quick.FrostedGlass.solid(dark)
     }
 }
 

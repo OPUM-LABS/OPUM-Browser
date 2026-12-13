@@ -63,6 +63,18 @@ object WorkspaceData {
         return deleted
     }
 
+    /** Deletes workspace [number] (not the one in use): off the list at once, then its rows and its WebView profile. */
+    fun delete(context: Context, number: Int) {
+        if (!Workspaces.remove(context, number)) return
+        SpaceCover.forget(context, number)
+        val app = context.applicationContext
+        ch.opumlabs.opumbrowser.main.Background.run(app, Runnable {
+            deleteRows(app, number)
+            // its WebView profile: now, or at the next start in normal mode
+            ch.opumlabs.opumbrowser.main.MainApp.postToMain(app, Runnable { WebProfiles.dropDeleted(app) })
+        })
+    }
+
     /** The tables incognito keeps only while it is open (the others it shares with the space it came from). */
     private val temporary = setOf(
         "DbBookTab3_table", "DbTabState_table", "DbTabThumb_table", "DbBookHistory_table", "DbBookRecent_table", "DbBookDown_table",

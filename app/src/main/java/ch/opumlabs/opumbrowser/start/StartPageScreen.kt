@@ -122,7 +122,10 @@ fun StartPageScreen(
             Home(model, actions, style, tilesVersion, bounds, plain)
         }
         // the news page has its own settings button
-        if (!model.editing && !model.newsOpen && !plain) MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
+        if (!model.editing && !model.newsOpen && !plain) {
+            SpaceChip(style, actions, Modifier.align(Alignment.TopStart))
+            MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
+        }
         if (model.editing) EditBars(model, actions)
         val folder = model.openFolder
         if (folder != null) FolderPopup(model, actions, style, bounds[folder], FavouriteLook.current())

@@ -23,7 +23,6 @@ import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.pref.store.MainSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
-import android.content.Intent
 import android.graphics.Bitmap
 import android.view.View
 import androidx.compose.foundation.BorderStroke
@@ -401,51 +400,14 @@ class ComposeTabOverview(
                 }
                 Icon(Sym.ArrowDropDown, contentDescription = stringResource(R.string.workspaces), modifier = Modifier.size(18.dp))
             }
-            ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = spaceMenu, onDismiss = { spaceMenu = false }) {
-                val incognito = SyncSettings.secretMode.value
-                val current = if (incognito) -1 else number
-                @Composable
-                fun item(label: String, dotColor: Int, locked: Boolean, target: Int) {
-                    DropdownMenuItem(
-                        text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = { WorkspaceDot(dotColor, 14.dp) },
-                        trailingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (locked) Icon(Sym.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
-                                if (target == current) Icon(Sym.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            }
-                        },
-                        onClick = {
-                            spaceMenu = false
-                            if (target != current) {
-                                dismiss()
-                                WorkspaceSwitch.open(activity, target)
-                            }
-                        },
-                    )
-                }
-                item(stringResource(R.string.space_main), 0, false, Workspaces.MAIN)
-                for (space in spaces) item(space.name, space.color, space.locked, space.number)
-                // the SSH client sits with the workspaces: one tap from the web to the terminal (2026-12-06)
-                val sshOn by ch.opumlabs.opumbrowser.pref.store.MainSettings.sshOn.flow.collectAsState()
-                if (sshOn) {
-                    SshMenuRow { spaceMenu = false; dismiss(); activity.openSsh(null) }
-                }
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.space_new)) },
-                    leadingIcon = { Icon(Sym.Add, contentDescription = null) },
-                    onClick = { spaceMenu = false; dismiss(); WorkspaceSheet.show(activity, adding = true) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.space_manage)) },
-                    leadingIcon = { Icon(Sym.Settings, contentDescription = null) },
-                    onClick = {
-                        spaceMenu = false
-                        activity.startActivity(android.content.Intent(activity, ch.opumlabs.opumbrowser.ui.settings.WorkspaceSettingsActivity::class.java))
-                    },
-                )
-            }
+            SpaceMenu(
+                expanded = spaceMenu,
+                current = if (SyncSettings.secretMode.value) -1 else number,
+                onDismiss = { spaceMenu = false },
+                onSpace = { dismiss(); WorkspaceSwitch.open(activity, it) },
+                onSsh = { dismiss(); activity.openSsh(null) },
+                onNew = { dismiss(); WorkspaceSheet.show(activity, adding = true) },
+            )
         }
     }
 

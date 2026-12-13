@@ -21,6 +21,15 @@ interface StartActions {
     /** Shows the start page's menu (⋮) at [anchor]. */
     fun showMenu(anchor: View)
 
+    /** Opens workspace [number] (the chip at the top left). */
+    fun openSpace(number: Int)
+
+    /** Opens SSH mode. */
+    fun openSsh()
+
+    /** Opens the form for a new workspace. */
+    fun newSpace()
+
     /** Opens the list of all bookmarks. */
     fun openAllBooks()
 

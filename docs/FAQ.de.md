@@ -170,7 +170,8 @@ kannst du es unter Einstellungen › Leisten & Steuerung › Gesten › Doppelti
 Ein **Arbeitsbereich** ist ein eigener, dauerhafter Browser in OPUM Browser, zum Beispiel „Arbeit“ und „Zuhause“. Jeder
 Arbeitsbereich hat eigene Tabs, Verlauf, Lesezeichen, Favoriten, gespeicherte Passwörter und Adressen, Cookies und
 Websitedaten. Die Einstellungen gelten für alle. Ein Arbeitsbereich bleibt, bis du ihn löschst, und du kannst ihn
-sperren.
+sperren. Die Startseite zeigt oben links, in welchem du bist; tippe darauf, um zu wechseln (sichtbar, sobald du einen
+Arbeitsbereich hast oder SSH eingeschaltet ist).
 
 **Inkognito** ist vorübergehend. Tabs, Verlauf, Anmeldungen (Cookies) und Download-Einträge werden beim Verlassen
 gelöscht; heruntergeladene Dateien bleiben. Solange du inkognito bist, sind Lesezeichen, Favoriten und

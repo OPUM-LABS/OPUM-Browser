@@ -920,7 +920,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="space_in_use">Em uso</string>
     <string name="space_delete">Excluir espaço de trabalho</string>
     <string name="space_delete_ask">Excluir \"%1$s\" com abas, histórico, favoritos, acesso rápido, senhas, cookies e dados de sites? Os arquivos baixados continuam.</string>
-    <string name="space_delete_current">Abra outro espaço antes de excluir este</string>
+    <string name="space_delete_current">Depois, \"Principal\" é aberto</string>
     <string name="space_info">Cada espaço de trabalho tem suas próprias abas, histórico, favoritos, acesso rápido, senhas salvas, cookies e dados de sites. As configurações são compartilhadas. Os backups incluem todos os espaços, mas não os cookies e dados de sites.</string>
     <string name="space_open_info">Abra um espaço com a ação \"Espaços de trabalho\" do menu (\"Editar menu\" a coloca no menu ou em uma barra). O navegador reinicia nele.</string>
     <string name="space_open_main">Abrir Principal</string>

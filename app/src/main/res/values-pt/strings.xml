@@ -1384,7 +1384,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="space_in_use">Em uso</string>
     <string name="space_delete">Eliminar espaço de trabalho</string>
     <string name="space_delete_ask">Eliminar «%1$s» com separadores, histórico, marcadores, acesso rápido, palavras-passe, cookies e dados dos sites? Os ficheiros transferidos ficam.</string>
-    <string name="space_delete_current">Abra outro espaço antes de eliminar este</string>
+    <string name="space_delete_current">Depois abre-se «Principal»</string>
     <string name="space_info">Cada espaço de trabalho tem os seus separadores, histórico, marcadores, acesso rápido, palavras-passe guardadas, cookies e dados dos sites. As definições são comuns. As cópias de segurança incluem todos os espaços, mas não os cookies nem os dados dos sites.</string>
     <string name="space_open_info">Um espaço abre-se com a ação «Espaços de trabalho» do menu («Editar menu» coloca-a no menu ou numa barra). O navegador reinicia nele.</string>
     <string name="space_open_main">Abrir Principal</string>

@@ -88,6 +88,7 @@ import ch.opumlabs.opumbrowser.start.FavouriteTile
 import ch.opumlabs.opumbrowser.start.FolderPopup
 import ch.opumlabs.opumbrowser.start.GridDrag
 import ch.opumlabs.opumbrowser.start.MenuButton
+import ch.opumlabs.opumbrowser.start.SpaceChip
 import ch.opumlabs.opumbrowser.start.StartActions
 import ch.opumlabs.opumbrowser.start.StartPageModel
 import ch.opumlabs.opumbrowser.start.StartPictureBox
@@ -232,7 +233,10 @@ fun SshStartScreen(
                 drag.AutoScroll()
             }
             // the start page's ⋮ menu, in the same corner
-            if (!model.editing) MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
+            if (!model.editing) {
+                SpaceChip(style, actions, Modifier.align(Alignment.TopStart), inSsh = true)
+                MenuButton(style, actions, menuAnchor, Modifier.align(Alignment.TopEnd))
+            }
         }
     }
 }

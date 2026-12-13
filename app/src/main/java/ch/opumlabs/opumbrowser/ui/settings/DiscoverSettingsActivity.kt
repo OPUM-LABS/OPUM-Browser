@@ -71,6 +71,7 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         opener.path = intent.getStringExtra(EXTRA_PATH)
+        opener.onLeave = { leaving = true; finish() }
         super.onCreate(savedInstanceState)
     }
 

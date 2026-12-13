@@ -21,6 +21,12 @@ class BrowserStartActions(private val wa: WebViewActivity) : StartActions {
 
     override fun showMenu(anchor: View) = quick.showSettingsMenu(anchor)
 
+    override fun openSpace(number: Int) = WorkspaceSwitch.open(wa, number)
+
+    override fun openSsh() = wa.openSsh(null)
+
+    override fun newSpace() = ch.opumlabs.opumbrowser.ui.browser.WorkspaceSheet.show(wa, adding = true)
+
     override fun openAllBooks() {
         if (!wa.isBusy()) wa.runMenuItem(null, 29)
     }

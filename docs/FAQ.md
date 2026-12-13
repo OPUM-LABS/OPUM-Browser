@@ -154,7 +154,8 @@ Gesture › Double tap to zoom.
 
 A **workspace** is a separate, permanent browser inside OPUM Browser, for example "Work" and "Home". Each workspace has its own
 tabs, history, bookmarks, favourites, saved passwords and addresses, cookies and site data. Settings are shared. A
-workspace stays until you delete it, and you can lock it.
+workspace stays until you delete it, and you can lock it. The start page shows the one you are in at the top left; tap it
+to switch (it appears once you have a workspace or turned SSH on).
 
 **Incognito** is temporary. Its tabs, history, logins (cookies) and download entries are deleted when you leave it;
 downloaded files stay. While you are in incognito, the bookmarks, favourites and saved passwords are those of the

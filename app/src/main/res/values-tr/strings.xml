@@ -1374,7 +1374,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="space_in_use">Kullanımda</string>
     <string name="space_delete">Çalışma alanını sil</string>
     <string name="space_delete_ask">\"%1$s\" sekmeleri, geçmişi, yer imleri, hızlı erişimi, şifreleri, çerezleri ve site verileriyle silinsin mi? İndirilen dosyalar kalır.</string>
-    <string name="space_delete_current">Bunu silmeden önce başka bir çalışma alanı açın</string>
+    <string name="space_delete_current">Ardından \"Ana\" açılır</string>
     <string name="space_info">Her çalışma alanının kendi sekmeleri, geçmişi, yer imleri, hızlı erişimi, kayıtlı şifreleri, çerezleri ve site verileri vardır. Ayarlar ortaktır. Yedekler tüm çalışma alanlarını içerir, ancak çerezleri ve site verilerini içermez.</string>
     <string name="space_open_info">Bir çalışma alanı menüdeki \"Çalışma alanları\" eylemiyle açılır (\"Menüyü düzenle\" onu menüye veya bir çubuğa ekler). Tarayıcı onun içinde yeniden başlar.</string>
     <string name="space_open_main">Ana\'yı aç</string>

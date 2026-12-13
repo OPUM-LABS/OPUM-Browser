@@ -1364,7 +1364,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="space_in_use">使用中</string>
     <string name="space_delete">ワークスペースを削除</string>
     <string name="space_delete_ask">「%1$s」をタブ、履歴、ブックマーク、クイックアクセス、パスワード、Cookie、サイトデータごと削除しますか？ダウンロードしたファイルは残ります。</string>
-    <string name="space_delete_current">削除する前に別のワークスペースを開いてください</string>
+    <string name="space_delete_current">削除後は「メイン」が開きます</string>
     <string name="space_info">ワークスペースごとにタブ、履歴、ブックマーク、クイックアクセス、保存したパスワード、Cookie、サイトデータが別々です。設定は共通です。バックアップにはすべてのワークスペースが含まれますが、Cookie とサイトデータは含まれません。</string>
     <string name="space_open_info">ワークスペースはメニューの「ワークスペース」から開きます（「メニューを編集」でメニューやツールバーに追加できます）。ブラウザはその中で再起動します。</string>
     <string name="space_open_main">メインを開く</string>

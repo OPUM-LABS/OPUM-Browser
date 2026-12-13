@@ -1364,7 +1364,7 @@ Vui lòng thử lại sau."</string>
     <string name="space_in_use">Đang dùng</string>
     <string name="space_delete">Xóa không gian làm việc</string>
     <string name="space_delete_ask">Xóa \"%1$s\" cùng thẻ, lịch sử, dấu trang, truy cập nhanh, mật khẩu, cookie và dữ liệu trang web? Tệp đã tải xuống vẫn được giữ.</string>
-    <string name="space_delete_current">Hãy mở không gian khác trước khi xóa không gian này</string>
+    <string name="space_delete_current">Sau đó \"Chính\" sẽ mở</string>
     <string name="space_info">Mỗi không gian làm việc có thẻ, lịch sử, dấu trang, truy cập nhanh, mật khẩu đã lưu, cookie và dữ liệu trang web riêng. Cài đặt dùng chung. Bản sao lưu gồm mọi không gian, nhưng không gồm cookie và dữ liệu trang web.</string>
     <string name="space_open_info">Mở không gian bằng thao tác \"Không gian làm việc\" trong menu (\"Sửa menu\" thêm nó vào menu hoặc thanh công cụ). Trình duyệt khởi động lại trong đó.</string>
     <string name="space_open_main">Mở Chính</string>

@@ -1394,7 +1394,7 @@ Spróbuj ponownie później."</string>
     <string name="space_in_use">W użyciu</string>
     <string name="space_delete">Usuń obszar roboczy</string>
     <string name="space_delete_ask">Usunąć „%1$s” razem z kartami, historią, zakładkami, szybkim dostępem, hasłami, plikami cookie i danymi witryn? Pobrane pliki zostaną.</string>
-    <string name="space_delete_current">Otwórz inny obszar, zanim usuniesz ten</string>
+    <string name="space_delete_current">Potem otworzy się „Główny”</string>
     <string name="space_info">Każdy obszar roboczy ma własne karty, historię, zakładki, szybki dostęp, zapisane hasła, pliki cookie i dane witryn. Ustawienia są wspólne. Kopie zapasowe obejmują wszystkie obszary, ale bez plików cookie i danych witryn.</string>
     <string name="space_open_info">Obszar otwiera się akcją „Obszary robocze” w menu („Edytuj menu” dodaje ją do menu lub paska). Przeglądarka uruchamia się w nim ponownie.</string>
     <string name="space_open_main">Otwórz Główny</string>

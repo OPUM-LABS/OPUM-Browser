@@ -95,6 +95,40 @@ object WorkspaceSwitch {
         return true
     }
 
+    private const val DELETE_VALID_MS = 15_000L
+
+    /** The workspace in use to be deleted, left by the settings page for the browser ([takeDelete]), and since when. */
+    private var doomed = -1
+    private var doomedAt = 0L
+
+    /** Deleted once the browser is in Main ([relaunch]); -1 = none. */
+    private var deleteAfter = -1
+
+    /** Workspace [number], the one in use, is to be deleted: the browser does it once it is in front again. */
+    fun leaveToDelete(number: Int, now: Long = android.os.SystemClock.elapsedRealtime()) {
+        doomed = number
+        doomedAt = now
+    }
+
+    /** Whether the browser still has to delete a workspace; void after a while, so nothing goes by surprise later. */
+    fun deletePending(now: Long = android.os.SystemClock.elapsedRealtime()): Boolean {
+        if (doomed >= 0 && now - doomedAt > DELETE_VALID_MS) doomed = -1
+        return doomed >= 0
+    }
+
+    /** The workspace [leaveToDelete] left, once; -1 = none. */
+    fun takeDelete(now: Long = android.os.SystemClock.elapsedRealtime()): Int = if (deletePending(now)) doomed.also { doomed = -1 } else -1
+
+    /** Leaves workspace [number] for Main and deletes it (the settings page has asked, and its lock was passed there). */
+    fun deleteCurrent(wa: WebViewActivity, number: Int) {
+        if (SyncSettings.secretMode.value || number != Workspaces.currentNumber() || isLeaving(wa)) return
+        deleteAfter = number
+        // nobody comes back to it: no picture
+        pictureTaken = true
+        enter(wa, Workspaces.MAIN)
+        pictureTaken = false
+    }
+
     /** Whether [wa] is being left for another space (it must not save its tabs, page states or pictures now). */
     @JvmStatic
     fun isLeaving(wa: WebViewActivity): Boolean = leavingScreen?.get() === wa
@@ -210,6 +244,9 @@ object WorkspaceSwitch {
             AppLog.skipped("WorkspaceSwitch.relaunch", e)
         }
         switchNumber(context, number, leftTab)
+        val gone = deleteAfter
+        deleteAfter = -1
+        if (gone >= 0) WorkspaceData.delete(context, gone)
         // downloads stop, as on any switch: their list entries are kept per space
         val app = MainApp.from(wa.applicationContext)
         if (app != null && app.downBinding) app.downService?.stopAll(false, false)

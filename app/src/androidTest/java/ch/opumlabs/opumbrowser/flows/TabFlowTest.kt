@@ -9,6 +9,7 @@ import ch.opumlabs.opumbrowser.flows.Browser.find
 import ch.opumlabs.opumbrowser.flows.Browser.has
 import ch.opumlabs.opumbrowser.flows.Browser.str
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,5 +80,48 @@ class TabFlowTest {
         Thread.sleep(3_000)
         Browser.overview()
         assertTrue("back in Main", has(By.textStartsWith(str(R.string.space_main))))
+    }
+
+    /** A workspace can be deleted while it is open: the browser goes on in Main (owner, 2026-12-13). */
+    @Test
+    fun theWorkspaceInUseCanBeDeleted() {
+        Browser.start()
+        Browser.menu(str(R.string.workspaces))
+        Browser.tapText(str(R.string.space_new))
+        find(By.clazz("android.widget.EditText"))
+        Browser.tapText(str(android.R.string.ok))
+        Thread.sleep(3_000)
+
+        Browser.menu(str(R.string.workspaces))
+        Browser.tapText(str(R.string.space_manage))
+        Browser.tapText(str(R.string.space_default_name))
+        Browser.tapText(str(R.string.space_delete))
+        Browser.tapText(str(android.R.string.ok))
+        Thread.sleep(4_000)
+
+        Browser.menu(str(R.string.workspaces))
+        assertTrue("the list is open", has(By.text(str(R.string.space_new))))
+        assertFalse("it is gone", has(By.text(str(R.string.space_default_name)), 1_000))
+        Browser.tapText(str(R.string.space_main))
+        Browser.overview()
+    }
+
+    /** The start page names the workspace in use once there is one, and switches from there (owner, 2026-12-13). */
+    @Test
+    fun theStartPageSwitchesWorkspaces() {
+        Browser.start()
+        assertFalse("only Main: nothing to switch to", has(By.desc(str(R.string.workspaces)), 2_000))
+        Browser.menu(str(R.string.workspaces))
+        Browser.tapText(str(R.string.space_new))
+        find(By.clazz("android.widget.EditText"))
+        Browser.tapText(str(android.R.string.ok))
+        Thread.sleep(3_000)
+
+        Browser.tapText(str(R.string.space_default_name))
+        Browser.tapText(str(R.string.space_main))
+        Thread.sleep(3_000)
+        assertTrue("Main is named", has(By.text(str(R.string.space_main))))
+        assertTrue("with its arrow", has(By.desc(str(R.string.workspaces))))
+        Browser.overview()
     }
 }

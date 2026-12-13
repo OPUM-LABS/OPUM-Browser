@@ -241,22 +241,25 @@ class WorkspaceSheet private constructor(
         }
 
         /** Over the SSH screen: a picked workspace is handed to [openSpace] (which leaves SSH for the browser). */
-        fun showInSsh(activity: android.app.Activity, openSpace: (Int) -> Unit) {
-            WorkspaceSheet(activity, false, inSsh = true, openSpace = openSpace, openSshMode = {})
+        fun showInSsh(activity: android.app.Activity, adding: Boolean = false, openSpace: (Int) -> Unit) {
+            WorkspaceSheet(activity, adding, inSsh = true, openSpace = openSpace, openSshMode = {})
         }
     }
 }
 
-/** The SSH row of the workspace menus: the terminal icon, "SSH" and how many sessions are open. */
+/** The SSH row of the workspace menus: the terminal icon, "SSH" and how many sessions are open, ticked when [chosen]. */
 @Composable
-fun SshMenuRow(onClick: () -> Unit) {
+fun SshMenuRow(chosen: Boolean = false, onClick: () -> Unit) {
     val open by ch.opumlabs.opumbrowser.ssh.SshSessions.tick.collectAsState()
     val count = remember(open) { ch.opumlabs.opumbrowser.ssh.SshSessions.liveCount() }
     androidx.compose.material3.DropdownMenuItem(
         text = { Text(stringResource(R.string.ssh_title)) },
         leadingIcon = { Icon(ch.opumlabs.opumbrowser.ui.ssh.SshIcons.Terminal, contentDescription = null, modifier = Modifier.size(18.dp)) },
         trailingIcon = {
-            if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (count > 0) Text(pluralStringResource(R.plurals.ssh_open_count, count, count), color = MaterialTheme.colorScheme.primary)
+                if (chosen) Icon(Sym.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
         },
         onClick = onClick,
     )

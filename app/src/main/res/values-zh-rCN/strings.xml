@@ -1364,7 +1364,7 @@
     <string name="space_in_use">使用中</string>
     <string name="space_delete">删除工作区</string>
     <string name="space_delete_ask">删除“%1$s”及其标签页、历史记录、书签、快速访问、密码、Cookie 和网站数据？已下载的文件会保留。</string>
-    <string name="space_delete_current">删除前请先打开其他工作区</string>
+    <string name="space_delete_current">之后会打开“主空间”</string>
     <string name="space_info">每个工作区都有自己的标签页、历史记录、书签、快速访问、已保存的密码、Cookie 和网站数据。设置是共用的。备份包含所有工作区，但不含 Cookie 和网站数据。</string>
     <string name="space_open_info">通过菜单中的“工作区”操作打开工作区（“编辑菜单”可将其加入菜单或工具栏）。浏览器会在其中重新启动。</string>
     <string name="space_open_main">打开主空间</string>

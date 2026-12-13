@@ -1375,7 +1375,7 @@ Kérlek, próbáld újra később."</string>
     <string name="space_in_use">Használatban</string>
     <string name="space_delete">Munkaterület törlése</string>
     <string name="space_delete_ask">Törlöd a(z) „%1$s” munkaterületet a lapjaival, előzményeivel, könyvjelzőivel, gyorselérésével, jelszavaival, sütijeivel és webhelyadataival? A letöltött fájlok megmaradnak.</string>
-    <string name="space_delete_current">A törlés előtt nyiss meg egy másik munkaterületet</string>
+    <string name="space_delete_current">Utána a „Fő” nyílik meg</string>
     <string name="space_info">Minden munkaterületnek saját lapjai, előzményei, könyvjelzői, gyorselérése, mentett jelszavai, sütijei és webhelyadatai vannak. A beállítások közösek. A biztonsági mentés minden munkaterületet tartalmaz, a sütiket és webhelyadatokat nem.</string>
     <string name="space_open_info">Munkaterületet a menü „Munkaterületek” műveletével lehet megnyitni (a „Menü szerkesztése” a menübe vagy egy sávra teszi). A böngésző újraindul benne.</string>
     <string name="space_open_main">Fő megnyitása</string>

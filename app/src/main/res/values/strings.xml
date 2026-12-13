@@ -1083,7 +1083,7 @@
     <string name="space_in_use">In use</string>
     <string name="space_delete">Delete workspace</string>
     <string name="space_delete_ask">Delete \"%1$s\" with its tabs, history, bookmarks, favourites, passwords, cookies and site data? Downloaded files stay.</string>
-    <string name="space_delete_current">Open another workspace before deleting this one</string>
+    <string name="space_delete_current">Main opens afterwards</string>
     <string name="space_info">Each workspace has its own tabs, history, bookmarks, favourites, saved passwords, cookies and site data. Settings are shared. Backups include every workspace, but not cookies and site data.</string>
     <string name="space_open_info">Open a workspace with the Workspaces action of the menu (Edit menu puts it in the menu or on a toolbar). The browser starts again in it.</string>
     <string name="space_open_main">Open Main</string>

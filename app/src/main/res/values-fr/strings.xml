@@ -1064,7 +1064,7 @@ Veuillez réessayer plus tard."</string>
     <string name="space_in_use">Utilisé</string>
     <string name="space_delete">Supprimer l\'espace de travail</string>
     <string name="space_delete_ask">Supprimer « %1$s » avec ses onglets, son historique, ses favoris, l\'accès rapide, les mots de passe, les cookies et les données des sites ? Les fichiers téléchargés restent.</string>
-    <string name="space_delete_current">Ouvrez un autre espace avant de supprimer celui-ci</string>
+    <string name="space_delete_current">« Principal » s’ouvre ensuite</string>
     <string name="space_info">Chaque espace de travail a ses propres onglets, historique, favoris, accès rapide, mots de passe enregistrés, cookies et données des sites. Les réglages sont communs. Les sauvegardes incluent tous les espaces, mais pas les cookies ni les données des sites.</string>
     <string name="space_open_info">On ouvre un espace avec l\'action « Espaces de travail » du menu (« Modifier le menu » l\'ajoute au menu ou à une barre). Le navigateur redémarre dedans.</string>
     <string name="space_open_main">Ouvrir Principal</string>

@@ -1385,7 +1385,7 @@ Riprova tra poco."</string>
     <string name="space_in_use">In uso</string>
     <string name="space_delete">Elimina spazio di lavoro</string>
     <string name="space_delete_ask">Eliminare «%1$s» con schede, cronologia, segnalibri, accesso rapido, password, cookie e dati dei siti? I file scaricati restano.</string>
-    <string name="space_delete_current">Apri un altro spazio prima di eliminare questo</string>
+    <string name="space_delete_current">Dopo si apre «Principale»</string>
     <string name="space_info">Ogni spazio di lavoro ha schede, cronologia, segnalibri, accesso rapido, password salvate, cookie e dati dei siti propri. Le impostazioni sono condivise. I backup includono tutti gli spazi, ma non cookie e dati dei siti.</string>
     <string name="space_open_info">Uno spazio si apre con l\'azione «Spazi di lavoro» del menu («Modifica menu» la aggiunge al menu o a una barra). Il browser si riavvia al suo interno.</string>
     <string name="space_open_main">Apri Principale</string>

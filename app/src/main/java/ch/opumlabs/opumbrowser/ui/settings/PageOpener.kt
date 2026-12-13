@@ -17,7 +17,7 @@ import ch.opumlabs.opumbrowser.ui.lock.LockComposeActivity
 class PageOpener(private val activity: ComponentActivity) {
     /** The web page the user came from, handed on to the pages that use it. */
     var path: String? = null
-    /** Discover was left to try something in the browser: the page that opened it should close too. */
+    /** A page was left for the browser (something to try, the workspace in use deleted): the one that opened it should close too. */
     var onLeave: () -> Unit = {}
 
     private class Target(val page: Int, val fromSearch: Boolean, val option: Int, val focus: String?)
@@ -39,7 +39,7 @@ class PageOpener(private val activity: ComponentActivity) {
         val data = result.data
         when {
             data != null && data.hasExtra(EXTRA_LEAVE) -> {
-                // Discover: what its own pages reported
+                // what the pages Discover opened reported
                 if (data.getBooleanExtra("EXTRA_PRELOAD", false)) preload = true
                 if (data.getBooleanExtra("EXTRA_FILTER", false)) filter = true
                 if (data.getBooleanExtra("EXTRA_STATUS", false)) status = true
@@ -100,13 +100,13 @@ class PageOpener(private val activity: ComponentActivity) {
         val intent = settingsPageIntent(activity, target.page, target.fromSearch, target.option, path, target.focus) ?: return
         lastWasClean = target.page == SettingsPage.CLEAN
         when (target.page) {
-            SettingsPage.CLEAN, SettingsPage.SECRET, SettingsPage.PRIVACY, SettingsPage.DISCOVER -> pageLauncher.launch(intent)
+            SettingsPage.CLEAN, SettingsPage.SECRET, SettingsPage.PRIVACY, SettingsPage.DISCOVER, SettingsPage.WORKSPACES -> pageLauncher.launch(intent)
             else -> activity.startActivity(intent)
         }
     }
 
     companion object {
-        /** In the result of Discover: true when the user goes to the browser to try something. */
+        /** In the result of Discover and Workspaces: true when the user goes to the browser. */
         const val EXTRA_LEAVE = "EXTRA_LEAVE"
     }
 }

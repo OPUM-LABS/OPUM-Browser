@@ -1364,7 +1364,7 @@
     <string name="space_in_use">使用中</string>
     <string name="space_delete">刪除工作區</string>
     <string name="space_delete_ask">要刪除「%1$s」及其分頁、歷史記錄、書籤、快速存取、密碼、Cookie 和網站資料嗎？已下載的檔案會保留。</string>
-    <string name="space_delete_current">刪除前請先開啟其他工作區</string>
+    <string name="space_delete_current">之後會開啟「主空間」</string>
     <string name="space_info">每個工作區都有自己的分頁、歷史記錄、書籤、快速存取、已儲存的密碼、Cookie 和網站資料。設定是共用的。備份包含所有工作區，但不含 Cookie 和網站資料。</string>
     <string name="space_open_info">透過選單中的「工作區」動作開啟工作區（「編輯選單」可將其加入選單或工具列）。瀏覽器會在其中重新啟動。</string>
     <string name="space_open_main">開啟主空間</string>

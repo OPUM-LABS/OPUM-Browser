@@ -1007,8 +1007,11 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
     val pickedSpace = ch.opumlabs.opumbrowser.ssh.SshSessions.takeWebSpace()
     val otherSpace = pickedSpace >= 0 && (pickedSpace != ch.opumlabs.opumbrowser.pref.store.Workspaces.currentNumber() || SyncSettings.secretMode.value)
     if (otherSpace) webCoord?.post { if (!isClosing) WorkspaceSwitch.open(this, pickedSpace) }
+    // the workspace in use was deleted in its settings
+    val doomedSpace = WorkspaceSwitch.takeDelete()
+    if (doomedSpace >= 0) webCoord?.post { if (!isClosing) WorkspaceSwitch.deleteCurrent(this, doomedSpace) }
     // a locked workspace left for SSH mode or the background asks for its lock before it shows again
-    LockedSpaceGuard.onResume(this, stayInSpace = !otherSpace)
+    LockedSpaceGuard.onResume(this, stayInSpace = !otherSpace && doomedSpace < 0)
     // inactive tabs to the archive (Settings > Tabs), a moment after the screen is back
     TabArchive.schedule(this)
     refreshDailyPicture()
