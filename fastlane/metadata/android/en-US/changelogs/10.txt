@@ -1,7 +1,9 @@
 What's new
-• Videos from the video list open in full screen at once; Back returns to the list
+• Videos from the video list open in full screen at once; the list shows quality, length and size
+• Estimated size of each quality before a download
+• Switch workspaces right on the start page; the open workspace can be deleted too
+• Split screen: tap the divider to separate, swap or close the tabs
+• The tab overview opens faster
+• Settings: symbols show where a row leads
 • Fixed: the app could freeze when switching workspaces
-• Fixed: some videos stayed black when played from the list
-• The video list is clearer: it shows quality, length and size, the longest video comes first, and parts of a video are folded away
-• Before a download, each quality shows its estimated size
-• Press and hold an entry to copy or share its link
+• Fixed: some videos stayed black

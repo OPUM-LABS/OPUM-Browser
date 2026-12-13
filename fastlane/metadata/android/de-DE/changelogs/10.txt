@@ -1,7 +1,9 @@
 Neu
-• Videos aus der Videoliste öffnen sich sofort im Vollbild; Zurück führt wieder zur Liste
-• Behoben: App fror beim Wechsel des Arbeitsbereichs ein
-• Behoben: Manche Videos blieben beim Abspielen aus der Liste schwarz
-• Die Videoliste ist klarer: Sie zeigt Qualität, Länge und Größe, das längste Video steht oben, Teile eines Videos sind eingeklappt
-• Geschätzte Größe je Qualität vor dem Herunterladen
-• Eintrag gedrückt halten, um den Link zu kopieren oder zu teilen
+• Videos aus der Videoliste öffnen sich sofort im Vollbild; die Liste zeigt Qualität, Länge und Größe
+• Geschätzte Größe vor dem Herunterladen
+• Arbeitsbereich direkt auf der Startseite wechseln; auch der offene lässt sich löschen
+• Geteilter Bildschirm: Tippe auf die Trennlinie zum Trennen, Tauschen oder Schließen
+• Tab-Übersicht öffnet sich schneller
+• Einstellungen: Symbole zeigen, wohin Zeilen führen
+• Behoben: App fror beim Bereichswechsel ein
+• Behoben: Manche Videos blieben schwarz
