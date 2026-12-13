@@ -2178,6 +2178,8 @@
     <string name="split_open_link">स्प्लिट स्क्रीन में खोलें</string>
     <string name="split_with_tab">इस टैब के साथ स्प्लिट करें</string>
     <string name="split_action">स्प्लिट</string>
+    <string name="split_separate_action">अलग करें</string>
+    <string name="split_separated">टैब अलग किए गए</string>
     <string name="group_action">ग्रुप बनाएँ</string>
     <string name="bg_same_as_portrait">पोर्ट्रेट जैसा</string>
     <string name="bg_same_as_landscape">लैंडस्केप जैसा</string>

@@ -2179,6 +2179,8 @@ Kérlek, próbáld újra később."</string>
     <string name="split_open_link">Megnyitás osztott képernyőn</string>
     <string name="split_with_tab">Osztott képernyő ezzel a lappal</string>
     <string name="split_action">Osztás</string>
+    <string name="split_separate_action">Szétválasztás</string>
+    <string name="split_separated">Lapok szétválasztva</string>
     <string name="group_action">Csoportosítás</string>
     <string name="bg_same_as_portrait">Mint álló nézetben</string>
     <string name="bg_same_as_landscape">Mint fekvő nézetben</string>

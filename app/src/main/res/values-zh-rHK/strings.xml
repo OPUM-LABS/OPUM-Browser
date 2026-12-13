@@ -492,6 +492,8 @@
     <string name="split_open_link">在分割畫面中開啟</string>
     <string name="split_with_tab">與此分頁分割畫面</string>
     <string name="split_action">分割</string>
+    <string name="split_separate_action">拆開</string>
+    <string name="split_separated">已拆成兩個分頁</string>
     <string name="group_action">分組</string>
     <string name="bg_same_as_portrait">與直向相同</string>
     <string name="bg_same_as_landscape">與橫向相同</string>

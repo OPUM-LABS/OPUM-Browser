@@ -214,9 +214,11 @@ class ComposeTabOverview(
     private val listener: ListTabListener?,
     /** Mini mode: the same overview as a bottom sheet over the page instead of full screen. */
     private val mini: Boolean = false,
-    /** The current page's picture taken as the overview opens (`captureTabPreviewNow`): the zoom and the card use it. */
+    /** The current page's picture taken as the overview opens (`copyForOverview`): the zoom and the card use it. */
     currentPicture: Bitmap? = null,
-    /** Called once the overview covers the screen (after its opening zoom), and on closing: the toolbar may come back. */
+    /** The browser bars as they were: they slide off the screen while the opening zoom runs ([BarsAway]). */
+    private val barPictures: List<ch.opumlabs.opumbrowser.web.BarPicture> = emptyList(),
+    /** Called once the overview covers the screen (after its opening zoom). */
     private val onCovered: () -> Unit = {},
 ) : ComposeFullDialog(activity) {
     /** One card: a single tab, or a group (consecutive tabs with the same group id). */
@@ -247,8 +249,8 @@ class ComposeTabOverview(
         var tick by mutableIntStateOf(0)
         /** Link and group fields as loaded, to write only what changed. */
         val original = HashMap<Long, GroupFields>()
-        /** Split pairs as loaded (list half's uid → other half's uid), to write only new ones. */
-        val originalSplits = HashMap<Long, Long>()
+        /** Split pairs as the database has them (list half's uid → other half), to write only new and ended ones. */
+        val originalSplits = HashMap<Long, WebTabItem>()
         /** This page is the one of the activity's current mode (its list is the activity's own). */
         val active get() = secret == SyncSettings.secretMode.value
 
@@ -263,7 +265,7 @@ class ComposeTabOverview(
             for ((index, tab) in (tabs ?: emptyList()).withIndex()) {
                 if (tab == null) continue
                 original[tab.uid] = GroupFields.of(tab)
-                tab.splitTab?.let { originalSplits[tab.uid] = it.uid }
+                tab.splitTab?.let { originalSplits[tab.uid] = it }
                 if (index == currentIndex) currentTab = tab
                 val openRun = run
                 if (tab.groupId != 0L && openRun != null && tab.groupId == runGroup) { openRun.add(tab); continue }
@@ -420,7 +422,7 @@ class ComposeTabOverview(
         val currentGroup = activePane.currentTab?.groupId ?: 0L
         if (!mini && currentGroup != 0L && activePane.entries.any { it.group && it.tabs[0].groupId == currentGroup }) openGroup = currentGroup
         setPage {
-            Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().graphicsLayer { alpha = behind.value }) { Page() }; Stick(); EnterZoom(); OpenZoom() }
+            Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().graphicsLayer { alpha = behind.value }) { Page() }; Stick(); EnterZoom(); BarsAway(); OpenZoom() }
             // the overview covers the browser once the opening zoom is over (one frame later it is on screen)
             LaunchedEffect(entered) { if (entered) { androidx.compose.runtime.withFrameNanos { }; onCovered() } }
         }
@@ -524,17 +526,35 @@ class ComposeTabOverview(
             }
         }
         if (changes.isNotEmpty()) DbBookTab.updateTabs(activity, changes)
+        writeEndedSplits(pane, flat)
         // splits made here (Split in the select bar): the pair's rows
         for (tab in flat) {
             val side = tab?.splitTab ?: continue
-            if (pane.originalSplits[tab.uid] == side.uid) continue
+            if (pane.originalSplits[tab.uid]?.uid == side.uid) continue
             DbBookTab.setSplit(activity, tab, side, pane.secret)
-            pane.originalSplits[tab.uid] = side.uid
+            pane.originalSplits[tab.uid] = side
+        }
+    }
+
+    /**
+     * Splits taken apart here ([separate]): their rows become two normal ones and their live pages forget each other.
+     * Before any tab is deleted too: closing the list half would take the other half's row and page with it.
+     */
+    private fun writeEndedSplits(pane: Pane, tabs: List<WebTabItem?>) {
+        if (pane.originalSplits.isEmpty()) return
+        for (head in tabs) {
+            val side = pane.originalSplits[head?.uid ?: continue] ?: continue
+            if (head.splitTab?.uid == side.uid) continue
+            DbBookTab.clearSplit(activity, head, side)
+            pane.originalSplits.remove(head.uid)
+            head.webFrame?.splitPartner = null
+            side.webFrame?.splitSide = false
         }
     }
 
     /** Deletes the rows of the tabs closed so far (undo is over) and frees their live pages. */
     private fun commitPending(pane: Pane) {
+        writeEndedSplits(pane, pane.entries.flatMap { it.tabs } + pane.pending)
         if (pane.pending.isEmpty()) { pane.undo = null; return }
         val closed = ArrayList(pane.pending)
         pane.pending.clear()
@@ -552,7 +572,7 @@ class ComposeTabOverview(
     }
 
     private fun snapshot(pane: Pane) = Snapshot(
-        pane.entries.map { it.tabs }, pane.entries.flatMap { it.tabs }.map { it to Triple(it.groupId, it.groupName, it.groupColor) },
+        pane.entries.map { it.tabs }, pane.entries.flatMap { it.tabs }.flatMap { listOfNotNull(it, it.splitTab) }.map { it to Triple(it.groupId, it.groupName, it.groupColor) },
         pane.pending.size, pane.currentTab,
         pane.entries.flatMap { it.tabs }.map { it to it.splitTab },
     )
@@ -738,6 +758,46 @@ class ComposeTabOverview(
             pane.currentTab = head
         }
         select(pane, head)
+    }
+
+    /**
+     * Takes split tabs apart (owner, 2026-12-13): the other half becomes a tab of its own right after, in the same group
+     * if there is one. One undoable step; nothing is closed and the overview stays.
+     */
+    private fun separate(pane: Pane, splits: List<WebTabItem>) {
+        val heads = splits.filter { it.splitTab != null }
+        if (heads.isEmpty()) return
+        edit(pane) {
+            for (head in heads) {
+                val side = head.splitTab ?: continue
+                val at = pane.entries.indexOfFirst { it.tabs.contains(head) }
+                if (at < 0) continue
+                val entry = pane.entries[at]
+                head.splitTab = null
+                side.groupId = head.groupId
+                side.groupName = head.groupName
+                side.groupColor = head.groupColor
+                // a parent that matches no tab, until the new order is written
+                side.parentId = Long.MIN_VALUE
+                if (entry.group) {
+                    pane.entries[at] = Entry(entry.tabs.flatMap { if (it === head) listOf(it, side) else listOf(it) })
+                } else {
+                    // a new entry for the first half too: its card is drawn again as a single page
+                    pane.entries[at] = Entry(listOf(head))
+                    pane.entries.add(at + 1, Entry(listOf(side)))
+                }
+            }
+        }
+        offerUndoFromCard(pane, activity.getString(R.string.split_separated), activity.getString(R.string.undo_action))
+    }
+
+    /** The ticked cards that are splits: with one ticked, the select bar's Split turns into Separate. */
+    private fun tickedSplits(): List<WebTabItem> = selected.filter { !it.group }.map { it.tabs[0] }.filter { it.splitTab != null }
+
+    private fun separateSelected(pane: Pane) {
+        val splits = tickedSplits()
+        endSelection()
+        separate(pane, splits)
     }
 
     /** Group from the select bar: two or more ticked cards of the current mode (tabs, groups or both). */
@@ -980,8 +1040,9 @@ class ComposeTabOverview(
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         if (selecting) {
                             // the rail is narrow: icons, with the names for TalkBack
-                            IconButton(onClick = onSplitSelected, enabled = canSplit(pane)) {
-                                Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_action))
+                            val apart = tickedSplits().isNotEmpty()
+                            IconButton(onClick = { if (apart) separateSelected(pane) else onSplitSelected() }, enabled = apart || canSplit(pane)) {
+                                Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(if (apart) R.string.split_separate_action else R.string.split_action))
                             }
                             IconButton(onClick = onGroupSelected, enabled = canGroup(pane)) {
                                 Icon(painterResource(R.drawable.outline_create_new_folder_black_20), contentDescription = stringResource(R.string.group_action))
@@ -1273,6 +1334,9 @@ class ComposeTabOverview(
     /** The opening zoom is over (or there is none). */
     private var entered by mutableStateOf(enterPicture == null)
 
+    /** The opening zoom is moving (its card's place is known): the bars leave with it. */
+    private var zooming by mutableStateOf(false)
+
     /** The overview under the zoom: faded out once the picture fills the page, so the browser's own bars show around it. */
     private val behind = androidx.compose.animation.core.Animatable(if (enterPicture != null) 0f else 1f)
 
@@ -1348,6 +1412,7 @@ class ComposeTabOverview(
                     Box(Modifier.fillMaxWidth().height(r.height.toDp()).clipToBounds().background(if (dark) Color.Black else Color.White)) {
                         if (bitmap != null) ZoomPicture(bitmap)
                         if (bitmap != null && tab.tabUrl == START_URL) StartMark(Modifier.align(Alignment.Center), c)
+                        if (tab.splitTab != null) SeparateButton(Modifier.align(Alignment.TopEnd).graphicsLayer { this.alpha = ((c - 0.7f) / 0.3f).coerceIn(0f, 1f) }, null)
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp)
                                 .graphicsLayer { this.alpha = ((c - 0.7f) / 0.3f).coerceIn(0f, 1f) }
@@ -1394,6 +1459,7 @@ class ComposeTabOverview(
             // no fade: the picture covers the whole page at the start, so the overview can be there at once and simply
             // shows around the picture as it shrinks
             behind.snapTo(1f)
+            zooming = true
             progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             entered = true
         }
@@ -1407,6 +1473,28 @@ class ComposeTabOverview(
             val p = progress.value
             val r = androidx.compose.ui.geometry.lerp(full, card ?: full, p).translate(-origin)
             ZoomCard(tab, bitmap, r, cardness = p)
+        }
+    }
+
+    /** The browser bars' pictures over the opening zoom, sliding off the screen with it (owner, 2026-12-13). */
+    @Composable
+    private fun BarsAway() {
+        if (barPictures.isEmpty()) return
+        val gone = remember { androidx.compose.animation.core.Animatable(0f) }
+        LaunchedEffect(zooming || entered) { if (zooming || entered) gone.animateTo(1f, androidx.compose.animation.core.tween(200)) }
+        if (gone.value >= 1f) return
+        val view = LocalView.current
+        val root = remember { IntArray(2).also { view.rootView.getLocationOnScreen(it) } }
+        var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
+            for (bar in barPictures) {
+                val image = remember(bar) { bar.bitmap.asImageBitmap() }
+                // up: until its lower edge is above the screen; down: by its own height
+                val way = if (bar.up) -(bar.top + bar.bitmap.height) else bar.bitmap.height
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    drawImage(image, topLeft = androidx.compose.ui.geometry.Offset(bar.left - root[0] - origin.x, bar.top - root[1] - origin.y + way * gone.value))
+                }
+            }
         }
     }
 
@@ -1579,17 +1667,17 @@ class ComposeTabOverview(
         LaunchedEffect(Unit) { archivedCount = withContext(Dispatchers.IO) { DbBookTab.archivedCount(activity) } }
         // the closed tab the bar shows (its favicon and title)
         var undoTab by remember { mutableStateOf<WebTabItem?>(null) }
-        fun offerUndo(forPane: Pane, title: String, tab: WebTabItem? = null) {
+        fun offerUndo(forPane: Pane, title: String, tab: WebTabItem? = null, label: String? = null) {
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 undoTab = tab
-                val result = snackbar.showSnackbar(if (tab != null) cardTitle(activity, tab) else title, undoLabel, duration = SnackbarDuration.Long)
+                val result = snackbar.showSnackbar(if (tab != null) cardTitle(activity, tab) else title, label ?: undoLabel, duration = SnackbarDuration.Long)
                 if (result == SnackbarResult.ActionPerformed) restore(forPane) else commitPending(forPane)
             }
         }
         val request = undoRequest
         LaunchedEffect(request) {
-            if (request != null) { undoRequest = null; offerUndo(request.first, request.second) }
+            if (request != null) { undoRequest = null; offerUndo(request.first, request.second, label = request.third) }
         }
         Shell(background) {
             val usable = pane.loaded
@@ -1800,10 +1888,11 @@ class ComposeTabOverview(
                 ch.opumlabs.opumbrowser.ui.components.CapFontScale {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (selecting) {
-                        // exactly two single tabs: one split tab of them
-                        TextButton(onClick = { splitSelected(pane) }, enabled = canSplit(pane), modifier = Modifier.weight(1f)) {
+                        // exactly two single tabs: one split tab of them; with a split ticked: take it apart
+                        val apart = tickedSplits().isNotEmpty()
+                        TextButton(onClick = { if (apart) separateSelected(pane) else splitSelected(pane) }, enabled = apart || canSplit(pane), modifier = Modifier.weight(1f)) {
                             Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
-                            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+                            Text(stringResource(if (apart) R.string.split_separate_action else R.string.split_action), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
                         }
                         // two or more cards: one group of them
                         TextButton(onClick = { groupSelected(pane) }, enabled = canGroup(pane), modifier = Modifier.weight(1f)) {
@@ -2277,6 +2366,9 @@ class ComposeTabOverview(
                         }
                     }
                 } else {
+                    if (head.splitTab != null) IconButton(onClick = { separate(pane, listOf(head)) }) {
+                        Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_separate), modifier = Modifier.size(20.dp))
+                    }
                     IconButton(onClick = { onClose(title) }) { Icon(Sym.Close, contentDescription = stringResource(R.string.close)) }
                 }
             }
@@ -2706,6 +2798,21 @@ class ComposeTabOverview(
         return Color((Workspaces.outlineOf(space) ?: PrefEditor.gridArgb) or (0xFF shl 24))
     }
 
+    /** On a split's card, left of its ✕: takes the two pages apart. [onClick] null: only drawn (the zoom's card). */
+    @Composable
+    private fun SeparateButton(modifier: Modifier, onClick: (() -> Unit)?) {
+        Box(
+            modifier.padding(top = 6.dp, end = 40.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.outline_split_screen_black_24), tint = Color.White, modifier = Modifier.size(16.dp),
+                contentDescription = if (onClick != null) stringResource(R.string.split_separate) else null,
+            )
+        }
+    }
+
     /** A single tab as a card: the page's picture (or a placeholder), then a slim row with favicon, two-line title, menu and close. */
     @Composable
     private fun TabCard(
@@ -2730,6 +2837,7 @@ class ComposeTabOverview(
                         SelectTick(checked, Modifier.align(Alignment.TopStart).padding(8.dp))
                     } else {
                         // a small close button on the picture instead of a wide header bar
+                        if (tab.splitTab != null) SeparateButton(Modifier.align(Alignment.TopEnd)) { separate(pane, listOf(tab)) }
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape)
                                 .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose(title) },
@@ -2831,8 +2939,8 @@ class ComposeTabOverview(
     }
 
     /** Snackbar requests from cards that have no access to the page's snackbar state. */
-    private var undoRequest by mutableStateOf<Pair<Pane, String>?>(null)
-    private fun offerUndoFromCard(pane: Pane, title: String) { undoRequest = pane to title }
+    private var undoRequest by mutableStateOf<Triple<Pane, String, String?>?>(null)
+    private fun offerUndoFromCard(pane: Pane, title: String, label: String? = null) { undoRequest = Triple(pane, title, label) }
 
     /**
      * The Undo bar after closing tabs (2026-12-08): in the theme's colours like the other bars and menus (the Material

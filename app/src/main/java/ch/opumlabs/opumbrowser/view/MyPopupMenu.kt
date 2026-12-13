@@ -64,6 +64,9 @@ class MyPopupMenu(
     /** Speech-bubble outline with a tail pointing at the anchor (the address menu; set right after construction, the
      *  menu opens on the next frame). Not for [menuKind] 3. */
     var bubble: Boolean = false
+    /** The part of the anchor the menu belongs to, in the anchor's pixels: the bubble opens centred on it (the grip of a
+     *  split's divider, drawn by the page area). Null: the whole anchor, from its left edge. */
+    var anchorPart: android.graphics.Rect? = null
     private val TAIL_DP = 14
 
     private class Content(context: android.content.Context) : ComposeOverlay(context) {
@@ -102,10 +105,14 @@ class MyPopupMenu(
             val where = IntArray(2)
             anchorView.getLocationOnScreen(where)
             val screenH = host.resources.displayMetrics.heightPixels
-            val up = where[1] + anchorView.height / 2 > screenH / 2 && where[1] + anchorView.height + menuPx > screenH
+            val part = anchorPart
+            val partTop = where[1] + (part?.top ?: 0)
+            val partBottom = where[1] + (part?.bottom ?: anchorView.height)
+            val up = (partTop + partBottom) / 2 > screenH / 2 && partBottom + menuPx > screenH
             // speech bubble: the tail points at the anchor's middle (the popup starts at the anchor's left edge and the
             // surface 8 dp further in); the tip reaches to 2 dp from the anchor
-            val tailX = anchorView.width / 2f - 8 * density
+            val widthPx = menuWidth(host).value * density
+            val tailX = if (part != null) widthPx / 2 else anchorView.width / 2f - 8 * density
             val gap = if (tailDp != 0) (6 * density).toInt() else 0
             val content = Content(host)
             content.set(dark) {
@@ -134,11 +141,12 @@ class MyPopupMenu(
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
             window.setOnDismissListener { dismissNow() }
             popup = window
-            val yOff = if (up) -(anchorView.height + menuPx) + gap else -gap
+            val yOff = if (up) partTop - where[1] - anchorView.height - menuPx + gap else partBottom - where[1] - anchorView.height - gap
+            val xOff = if (part != null) (part.exactCenterX() - widthPx / 2 - 8 * density).toInt() else 0
             if (menuKind == 3) {
                 window.showAsDropDown(anchorView, 0, yOff, Gravity.END)
             } else {
-                window.showAsDropDown(anchorView, 0, yOff)
+                window.showAsDropDown(anchorView, xOff, yOff, if (part != null) Gravity.TOP or Gravity.LEFT else Gravity.TOP or Gravity.START)
             }
         } catch (_: Exception) {
             dismissNow()
@@ -206,7 +214,7 @@ class MyPopupMenu(
                 androidx.compose.material3.RadioButton(selected = item.isChecked, onClick = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(16.dp))
             } else if (item.iconRes != 0) {
-                Icon(painterResource(item.iconRes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
+                Icon(painterResource(item.iconRes), contentDescription = null, tint = if (item.iconTinted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(16.dp))
             } else if (withIcons) {
                 Spacer(Modifier.width(40.dp))
@@ -262,6 +270,8 @@ class PopMenuItem {
 
     var id: Int = 0
     var iconRes: Int = 0
+    /** The icon takes the menu's colour (one drawable for light and dark); else it is drawn in its own colours. */
+    var iconTinted: Boolean = false
     var titleRes: Int = 0
     var title: String? = null
     var isChecked: Boolean = false

@@ -311,6 +311,15 @@ class SshActivity : OpumComposeActivity() {
                     val page = android.graphics.Bitmap.createBitmap(full, 0, top, full.width, height)
                     val small = page.scale(page.width / 2, page.height / 2)
                     if (frontTab == null) SshSessions.startPicture.value = small else SshSessions.pictures[frontTab.id] = small
+                    // each half's own, for its card once the split is taken apart
+                    frontSplit?.let { pair ->
+                        for (half in sessions.filter { pair.has(it.id) }) {
+                            val v = clientOf(half).view?.takeIf { it.width > 0 && it.height > 0 && it.isAttachedToWindow } ?: continue
+                            val own = v.drawToBitmap()
+                            SshSessions.halfPictures[half.id] = own.scale(own.width / 2, own.height / 2)
+                            own.recycle()
+                        }
+                    }
                     if (page !== full) page.recycle()
                     full.recycle()
                 } catch (e: Exception) {
@@ -633,6 +642,7 @@ class SshActivity : OpumComposeActivity() {
                             onSwap = { SshSessions.changeSplit(frontSplit.first) { it.copy(first = it.second, second = it.first, ratio = 1f - it.ratio) } },
                             onOut = { SshSessions.moveOut(it); MainUtil.showToast(this@SshActivity, R.string.split_moved_out) },
                             onClose = { id -> sessions.firstOrNull { it.id == id }?.let { close(it) } },
+                            onSeparate = { SshSessions.unsplit(frontSplit.first) },
                             modifier = Modifier.fillMaxSize().padding(top = topFrame, bottom = below),
                             screen = stickArea,
                         )

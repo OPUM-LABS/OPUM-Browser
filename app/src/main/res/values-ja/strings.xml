@@ -2160,6 +2160,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="split_open_link">分割画面で開く</string>
     <string name="split_with_tab">このタブと画面分割</string>
     <string name="split_action">分割</string>
+    <string name="split_separate_action">分離</string>
+    <string name="split_separated">タブを分けました</string>
     <string name="group_action">グループ化</string>
     <string name="bg_same_as_portrait">縦向きと同じ</string>
     <string name="bg_same_as_landscape">横向きと同じ</string>

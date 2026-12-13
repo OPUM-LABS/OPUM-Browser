@@ -630,8 +630,9 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   aus › **Teilen**. Tippe auf eine Hälfte, um in sie zu tippen (eine dünne farbige Linie an der Trennlinie zeigt sie);
   die Tastenzeile unter beiden Hälften tippt in diese Hälfte, und Leisten und Menü wirken auf sie. Die Trennlinie
   rastet bei einem Drittel, der Hälfte und zwei Dritteln ein, doppelt tippen tauscht die Hälften, und an einen Rand
-  gezogen löst sie diese Sitzung als eigenen Tab heraus. **Geteilter Bildschirm** im Menü bietet dann **Tabs
-  trennen**, **Diese Seite schließen** und **Seiten tauschen**. Schließt du den Tab, enden beide Sitzungen; endet eine
+  gezogen löst sie diese Sitzung als eigenen Tab heraus. Ein Tipp auf sie oder **Geteilter Bildschirm** im Menü bietet
+  dann **Tabs trennen**, **Diese Seite schließen** und **Seiten tauschen**; die Karte in der Übersicht hat eine Taste
+  zum Trennen. Schließt du den Tab, enden beide Sitzungen; endet eine
   Sitzung von selbst, bleibt die andere im Tab.
 - **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
   Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen Browser und deinen Sitzungen.
@@ -687,13 +688,15 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
   oder ein Chat geht also neben dem weiter, was du liest.
 - **Die Trennlinie**: Zieh sie, um die Größe zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
   ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte als eigenen Tab
-  herauszulösen (es wird nichts geschlossen). Mit TalkBack bietet die Trennlinie Größe ändern, Tauschen und das
-  Schließen einer Hälfte als Aktionen an.
+  herauszulösen (es wird nichts geschlossen). Einmal tippen öffnet ein kleines Menü: **Tabs trennen**, **Seiten
+  tauschen** und **Diese Seite schließen** (die Hälfte, die du zuletzt berührt hast). Mit TalkBack bietet die
+  Trennlinie dasselbe und Größe ändern als Aktionen an.
 - **Links auf der anderen Seite**: Mit **Einstellungen › Tabs › Tabs öffnen › Links auf der anderen Seite öffnen**
   öffnet sich ein angetippter Link in der anderen Hälfte, so bleibt eine Liste auf der einen Seite und ihre Seiten
   öffnen sich auf der anderen.
-- **Beenden**: **Geteilter Bildschirm** im Menü bietet dann **Tabs trennen**, **Diese Seite schließen** und **Seiten
-  tauschen**. Zurück auf der ersten Seite einer Hälfte schließt diese Hälfte. Schließt du den Tab, schließen sich beide
+- **Beenden**: Tippe auf die Trennlinie › **Tabs trennen**, oder in der Tab-Übersicht auf das Zeichen für den geteilten
+  Bildschirm neben dem ✕ auf der Karte (**Rückgängig** holt ihn zurück; ist die Karte ausgewählt, wird aus **Teilen**
+  **Trennen**). **Geteilter Bildschirm** im Menü bietet dieselben drei Einträge wie die Trennlinie. Zurück auf der ersten Seite einer Hälfte schließt diese Hälfte. Schließt du den Tab, schließen sich beide
   Hälften, und Rückgängig holt beide zurück.
 - Ein geteilter Bildschirm ist ein Tab: eine Karte in der Tab-Übersicht (beide Bilder, „Titel | Titel“), ein Eintrag
   in der Tab-Leiste. Er kann in einer Gruppe sein, wird als Ganzes archiviert und nach einem Neustart und aus einem

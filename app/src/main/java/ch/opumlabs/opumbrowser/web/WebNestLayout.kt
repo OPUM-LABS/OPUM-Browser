@@ -20,8 +20,8 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil.detachFromParent
 /**
  * The page area: the tab frames, one shown at a time — or two, side by side or one above the other, when the current
  * tab is a split (2026-12-07, [split]). In a split this layout also draws the divider between the halves and lets it be
- * dragged (resize, snap at ⅓ ½ ⅔, to an edge closes that half) and double-tapped (swap the halves); what that does to
- * the tab is up to [splitListener].
+ * dragged (resize, snap at ⅓ ½ ⅔, to an edge moves that half out), tapped (a small menu: separate, swap, close) and
+ * double-tapped (swap the halves); what that does to the tab is up to [splitListener].
  */
 class WebNestLayout(context: Context) : FrameLayout(context) {
 
@@ -40,6 +40,10 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         fun onSplitOut(first: Boolean)
         /** Double tap on the divider. */
         fun onSplitSwap()
+        /** One tap on the divider: a menu at its grip, [grip] in this layout's pixels (owner, 2026-12-13). */
+        fun onSplitMenu(grip: android.graphics.Rect)
+        /** Both halves become tabs again (the divider's TalkBack action). */
+        fun onSplitSeparate()
         /** A touch starts on the other half: it gets the focus before the touch goes on to its page. */
         fun onSplitFocusSide()
     }
@@ -97,6 +101,7 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         action(R.string.split_first_smaller) { ratio(1f / 3f) }
         action(R.string.split_first_larger) { ratio(2f / 3f) }
         action(R.string.split_swap) { splitListener?.onSplitSwap() }
+        action(R.string.split_separate) { splitListener?.onSplitSeparate() }
         action(R.string.split_close_first) { splitListener?.onSplitClose(true) }
         action(R.string.split_close_second) { splitListener?.onSplitClose(false) }
     }
@@ -252,7 +257,25 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
             splitListener?.onSplitSwap()
             return true
         }
+        // after the wait for a second tap, so swapping by double tap stays as it was
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            val grip = gripRect() ?: return false
+            splitListener?.onSplitMenu(grip)
+            return true
+        }
     })
+
+    /** The divider's grip with a little room around it; null without a split on screen. */
+    private fun gripRect(): android.graphics.Rect? {
+        val s = split?.takeIf { live(it) } ?: return null
+        val d = dividerRect(s, width, height)
+        val x = (d[0] + d[2]) / 2
+        val y = (d[1] + d[3]) / 2
+        val long = (18 * density).toInt()
+        val short = gap
+        return if (SplitMath.sideBySide(width, height)) android.graphics.Rect(x - short, y - long, x + short, y + long)
+        else android.graphics.Rect(x - long, y - short, x + long, y + short)
+    }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (split != null && ev.actionMasked == MotionEvent.ACTION_DOWN) {
@@ -261,7 +284,8 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
                     dividerActive = true
                     // the bars' scrolling and the page swipes stay out of a divider drag
                     parent?.requestDisallowInterceptTouchEvent(true)
-                    onDividerTouch(ev)
+                    // the same touch comes to onTouchEvent next; handled here too, the tap detector saw each finger twice
+                    // and took the second tap of a double tap for a single one as well
                     return true
                 }
                 HIT_SIDE -> splitListener?.onSplitFocusSide()
@@ -280,7 +304,7 @@ class WebNestLayout(context: Context) : FrameLayout(context) {
         return super.onTouchEvent(event)
     }
 
-    /** The touches that start on the divider: drag, snap, close by an edge, double tap. */
+    /** The touches that start on the divider: drag, snap, move out by an edge, tap, double tap. */
     private fun onDividerTouch(event: MotionEvent): Boolean {
         val s = split ?: return false
         doubleTap.onTouchEvent(event)

@@ -170,41 +170,32 @@ fun PageTabs.miniTabOverviewListener(): ListTabListener {
 
 fun PageTabs.showTabOverview() {
     with(wa) {
-        if (tabsState.gestureDetector == null || currentPage == null || isClosing || isAnyDialogOpen() || overviewCapturing) {
-            if (barsState.awayForOverview) { barsState.awayForOverview = false; barsState.barScroll?.setExpanded(true) }
-            return
-        }
-        // the bars slide away first, as when the page scrolls, instead of popping out when the overview covers them
-        // (owner, 2026-12-12); they slide back when it closes. The picture is then the whole page.
-        if (!barsState.awayForOverview && ZoneSettings.tabListType.value != 2) {
-            barsState.awayForOverview = true
-            if (barsState.barScroll?.slideAway({ showTabOverview() }, { barsState.awayForOverview = false }) == true) return
-            barsState.awayForOverview = false
-        }
-        // first the page's picture as it is now (one frame): the zoom and the current card show it (2026-11-27)
+        if (tabsState.gestureDetector == null || currentPage == null || isClosing || isAnyDialogOpen() || overviewCapturing) return
+        // first pictures of the page and the bars as they are now: the zoom and the current card show the page
+        // (2026-11-27), and the bars slide away while it shrinks (2026-12-13)
         val page = currentPage
         val tab = tabItemAt(currentTabIndex)
         if (ZoneSettings.tabListType.value != 2 && !tabsState.restarting && !isExiting && page != null && !page.blank.blankPending && tab != null) {
             overviewCapturing = true
             captureSplitSide()
-            copyPageUnderBars(page) { picture, showBar ->
+            copyForOverview(page, bars = barsState.barScroll?.canSlideAway() == true) { picture, bars ->
                 overviewCapturing = false
-                if (isFinishing || isDestroyed || isClosing || isAnyDialogOpen()) { showBar(); return@copyPageUnderBars }
+                if (isFinishing || isDestroyed || isClosing || isAnyDialogOpen()) return@copyForOverview
                 if (picture != null) storeTabPicture(tab, picture)
-                openTabOverview(picture, showBar)
+                openTabOverview(picture, bars) { if (bars.isNotEmpty()) barsAwayUnderOverview(page, tab) }
             }
             return
         }
-        openTabOverview(null) {}
+        openTabOverview(null, emptyList()) {}
 
     }
 }
 
 /**
- * Opens the tab overview; [picture] is the current page's fresh picture, or null (then the queued capture runs).
- * [showBar] brings back the toolbar hidden for the picture, once the overview covers the screen (or it closes).
+ * Opens the tab overview; [picture] is the current page's fresh picture, or null (then the queued capture runs), [bars]
+ * the browser bars' pictures to slide away. [covered] runs once the overview covers the screen.
  */
-fun PageTabs.openTabOverview(picture: android.graphics.Bitmap?, showBar: () -> Unit) {
+fun PageTabs.openTabOverview(picture: android.graphics.Bitmap?, bars: List<BarPicture>, covered: () -> Unit) {
     with(wa) {
         closeTabOverview()
         var fastList = false
@@ -225,10 +216,9 @@ fun PageTabs.openTabOverview(picture: android.graphics.Bitmap?, showBar: () -> U
         if (!tabsState.tabOverviewAnim) {
             pausePage()
         }
-        val overview = ComposeTabOverview(this, tabsState.tabItems, this.pageTabs.tabOverviewListener(), currentPicture = picture, onCovered = showBar)
+        val overview = ComposeTabOverview(this, tabsState.tabItems, this.pageTabs.tabOverviewListener(), currentPicture = picture, barPictures = bars, onCovered = covered)
         tabsState.composeOverview = overview
         overview.setOnDismissListener { dialogInterface ->
-            showBar()
             barsBackFromOverview()
             tabsState.composeOverview = null
             tabOverviewDismissed(this).onDismiss(dialogInterface)
@@ -284,7 +274,7 @@ fun PageTabs.closeMiniTabOverview() {
     }
 }
 
-/** The bars slid away for the opening tab overview ([showTabOverview]) slide back in (once). */
+/** The bars that went away for the tab overview ([barsAwayUnderOverview]) slide back in (once). */
 fun WebViewActivity.barsBackFromOverview() {
     if (!barsState.awayForOverview) return
     barsState.awayForOverview = false

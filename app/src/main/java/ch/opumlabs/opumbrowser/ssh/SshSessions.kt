@@ -55,6 +55,8 @@ object SshSessions {
      */
     fun split(first: Long, second: Long, focusSecond: Boolean = false) {
         if (first == second || get(first) == null || get(second) == null) return
+        halfPictures.remove(first)
+        halfPictures.remove(second)
         splits.update { all -> all.filter { !it.has(first) && !it.has(second) } + Split(first, second, focused = if (focusSecond) second else first) }
         val now = list.value.toMutableList()
         val b = now.indexOfFirst { it.id == second }
@@ -65,8 +67,17 @@ object SshSessions {
         changed()
     }
 
+    /** Each half's own picture, taken with the split's: its card's once the split is taken apart. */
+    val halfPictures = HashMap<Long, android.graphics.Bitmap>()
+
+    /** The split's picture is on one half's card: both halves get their own instead. */
+    private fun ownPictures(s: Split) {
+        for (half in listOf(s.first, s.second)) halfPictures.remove(half)?.let { pictures[half] = it }
+    }
+
     /** The split of [id] becomes two tabs again (nothing is closed). */
     fun unsplit(id: Long) {
+        splitOf(id)?.let { ownPictures(it) }
         splits.update { all -> all.filter { !it.has(id) } }
         changed()
     }
@@ -78,6 +89,7 @@ object SshSessions {
     fun moveOut(id: Long) {
         val s = splitOf(id) ?: return
         val stay = s.other(id)
+        ownPictures(s)
         splits.update { all -> all - s }
         val now = list.value.toMutableList()
         val i = now.indexOfFirst { it.id == id }
@@ -173,6 +185,7 @@ object SshSessions {
         val partner = leaveSplit(c)
         list.update { it - c }
         pictures.remove(c.id)
+        halfPictures.remove(c.id)
         // a split's half closing: the other half stays in front
         if (front.value == c.id) front.value = partner ?: list.value.getOrNull((i - 1).coerceAtLeast(0))?.id
         historyTick.value++
@@ -190,6 +203,7 @@ object SshSessions {
         val partner = leaveSplit(c)
         list.update { it - c }
         pictures.remove(c.id)
+        halfPictures.remove(c.id)
         if (wasFront) front.value = partner ?: SshHistory.sessionOf(history.back(SshHistory.placeOf(c.id)) ?: SshHistory.START)
         historyTick.value++
         SshService.update(context)
@@ -207,7 +221,7 @@ object SshSessions {
     fun closeOthers(context: Context, keep: SshConnection) {
         val pair = splitOf(keep.id)
         val stay = list.value.filter { it === keep || pair?.has(it.id) == true }
-        list.value.filter { it !in stay }.forEach { it.disconnect(); pictures.remove(it.id) }
+        list.value.filter { it !in stay }.forEach { it.disconnect(); pictures.remove(it.id); halfPictures.remove(it.id) }
         list.value = stay
         splits.value = listOfNotNull(pair)
         if (front.value !in stay.map { it.id }) front.value = keep.id
@@ -218,6 +232,7 @@ object SshSessions {
     fun closeAll(context: Context) {
         list.value.forEach { it.disconnect() }
         pictures.clear()
+        halfPictures.clear()
         startPicture.value = null
         list.value = emptyList()
         splits.value = emptyList()

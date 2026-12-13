@@ -2196,6 +2196,8 @@ Por favor, inténtelo de nuevo más tarde."</string>
     <string name="split_open_link">Abrir en pantalla dividida</string>
     <string name="split_with_tab">Dividir con esta pestaña</string>
     <string name="split_action">Dividir</string>
+    <string name="split_separate_action">Separar</string>
+    <string name="split_separated">Pestañas separadas</string>
     <string name="group_action">Agrupar</string>
     <string name="bg_same_as_portrait">Igual que vertical</string>
     <string name="bg_same_as_landscape">Igual que horizontal</string>

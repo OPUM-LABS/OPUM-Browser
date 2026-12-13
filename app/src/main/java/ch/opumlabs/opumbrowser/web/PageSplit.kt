@@ -8,6 +8,8 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.ScreenUtil.detachFromParent
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
+import ch.opumlabs.opumbrowser.view.MyPopupMenu
+import ch.opumlabs.opumbrowser.view.PopMenuItem
 
 /*
  * Split screen (2026-12-07): one tab that shows two pages, side by side or one above the other (WebNestLayout.split).
@@ -398,9 +400,42 @@ fun WebViewActivity.separateSplit(): Boolean {
     return true
 }
 
+/**
+ * The menu of a tap on the divider (owner, 2026-12-13: dragging to an edge was the only way out one could see): the same
+ * three entries as the Split screen sheet, at the divider's [grip].
+ */
+private fun WebViewActivity.showDividerMenu(grip: android.graphics.Rect) {
+    val layout = pageLayout ?: return
+    if (currentSplit() == null) return
+    fun item(id: Int, icon: Int, title: Int) = PopMenuItem(id, title).apply { iconRes = icon; iconTinted = true }
+    val items = listOf(
+        item(1, R.drawable.outline_split_screen_black_24, R.string.split_separate),
+        item(2, R.drawable.outline_swap_horiz_black_24, R.string.split_swap),
+        item(3, R.drawable.outline_close_black_24, R.string.split_close_side),
+    )
+    val menu = MyPopupMenu(this, layout, layout, items, ch.opumlabs.opumbrowser.main.ColorUtil.isDarkPage(onStartPage), object : MyPopupMenu.MyPopupListener {
+        override fun onClose() {}
+        override fun onItem(view: android.view.View?, id: Int): Boolean {
+            // the menu closes first; then the split changes under it
+            layout.post {
+                when (id) {
+                    1 -> separateSplit()
+                    2 -> swapSplitSides()
+                    3 -> closeSplitHalf(focused = true)
+                }
+            }
+            return true
+        }
+    })
+    menu.bubble = true
+    menu.anchorPart = grip
+}
+
 private fun splitDividerListener(wa: WebViewActivity) = object : WebNestLayout.SplitListener {
     override fun onSplitRatio(ratio: Float) = wa.setSplitRatio(ratio)
     override fun onSplitSwap() = wa.swapSplitSides()
+    override fun onSplitMenu(grip: android.graphics.Rect) = wa.showDividerMenu(grip)
+    override fun onSplitSeparate() { wa.separateSplit() }
     override fun onSplitFocusSide() { wa.focusSplitSide() }
     override fun onSplitClose(first: Boolean) {
         val head = wa.currentSplit() ?: return

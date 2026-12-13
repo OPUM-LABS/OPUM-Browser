@@ -1865,6 +1865,8 @@ Por favor, tente novamente mais tarde."</string>
     <string name="split_open_link">Abrir em tela dividida</string>
     <string name="split_with_tab">Dividir com esta guia</string>
     <string name="split_action">Dividir</string>
+    <string name="split_separate_action">Separar</string>
+    <string name="split_separated">Guias separadas</string>
     <string name="group_action">Agrupar</string>
     <string name="bg_same_as_portrait">Igual ao retrato</string>
     <string name="bg_same_as_landscape">Igual à paisagem</string>

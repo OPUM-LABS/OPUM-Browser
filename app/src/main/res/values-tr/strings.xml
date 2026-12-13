@@ -2178,6 +2178,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="split_open_link">Bölünmüş ekranda aç</string>
     <string name="split_with_tab">Bu sekmeyle ekranı böl</string>
     <string name="split_action">Böl</string>
+    <string name="split_separate_action">Ayır</string>
+    <string name="split_separated">Sekmeler ayrıldı</string>
     <string name="group_action">Grupla</string>
     <string name="bg_same_as_portrait">Dikeyle aynı</string>
     <string name="bg_same_as_landscape">Yatayla aynı</string>

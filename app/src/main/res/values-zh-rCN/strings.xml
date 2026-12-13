@@ -2160,6 +2160,8 @@
     <string name="split_open_link">在分屏中打开</string>
     <string name="split_with_tab">与此标签页分屏</string>
     <string name="split_action">分屏</string>
+    <string name="split_separate_action">拆开</string>
+    <string name="split_separated">已拆分为两个标签页</string>
     <string name="group_action">分组</string>
     <string name="bg_same_as_portrait">与竖屏相同</string>
     <string name="bg_same_as_landscape">与横屏相同</string>

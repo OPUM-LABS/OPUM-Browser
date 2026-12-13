@@ -2196,6 +2196,8 @@ Veuillez réessayer plus tard."</string>
     <string name="split_open_link">Ouvrir en écran partagé</string>
     <string name="split_with_tab">Partager l\'écran avec cet onglet</string>
     <string name="split_action">Partager</string>
+    <string name="split_separate_action">Séparer</string>
+    <string name="split_separated">Onglets séparés</string>
     <string name="group_action">Grouper</string>
     <string name="bg_same_as_portrait">Comme en portrait</string>
     <string name="bg_same_as_landscape">Comme en paysage</string>

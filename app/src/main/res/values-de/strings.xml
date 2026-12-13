@@ -2178,6 +2178,8 @@ Bitte versuche es später noch einmal."</string>
     <string name="split_open_link">Im geteilten Bildschirm öffnen</string>
     <string name="split_with_tab">Mit diesem Tab teilen</string>
     <string name="split_action">Teilen</string>
+    <string name="split_separate_action">Trennen</string>
+    <string name="split_separated">Tabs getrennt</string>
     <string name="group_action">Gruppieren</string>
     <string name="bg_same_as_portrait">Wie Porträtmodus</string>
     <string name="bg_same_as_landscape">Wie Landschaftsmodus</string>

@@ -572,8 +572,8 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
   saved server, which connects), or tick two sessions in the overview › **Split**. Tap a half to type into it (a thin
   coloured line on the divider marks it); the key row under both halves types into that half, and the bars and the
   menu act on it. The divider snaps at a third, half and two thirds, double tap swaps the halves, and dragged to an
-  edge it moves that session out into a tab of its own. **Split screen** in the menu again offers **Separate tabs**,
-  **Close this side** and **Swap sides**. Closing the split's tab ends both sessions; a session that ends by itself
+  edge it moves that session out into a tab of its own. A tap on it, or **Split screen** in the menu again, offers
+  **Separate tabs**, **Close this side** and **Swap sides**; the split's card in the overview has a button to separate it. Closing the split's tab ends both sessions; a session that ends by itself
   leaves the other one in the tab.
 - **Web** or **Workspaces** in the overview's workspace menu, or **SSH** in the browser's menu, in the tab overview's
   workspace menu and in **Workspaces**, switches between the browser and your sessions. They stay open in the
@@ -619,11 +619,14 @@ wider than tall. Phones and tablets alike; you decide where it helps.
 - **Using it**: the bars belong to the half you last touched (a thin coloured line marks it); tap the other half to
   switch, the tap reaches the page too. The scroll slider stays in that half. Both halves keep running, so a video or a chat goes on next to what you read.
 - **The divider**: drag it to resize (it snaps at a third, half and two thirds), double-tap it to swap the halves, drag
-  it to an edge to move that half out into a tab of its own (nothing is closed). With TalkBack the divider offers
-  resizing, swapping and closing a half as actions.
+  it to an edge to move that half out into a tab of its own (nothing is closed). A single tap opens a small menu:
+  **Separate tabs**, **Swap sides** and **Close this side** (the half you last touched). With TalkBack the divider
+  offers the same and resizing as actions.
 - **Links on the other side**: with **Settings › Tabs › Opening tabs › Links open on the other side** a link you tap
   opens in the other half, so a list stays on one side and its pages open on the other.
-- **Ending it**: **Split screen** in the menu again offers **Separate tabs**, **Close this side** and **Swap sides**.
+- **Ending it**: tap the divider › **Separate tabs**, or tap the split symbol next to the ✕ on its card in the tab
+  overview (**Undo** brings the split back; with the card ticked, **Split** becomes **Separate**). **Split screen** in
+  the menu again offers the divider's three entries too.
   Back on the first page of a half closes that half. Closing the tab closes both halves, and Undo brings both back.
 - A split is one tab: one card in the tab overview (both pictures, "Title | Title"), one chip in the tab bar. It can be
   in a group, it is archived as one, and it is restored after a restart and from a backup.

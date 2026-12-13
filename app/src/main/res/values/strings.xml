@@ -2181,6 +2181,8 @@
     <string name="split_open_link">Open in split screen</string>
     <string name="split_with_tab">Split with this tab</string>
     <string name="split_action">Split</string>
+    <string name="split_separate_action">Separate</string>
+    <string name="split_separated">Tabs separated</string>
     <string name="group_action">Group</string>
     <string name="bg_same_as_portrait">Same as portrait</string>
     <string name="bg_same_as_landscape">Same as landscape</string>

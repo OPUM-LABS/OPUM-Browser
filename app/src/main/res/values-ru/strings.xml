@@ -2214,6 +2214,8 @@
     <string name="split_open_link">Открыть на разделённом экране</string>
     <string name="split_with_tab">Разделить экран с этой вкладкой</string>
     <string name="split_action">Разделить</string>
+    <string name="split_separate_action">Разъединить</string>
+    <string name="split_separated">Вкладки разделены</string>
     <string name="group_action">Сгруппировать</string>
     <string name="bg_same_as_portrait">Как в портретном</string>
     <string name="bg_same_as_landscape">Как в альбомном</string>

@@ -447,7 +447,7 @@ class WebBarsState {
     var barScroll: BarScroll? = null
     /** Bar layouts 1 / 2: the page sits below the top bar and follows it while it slides (see `pushBars`). */
     var pageFollowsTopBar = false
-    /** The bars slid away for the opening tab overview; they slide back when it closes. */
+    /** The bars went away for the tab overview; they slide back when it closes. */
     var awayForOverview = false
     var topBarFrame: MyBarFrame? = null
     var bottomBarFrame: MyBarFrame? = null

@@ -227,6 +227,9 @@ fun SshOverview(
     val splitTicked = {
         if (canSplit) { val (a, b) = ticked; choice.end(); onSplit(a, b); onDismiss() }
     }
+    // with a split ticked, Split turns into Separate (as in the tab overview); the sessions go on, the overview stays
+    val apart = ticked.any { ch.opumlabs.opumbrowser.ssh.SshSessions.splitOf(it.id) != null }
+    val separateTicked = { val pairs = ticked; choice.end(); pairs.forEach { ch.opumlabs.opumbrowser.ssh.SshSessions.unsplit(it.id) } }
     val closeTicked = { val gone = ticked; choice.end(); gone.forEach { onClose(it) } }
     // "Mini mode" (the tab overview's setting): a sheet over the lower two thirds, without the zoom
     val mini = remember { ZoneSettings.tabMiniMode.value }
@@ -306,7 +309,7 @@ fun SshOverview(
                         SideRail(
                             sessions.isNotEmpty(), layout, chooseLayout, back, onCloseAll, startPos, onStartPos, { outlineTick++ },
                             allPlaces.size, onWeb, onWorkspaces, onNewServer, onNew, toggleSearch, toggleMini,
-                            sessions, canSplit, splitTicked, closeTicked,
+                            sessions, canSplit || apart, apart, if (apart) separateTicked else splitTicked, closeTicked,
                         )
                     }
                     if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
@@ -326,7 +329,7 @@ fun SshOverview(
             cards(Modifier.weight(1f).fillMaxWidth())
             androidx.compose.material3.HorizontalDivider()
             ch.opumlabs.opumbrowser.ui.components.CapFontScale {
-                if (choice.selecting) SelectButtons(canSplit, ticked.isNotEmpty(), splitTicked, closeTicked)
+                if (choice.selecting) SelectButtons(canSplit || apart, apart, ticked.isNotEmpty(), if (apart) separateTicked else splitTicked, closeTicked)
                 else Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     val tabPicture by ZoneSettings.tabPicture.flow.collectAsState()
                     androidx.compose.material3.OutlinedButton(
@@ -380,13 +383,13 @@ private fun SelectHeader(sessions: List<SshConnection>) {
     }
 }
 
-/** The bottom row in select mode: Split (two sessions) and Close, as the tab overview's Split and Delete. */
+/** The bottom row in select mode: Split (two sessions; Separate when a split is ticked, [apart]) and Close, as the tab overview's Split and Delete. */
 @Composable
-private fun SelectButtons(canSplit: Boolean, any: Boolean, onSplit: () -> Unit, onClose: () -> Unit) {
+private fun SelectButtons(canSplit: Boolean, apart: Boolean, any: Boolean, onSplit: () -> Unit, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.TextButton(onClick = onSplit, enabled = canSplit, modifier = Modifier.weight(1f)) {
             Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(if (apart) R.string.split_separate_action else R.string.split_action), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
         }
         androidx.compose.material3.TextButton(onClick = onClose, enabled = any, modifier = Modifier.weight(1f)) {
             Icon(Sym.Close, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -622,6 +625,13 @@ private fun StartRow(current: Boolean, simple: Boolean, modifier: Modifier, onCl
     }
 }
 
+/** Whether [c]'s card is a split of two sessions (it then has a button to take them apart). */
+@Composable
+private fun inSplit(c: SshConnection?): Boolean {
+    val pairs by ch.opumlabs.opumbrowser.ssh.SshSessions.splits.collectAsState()
+    return c != null && pairs.any { it.has(c.id) }
+}
+
 /** A row of the list layouts, as the tab overview's: the server's colour as the icon, its name (and address), X. */
 @Composable
 private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, modifier: Modifier, onClose: () -> Unit) {
@@ -656,7 +666,12 @@ private fun SessionRow(c: SshConnection, current: Boolean, simple: Boolean, modi
                 )
             }
             if (choice.selecting) SelectTick(c.id in choice.chosen, Modifier.padding(12.dp))
-            else IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
+            else {
+                if (inSplit(c)) IconButton(onClick = { ch.opumlabs.opumbrowser.ssh.SshSessions.unsplit(c.id) }) {
+                    Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_separate), modifier = Modifier.size(20.dp))
+                }
+                IconButton(onClick = onClose) { Icon(Sym.Close, contentDescription = stringResource(R.string.ssh_close_session)) }
+            }
         }
     }
 }
@@ -863,7 +878,7 @@ private fun SideRail(
     startPos: Int, onStartPos: (Int) -> Unit, onOutline: () -> Unit,
     count: Int, onWeb: () -> Unit, onWorkspaces: () -> Unit, onNewServer: () -> Unit, onNew: () -> Unit,
     onSearch: () -> Unit, onMini: () -> Unit,
-    sessions: List<SshConnection>, canSplit: Boolean, onSplit: () -> Unit, onCloseTicked: () -> Unit,
+    sessions: List<SshConnection>, canSplit: Boolean, apart: Boolean, onSplit: () -> Unit, onCloseTicked: () -> Unit,
 ) {
     val choice = LocalChoice.current
     // the top part scrolls when the screen is very short; Add server / New session keep their place at the bottom
@@ -902,7 +917,7 @@ private fun SideRail(
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
             if (choice.selecting) {
                 IconButton(onClick = onSplit, enabled = canSplit) {
-                    Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(R.string.split_action))
+                    Icon(painterResource(R.drawable.outline_split_screen_black_24), contentDescription = stringResource(if (apart) R.string.split_separate_action else R.string.split_action))
                 }
                 IconButton(onClick = onCloseTicked, enabled = choice.chosen.isNotEmpty()) {
                     Icon(Sym.Close, contentDescription = stringResource(R.string.close))
@@ -1108,6 +1123,16 @@ private fun Card(
             if (choice.selecting && c != null && k >= 1f) SelectTick(c.id in choice.chosen, Modifier.align(Alignment.TopStart).padding(8.dp))
             // a small close button on the picture, as on the tab overview's cards
             val closeLabel = stringResource(if (c == null) R.string.close else R.string.ssh_close_session)
+            // left of it on a split: take the two sessions apart
+            val separateLabel = stringResource(R.string.split_separate)
+            if (c != null && inSplit(c) && !choice.selecting) Box(
+                Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 40.dp).size(26.dp)
+                    .graphicsLayer { alpha = ((k - 0.7f) / 0.3f).coerceIn(0f, 1f) }
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f)).clickable { ch.opumlabs.opumbrowser.ssh.SshSessions.unsplit(c.id) }
+                    .semantics { contentDescription = separateLabel },
+                contentAlignment = Alignment.Center,
+            ) { Icon(painterResource(R.drawable.outline_split_screen_black_24), null, tint = Color.White, modifier = Modifier.size(16.dp)) }
             if (onClose != null && !choice.selecting) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp)
                     .graphicsLayer { alpha = ((k - 0.7f) / 0.3f).coerceIn(0f, 1f) }

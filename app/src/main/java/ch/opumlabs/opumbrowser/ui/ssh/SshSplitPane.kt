@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -41,6 +42,8 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.ssh.SshConnection
 import ch.opumlabs.opumbrowser.ssh.SshSessions
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenu
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenuItem
 import ch.opumlabs.opumbrowser.web.SplitMath
 
 /** The divider's touch width; the line drawn in it is thin. */
@@ -49,7 +52,7 @@ private val DIVIDER = 24.dp
 /**
  * Two sessions at once (2026-12-08), as the browser's split screen: side by side on a wide screen, else one above the
  * other, with the browser's divider rules ([SplitMath]: snaps at ⅓, ½, ⅔; dragged to an edge, the half pushed off
- * moves out into a tab of its own; double tap swaps the halves). A tap on a half gives it the keys and the bars
+ * moves out into a tab of its own; a tap opens a small menu, double tap swaps the halves). A tap on a half gives it the keys and the bars
  * ([onFocus]); the key row under both halves types into the focused one. [clientOf] gives each session its own view
  * client. [onOut]: the session dragged off; [onClose]: TalkBack's "close the first / second side".
  */
@@ -68,6 +71,7 @@ fun SshSplitPane(
     onSwap: () -> Unit,
     onOut: (Long) -> Unit,
     onClose: (Long) -> Unit,
+    onSeparate: () -> Unit,
     modifier: Modifier = Modifier,
     /** On the two terminals, without the key row. */
     screen: Modifier = Modifier,
@@ -117,6 +121,7 @@ fun SshSplitPane(
                         }
                     },
                     onSwap, onRatio, { onClose(first.id) }, { onClose(second.id) },
+                    onSeparate, { onClose(split.focused) },
                     { live },
                 )
             }
@@ -140,13 +145,14 @@ fun SshSplitPane(
 
 /**
  * The divider: a thin line with a grip, the accent on the focused half's side. Drag to resize (a light tick at each
- * snap point), double tap to swap; TalkBack offers equal halves, smaller, larger, swap and closing a side.
+ * snap point), tap for a menu (separate, swap, close the focused side), double tap to swap; TalkBack offers equal halves, smaller, larger, swap, separate and closing a side.
  */
 @Composable
 private fun Divider(
     modifier: Modifier, side: Boolean, firstFocused: Boolean, length: Dp,
     onStart: (Float) -> Float, onDrag: (Float) -> Unit, onEnd: () -> Unit,
     onSwap: () -> Unit, onRatio: (Float) -> Unit, onCloseFirst: () -> Unit, onCloseSecond: () -> Unit,
+    onSeparate: () -> Unit, onCloseFocused: () -> Unit,
     live: () -> Float,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -166,10 +172,21 @@ private fun Divider(
     val swapText = androidx.compose.ui.res.stringResource(R.string.split_swap)
     val closeFirstText = androidx.compose.ui.res.stringResource(R.string.split_close_first)
     val closeSecondText = androidx.compose.ui.res.stringResource(R.string.split_close_second)
+    val separateText = androidx.compose.ui.res.stringResource(R.string.split_separate)
+    var menu by remember { mutableStateOf(false) }
+    Box(modifier) {
+    // the menu opens centred on the grip (as on the browser's divider): its anchor is wider than the menu
+    Box(Modifier.align(androidx.compose.ui.Alignment.Center).requiredSize(340.dp, if (side) 36.dp else 12.dp)) {
+        BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+            BubbleMenuItem(separateText, { menu = false; onSeparate() }, icon = R.drawable.outline_split_screen_black_24)
+            BubbleMenuItem(swapText, { menu = false; onSwap() }, icon = R.drawable.outline_swap_horiz_black_24)
+            BubbleMenuItem(androidx.compose.ui.res.stringResource(R.string.split_close_side), { menu = false; onCloseFocused() }, icon = R.drawable.outline_close_black_24)
+        }
+    }
     Canvas(
-        modifier
+        Modifier.fillMaxSize()
             .pointerInput(side) {
-                detectTapGestures(onDoubleTap = { swap() })
+                detectTapGestures(onTap = { menu = true }, onDoubleTap = { swap() })
             }
             .pointerInput(side, rtl, length) {
                 val span = length.toPx()
@@ -194,6 +211,7 @@ private fun Divider(
                     CustomAccessibilityAction(smallerText) { onRatio(SplitMath.snapped(live() - 1f / 6f)); true },
                     CustomAccessibilityAction(largerText) { onRatio(SplitMath.snapped(live() + 1f / 6f)); true },
                     CustomAccessibilityAction(swapText) { onSwap(); true },
+                    CustomAccessibilityAction(separateText) { onSeparate(); true },
                     CustomAccessibilityAction(closeFirstText) { onCloseFirst(); true },
                     CustomAccessibilityAction(closeSecondText) { onCloseSecond(); true },
                 )
@@ -216,5 +234,6 @@ private fun Divider(
             val grip = Size(36.dp.toPx(), 4.dp.toPx())
             drawRoundRect(scheme.onSurfaceVariant, Offset(size.width / 2 - grip.width / 2, y - grip.height / 2), grip, CornerRadius(grip.height / 2))
         }
+    }
     }
 }

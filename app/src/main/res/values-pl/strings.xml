@@ -2214,6 +2214,8 @@ Spróbuj ponownie później."</string>
     <string name="split_open_link">Otwórz na podzielonym ekranie</string>
     <string name="split_with_tab">Podziel ekran z tą kartą</string>
     <string name="split_action">Podziel</string>
+    <string name="split_separate_action">Rozdziel</string>
+    <string name="split_separated">Karty rozdzielone</string>
     <string name="group_action">Grupuj</string>
     <string name="bg_same_as_portrait">Jak w pionie</string>
     <string name="bg_same_as_landscape">Jak w poziomie</string>

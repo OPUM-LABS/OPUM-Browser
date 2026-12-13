@@ -506,6 +506,8 @@
     <string name="split_open_link">Abrir em ecrã dividido</string>
     <string name="split_with_tab">Dividir com este separador</string>
     <string name="split_action">Dividir</string>
+    <string name="split_separate_action">Separar</string>
+    <string name="split_separated">Agora são dois separadores</string>
     <string name="group_action">Agrupar</string>
     <string name="bg_same_as_portrait">Igual ao retrato</string>
     <string name="bg_same_as_landscape">Igual à paisagem</string>

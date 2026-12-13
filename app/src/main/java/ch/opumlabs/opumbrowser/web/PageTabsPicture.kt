@@ -38,8 +38,9 @@ import ch.opumlabs.opumbrowser.web.WebNestView
  */
 fun PageTabs.pagePictureShape(): Float {
     with(wa) {
-        // a split: the whole page area (both halves), as the pair card shows it
-        val page: android.view.View = (if (currentSplit() != null) pageLayout else null) ?: currentPage ?: return 0f
+        // a split: the whole page area (both halves), as the pair card shows it; by what is on screen, since the overview
+        // may have just taken the split apart while both halves still lie under it
+        val page: android.view.View = pageLayout?.takeIf { it.split != null } ?: currentPage ?: return 0f
         if (page.width <= 0 || page.height <= 0) return 0f
         val at = IntArray(2)
         page.getLocationInWindow(at)
@@ -61,42 +62,50 @@ fun PageTabs.pageVisibleBottom(): Int {
     }
 }
 
-/**
- * The page copied for the opening tab overview with the bottom toolbar hidden (2026-11-27), so the picture also has
- * what lies under the toolbar. The toolbar stays hidden through the zoom: [done] gets the picture and the call that
- * brings it back, which the overview makes once it covers the screen (so the toolbar never blinks). If no frame is
- * drawn within [BAR_HIDE_MAX_MS] the toolbar comes back and the copy stops at it; without a toolbar over the page it
- * is a plain copy. Other picture moments stop at the toolbar instead ([pageVisibleBottom]).
- */
-fun PageTabs.copyPageUnderBars(page: WebNestView, done: (android.graphics.Bitmap?, () -> Unit) -> Unit) {
-    with(wa) {
-        val bar = barsState.bottomBarFrame
-        val decor = getWindow()?.decorView
-        if (bar == null || decor == null || !bar.isShown || bar.alpha == 0f || pageVisibleBottom() == Int.MAX_VALUE) {
-            TabSnapshot.copyFromScreen(this, page, pageVisibleBottom()) { picture -> done(picture) {} }
-            return
-        }
-        val alpha = bar.alpha
-        var shown = false
-        val stick = floatingState.stick // it lies over the page too
-        val showBar: () -> Unit = { if (!shown) { shown = true; if (bar.alpha == 0f) bar.alpha = alpha; stick?.alpha = 1f } }
-        var over = false
-        bar.alpha = 0f
-        stick?.alpha = 0f
-        // once the frame without the toolbar is on screen, copy it
-        decor.viewTreeObserver.registerFrameCommitCallback {
-            if (!over) TabSnapshot.copyFromScreen(this, page) { picture -> if (!over) { over = true; done(picture, showBar) } }
-        }
-        decor.invalidate()
-        // a frame that never comes must not leave the toolbar hidden: then the copy stops at the toolbar
-        decor.postDelayed({
-            if (!over) {
-                over = true
-                showBar()
-                TabSnapshot.copyFromScreen(this, page, pageVisibleBottom()) { picture -> done(picture) {} }
-            }
-        }, BAR_HIDE_MAX_MS)
+/** A browser bar as it looked when the tab overview opened: its picture and its place on the screen. [up]: it leaves upward. */
+class BarPicture(val bitmap: android.graphics.Bitmap, val left: Int, val top: Int, val up: Boolean)
 
+/**
+ * Pictures for the opening tab overview, all of the same moment: the page between the bars, and with [bars] the bars
+ * themselves, which the overview slides away while the page already shrinks into its card (owner, 2026-12-13: the real
+ * bars slid away first and only then the overview began, a noticeable wait).
+ */
+fun PageTabs.copyForOverview(page: WebNestView, bars: Boolean, done: (android.graphics.Bitmap?, List<BarPicture>) -> Unit) {
+    with(wa) {
+        val shown = if (bars) listOfNotNull(barsState.topBarFrame?.let { it to true }, barsState.bottomBarFrame?.let { it to false })
+            .filter { (bar, _) -> bar.isShown && bar.alpha > 0f && bar.height > 0 } else emptyList()
+        val pictures = ArrayList<BarPicture>()
+        var picture: android.graphics.Bitmap? = null
+        var waiting = shown.size + 1
+        fun arrived() { if (--waiting == 0) done(picture, pictures) }
+        TabSnapshot.copyFromScreen(this, page, pageVisibleBottom()) { picture = it; arrived() }
+        for ((bar, up) in shown) {
+            val at = IntArray(2)
+            bar.getLocationOnScreen(at)
+            TabSnapshot.copyVisible(this, bar) { copy ->
+                if (copy != null) pictures.add(BarPicture(copy, at[0].coerceAtLeast(0), at[1].coerceAtLeast(0), up))
+                arrived()
+            }
+        }
+    }
+}
+
+/**
+ * The overview covers the browser: the real bars go away under it, so that they slide back in when it closes
+ * ([barsBackFromOverview]), and [tab]'s picture is taken again as the whole page, with what lay under the bars.
+ */
+fun PageTabs.barsAwayUnderOverview(page: WebNestView, tab: WebTabItem) {
+    with(wa) {
+        if (barsState.awayForOverview || isFinishing || isDestroyed) return
+        val scroll = barsState.barScroll?.takeIf { it.canSlideAway() } ?: return
+        val decor = window?.decorView ?: return
+        barsState.awayForOverview = true
+        scroll.setExpandedNow(false)
+        decor.postDelayed({
+            if (!barsState.awayForOverview || tabsState.composeOverview?.isShowing != true || currentPage !== page) return@postDelayed
+            TabSnapshot.copyFromScreen(this, page) { picture -> if (picture != null && barsState.awayForOverview) storeTabPicture(tab, picture) }
+            captureSplitSide()
+        }, WHOLE_PAGE_MS)
     }
 }
 
@@ -139,5 +148,5 @@ fun PageTabs.captureTabPreview(currentTabIndex: Int) {
     }
 }
 
-/** The longest the toolbar stays hidden for the overview's picture. */
-private const val BAR_HIDE_MAX_MS = 250L
+/** Time for the page to draw in its new size once the bars are gone, before its whole picture is taken. */
+private const val WHOLE_PAGE_MS = 150L

@@ -2197,6 +2197,8 @@ Riprova tra poco."</string>
     <string name="split_open_link">Apri a schermo diviso</string>
     <string name="split_with_tab">Dividi con questa scheda</string>
     <string name="split_action">Dividi</string>
+    <string name="split_separate_action">Separa</string>
+    <string name="split_separated">Schede separate</string>
     <string name="group_action">Raggruppa</string>
     <string name="bg_same_as_portrait">Come in verticale</string>
     <string name="bg_same_as_landscape">Come in orizzontale</string>
