@@ -203,8 +203,8 @@ class InfoSettingsActivity : OpumComposeActivity() {
         /** The questions and answers (docs/FAQ.md, docs/FAQ.de.md) in the app's language where there is one. */
         fun faqUrl(context: Context): String =
             "$SOURCE_URL/blob/main/docs/" + if (TextAssetActivity.appLanguage(context) == "de") "FAQ.de.md" else "FAQ.md"
-        /** The person behind OPUM Labs; a name, so the same in every language. */
-        const val AUTHOR = "Michel Perrin"
+        /** Who makes the app; names, so the same in every language. */
+        const val AUTHOR = "Michel Perrin @OPUM-Labs"
         private const val TAPS = 7
     }
 }

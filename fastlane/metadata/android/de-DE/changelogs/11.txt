@@ -1,0 +1,9 @@
+Willkommen bei OPUM Browser 1.1!
+• Privat: kein Konto, keine Werbung, kein Tracking, Open Source
+• Webfilter blockiert Werbung, Tracker und Cookie-Banner
+• Leisten, Schaltflächen und Gesten in Reichweite des Daumens
+• Tab-Gruppen, Arbeitsbereiche, geteilter Bildschirm, Tab-Vorschau
+• Lesemodus, Leseliste, Markierungen und Seiten beobachten
+• Verschlüsselte Sicherungen
+• Neu hier? Einstellungen › Entdecken zeigt, was die App kann
+Idee oder Problem? Einstellungen › Über die App › Feedback senden
