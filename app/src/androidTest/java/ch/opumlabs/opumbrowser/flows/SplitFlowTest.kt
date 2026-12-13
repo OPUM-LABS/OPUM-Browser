@@ -26,7 +26,7 @@ class SplitFlowTest {
 
     @Before
     fun setUp() {
-        server = TestServer(mapOf("/alpha.html" to TestServer.article("Alpha page")))
+        server = TestServer(mapOf("/alpha.html" to TestServer.article("Alpha page"), "/ads.html" to ADS_PAGE))
         Browser.start()
     }
 
@@ -40,6 +40,14 @@ class SplitFlowTest {
         Browser.menu(str(R.string.all_actions))
         Browser.tapText(str(R.string.search_actions))
         find(By.clazz("android.widget.EditText").focused(true)).text = "split"
+        // the keyboard slides up and pushes the sheet: tap once the entry stays in its place, or the tap hits a key
+        var before = find(By.text(str(R.string.split_screen))).visibleBounds
+        for (i in 1..10) {
+            Thread.sleep(400)
+            val now = find(By.text(str(R.string.split_screen))).visibleBounds
+            if (now == before) break
+            before = now
+        }
         Browser.tapText(str(R.string.split_screen))
     }
 
@@ -90,5 +98,43 @@ class SplitFlowTest {
         Browser.tapText(str(R.string.split_separate))
         assertTrue("two tabs after Separate tabs", Browser.hasTabCount(2))
         assertTrue("divider gone", Browser.device.wait(Until.gone(By.desc(str(R.string.split_divider))), 5_000) == true)
+    }
+
+    /**
+     * The half without the focus is filtered by its own site: beside the focused start page nothing was blocked in it
+     * (2026-12-13). The page keeps asking for a plain picture and one with an advert's name; only the plain one arrives.
+     */
+    @Test
+    fun adsStayBlockedBesideTheStartPage() {
+        // a name instead of 127.0.0.1: requests to a bare local address are not filtered
+        Browser.open(server.url("/ads.html").replace("127.0.0.1", "shop.localhost"))
+        assertTrue(Browser.currentTitleIs("Ads page"))
+        assertTrue("the filter blocks on a page of its own", blocksAds())
+
+        splitScreenSheet()
+        Browser.tapText(str(R.string.split_new_tab))
+        assertTrue("divider shows", has(By.desc(str(R.string.split_divider)), 10_000))
+        Thread.sleep(2_000)
+        assertTrue("the filter blocks beside the start page", blocksAds())
+    }
+
+    /**
+     * The page's plain pictures reach the server for three seconds and its adverts don't. Patient: after a fresh install
+     * the filter lists load first, and until then everything is let through. Without the filter it never comes true.
+     */
+    private fun blocksAds(): Boolean {
+        for (i in 1..15) {
+            server.requests.clear()
+            Thread.sleep(3_000)
+            val paths = synchronized(server.requests) { server.requests.toList() }
+            if (paths.contains("/plain.png") && paths.none { it.startsWith("/banner-ad/") }) return true
+        }
+        return false
+    }
+
+    private companion object {
+        const val ADS_PAGE = "<!doctype html><html><head><title>Ads page</title></head><body><h1>Ads page</h1><script>" +
+            "var n=0;setInterval(function(){n++;['/plain.png','/banner-ad/728x90.gif'].forEach(function(p){" +
+            "new Image().src='http://cdn.shop.localhost:'+location.port+p+'?n='+n;});},500);</script></body></html>"
     }
 }

@@ -18,6 +18,7 @@ import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeHost
 import ch.opumlabs.opumbrowser.data.book.DataBookLink.Companion.instance
 import ch.opumlabs.opumbrowser.data.DataUrl.Companion.instance
 import ch.opumlabs.opumbrowser.main.UrlUtil.hostOf
+import ch.opumlabs.opumbrowser.main.UrlUtil.hostOfUrl
 import ch.opumlabs.opumbrowser.main.FileNames.extOf
 import ch.opumlabs.opumbrowser.main.UrlSites.isGoogleSearch
 import ch.opumlabs.opumbrowser.main.UrlSites.isYouTubeUrl
@@ -218,7 +219,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
     }
 
     override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {
-        (webView as? WebNestView)?.historyVisited()
+        (webView as? WebNestView)?.let { page -> page.historyVisited(); page.blocking.ownUrl = url }
         if (wa.isSplitSidePage(webView)) { wa.noteSplitSidePage(webView); return }
         val newVideo: kotlin.Boolean
         val webViewActivity = wa
@@ -340,7 +341,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         var url = url
         val webViewActivity = wa
         // a new load: the network error page of the one before goes (it comes back if this one fails too)
-        (webView as? WebNestView)?.removeNetError()
+        (webView as? WebNestView)?.let { page -> page.removeNetError(); page.blocking.ownUrl = url }
         webViewActivity.videoState.videoCheckUrl = null
         // a new page: the fill bar of the page before goes
         // a new page: the fill bar of the page before goes, and the login check runs again (a reload of the same
@@ -487,7 +488,10 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         val activity = wa
         if (activity.currentPage != null && request != null && request.url != null) {
             val requestUrl = request.url.toString()
-            ch.opumlabs.opumbrowser.web.filter.UboFilter.notePage(activity.pageState.pageUrl)
+            // the other half of a split: its own address decides what is blocked, not the focused half's
+            val side = (view as? WebNestView)?.takeIf { it !== activity.currentPage && activity.isSplitSidePage(it) }
+            if (side != null && request.isForMainFrame) side.blocking.ownUrl = requestUrl
+            ch.opumlabs.opumbrowser.web.filter.UboFilter.notePage(if (side != null) side.blocking.ownUrl else activity.pageState.pageUrl)
             if (request.isForMainFrame() && view is WebNestView) {
                 view.uboCosmetic?.topUrl = requestUrl
             }
@@ -503,47 +507,51 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
                     }
                 }
 
-                val sameAdsPage = sameObject(activity.pageState.adsDialogUrl, activity.pageState.pageUrl)
-                if (!sameAdsPage) {
-                    val pageUrl = activity.pageState.pageUrl
-                    activity.pageState.adsDialogUrl = pageUrl
-                    if (BrowserSettings.adsBlock.value) {
-                        if (START_URL == pageUrl) {
-                            activity.pageState.adsAllowed = true
+                if (side != null) {
+                    filterSidePage(activity, side, request, requestUrl)?.let { return it }
+                } else {
+                    val sameAdsPage = sameObject(activity.pageState.adsDialogUrl, activity.pageState.pageUrl)
+                    if (!sameAdsPage) {
+                        val pageUrl = activity.pageState.pageUrl
+                        activity.pageState.adsDialogUrl = pageUrl
+                        if (BrowserSettings.adsBlock.value) {
+                            if (START_URL == pageUrl) {
+                                activity.pageState.adsAllowed = true
+                            } else {
+                                activity.pageState.adsAllowed = DataBookAds.instance(activity.appContext).hasSiteOf(activity.pageState.pageUrl, activity.pageState.pageHost)
+                            }
                         } else {
-                            activity.pageState.adsAllowed = DataBookAds.instance(activity.appContext).hasSiteOf(activity.pageState.pageUrl, activity.pageState.pageHost)
+                            activity.pageState.adsAllowed = true
+                        }
+
+                        activity.pageState.siteFixModeNow = activity.siteFixModeFor(activity.pageState.pageHost)
+                    }
+
+                    if (activity.pageState.siteFixModeNow == 1 && request.isForMainFrame()) {
+                        activity.pageState.siteFixMainFrame = true
+                    }
+
+                    if (!activity.pageState.adsAllowed) {
+                        val pageUrl = activity.pageState.pageUrl
+                        val pageHost = activity.pageState.pageHost
+                        val siteFixModeNow = activity.pageState.siteFixModeNow
+                        val webClean = activity.miscState.webClean
+                        val blockResponse: WebResourceResponse?
+                        if (webClean == null) {
+                            blockResponse = null
+                        } else {
+                            blockResponse = webClean.intercept(activity.appContext, view, request, pageUrl, pageHost, requestUrl, siteFixModeNow)
+                        }
+
+                        if (blockResponse != null) {
+                            activity.addBlockCount(1, false)
+                            return blockResponse
                         }
                     } else {
-                        activity.pageState.adsAllowed = true
-                    }
-
-                    activity.pageState.siteFixModeNow = activity.siteFixModeFor(activity.pageState.pageHost)
-                }
-
-                if (activity.pageState.siteFixModeNow == 1 && request.isForMainFrame()) {
-                    activity.pageState.siteFixMainFrame = true
-                }
-
-                if (!activity.pageState.adsAllowed) {
-                    val pageUrl = activity.pageState.pageUrl
-                    val pageHost = activity.pageState.pageHost
-                    val siteFixModeNow = activity.pageState.siteFixModeNow
-                    val webClean = activity.miscState.webClean
-                    val blockResponse: WebResourceResponse?
-                    if (webClean == null) {
-                        blockResponse = null
-                    } else {
-                        blockResponse = webClean.intercept(activity.appContext, view, request, pageUrl, pageHost, requestUrl, siteFixModeNow)
-                    }
-
-                    if (blockResponse != null) {
-                        activity.addBlockCount(1, false)
-                        return blockResponse
-                    }
-                } else {
-                    val siteFixModeNow = activity.pageState.siteFixModeNow
-                    if (siteFixModeNow != 0) {
-                        return WebClean.blockPageResponse(activity.appContext, request, requestUrl, siteFixModeNow)
+                        val siteFixModeNow = activity.pageState.siteFixModeNow
+                        if (siteFixModeNow != 0) {
+                            return WebClean.blockPageResponse(activity.appContext, request, requestUrl, siteFixModeNow)
+                        }
                     }
                 }
 
@@ -555,6 +563,23 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         }
 
         return null
+    }
+
+    /**
+     * The Web Filter for a request of the other half of a split ([side]): its own site's allow-list entry, rules and block
+     * count. It used to be judged as a part of the focused half's page: beside the start page or an allowed site nothing
+     * was blocked in it (2026-12-13).
+     */
+    private fun filterSidePage(activity: WebViewActivity, side: WebNestView, request: WebResourceRequest, requestUrl: String): WebResourceResponse? {
+        val url = side.blocking.ownUrl
+        val host = hostOfUrl(url, true)
+        side.blocking.resetBlockCounts(url)
+        val siteFixMode = activity.siteFixModeFor(host)
+        val allowed = !BrowserSettings.adsBlock.value || START_URL == url || DataBookAds.instance(activity.appContext).hasSiteOf(url, host)
+        if (allowed) return if (siteFixMode != 0) WebClean.blockPageResponse(activity.appContext, request, requestUrl, siteFixMode) else null
+        val response = activity.miscState.webClean?.intercept(activity.appContext, side, request, url, host, requestUrl, siteFixMode) ?: return null
+        side.blocking.adsBlocked++
+        return response
     }
 
     /**

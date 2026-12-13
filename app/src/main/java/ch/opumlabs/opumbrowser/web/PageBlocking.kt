@@ -58,6 +58,12 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
  * Content blocking of one page: the ad and clean-up state (host, address, scan and recheck flags, the pending run), the blocked counts and the task that runs the clean-up scripts. Held by [WebNestView.blocking].
  */
 class PageBlocking(private val view: WebNestView) {
+    /**
+     * The address this page shows, noted as it loads: requests come on other threads, where the web view can't be asked.
+     * The other half of a split is filtered by it; the browser's own page state is the focused half's (2026-12-13).
+     */
+    @Volatile
+    var ownUrl: String? = null
     var adsRunning: Boolean = false
         private set
     internal var adsChanged: Boolean = false

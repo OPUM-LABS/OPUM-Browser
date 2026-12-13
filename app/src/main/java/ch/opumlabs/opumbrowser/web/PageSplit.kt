@@ -139,6 +139,7 @@ private fun WebViewActivity.setUpSidePage(page: WebNestView) {
         addJsBridge(page)
         WebViewActivity.applyDarkSettings(page)
     }
+    page.url?.let { page.blocking.ownUrl = it }
     page.setWebViewClient(BrowserWebViewClient(this))
     page.webChromeClient = BrowserChromeClient(this)
     page.setDownloadListener(null)
