@@ -2274,4 +2274,6 @@
     <string name="media_all">Усі варіанти якості</string>
     <string name="media_live">Наживо</string>
     <string name="media_parts">Інші файли (%1$d)</string>
+    <string name="set_elsewhere">Налаштовується на іншій сторінці</string>
+    <string name="set_outside">Відкриває налаштування Android</string>
 </resources>

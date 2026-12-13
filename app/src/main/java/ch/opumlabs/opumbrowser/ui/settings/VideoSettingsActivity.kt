@@ -23,6 +23,7 @@ import ch.opumlabs.opumbrowser.pref.PrefSecret
 import ch.opumlabs.opumbrowser.pref.store.VideoSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
@@ -137,6 +138,7 @@ class VideoSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.double_tap),
                     summary = stringResource(R.string.not_support_site),
                     onClick = { startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.VideoTapSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item { LockWithRow(ownLock) { own -> setOwnLock(context, 3, own); ownLock = SecretSettings.ownLock(3) } }

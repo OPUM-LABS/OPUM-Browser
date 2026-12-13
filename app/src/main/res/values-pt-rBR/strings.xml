@@ -1925,4 +1925,6 @@ Por favor, tente novamente mais tarde."</string>
     <string name="media_all">Todas as qualidades</string>
     <string name="media_live">Ao vivo</string>
     <string name="media_parts">Outros arquivos (%1$d)</string>
+    <string name="set_elsewhere">Definido em outra página</string>
+    <string name="set_outside">Abre as configurações do Android</string>
 </resources>

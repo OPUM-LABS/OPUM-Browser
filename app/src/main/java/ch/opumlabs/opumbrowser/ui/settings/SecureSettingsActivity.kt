@@ -19,6 +19,7 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefSecret
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
@@ -86,12 +87,14 @@ class SecureSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.password),
                     onClick = { openLocked(PasswordSettingsActivity::class.java) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.addresses),
                     onClick = { openLocked(AddressSettingsActivity::class.java) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsHeader(getString(R.string.app_lock))

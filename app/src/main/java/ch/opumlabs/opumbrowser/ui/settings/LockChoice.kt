@@ -13,8 +13,10 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import ch.opumlabs.opumbrowser.ui.components.EXTRA_FOCUS
-import ch.opumlabs.opumbrowser.ui.components.SettingChoiceRow
+import ch.opumlabs.opumbrowser.ui.components.LinkMark
+import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
+import ch.opumlabs.opumbrowser.ui.components.valueOnPage
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
 
 /*
@@ -46,11 +48,12 @@ fun AppLockRow() {
     var lockType by remember { mutableIntStateOf(SecretSettings.lockType.value) }
     OnScreenResume { lockType = SecretSettings.lockType.value }
     val title = stringResource(R.string.app_lock)
-    SettingChoiceRow(
+    SettingRow(
         title = title,
-        value = stringResource(MainConst.lockNames[lockType.coerceIn(0, MainConst.lockNames.size - 1)]),
+        summary = valueOnPage(stringResource(MainConst.lockNames[lockType.coerceIn(0, MainConst.lockNames.size - 1)]), R.string.set_security_pass),
         onClick = {
             context.startActivity(Intent(context, SecureSettingsActivity::class.java).putExtra(EXTRA_FOCUS, title))
         },
+        mark = { LinkMark() },
     )
 }

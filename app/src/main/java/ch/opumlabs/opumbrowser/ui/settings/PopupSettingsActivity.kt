@@ -18,6 +18,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 import java.util.Locale
@@ -56,7 +57,7 @@ class PopupSettingsActivity : WebFilterActivity() {
                     onSelect = { popBlock.set(CleanSettingsActivity.popValues[it]) },
                 )
             }
-            item { SettingRow(title = stringResource(R.string.pop_white), onClick = { openSiteList(21) }) }
+            item { SettingRow(title = stringResource(R.string.pop_white), onClick = { openSiteList(21) }, mark = { SubpageMark() }) }
             settingsHeader(getString(R.string.hd_elements))
             item {
                 val info = CleanSettingsActivity.overInfos[overBlock.value]
@@ -68,7 +69,7 @@ class PopupSettingsActivity : WebFilterActivity() {
                     onSelect = { overBlock.set(CleanSettingsActivity.overValues[it]) },
                 )
             }
-            item { SettingRow(title = stringResource(R.string.over_white), onClick = { openSiteList(20) }) }
+            item { SettingRow(title = stringResource(R.string.over_white), onClick = { openSiteList(20) }, mark = { SubpageMark() }) }
             item { SettingRow(title = stringResource(R.string.wf_help_over), onClick = { guide = true }) }
             item {
                 SettingSwitchRow(

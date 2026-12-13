@@ -18,6 +18,7 @@ import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainUri
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.OutsideMark
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
@@ -180,6 +181,7 @@ class BackupSettingsActivity : OpumComposeActivity() {
                                 try { startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)) } catch (e: Exception) { AppLog.skipped("BackupSettingsActivity.Content", e) }
                             }
                         },
+                        mark = { OutsideMark() },
                     )
                 }
             }

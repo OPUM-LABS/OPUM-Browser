@@ -13,6 +13,7 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 
 /**
  * Settings › Web filter. Only links since 2026-11-25: ads and cookie banners, pop-ups and overlays, blocked links and
@@ -32,9 +33,9 @@ class CleanSettingsActivity : WebFilterActivity() {
             onBack = { finish() },
             onReset = { resetting = true },
         ) {
-            item { SettingRow(title = stringResource(R.string.wf_ads_page), onClick = { pageResult.launch(pageIntent(AdsSettingsActivity::class.java)) }) }
-            item { SettingRow(title = stringResource(R.string.wf_pop_page), onClick = { pageResult.launch(pageIntent(PopupSettingsActivity::class.java)) }) }
-            item { SettingRow(title = stringResource(R.string.wf_blocked_page), onClick = { pageResult.launch(pageIntent(BlockedSettingsActivity::class.java)) }) }
+            item { SettingRow(title = stringResource(R.string.wf_ads_page), onClick = { pageResult.launch(pageIntent(AdsSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
+            item { SettingRow(title = stringResource(R.string.wf_pop_page), onClick = { pageResult.launch(pageIntent(PopupSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
+            item { SettingRow(title = stringResource(R.string.wf_blocked_page), onClick = { pageResult.launch(pageIntent(BlockedSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
         }
 
         if (resetting) {

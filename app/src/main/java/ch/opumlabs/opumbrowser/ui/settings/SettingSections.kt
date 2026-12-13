@@ -17,6 +17,7 @@ import ch.opumlabs.opumbrowser.pref.store.EditorSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.main.StreamUtil
 
 /*
@@ -95,7 +96,7 @@ fun resetTextFont(context: Context) {
 fun SettingsListScope.screenLinkRow(titleRes: Int, summary: String? = null, open: (Activity) -> Unit) {
     item {
         val activity = activityOf(LocalContext.current)
-        SettingRow(title = stringResource(titleRes), summary = summary, onClick = { activity?.let(open) })
+        SettingRow(title = stringResource(titleRes), summary = summary, onClick = { activity?.let(open) }, mark = { SubpageMark() })
     }
 }
 

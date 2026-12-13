@@ -19,6 +19,7 @@ import ch.opumlabs.opumbrowser.ui.components.InfoDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
@@ -84,9 +85,9 @@ class AdsSettingsActivity : WebFilterActivity() {
         ) {
             settingsHeader(getString(R.string.hd_ads))
             item { SettingSwitchRow(title = stringResource(R.string.ads_block), checked = adsBlock.value, onCheckedChange = adsBlock::set) }
-            item { SettingRow(title = stringResource(R.string.ads_filter), onClick = { openFilterList() }) }
+            item { SettingRow(title = stringResource(R.string.ads_filter), onClick = { openFilterList() }, mark = { SubpageMark() }) }
             settingsFooter(getString(R.string.ads_block_info))
-            item { SettingRow(title = stringResource(R.string.ads_white), onClick = { openSiteList(19) }) }
+            item { SettingRow(title = stringResource(R.string.ads_white), onClick = { openSiteList(19) }, mark = { SubpageMark() }) }
             item {
                 SettingRow(title = stringResource(R.string.wf_help_ads), onClick = { guide = true })
             }

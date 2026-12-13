@@ -27,6 +27,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
@@ -99,6 +100,7 @@ class TextSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.font),
                     summary = "$tick".let { fontName(context) },
                     onClick = { context.startActivity(Intent(context, FontSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsFooter(getString(R.string.font_info_1))

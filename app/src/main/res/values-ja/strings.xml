@@ -2220,4 +2220,6 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="media_all">すべての画質</string>
     <string name="media_live">ライブ</string>
     <string name="media_parts">その他のファイル (%1$d)</string>
+    <string name="set_elsewhere">別のページで設定します</string>
+    <string name="set_outside">Android の設定を開きます</string>
 </resources>

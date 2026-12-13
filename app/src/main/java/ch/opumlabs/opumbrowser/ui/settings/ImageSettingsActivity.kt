@@ -14,6 +14,7 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.store.ImageSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
@@ -71,6 +72,7 @@ class ImageSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.tap_turn),
                     onClick = { startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.ImageTapSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item {

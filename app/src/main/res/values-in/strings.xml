@@ -2221,4 +2221,6 @@ Silakan coba lagi nanti."</string>
     <string name="media_all">Semua kualitas</string>
     <string name="media_live">Langsung</string>
     <string name="media_parts">File lainnya (%1$d)</string>
+    <string name="set_elsewhere">Diatur di halaman lain</string>
+    <string name="set_outside">Membuka setelan Android</string>
 </resources>

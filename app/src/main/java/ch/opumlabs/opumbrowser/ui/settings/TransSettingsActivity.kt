@@ -47,6 +47,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsJump
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
@@ -190,6 +191,7 @@ class TransSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.trans_except),
                     onClick = { ch.opumlabs.opumbrowser.ui.lists.SiteListActivity.open(context, 29) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsFooter(getString(R.string.trans_except_info))

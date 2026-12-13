@@ -2238,4 +2238,6 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="media_all">Tüm kaliteler</string>
     <string name="media_live">Canlı</string>
     <string name="media_parts">Diğer dosyalar (%1$d)</string>
+    <string name="set_elsewhere">Başka bir sayfada ayarlanır</string>
+    <string name="set_outside">Android ayarlarını açar</string>
 </resources>

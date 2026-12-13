@@ -18,6 +18,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
@@ -111,6 +112,7 @@ class MemorySettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.mem_keep_sites),
                     summary = stringResource(R.string.mem_keep_sites_sum),
                     onClick = { ch.opumlabs.opumbrowser.ui.lists.SiteListActivity.open(context, 28) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsHeader(getString(R.string.hd_scrolling))

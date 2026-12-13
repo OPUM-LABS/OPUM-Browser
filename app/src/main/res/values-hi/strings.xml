@@ -2238,4 +2238,6 @@
     <string name="media_all">सभी क्वालिटी</string>
     <string name="media_live">लाइव</string>
     <string name="media_parts">अन्य फ़ाइलें (%1$d)</string>
+    <string name="set_elsewhere">दूसरे पेज पर सेट होता है</string>
+    <string name="set_outside">Android की सेटिंग खुलती है</string>
 </resources>

@@ -16,6 +16,7 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
+import ch.opumlabs.opumbrowser.ui.components.LinkMark
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
@@ -93,18 +94,21 @@ class SecretSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.priv_web_page), summary = stringResource(R.string.secret_link_cookies),
                     onClick = { openAt(SiteSafetySettingsActivity::class.java, R.string.accept_cookie) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.set_security_pass), summary = stringResource(R.string.secret_link_security),
                     onClick = { openAt(SecureSettingsActivity::class.java, R.string.keyboard_secure) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.clear_data), summary = stringResource(R.string.secret_link_clear),
                     onClick = { openAt(ClearDataSettingsActivity::class.java, R.string.secret_tab) },
+                    mark = { LinkMark() },
                 )
             }
         }

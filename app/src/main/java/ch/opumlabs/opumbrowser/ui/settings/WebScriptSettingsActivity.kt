@@ -35,6 +35,7 @@ import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
@@ -79,6 +80,7 @@ class WebScriptSettingsActivity : OpumComposeActivity() {
                                 .putExtra(Extras.KIND, ListKind.SCRIPTS)
                         )
                     },
+                    mark = { SubpageMark() },
                 )
             }
             item { SettingRow(title = stringResource(R.string.us_help_title), onClick = { help = true }) }

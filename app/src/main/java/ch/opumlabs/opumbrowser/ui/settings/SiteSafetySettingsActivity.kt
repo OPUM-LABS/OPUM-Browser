@@ -20,6 +20,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
@@ -93,6 +94,7 @@ class SiteSafetySettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.js_black),
                     onClick = { ch.opumlabs.opumbrowser.ui.lists.SiteListActivity.open(context, 27) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsHeader(getString(R.string.hd_connection))

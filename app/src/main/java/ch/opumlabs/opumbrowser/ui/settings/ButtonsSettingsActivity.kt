@@ -23,10 +23,13 @@ import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.EXTRA_FOCUS
+import ch.opumlabs.opumbrowser.ui.components.LinkMark
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsDivider
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
+import ch.opumlabs.opumbrowser.ui.components.valueOnPage
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
 import ch.opumlabs.opumbrowser.wview.FloatButton
 import ch.opumlabs.opumbrowser.main.ImageUtil
@@ -65,6 +68,7 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.float_button),
                     summary = if (floats.isEmpty()) stringResource(R.string.not_used) else floats.joinToString(", ") { getString(ImageUtil.menuIconAt(it)) },
                     onClick = { startActivity(Intent(context, FloatSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
@@ -72,14 +76,16 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.scroll_stick),
                     summary = "$tick".let { onOff(FloatSettings.stickOn.value) },
                     onClick = { startActivity(Intent(context, StickSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
                 val place = "$tick".let { ZoneSettings.showUpPos.value.coerceIn(0, 3) }
                 SettingRow(
                     title = stringResource(R.string.show_up),
-                    summary = stringResource(MainConst.scrollPosNames[place]),
+                    summary = valueOnPage(stringResource(MainConst.scrollPosNames[place]), R.string.full_tool),
                     onClick = { open(FullScreenSettingsActivity::class.java, R.string.show_up) },
+                    mark = { LinkMark() },
                 )
             }
             item {
@@ -87,47 +93,53 @@ class ButtonsSettingsActivity : OpumComposeActivity() {
                 val hiddenNow = "$tick".let { AlbumSettings.transHide.value }
                 SettingRow(
                     title = stringResource(R.string.hd_trans_button),
-                    summary = stringResource(if (hiddenNow) R.string.btn_hidden else if (floating) R.string.float_button else R.string.address_bar),
+                    summary = valueOnPage(stringResource(if (hiddenNow) R.string.btn_hidden else if (floating) R.string.float_button else R.string.address_bar), R.string.translator),
                     onClick = { open(TransSettingsActivity::class.java, R.string.icon_pos) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.btn_read_stop),
-                    summary = "$tick".let { onOff(TtsSettings.ttsIcon.value) },
+                    summary = valueOnPage("$tick".let { onOff(TtsSettings.ttsIcon.value) }, R.string.tts_mode),
                     onClick = { open(TtsSettingsActivity::class.java, R.string.stop_icon) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.btn_text_zoom),
-                    summary = "$tick".let { onOff(ZtriSettings.zoomIcon.value) },
+                    summary = valueOnPage("$tick".let { onOff(ZtriSettings.zoomIcon.value) }, R.string.appear_text_page),
                     onClick = { open(TextSettingsActivity::class.java, R.string.zoom_icon) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 val saving = "$tick".let { SecretSettings.savePass.value }
                 SettingRow(
                     title = stringResource(R.string.password_button),
-                    summary = if (saving) "$tick".let { onOff(ZtriSettings.passIcon.value) } else stringResource(R.string.pass_off_reason),
+                    summary = valueOnPage(if (saving) "$tick".let { onOff(ZtriSettings.passIcon.value) } else stringResource(R.string.pass_off_reason), R.string.password),
                     // always open: the password page is where saving is turned on (a greyed-out row led nowhere); while it
                     // is off the button row is not there, so the link points at "Save passwords"
                     onClick = { open(PasswordSettingsActivity::class.java, if (saving) R.string.password_button else R.string.password_save) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 SettingRow(
                     title = stringResource(R.string.news_search_button),
-                    summary = "$tick".let { onOff(ZtriSettings.newsIcon.value) },
+                    summary = valueOnPage("$tick".let { onOff(ZtriSettings.newsIcon.value) }, R.string.news_title),
                     onClick = { open(NewsSettingsActivity::class.java, R.string.search_icon) },
+                    mark = { LinkMark() },
                 )
             }
             item {
                 val pos = "$tick".let { ZoneSettings.downPos.value.coerceIn(0, 3) }
                 SettingRow(
                     title = stringResource(R.string.video_manager),
-                    summary = stringResource(MediaSettingsActivity.positionLabels[pos]),
+                    summary = valueOnPage(stringResource(MediaSettingsActivity.positionLabels[pos]), R.string.media),
                     onClick = { open(MediaSettingsActivity::class.java, R.string.video_manager) },
+                    mark = { LinkMark() },
                 )
             }
             settingsFooter(getString(R.string.page_buttons_info))

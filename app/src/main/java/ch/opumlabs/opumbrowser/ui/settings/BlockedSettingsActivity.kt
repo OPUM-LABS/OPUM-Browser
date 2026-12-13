@@ -22,6 +22,7 @@ import ch.opumlabs.opumbrowser.ui.components.InfoDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingChoiceRow
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.main.AppIntents
 
@@ -76,6 +77,7 @@ class BlockedSettingsActivity : WebFilterActivity() {
                             lockGuide = true
                         }
                     },
+                    mark = { SubpageMark() },
                 )
             }
             item { LockWithRow(ownLock) { own -> setOwnLock(context, 2, own); ownLock = SecretSettings.ownLock(2) } }
@@ -91,7 +93,7 @@ class BlockedSettingsActivity : WebFilterActivity() {
                 item { AppLockRow() }
             }
             settingsFooter(getString(R.string.wf_lock_info))
-            item { SettingRow(title = stringResource(R.string.blocked_image), onClick = { openSiteList(23) }) }
+            item { SettingRow(title = stringResource(R.string.blocked_image), onClick = { openSiteList(23) }, mark = { SubpageMark() }) }
         }
 
         if (choosing) {

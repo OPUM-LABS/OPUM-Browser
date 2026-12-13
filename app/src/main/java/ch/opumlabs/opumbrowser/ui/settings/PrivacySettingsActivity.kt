@@ -14,8 +14,10 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
+import ch.opumlabs.opumbrowser.ui.components.OutsideMark
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 
 /**
@@ -46,6 +48,7 @@ class PrivacySettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.clear_data),
                     summary = "$tick".let { exitDeleteSummary(context) }?.let { stringResource(R.string.priv_exit) + ": " + it },
                     onClick = { clearResult.launch(Intent(context, ClearDataSettingsActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
@@ -53,6 +56,7 @@ class PrivacySettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.pms_site_settings),
                     summary = stringResource(R.string.ss_entry_info),
                     onClick = { SiteSettingsActivity.open(context, null) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
@@ -61,6 +65,7 @@ class PrivacySettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.secure_dns),
                     summary = "$tick".let { secureDnsSummary(context) },
                     onClick = { openNetworkSettings(context) },
+                    mark = { OutsideMark() },
                 )
             }
             settingsFooter(context.getString(R.string.secure_dns_note))

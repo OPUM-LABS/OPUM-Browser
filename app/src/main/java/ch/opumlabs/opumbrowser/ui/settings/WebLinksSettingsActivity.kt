@@ -23,6 +23,7 @@ import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingChoiceRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
 import ch.opumlabs.opumbrowser.ui.prefs.rememberPref
 
@@ -75,6 +76,7 @@ class WebLinksSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.user_agent),
                     value = "$tick".let { agentName() ?: "" },
                     onClick = { context.startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.lists.UserAgentListActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             item { SettingSwitchRow(title = stringResource(R.string.desk_all), checked = deskAll.value, onCheckedChange = deskAll::set) }

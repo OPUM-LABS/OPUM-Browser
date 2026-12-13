@@ -31,6 +31,7 @@ import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.FileNames
@@ -161,6 +162,7 @@ class InfoSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = stringResource(R.string.license),
                     onClick = { startActivity(Intent(context, LicenseListActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsHeader(getString(R.string.hd_legal))
@@ -168,12 +170,14 @@ class InfoSettingsActivity : OpumComposeActivity() {
                 SettingRow(
                     title = tosTitle,
                     onClick = { startActivity(TextAssetActivity.intent(context, tosTitle, "notice/tos_$language.txt")) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
                 SettingRow(
                     title = privacyTitle,
                     onClick = { startActivity(TextAssetActivity.intent(context, privacyTitle, "notice/privacy_$language.txt")) },
+                    mark = { SubpageMark() },
                 )
             }
         }

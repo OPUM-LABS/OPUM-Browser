@@ -2274,4 +2274,6 @@ Spróbuj ponownie później."</string>
     <string name="media_all">Wszystkie jakości</string>
     <string name="media_live">Na żywo</string>
     <string name="media_parts">Inne pliki (%1$d)</string>
+    <string name="set_elsewhere">Ustawiane na innej stronie</string>
+    <string name="set_outside">Otwiera ustawienia Androida</string>
 </resources>

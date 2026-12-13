@@ -2241,4 +2241,6 @@
     <string name="media_all">All qualities</string>
     <string name="media_live">Live</string>
     <string name="media_parts">Other files (%1$d)</string>
+    <string name="set_elsewhere">Set on another page</string>
+    <string name="set_outside">Opens Android’s settings</string>
 </resources>

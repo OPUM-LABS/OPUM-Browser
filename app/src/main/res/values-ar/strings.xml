@@ -2310,4 +2310,6 @@
     <string name="media_all">كل الجودات</string>
     <string name="media_live">بث مباشر</string>
     <string name="media_parts">ملفات أخرى (%1$d)</string>
+    <string name="set_elsewhere">يُضبط في صفحة أخرى</string>
+    <string name="set_outside">يفتح إعدادات Android</string>
 </resources>

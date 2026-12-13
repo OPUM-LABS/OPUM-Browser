@@ -590,4 +590,6 @@
     <string name="media_all">Toutes les qualités</string>
     <string name="media_live">En direct</string>
     <string name="media_parts">Autres fichiers (%1$d)</string>
+    <string name="set_elsewhere">Se règle sur une autre page</string>
+    <string name="set_outside">Ouvre les paramètres d’Android</string>
 </resources>

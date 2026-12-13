@@ -59,6 +59,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
@@ -119,6 +120,7 @@ class SearchSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.search_engine),
                     value = "$tick".let { searchName() ?: "" },
                     onClick = { startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.lists.SearchEngineListActivity::class.java)) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsHeader(getString(R.string.search_suggest))

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.OutsideMark
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
@@ -64,6 +65,7 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                     onClick = {
                         try { startActivity(Intent("android.settings.MANAGE_DEFAULT_APPS_SETTINGS")) } catch (e: Exception) { AppLog.skipped("GeneralSettingsActivity.Content", e) }
                     },
+                    mark = { OutsideMark() },
                 )
             }
             item {
@@ -81,6 +83,7 @@ class GeneralSettingsActivity : OpumComposeActivity() {
                             AppLog.skipped("GeneralSettingsActivity.Content", e)
                         }
                     },
+                    mark = { OutsideMark() },
                 )
             }
             item {

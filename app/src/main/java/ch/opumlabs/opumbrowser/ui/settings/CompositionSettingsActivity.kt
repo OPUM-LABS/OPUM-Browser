@@ -20,6 +20,7 @@ import ch.opumlabs.opumbrowser.pref.PrefSet
 import ch.opumlabs.opumbrowser.pref.PrefTts
 import ch.opumlabs.opumbrowser.pref.PrefWeb
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
@@ -65,6 +66,7 @@ class CompositionSettingsActivity : OpumComposeActivity() {
                     onClick = {
                         startActivity(Intent(context, ch.opumlabs.opumbrowser.ui.settings.LandSettingsActivity::class.java).putExtra("EXTRA_PATH", path))
                     },
+                    mark = { SubpageMark() },
                 )
             }
             // moving through a page (2026-11-27: Screen and scrolling moved here from Bars and menus)

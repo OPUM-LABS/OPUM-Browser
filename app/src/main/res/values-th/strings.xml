@@ -2219,4 +2219,6 @@
     <string name="media_all">ทุกความละเอียด</string>
     <string name="media_live">สด</string>
     <string name="media_parts">ไฟล์อื่นๆ (%1$d)</string>
+    <string name="set_elsewhere">ตั้งค่าในหน้าอื่น</string>
+    <string name="set_outside">เปิดการตั้งค่า Android</string>
 </resources>

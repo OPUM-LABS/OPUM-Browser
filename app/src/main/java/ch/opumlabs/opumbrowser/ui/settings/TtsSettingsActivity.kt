@@ -39,6 +39,7 @@ import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
+import ch.opumlabs.opumbrowser.ui.components.OutsideMark
 import ch.opumlabs.opumbrowser.ui.components.SettingChoiceRow
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSliderRow
@@ -207,6 +208,7 @@ class TtsSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.tts_engine),
                     summary = engineName ?: stringResource(R.string.wait_retry),
                     onClick = { ch.opumlabs.opumbrowser.main.SpeechGuard.openSettings(context) },
+                    mark = { OutsideMark() },
                 )
             }
             item {

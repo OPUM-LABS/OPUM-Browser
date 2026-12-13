@@ -2220,4 +2220,6 @@ Vui lòng thử lại sau."</string>
     <string name="media_all">Mọi chất lượng</string>
     <string name="media_live">Trực tiếp</string>
     <string name="media_parts">Các tệp khác (%1$d)</string>
+    <string name="set_elsewhere">Đặt ở trang khác</string>
+    <string name="set_outside">Mở cài đặt Android</string>
 </resources>

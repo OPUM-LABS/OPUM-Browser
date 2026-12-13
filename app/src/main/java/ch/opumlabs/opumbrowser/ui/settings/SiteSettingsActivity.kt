@@ -24,6 +24,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.lists.SiteListActivity
@@ -131,7 +132,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
         val ctx = this
         SettingsScaffold(title = stringResource(R.string.pms_site_settings), onBack = { finish() }) {
             item {
-                SettingRow(title = stringResource(R.string.ss_all_sites), onClick = { kind = 0; screen = 2 })
+                SettingRow(title = stringResource(R.string.ss_all_sites), onClick = { kind = 0; screen = 2 }, mark = { SubpageMark() })
             }
             settingsHeader(getString(R.string.site_info_permissions))
             for ((bit, label) in SiteData.permissionKinds) {
@@ -140,6 +141,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                         title = stringResource(label),
                         summary = stringResource(if ((defaults and bit) != 0) R.string.ss_blocked else R.string.ss_ask),
                         onClick = { kind = bit; screen = 1 },
+                        mark = { SubpageMark() },
                     )
                 }
             }
@@ -149,6 +151,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                     title = "JavaScript",
                     summary = stringResource(if (BrowserSettings.enableJs.value) R.string.ss_allowed else R.string.ss_blocked),
                     onClick = { SiteListActivity.open(ctx, SiteData.JS) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
@@ -156,6 +159,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.hd_popups),
                     summary = stringResource(CleanSettingsActivity.popLabels[BrowserSettings.popBlock.value.coerceIn(0, CleanSettingsActivity.popLabels.size - 1)]),
                     onClick = { SiteListActivity.open(ctx, SiteData.POPS) },
+                    mark = { SubpageMark() },
                 )
             }
             item {
@@ -163,6 +167,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.hd_ads),
                     summary = stringResource(if (BrowserSettings.adsBlock.value) R.string.ss_blocked else R.string.ss_allowed),
                     onClick = { SiteListActivity.open(ctx, SiteData.ADS) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsFooter(getString(R.string.ss_content_info))
@@ -184,6 +189,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.net_check),
                     summary = stringResource(R.string.net_check_info),
                     onClick = { ch.opumlabs.opumbrowser.ui.net.NetworkCheckActivity.open(ctx, null) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsFooter(getString(R.string.net_local_info))

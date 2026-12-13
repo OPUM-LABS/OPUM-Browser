@@ -2220,4 +2220,6 @@
     <string name="media_all">所有畫質</string>
     <string name="media_live">直播</string>
     <string name="media_parts">其他檔案 (%1$d)</string>
+    <string name="set_elsewhere">在其他頁面設定</string>
+    <string name="set_outside">開啟 Android 設定</string>
 </resources>

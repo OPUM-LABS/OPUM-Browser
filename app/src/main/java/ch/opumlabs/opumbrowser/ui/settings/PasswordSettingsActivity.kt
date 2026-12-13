@@ -31,6 +31,8 @@ import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.pref.PrefEditor
 import ch.opumlabs.opumbrowser.pref.PrefSecret
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.OutsideMark
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ChoiceDialog
@@ -118,6 +120,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
                         title = stringResource(R.string.pass_choose_app),
                         summary = stringResource(R.string.pass_choose_app_sum),
                         onClick = { openAutofillSettings() },
+                        mark = { OutsideMark() },
                     )
                 }
                 settingsFooter(getString(R.string.pass_other_info))
@@ -192,6 +195,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
                         if (SecretSettings.guardType(1) == 0) lockGuide = 2
                         else startActivity(Intent(context, PassListSettingsActivity::class.java))
                     },
+                    mark = { SubpageMark() },
                 )
             }
             // sites the user said never to save logins for, with a way to take them off again

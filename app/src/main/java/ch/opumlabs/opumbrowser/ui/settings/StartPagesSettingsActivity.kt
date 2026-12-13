@@ -19,6 +19,7 @@ import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingSegmentedRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsDivider
 import ch.opumlabs.opumbrowser.ui.prefs.OnScreenResume
 
@@ -53,6 +54,7 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.home_page),
                     summary = "$tick".let { pageName(context, 1) } + "\n" + stringResource(R.string.page_home_info),
                     onClick = { openEditor(1) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsDivider()
@@ -79,6 +81,7 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
                     summary = if (custom) pageName(context, 2) else onlyCustom,
                     enabled = custom,
                     onClick = { openEditor(2) },
+                    mark = { SubpageMark() },
                 )
             }
             settingsDivider()
@@ -102,6 +105,7 @@ class StartPagesSettingsActivity : OpumComposeActivity() {
                     summary = if (custom) pageName(context, 3) else onlyCustom,
                     enabled = custom,
                     onClick = { openEditor(3) },
+                    mark = { SubpageMark() },
                 )
             }
         }

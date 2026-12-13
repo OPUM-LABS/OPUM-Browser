@@ -423,7 +423,10 @@ internal fun focusBackground(title: String): Color {
     return animateColorAsState(target, tween(400), label = "focus").value
 }
 
-/** A plain row: title, optional summary, optional leading icon and trailing content. */
+/**
+ * A plain row: title, optional summary, optional leading icon and trailing content. [mark] says where the row leads
+ * ([SubpageMark], [LinkMark], [OutsideMark]): centred at the end, also beside a long summary.
+ */
 @Composable
 fun SettingRow(
     title: String,
@@ -432,17 +435,56 @@ fun SettingRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    mark: (@Composable () -> Unit)? = null,
 ) {
     val highlight = focusBackground(title)
-    AppListItem(
-        modifier = (if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier).background(highlight),
-        headlineContent = { Text(title) },
-        supportingContent = summary?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
-        leadingContent = iconRes?.let {
-            { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(24.dp)) }
-        },
-        trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    val row = (if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier).background(highlight)
+    val item: @Composable (Modifier) -> Unit = { modifier ->
+        AppListItem(
+            modifier = modifier,
+            headlineContent = { Text(title) },
+            supportingContent = summary?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+            leadingContent = iconRes?.let {
+                { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(24.dp)) }
+            },
+            trailingContent = trailing,
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
+    if (mark == null) item(row) else Row(row.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        item(Modifier.weight(1f))
+        mark()
+    }
+}
+
+/**
+ * At the end of a row whose setting lives on another page (owner, 2026-12-13): the row only leads there, it is no second
+ * setting. Not for rows that open a page of their own.
+ */
+@Composable
+fun LinkMark() {
+    Icon(
+        painterResource(R.drawable.outline_link_black_24), contentDescription = stringResource(R.string.set_elsewhere),
+        modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The value of a [LinkMark] row with the page its setting is on: "On · Text and font". */
+@Composable
+fun valueOnPage(value: String, pageRes: Int): String = value + " · " + stringResource(pageRes)
+
+/** At the end of a row that opens a page or list of its own inside the app, as on the settings start page. */
+@Composable
+fun SubpageMark() {
+    Icon(Sym.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** At the end of a row that leaves the app for Android's settings. */
+@Composable
+fun OutsideMark() {
+    Icon(
+        painterResource(R.drawable.outline_open_in_new_black_20), contentDescription = stringResource(R.string.set_outside),
+        modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -469,8 +511,8 @@ fun SettingSwitchRow(
 
 /** A row that shows the current value of a choice as its summary and opens a picker when clicked. */
 @Composable
-fun SettingChoiceRow(title: String, value: String, onClick: () -> Unit, iconRes: Int? = null) {
-    SettingRow(title = title, summary = value, iconRes = iconRes, onClick = onClick)
+fun SettingChoiceRow(title: String, value: String, onClick: () -> Unit, iconRes: Int? = null, mark: (@Composable () -> Unit)? = null) {
+    SettingRow(title = title, summary = value, iconRes = iconRes, onClick = onClick, mark = mark)
 }
 
 /**

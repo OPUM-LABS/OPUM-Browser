@@ -368,9 +368,9 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(R.string.show_tab_bar), style = MaterialTheme.typography.bodyLarge)
-                                Text(stringResource(place), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(ch.opumlabs.opumbrowser.ui.components.valueOnPage(stringResource(place), R.string.tab_bar_page), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Icon(Sym.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            ch.opumlabs.opumbrowser.ui.components.LinkMark()
                         }
                     }
                     // which bar's size panel is open (a bar can also be picked by tapping its empty space)

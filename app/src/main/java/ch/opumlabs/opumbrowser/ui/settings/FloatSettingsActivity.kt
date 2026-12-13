@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.pref.PrefFloat
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.SubpageMark
 import ch.opumlabs.opumbrowser.ui.components.settingsFooter
 import ch.opumlabs.opumbrowser.ui.components.settingsHeader
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
@@ -183,6 +184,7 @@ class FloatSettingsActivity : OpumComposeActivity() {
                             SettingRow(
                                 title = stringResource(R.string.onehand_area),
                                 onClick = { startActivity(android.content.Intent(context, HandAreaSettingsActivity::class.java)) },
+                                mark = { SubpageMark() },
                             )
                         }
                     }

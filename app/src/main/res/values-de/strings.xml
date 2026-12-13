@@ -2238,4 +2238,6 @@ Bitte versuche es später noch einmal."</string>
     <string name="media_all">Alle Qualitäten</string>
     <string name="media_live">Live</string>
     <string name="media_parts">Andere Dateien (%1$d)</string>
+    <string name="set_elsewhere">Wird auf einer anderen Seite eingestellt</string>
+    <string name="set_outside">Öffnet die Android-Einstellungen</string>
 </resources>
