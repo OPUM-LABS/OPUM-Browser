@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -43,7 +44,6 @@ import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**
  * Ad-block settings for the current page ([path] = page URL; [pageUrl] = normalised URL, [pageHost] = its host): the global ad-block
@@ -63,7 +63,7 @@ class DialogSetAdblock(
     var hostActivity: MainActivity? = mainActivity
     var appContext: android.content.Context? = context
     var adsListener: DialogAdsListener? = dialogAdsListener
-    var pageUrl: String? = TextFormat.trimTrailingSlash(path)
+    var pageUrl: String? = UrlUtil.sitePage(path)
     var pageHost: String? = UrlUtil.hostOfUrl(pageUrl, true)
     private var blockJob: Job? = null
     private var listOpen = false
@@ -138,11 +138,14 @@ class DialogSetAdblock(
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
                 SwitchRow(stringResource(AppR.string.ads_block), stringResource(AppR.string.ads_block_info), blockOn, true) { changeBlock(it) }
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp))
-                SwitchRow(stringResource(AppR.string.ads_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
-                SwitchRow(stringResource(AppR.string.ads_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
-                // the pop-up blocker is part of the web filter: its per-site exception lives here too
-                if (BrowserSettings.popBlock.value != 0) {
-                    SwitchRow(stringResource(AppR.string.pop_allow_site), pageHost, popsAllowed, true) { changePopsAllowed(it) }
+                // not on the start page: there is no site to set it for
+                if (pageUrl != null) {
+                    SwitchRow(stringResource(AppR.string.ads_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
+                    SwitchRow(stringResource(AppR.string.ads_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
+                    // the pop-up blocker is part of the web filter: its per-site exception lives here too
+                    if (BrowserSettings.popBlock.value != 0) {
+                        SwitchRow(stringResource(AppR.string.pop_allow_site), pageHost, popsAllowed, true) { changePopsAllowed(it) }
+                    }
                 }
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.ads_white)) },
@@ -151,11 +154,15 @@ class DialogSetAdblock(
                     modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
+            if (pageUrl != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
+                }
+            } else {
+                Spacer(Modifier.padding(bottom = 16.dp))
             }
         }
         show()
@@ -175,7 +182,9 @@ class DialogSetAdblock(
                 stats == null -> AppR.string.ubo_sum_empty
                 else -> 0
             }
-            if (note != 0 || stats == null) {
+            if (host.isNullOrEmpty() && blockOn) {
+                // the start page: nothing to count, only the total below
+            } else if (note != 0 || stats == null) {
                 Text(stringResource(if (note != 0) note else AppR.string.ubo_sum_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
             } else {
                 val nf = java.text.NumberFormat.getIntegerInstance()

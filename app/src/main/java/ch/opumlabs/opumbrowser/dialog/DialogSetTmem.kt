@@ -40,7 +40,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**
  * Tab memory for the current page ([path] = page URL; [pageUrl] = normalised URL, [pageHost] = its host): the memory limit
@@ -52,7 +51,7 @@ import ch.opumlabs.opumbrowser.main.TextFormat
 class DialogSetTmem(mainActivity: MainActivity?, path: String?) : ComposeBottomDialog(mainActivity) {
     var hostActivity: MainActivity? = mainActivity
     var appContext: Context? = context
-    var pageUrl: String? = TextFormat.trimTrailingSlash(path)
+    var pageUrl: String? = UrlUtil.sitePage(path)
     var pageHost: String? = UrlUtil.hostOfUrl(pageUrl, true)
     private var blockJob: Job? = null
     var seekDialog: DialogSeekSimple? = null
@@ -110,8 +109,11 @@ class DialogSetTmem(mainActivity: MainActivity?, path: String?) : ComposeBottomD
                     }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp))
-                SwitchRow(stringResource(AppR.string.mem_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
-                SwitchRow(stringResource(AppR.string.mem_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
+                // not on the start page: there is no site to set it for
+                if (pageUrl != null) {
+                    SwitchRow(stringResource(AppR.string.mem_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
+                    SwitchRow(stringResource(AppR.string.mem_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
+                }
                 ListItem(
                     headlineContent = { Text(stringResource(AppR.string.mem_block_list)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },

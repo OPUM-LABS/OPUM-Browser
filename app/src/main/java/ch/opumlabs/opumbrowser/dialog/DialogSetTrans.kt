@@ -42,7 +42,6 @@ import ch.opumlabs.opumbrowser.ui.components.SettingSwitchRow
 import ch.opumlabs.opumbrowser.ui.settings.TransSettingsActivity
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**
  * The translate sheet of the browser: detect mode, language, "always show the translate button", turning automatic
@@ -58,7 +57,7 @@ class DialogSetTrans(
 ) : ComposeBottomDialog(webViewActivity) {
     private var activity: WebViewActivity? = webViewActivity
     private var listener: DialogApplyListener? = dialogApplyListener
-    private val path: String? = TextFormat.trimTrailingSlash(pathParam)
+    private val path: String? = UrlUtil.sitePage(pathParam)
     private val site: String? = UrlUtil.hostOfUrl(path, true)
 
     /** The sub-dialogs (old legacy dialogs, shown on top of this sheet). */
@@ -212,17 +211,19 @@ class DialogSetTrans(
                     )
                 }
                 item { HorizontalDivider() }
-                item {
-                    SettingSwitchRow(
-                        title = stringResource(R.string.trans_block_site), checked = siteOff, enabled = !busy,
-                        onCheckedChange = { siteOff = it; setBlocked(site, it) },
-                    )
-                }
-                item {
-                    SettingSwitchRow(
-                        title = stringResource(R.string.trans_block_page), checked = pageOff, enabled = !busy,
-                        onCheckedChange = { pageOff = it; setBlocked(path, it) },
-                    )
+                if (path != null) {
+                    item {
+                        SettingSwitchRow(
+                            title = stringResource(R.string.trans_block_site), checked = siteOff, enabled = !busy,
+                            onCheckedChange = { siteOff = it; setBlocked(site, it) },
+                        )
+                    }
+                    item {
+                        SettingSwitchRow(
+                            title = stringResource(R.string.trans_block_page), checked = pageOff, enabled = !busy,
+                            onCheckedChange = { pageOff = it; setBlocked(path, it) },
+                        )
+                    }
                 }
                 item { SettingRow(title = stringResource(R.string.trans_except), enabled = !busy, onClick = { openBlacklist() }) }
             }

@@ -41,7 +41,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.Box
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**
  * Popup settings for the current page ([path] = page URL; [pageUrl] = normalised URL, [pageHost] = its host): the blocking mode
@@ -59,7 +58,7 @@ class DialogAllowPopup(
     var hostActivity: WebViewActivity? = webViewActivity
     var appContext: android.content.Context? = context
     var adsListener: DialogAdsListener? = dialogAdsListener
-    var pageUrl: String? = TextFormat.trimTrailingSlash(path)
+    var pageUrl: String? = UrlUtil.sitePage(path)
     var pageHost: String? = UrlUtil.hostOfUrl(pageUrl, true)
     private var blockJob: Job? = null
     private var listOpen = false
@@ -129,8 +128,11 @@ class DialogAllowPopup(
                     }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp))
-                SwitchRow(stringResource(AppR.string.pop_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
-                SwitchRow(stringResource(AppR.string.pop_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
+                // not on the start page: there is no site to set it for
+                if (pageUrl != null) {
+                    SwitchRow(stringResource(AppR.string.pop_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
+                    SwitchRow(stringResource(AppR.string.pop_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
+                }
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.pop_white)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },

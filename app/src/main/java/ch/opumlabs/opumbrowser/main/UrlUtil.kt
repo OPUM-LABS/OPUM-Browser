@@ -105,6 +105,16 @@ object UrlUtil {
     @JvmStatic
     fun refusedFromOutside(context: android.content.Context?, url: String?): Boolean = isScriptUrl(url) || isPrivateFile(context, url)
 
+    /**
+     * [url] without its last slash when it belongs to a site, null for the app's own pages (start page, SSH, empty tab):
+     * settings for "this site" or "this page" make no sense there.
+     */
+    @JvmStatic
+    fun sitePage(url: String?): String? {
+        if (url.isNullOrEmpty() || url.startsWith("file:///android_asset/") || url.startsWith("ssh:") || url.startsWith("about:")) return null
+        return TextFormat.trimTrailingSlash(url)
+    }
+
     @JvmStatic
     fun isHttpUrl(pageUrl: String?): Boolean {
         if (pageUrl.isNullOrEmpty()) {

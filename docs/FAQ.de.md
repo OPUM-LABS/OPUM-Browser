@@ -63,7 +63,7 @@ Speichere mit dem Häkchen oben rechts.
 
 Die Schaltflächen auf der Seite (schwebende Schaltflächen, Vorlesen, Textzoom, Übersetzen, Passwörter, News,
 Videoverwaltung), das Leuchten um den aktuellen Tab in der Tab-Übersicht und der aktuelle Tab in der Tab-Leiste
-(**Einstellungen › Tabs › Tableiste und Tab-Schaltfläche › Farbe**) haben die Farbe des Designs, bis du eine andere
+(**Einstellungen › Tabs › Tab-Leiste und Tab-Schaltfläche › Farbe**) haben die Farbe des Designs, bis du eine andere
 wählst. Eine gewählte Farbe bleibt, wenn sich das Design ändert; **Zurücksetzen** neben den Farben (für das Leuchten:
 ⋮ der Tab-Übersicht › Umrissfarbe › Zurücksetzen) holt die Farbe des Designs zurück. Auch die übrigen Akzente der App
 folgen dem Design: Ladebalken, Scroll-Griffe, der Textcursor, die Aktionen in Meldungen unten und die Markierung der
@@ -785,7 +785,7 @@ neben der Tab-Leiste (darunter, wenn die Tab-Leiste oben ist, darüber, wenn sie
 
 - **Öffnen**: Zwei Finger auf der Tab-Leiste auseinanderziehen, oder **Tab-Vorschau** unter **Hauptmenü › Alle
   Aktionen** (mit **Menü bearbeiten** kommt sie ins Menü; sie kann auch auf eine Leisten-Schaltfläche, ein
-  Schaltflächen-Wischen oder ein Wischen auf der Tab-Leiste unter **Einstellungen › Tabs › Tableiste und
+  Schaltflächen-Wischen oder ein Wischen auf der Tab-Leiste unter **Einstellungen › Tabs › Tab-Leiste und
   Tab-Schaltfläche**). Ist keine Tab-Leiste zu sehen, öffnet sich stattdessen die Tab-Übersicht.
 - **Darin** geht alles wie auf der Tab-Leiste: Tippe auf einen Tab, um ihn zu öffnen, wische einen Tab nach oben oder
   unten für das Tab-Wischen (Tab schließen, außer du hast eine andere Aktion gewählt), halte einen Tab gedrückt, um ihn

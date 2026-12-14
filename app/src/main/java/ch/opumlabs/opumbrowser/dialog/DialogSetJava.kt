@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -38,7 +39,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogSetAdblock.DialogAdsListener
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.TextFormat
 
 /**
  * JavaScript settings for the current page ([path] = page URL; [pageUrl] = normalised URL, [pageHost] = its host): the global
@@ -55,7 +55,7 @@ class DialogSetJava(
     var hostActivity: MainActivity? = mainActivity
     var appContext: android.content.Context? = context
     var adsListener: DialogAdsListener? = dialogAdsListener
-    var pageUrl: String? = TextFormat.trimTrailingSlash(path)
+    var pageUrl: String? = UrlUtil.sitePage(path)
     var pageHost: String? = UrlUtil.hostOfUrl(pageUrl, true)
     private var blockJob: Job? = null
     private var listOpen = false
@@ -110,8 +110,11 @@ class DialogSetJava(
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 SwitchRow(stringResource(AppR.string.java_script), infoText, jsOn, true) { setJs(it) }
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp))
-                SwitchRow(stringResource(AppR.string.js_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
-                SwitchRow(stringResource(AppR.string.js_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
+                // not on the start page: there is no site to set it for
+                if (pageUrl != null) {
+                    SwitchRow(stringResource(AppR.string.js_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
+                    SwitchRow(stringResource(AppR.string.js_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
+                }
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.js_black)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
@@ -119,11 +122,15 @@ class DialogSetJava(
                     modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
+            if (pageUrl != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
+                }
+            } else {
+                Spacer(Modifier.padding(bottom = 16.dp))
             }
         }
         show()
