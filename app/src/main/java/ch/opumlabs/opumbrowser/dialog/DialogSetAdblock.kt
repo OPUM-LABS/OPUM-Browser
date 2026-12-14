@@ -222,7 +222,7 @@ class DialogSetAdblock(
                 StatRow(stringResource(AppR.string.ubo_sum_popups), nf.format(popups), null)
                 StatRow(stringResource(AppR.string.ubo_sum_params), nf.format(stats.paramsRemoved), null)
             }
-            StatRow(stringResource(AppR.string.ubo_sum_total), java.text.NumberFormat.getIntegerInstance().format(totalBlocked), null)
+            StatRow(ch.opumlabs.opumbrowser.web.filter.PageStats.totalLabel(androidx.compose.ui.platform.LocalContext.current), java.text.NumberFormat.getIntegerInstance().format(totalBlocked), null)
         }
     }
 

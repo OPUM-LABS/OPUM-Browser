@@ -30,6 +30,24 @@ import java.util.WeakHashMap
 object ThumbLoader {
     private val main = Handler(Looper.getMainLooper())
     private val pending = WeakHashMap<View, String>()
+    /** Width and height of the pictures loaded so far, as they are in the file. */
+    private val sizes = android.util.LruCache<String, Pair<Int, Int>>(2000)
+
+    /** The real size of the picture at [url] (`cacheType` 2), once it was loaded. */
+    fun sizeOf(url: String?): Pair<Int, Int>? = ImageCache.key(2, url)?.let { sizes.get(it) }
+
+    /** Shrinks like [DownsampleStrategy.CENTER_INSIDE] and notes the size the picture has in the file. */
+    private class Measure(private val key: String) : DownsampleStrategy() {
+        override fun getScaleFactor(sourceWidth: Int, sourceHeight: Int, requestedWidth: Int, requestedHeight: Int): Float {
+            // Glide asks a second time with the size it has shrunk the picture to
+            if ((sizes.get(key)?.first ?: 0) < sourceWidth) sizes.put(key, Pair(sourceWidth, sourceHeight))
+            return CENTER_INSIDE.getScaleFactor(sourceWidth, sourceHeight, requestedWidth, requestedHeight)
+        }
+
+        override fun getSampleSizeRounding(sourceWidth: Int, sourceHeight: Int, requestedWidth: Int, requestedHeight: Int): SampleSizeRounding =
+            CENTER_INSIDE.getSampleSizeRounding(sourceWidth, sourceHeight, requestedWidth, requestedHeight)
+    }
+
     /** Bumped by [stopAll]; a load only delivers if no stop happened since it started. */
     @Volatile private var stopped = 0
 
@@ -73,7 +91,7 @@ object ThumbLoader {
             override fun onLoadCleared(placeholder: Drawable?) {}
         }
         Glide.with(app).asBitmap().load(item.copyForGlide())
-            .downsample(DownsampleStrategy.CENTER_INSIDE)
+            .downsample(if (item.cacheType == 2) Measure(key) else DownsampleStrategy.CENTER_INSIDE)
             .diskCacheStrategy(DiskCacheStrategy.DATA)
             .skipMemoryCache(true)
             .into(target)

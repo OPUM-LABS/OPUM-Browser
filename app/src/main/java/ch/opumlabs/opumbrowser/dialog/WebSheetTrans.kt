@@ -38,7 +38,6 @@ class WebSheetTrans(private val sheet: DialogWebView) {
     var transBannerClass: String? = null
     var transLangDialog: DialogTransLang? = null
     var notiListener: TransNotiListener? = null
-    var transGuideDialog: DialogGuideArea? = null
     var transListJson: String? = null
     var transClassResult: String? = null
     var transControl: WebTransControl? = null
@@ -311,14 +310,6 @@ class WebSheetTrans(private val sheet: DialogWebView) {
     internal inner class TransLangDialogDismiss : DialogInterface.OnDismissListener {
         override fun onDismiss(dialogInterface: DialogInterface?) {
             dismissTransLang()
-        }
-    }
-
-    internal inner class TransGuideDialogDismiss : DialogInterface.OnDismissListener {
-        override fun onDismiss(dialogInterface: DialogInterface?) {
-            val dialogGuideArea = transGuideDialog ?: return
-            dialogGuideArea.dismiss()
-            transGuideDialog = null
         }
     }
 

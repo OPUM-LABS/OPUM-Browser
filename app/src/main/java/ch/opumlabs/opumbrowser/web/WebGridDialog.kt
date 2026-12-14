@@ -47,6 +47,7 @@ import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.main.MainItem.ViewItem
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.ViewItemListener
+import ch.opumlabs.opumbrowser.glide.ThumbLoader
 import ch.opumlabs.opumbrowser.ui.browser.ComposeFullDialog
 import ch.opumlabs.opumbrowser.web.WebLoadTask.WebLoadTaskListener
 
@@ -122,6 +123,12 @@ class WebGridDialog(
     override val failed: SnapshotStateMap<Int, Boolean> = mutableStateMapOf()
     override val loaded: Boolean get() = isLoaded()
     override val statusText: String? get() = null
+    override var hideSmall by mutableStateOf(AlbumSettings.imageNoSmall.value)
+        private set
+    /** Sizes the open page gives for its pictures: known before they are loaded here. */
+    private val pageSizes = HashMap<String, Pair<Int, Int>>()
+    private var sizesAsked = false
+    private val dropSmall = Runnable { if (hideSmall && !adapter.selectMode && isLoaded()) showList(AlbumSettings.imageType.value, list, quiet = true) }
 
     private fun bump() { version++ }
     private fun isLoaded(): Boolean = loadState == 2 && !typeJob.running
@@ -308,14 +315,15 @@ class WebGridDialog(
     }
 
     /** Filters [items] by picture [type] in the background, then shows the rest (with a toast for the hidden ones). */
-    private fun filterByType(items: ArrayList<String?>, type: Int) {
+    private fun filterByType(items: ArrayList<String?>, type: Int, quiet: Boolean) {
         filtering = true
         typeJob = taskScope.launch {
             try {
                 val images = offMain(ctx, "WebGridDialog.filter") { imagesOfType(items, type) } ?: return@launch
+                if (hideSmall) images.removeAll { isSmall(it) }
                 val before = items.size
                 val after = images.size
-                if (before > after) {
+                if (before > after && !quiet) {
                     filteredCount = before - after
                     FileNames.showToastText(ctx, String.format(Locale.US, ctx.getString(R.string.filtered_image), filteredCount))
                 }
@@ -331,8 +339,9 @@ class WebGridDialog(
         }
     }
 
-    private fun showList(type: Int, items: ArrayList<String?>?) {
+    private fun showList(type: Int, items: ArrayList<String?>?, quiet: Boolean = false) {
         typeJob?.cancel()
+        askSizes()
         filteredCount = 0
         val have = items != null && items.isNotEmpty()
         val none = !have || type == 0
@@ -340,8 +349,8 @@ class WebGridDialog(
             filteredCount = items.size
             FileNames.showToastText(ctx, String.format(Locale.US, ctx.getString(R.string.filtered_image), filteredCount))
         }
-        if (!none && type != 126) {
-            filterByType(items, type)
+        if (!none && (type != 126 || hideSmall)) {
+            filterByType(items, type, quiet)
             return
         }
         adapter.setImages(if (none) null else items)
@@ -351,7 +360,41 @@ class WebGridDialog(
         bump()
     }
 
+    override fun onHideSmall() {
+        if (adapter.selectMode || !isLoaded()) return
+        hideSmall = !hideSmall
+        AlbumSettings.edit(ctx) { set(AlbumSettings.imageNoSmall, hideSmall) }
+        showList(AlbumSettings.imageType.value, list, quiet = true)
+    }
+
+    override fun sizeOf(url: String?): Pair<Int, Int>? = url?.let { ThumbLoader.sizeOf(it) ?: pageSizes[it] }
+
+    private fun isSmall(url: String?): Boolean = sizeOf(url)?.let { (w, h) -> w < SMALL && h < SMALL } == true
+
+    /** Asks the open page once how large its pictures are. */
+    private fun askSizes() {
+        val page = act?.currentPage
+        if (sizesAsked || page == null) return
+        sizesAsked = true
+        page.evaluateJavascript(SIZES_JS) { value ->
+            try {
+                val sizes = org.json.JSONArray(org.json.JSONTokener(value).nextValue() as String)
+                for (i in 0 until sizes.length()) {
+                    val one = sizes.getJSONArray(i)
+                    pageSizes[one.getString(0)] = Pair(one.getInt(1), one.getInt(2))
+                }
+            } catch (e: Exception) {
+                ch.opumlabs.opumbrowser.main.AppLog.skipped("WebGridDialog.askSizes", e)
+            }
+            if (hideSmall) dropSmall.run() else bump()
+        }
+    }
+
     // ------------------------------------------------------------------ selection and actions
+
+    override fun onStartSelect() {
+        if (isLoaded() && adapter.itemCount() > 0) enterSelect(-1, true)
+    }
 
     private fun selecting(): Boolean { version; return adapter.selectMode }
 
@@ -394,8 +437,8 @@ class WebGridDialog(
                 MainUtil.showToast(ctx, R.string.invalid_path)
             } else {
                 val data = DataUrl.instance(ctx)
-                @Suppress("UNCHECKED_CAST")
-                data.urls = items as ArrayList<String?>?
+                // what is on screen, not the unfiltered list: [index] counts in it
+                data.urls = ArrayList(adapter.imageUrls ?: items)
                 val intent = AppIntents.imageViewerIntent(ctx)
                 intent.putExtra(Extras.KIND, ImageViewerActivity.WEB_IMAGES)
                 intent.putExtra("EXTRA_NAME", title)
@@ -522,7 +565,7 @@ class WebGridDialog(
         item.referer = referer
         item.position = position
         item.cacheType = 2
-        ch.opumlabs.opumbrowser.glide.ThumbLoader.loadAlone(item, object : ViewItemListener {
+        ThumbLoader.loadAlone(item, object : ViewItemListener {
             override fun onFailed(item: ViewItem?, view: View?, reason: Exception?) {
                 ui.post { thumbFailed(item, reason) }
             }
@@ -568,6 +611,10 @@ class WebGridDialog(
             val imageSizes = adapter.imageSizes
             if (imageSizes != null && position >= 0 && position < imageSizes.size) imageSizes[position] = if (shown.width > shown.height) 2 else 1
             thumbs[position] = shown
+            if (hideSmall && isSmall(item.url)) {
+                ui.removeCallbacks(dropSmall)
+                ui.postDelayed(dropSmall, 400L)
+            }
         } else {
             failed[position] = true
         }
@@ -622,6 +669,7 @@ class WebGridDialog(
         downZipDialog?.dismiss(); downZipDialog = null
         albumDialog?.dismiss(); albumDialog = null
         typeJob?.cancel()
+        ui.removeCallbacks(dropSmall)
         val task = WebLoadTask.instance()
         task.netError = false
         task.stopImages()
@@ -645,6 +693,11 @@ class WebGridDialog(
     interface WebImgListener
 
     companion object {
+        /** Pictures under this many pixels both ways are icons, buttons and counters. */
+        private const val SMALL = 200
+        private const val SIZES_JS = "(function(){var o=[];document.querySelectorAll('img').forEach(function(i){" +
+            "if(i.naturalWidth){if(i.src)o.push([i.src,i.naturalWidth,i.naturalHeight]);" +
+            "if(i.currentSrc&&i.currentSrc!=i.src)o.push([i.currentSrc,i.naturalWidth,i.naturalHeight]);}});return JSON.stringify(o);})()"
 
         /** Viewer page mode for the image at index: 1 = single, 2 = type 1, 3/4 = type 2 (4 when ImageSettings.reverse.value).  */
         @JvmStatic

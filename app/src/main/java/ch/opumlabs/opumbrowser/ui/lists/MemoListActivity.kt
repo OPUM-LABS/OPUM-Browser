@@ -1,288 +1,284 @@
 package ch.opumlabs.opumbrowser.ui.lists
 
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import ch.opumlabs.opumbrowser.main.AppLog
-import ch.opumlabs.opumbrowser.ui.components.AppListItem
-import android.content.ContentValues
-import android.content.Context
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.lifecycleScope
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.db.DbUtil
-import ch.opumlabs.opumbrowser.db.book.DbBookMemo
+import ch.opumlabs.opumbrowser.main.FileNames
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.AppListItem
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenu
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenuItem
 import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
+import ch.opumlabs.opumbrowser.ui.components.EmptyState
+import ch.opumlabs.opumbrowser.ui.components.ListFab
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
+import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.rememberFabScroll
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
-import ch.opumlabs.opumbrowser.ui.components.Sym
-
-private const val TABLE = "DbBookMemo_table"
-
-private data class Memo(val id: Long, val text: String, val time: Long, val order: Long)
-
-/** The memo store: same table as the old memo list (`_text`, `_time`, `_order`; new memos get the current time as order). */
-private class MemoStore(private val context: Context) {
-    private fun db() = DbBookMemo.get(context).writableDatabase
-
-    fun load(): List<Memo> {
-        val result = ArrayList<Memo>()
-        val cursor = DbUtil.query(db(), TABLE, null, null, null, "_order ASC") ?: return result
-        try {
-            val id = cursor.getColumnIndex("_id")
-            val columnIndex = cursor.getColumnIndex("_text")
-            val time = cursor.getColumnIndex("_time")
-            val order = cursor.getColumnIndex("_order")
-            while (cursor.moveToNext()) {
-                result.add(Memo(cursor.getLong(id), cursor.getString(columnIndex) ?: "", cursor.getLong(time), cursor.getLong(order)))
-            }
-        } catch (e: Exception) {
-            AppLog.skipped("MemoListActivity.load", e)
-        } finally {
-            cursor.close()
-        }
-        // same ordering as before: order, then time
-        return result.sortedWith(compareBy<Memo> { it.order }.thenBy { it.time })
-    }
-
-    fun save(id: Long, cropped: String) {
-        val values = ContentValues()
-        values.put("_text", cropped)
-        if (id > 0) {
-            DbUtil.updateById(db(), TABLE, values, id)
-        } else {
-            val now = System.currentTimeMillis()
-            values.put("_time", now)
-            values.put("_order", now)
-            DbUtil.insert(db(), TABLE, values)
-        }
-    }
-
-    fun delete(id: Long) = DbUtil.deleteById(db(), TABLE, id)
-
-    fun deleteAll() = DbUtil.deleteWhere(db(), TABLE, null, null)
-
-    fun setOrder(id: Long, order: Long) {
-        val values = ContentValues()
-        values.put("_order", order)
-        DbUtil.updateById(db(), TABLE, values, id)
-    }
-}
 
 /**
- * Memo list: short notes kept on the device. Tap a memo to copy it, long-press (or the menu) for edit, delete,
- * details and moving it up, down, to the top or the bottom; + adds one; the bar has search and delete all.
- * Replaces the old list screen (`MainListMemo`); same table, same order rules.
+ * Memo list: short notes kept on the device ([MemoStore]). A tap opens a memo on its own page, which saves by itself;
+ * the menu (⋮ or a long press) copies, shares, deletes (with undo) and moves it; + starts a new one; the bar has
+ * search and delete all.
  */
 class MemoListActivity : OpumComposeActivity() {
+    private val store by lazy { MemoStore(applicationContext) }
 
-    @OptIn(ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
-        val context: Context = this
-        val store = remember { MemoStore(context) }
-        var memos by remember { mutableStateOf<List<Memo>>(emptyList()) }
-        var loaded by remember { mutableStateOf(false) }
-        var query by remember { mutableStateOf("") }
-        var searching by remember { mutableStateOf(false) }
-        var editing by remember { mutableStateOf<Memo?>(null) }
-        var adding by remember { mutableStateOf(false) }
-        var menuFor by remember { mutableStateOf<Memo?>(null) }
-        var deleting by remember { mutableStateOf<Memo?>(null) }
-        var deletingAll by remember { mutableStateOf(false) }
-        var details by remember { mutableStateOf<Memo?>(null) }
-
-        suspend fun reload() { memos = withContext(Dispatchers.IO) { store.load() }; loaded = true }
+        // the open memo: -1 none, 0 a new one
+        var open by rememberSaveable { mutableLongStateOf(-1L) }
+        var memos by remember { mutableStateOf<List<Memo>?>(null) }
+        val snack = remember { SnackbarHostState() }
+        val scope = rememberCoroutineScope()
+        suspend fun reload() { memos = withContext(Dispatchers.IO) { store.load() } }
         LaunchedEffect(Unit) { reload() }
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
         fun change(block: () -> Unit) {
-            scope.launch(Dispatchers.IO) { block(); reload() }
+            scope.launch { withContext(Dispatchers.IO) { block() }; reload() }
         }
+        val deleted = stringResource(R.string.deleted)
+        val undo = stringResource(R.string.undo_action)
+        fun delete(memo: Memo) {
+            scope.launch {
+                withContext(Dispatchers.IO) { store.delete(memo.id) }
+                reload()
+                if (snack.showSnackbar(deleted, undo, duration = androidx.compose.material3.SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                    withContext(Dispatchers.IO) { store.restore(memo) }
+                    reload()
+                }
+            }
+        }
+        if (open >= 0) {
+            val list = memos ?: return
+            val memo = list.firstOrNull { it.id == open }
+            Editor(memo, onClose = { open = -1L; change { } }, onDelete = { open = -1L; delete(it) })
+        } else {
+            MemoList(memos, snack, onOpen = { open = it }, onDelete = { delete(it) }, change = { change(it) })
+        }
+    }
 
-        val shown = if (query.isBlank()) memos else memos.filter { it.text.contains(query.trim(), ignoreCase = true) }
-
-        val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+    @Composable
+    private fun MemoList(memos: List<Memo>?, snack: SnackbarHostState, onOpen: (Long) -> Unit, onDelete: (Memo) -> Unit, change: (() -> Unit) -> Unit) {
+        var query by rememberSaveable { mutableStateOf("") }
+        var searching by rememberSaveable { mutableStateOf(false) }
+        var deletingAll by remember { mutableStateOf(false) }
+        val all = memos.orEmpty()
+        val shown = if (query.isBlank()) all else all.filter { it.text.contains(query.trim(), ignoreCase = true) }
+        val fab = rememberFabScroll()
+        BackHandler(searching) { searching = false; query = "" }
         Scaffold(
             modifier = Modifier.nestedScroll(fab.connection),
+            snackbarHost = { SnackbarHost(snack) },
             topBar = {
                 SettingsTopBar(
                     title = stringResource(R.string.memo_title),
                     onBack = { finish() },
                     actions = {
-                        IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
-                            Icon(if (searching) Sym.Close else Sym.Search, contentDescription = stringResource(if (searching) R.string.close else R.string.search_action))
-                        }
-                        IconButton(onClick = { if (memos.isNotEmpty()) deletingAll = true }) {
-                            Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_all))
+                        if (all.isNotEmpty()) {
+                            IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
+                                Icon(if (searching) Sym.Close else Sym.Search, stringResource(if (searching) R.string.close else R.string.search_action))
+                            }
+                            IconButton(onClick = { deletingAll = true }) { Icon(Sym.Delete, stringResource(R.string.delete_all)) }
                         }
                     },
                 )
             },
-            floatingActionButton = {
-                ch.opumlabs.opumbrowser.ui.components.ListFab(onClick = { adding = true }, label = stringResource(R.string.add), expanded = fab.expanded)
-            },
+            floatingActionButton = { ListFab(onClick = { onOpen(0L) }, label = stringResource(R.string.add), expanded = fab.expanded) },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
                 if (searching) {
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focus.requestFocus() }
                     OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.search_url)) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(stringResource(R.string.search_action)) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
                     )
+                }
+                if (memos != null && shown.isEmpty()) {
+                    if (query.isBlank()) EmptyState(R.drawable.outline_sticky_note_black_24, stringResource(R.string.memo_empty), stringResource(R.string.memo_empty_hint))
+                    else EmptyState(R.drawable.outline_sticky_note_black_24, stringResource(R.string.memo_none))
                 }
                 LazyColumn(contentPadding = PaddingValues(bottom = 96.dp + padding.calculateBottomPadding())) {
                     items(shown, key = { it.id }) { memo ->
-                        AppListItem(
-                            headlineContent = { Text(memo.text, maxLines = 4, overflow = TextOverflow.Ellipsis) },
-                            modifier = Modifier.combinedClickable(
-                                onClick = { MainUtil.copyTextToast(context, R.string.copied_clipboard, "Copied memo", memo.text) },
-                                onLongClick = { menuFor = memo },
-                            ),
-                        )
+                        MemoRow(memo, all, onOpen, onDelete, change, Modifier.animateItem())
                     }
                 }
             }
         }
-
-        if (adding) {
-            MemoDialog(initial = "", onDismiss = { adding = false }) { newTitle ->
-                change { store.save(0, newTitle) }
-                adding = false
-            }
-        }
-        editing?.let { memo ->
-            MemoDialog(initial = memo.text, onDismiss = { editing = null }) { newTitle ->
-                change { store.save(memo.id, newTitle) }
-                editing = null
-            }
-        }
-        menuFor?.let { memo ->
-            val index = memos.indexOfFirst { it.id == memo.id }
-            fun swap(other: Memo) = change { store.setOrder(memo.id, other.order); store.setOrder(other.id, memo.order) }
-            ch.opumlabs.opumbrowser.ui.components.OpumSheetDialog(
-                onDismissRequest = { menuFor = null },
-                title = { Text(memo.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                text = {
-                    Column {
-                        MemoAction(stringResource(R.string.edit)) { menuFor = null; editing = memo }
-                        MemoAction(stringResource(R.string.delete)) { menuFor = null; deleting = memo }
-                        MemoAction(stringResource(R.string.details)) { menuFor = null; details = memo }
-                        if (index > 0) {
-                            MemoAction(stringResource(R.string.move_top)) {
-                                menuFor = null; change { store.setOrder(memo.id, memos.first().order - 1) }
-                            }
-                            MemoAction(stringResource(R.string.move_up)) { menuFor = null; swap(memos[index - 1]) }
-                        }
-                        if (index in 0 until memos.size - 1) {
-                            MemoAction(stringResource(R.string.move_down)) { menuFor = null; swap(memos[index + 1]) }
-                            MemoAction(stringResource(R.string.move_bot)) {
-                                menuFor = null; change { store.setOrder(memo.id, memos.last().order + 1) }
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = { TextButton(onClick = { menuFor = null }) { Text(stringResource(R.string.cancel)) } },
-            )
-        }
-        deleting?.let { memo ->
-            ConfirmDialog(
-                message = memo.text.take(120),
-                title = stringResource(R.string.delete),
-                onConfirm = { change { store.delete(memo.id) } },
-                onDismiss = { deleting = null },
-            )
-        }
         if (deletingAll) {
             ConfirmDialog(
-                message = stringResource(R.string.del_all_confirm),
-                title = stringResource(R.string.delete_all),
-                onConfirm = { change { store.deleteAll() } },
-                onDismiss = { deletingAll = false },
-            )
-        }
-        details?.let { memo ->
-            ch.opumlabs.opumbrowser.ui.components.OpumSheetDialog(
-                onDismissRequest = { details = null },
-                title = { Text(stringResource(R.string.details)) },
-                text = {
-                    Column {
-                        Text(memo.text, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            DateFormat.getDateTimeInstance().format(Date(memo.time)),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                    }
-                },
-                confirmButton = { TextButton(onClick = { details = null }) { Text(stringResource(R.string.ok)) } },
+                message = stringResource(R.string.del_all_confirm), title = stringResource(R.string.delete_all),
+                onConfirm = { change { store.deleteAll() } }, onDismiss = { deletingAll = false },
             )
         }
     }
-}
 
-@Composable
-private fun MemoAction(label: String, onClick: () -> Unit) {
-    Text(
-        label,
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
-    )
-}
+    @Composable
+    private fun MemoRow(memo: Memo, all: List<Memo>, onOpen: (Long) -> Unit, onDelete: (Memo) -> Unit, change: (() -> Unit) -> Unit, modifier: Modifier) {
+        var menu by remember { mutableStateOf(false) }
+        val index = all.indexOfFirst { it.id == memo.id }
+        val date = remember(memo.time) { DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(memo.time)) }
+        fun swap(other: Memo) = change { store.setOrder(memo.id, other.order); store.setOrder(other.id, memo.order) }
+        AppListItem(
+            headlineContent = { Text(memo.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            supportingContent = {
+                Column {
+                    if (memo.rest.isNotEmpty()) Text(memo.rest, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(date, style = MaterialTheme.typography.labelMedium)
+                }
+            },
+            trailingContent = {
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
+                    BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+                        BubbleMenuItem(stringResource(R.string.copy_text), { menu = false; copy(memo.text) }, R.drawable.outline_content_copy_black_24)
+                        BubbleMenuItem(stringResource(R.string.share), { menu = false; share(memo.text) }, R.drawable.outline_share_black_24)
+                        BubbleMenuItem(stringResource(R.string.delete), { menu = false; onDelete(memo) }, R.drawable.outline_delete_black_24)
+                        if (index > 0) {
+                            BubbleMenuItem(stringResource(R.string.move_top), { menu = false; change { store.setOrder(memo.id, all.first().order - 1) } })
+                            BubbleMenuItem(stringResource(R.string.move_up), { menu = false; swap(all[index - 1]) })
+                        }
+                        if (index in 0 until all.size - 1) {
+                            BubbleMenuItem(stringResource(R.string.move_down), { menu = false; swap(all[index + 1]) })
+                            BubbleMenuItem(stringResource(R.string.move_bot), { menu = false; change { store.setOrder(memo.id, all.last().order + 1) } })
+                        }
+                    }
+                }
+            },
+            modifier = modifier.combinedClickable(onClick = { onOpen(memo.id) }, onLongClick = { menu = true }),
+        )
+    }
 
-@Composable
-private fun MemoDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var url by remember { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.memo_title)) },
-        text = {
-            OutlinedTextField(
-                value = url,
-                onValueChange = { url = it },
-                minLines = 3,
-                maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
+    /** One memo on the whole page. Saves a moment after typing, when the app goes away and on leaving; an emptied memo goes. */
+    @OptIn(FlowPreview::class, androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+    @Composable
+    private fun Editor(memo: Memo?, onClose: () -> Unit, onDelete: (Memo) -> Unit) {
+        val state = rememberTextFieldState(memo?.text.orEmpty())
+        // the memo's id once it was saved for the first time; kept when the screen is made anew
+        val draft = rememberSaveable(saver = androidx.compose.runtime.saveable.Saver({ it.id }, { Draft(it) })) { Draft(memo?.id ?: 0L) }
+        val scope = rememberCoroutineScope()
+        val focus = remember { FocusRequester() }
+        val writer = remember { Dispatchers.IO.limitedParallelism(1) }
+        fun write(last: Boolean, after: () -> Unit = {}) {
+            val text = state.text.toString()
+            // the activity's scope: leaving the page must not cut the last save off
+            lifecycleScope.launch {
+                withContext(writer) {
+                    if (text.isNotBlank()) draft.id = store.save(draft.id, text)
+                    else if (last && draft.id > 0) store.delete(draft.id)
+                }
+                after()
+            }
+        }
+        LaunchedEffect(state) { snapshotFlow { state.text.toString() }.drop(1).debounce(600).collect { write(false) } }
+        LaunchedEffect(Unit) { if (memo == null) focus.requestFocus() }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { write(false) }
+        BackHandler { write(true, onClose) }
+        Scaffold(
+            topBar = {
+                SettingsTopBar(
+                    title = "",
+                    onBack = { write(true, onClose) },
+                    actions = {
+                        IconButton(onClick = { state.undoState.undo() }, enabled = state.undoState.canUndo) {
+                            Icon(painterResource(R.drawable.outline_undo_white_24), stringResource(R.string.undo_action))
+                        }
+                        IconButton(onClick = { state.undoState.redo() }, enabled = state.undoState.canRedo) {
+                            Icon(painterResource(R.drawable.outline_redo_white_24), stringResource(R.string.a11y_redo))
+                        }
+                        val some = state.text.isNotBlank()
+                        IconButton(onClick = { copy(state.text.toString()) }, enabled = some) {
+                            Icon(painterResource(R.drawable.outline_content_copy_black_24), stringResource(R.string.copy_text))
+                        }
+                        IconButton(onClick = { share(state.text.toString()) }, enabled = some) { Icon(Sym.Share, stringResource(R.string.share)) }
+                        IconButton(enabled = some, onClick = {
+                            val text = state.text.toString()
+                            scope.launch {
+                                val id = withContext(writer) { store.save(draft.id, text) }
+                                val now = withContext(writer) { store.load().firstOrNull { it.id == id } }
+                                if (now != null) onDelete(now) else onClose()
+                            }
+                        }) { Icon(Sym.Delete, stringResource(R.string.delete)) }
+                    },
+                )
+            },
+        ) { padding ->
+            TextField(
+                state = state,
+                placeholder = { Text(stringResource(R.string.memo_write)) },
+                textStyle = MaterialTheme.typography.bodyLarge,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier.fillMaxSize().padding(padding).imePadding().focusRequester(focus),
             )
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (url.isBlank()) MainUtil.showToast(context, R.string.empty) else onSave(url)
-            }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+    }
+
+    private class Draft(@Volatile var id: Long)
+
+    private fun copy(text: String) {
+        MainUtil.copyTextToast(this, R.string.copied_clipboard, "Copied memo", text)
+    }
+
+    private fun share(text: String) {
+        FileNames.shareText(this, text, null)
+    }
 }

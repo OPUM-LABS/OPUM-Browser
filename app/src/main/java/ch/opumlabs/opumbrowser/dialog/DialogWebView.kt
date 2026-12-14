@@ -81,6 +81,7 @@ import ch.opumlabs.opumbrowser.view.MyScrollBar
 import ch.opumlabs.opumbrowser.ui.browser.ScrollNavi
 import ch.opumlabs.opumbrowser.web.WebClean
 import ch.opumlabs.opumbrowser.web.WebNestView
+import ch.opumlabs.opumbrowser.web.applyPageStyle
 import ch.opumlabs.opumbrowser.web.WebNestView.WebViewListener
 import ch.opumlabs.opumbrowser.web.WebTransControl
 import ch.opumlabs.opumbrowser.wview.WebUpView
@@ -1007,11 +1008,7 @@ class DialogWebView(
                             dialogWebListener.onAction(id, dialogWebView.pageUrl, dialogWebView.page?.title)
                             return true
                         }
-                        if (dialogWebView.appCtx != null && dialogWebView.area.areaView == null && dialogWebView.webFrameView != null && !dialogWebView.pendingAction) {
-                            dialogWebView.pendingAction = true
-                            dialogWebView.area.areaTouched = false
-                            dialogWebView.mainHandler?.post { dialogWebView.area.openAreaViewTask() }
-                        }
+                        dialogWebView.area.start()
                     }
                 }
                 return true
@@ -1075,12 +1072,7 @@ class DialogWebView(
 
 
     fun releaseTask() {
-        area.areaView?.let { webAreaView ->
-            webAreaView.release()
-            webFrameView?.removeView(area.areaView)
-            area.areaView = null
-            this.page?.setOnTouchListener(null)
-        }
+        area.stop()
     }
 
 
@@ -1184,14 +1176,7 @@ class DialogWebView(
         override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
             val dialog = this@DialogWebView
             val message = if (consoleMessage == null) null else consoleMessage.message()
-            if (dialog.area.areaView != null && !message.isNullOrEmpty() && message.startsWith("Uncaught")
-                && message.indexOf("borderRadius", 8) != -1
-            ) {
-                if (dialog.area.areaView != null && !dialog.trans.transRunning) {
-                    dialog.trans.transRunning = true
-                    dialog.runInBackground(area.areaScriptTask())
-                }
-            } else if (dialog.confirmPending && !message.isNullOrEmpty()) {
+            if (dialog.confirmPending && !message.isNullOrEmpty()) {
                 val at = message.indexOf("Refused to load the s")
                 if (at != -1 && (message.startsWith(
                         "cript",
@@ -1219,7 +1204,7 @@ class DialogWebView(
                 return false
             }
             val dialogWebView = this@DialogWebView
-            if (dialogWebView.area.areaView != null) {
+            if (dialogWebView.area.picker != null) {
                 result.cancel()
                 return true
             }
@@ -1254,7 +1239,7 @@ class DialogWebView(
             if (result == null) {
                 return false
             }
-            if (this@DialogWebView.area.areaView == null) {
+            if (this@DialogWebView.area.picker == null) {
                 return super.onJsConfirm(webView, url, message, result)
             }
             result.cancel()
@@ -1271,7 +1256,7 @@ class DialogWebView(
             if (result == null) {
                 return false
             }
-            if (this@DialogWebView.area.areaView == null) {
+            if (this@DialogWebView.area.picker == null) {
                 return super.onJsPrompt(webView, url, message, defaultValue, result)
             }
             result.cancel()
@@ -1470,7 +1455,7 @@ class DialogWebView(
 
 
     fun hasDialog(): Boolean {
-        return !(trans.transLangDialog == null && area.areaGuideDialog == null && trans.transGuideDialog == null && area.editAreaDialog == null && trans.transControl == null)
+        return !(trans.transLangDialog == null && area.picker?.detailsOpen != true && trans.transControl == null)
     }
 
     fun updateUrlText() {
@@ -1478,7 +1463,7 @@ class DialogWebView(
         if (this.urlEdit == null || this.page == null) {
             return
         }
-        area.clearArea(true)
+        area.clearArea()
         if (urlMode == 3) {
             shownUrl = pageUrl
         } else {
@@ -1576,7 +1561,7 @@ class DialogWebView(
 
     fun handleUrl(webNestView: WebNestView?, source: String?): Boolean {
         var source = source
-        if (area.areaView == null) {
+        if (area.picker == null) {
             if (webNestView == null || source.isNullOrEmpty()) {
                 return false
             }
@@ -1628,7 +1613,7 @@ class DialogWebView(
     fun setProgress(newProgressValue: Int) {
         this.progressValue = newProgressValue
         val loadBar = this.progressBar ?: return
-        if (area.areaView != null) {
+        if (area.picker != null) {
             loadBar.setSkipDraw(true)
             progressVis?.visibility = View.VISIBLE
             stopVis?.visibility = View.GONE
@@ -1665,12 +1650,7 @@ class DialogWebView(
         dismissed = true
         if (appCtx != null) {
             trans.dismissTransLang()
-            area.areaGuideDialog?.dismiss()
-            area.areaGuideDialog = null
-            trans.transGuideDialog?.dismiss()
-            trans.transGuideDialog = null
-            area.editAreaDialog?.dismiss()
-            area.editAreaDialog = null
+            area.stop()
             moreMenu?.dismissNow()
             moreMenu = null
             this.page?.let { page ->
@@ -1706,8 +1686,6 @@ class DialogWebView(
             historyUrl = null
             webFrameView = null
             gestureDetect = null
-            area.areaText = null
-            area.areaPreviewJs = null
             trans.notiListener = null
             cleanEngine = null
         }
@@ -1745,8 +1723,8 @@ class DialogWebView(
             trans.stopTrans()
             return
         }
-        if (area.areaView != null) {
-            area.clearArea(true)
+        if (area.picker != null) {
+            area.clearArea()
             return
         }
         val page = this.page
@@ -1772,12 +1750,12 @@ class DialogWebView(
 
         private fun pageStyleTask() {
             val dialogWebView = this@DialogWebView
-            dialogWebView.area.applyAreaStyle()
+            pageStyle()
             val page: WebNestView? = if (BrowserSettings.adsBlock.value) dialogWebView.page else null
             if (BrowserSettings.adsBlock.value && page != null) {
                 page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost)
             }
-            dialogWebView.area.clearArea(false)
+            dialogWebView.area.clearArea()
         }
 
         private fun updateUpViewTask() {
@@ -1787,7 +1765,7 @@ class DialogWebView(
 
         private fun applyAreaStyleTask() {
             val dialogWebView = this@DialogWebView
-            dialogWebView.area.applyAreaStyle()
+            pageStyle()
             if (!BrowserSettings.adsBlock.value) return
             val page = dialogWebView.page ?: return
             page.blocking.startAdsClean(dialogWebView.pageUrl, dialogWebView.pageHost)
@@ -1798,9 +1776,8 @@ class DialogWebView(
             dialogWebView.updateUpView()
         }
 
-        private fun applyAreaStyleAgainTask() {
-            val dialogWebView = this@DialogWebView
-            dialogWebView.area.applyAreaStyle()
+        private fun pageStyle() {
+            this@DialogWebView.page?.applyPageStyle(true, -1, null)
         }
 
         override fun doUpdateVisitedHistory(webView: WebView?, url: String?, isReload: Boolean) {
@@ -1828,7 +1805,7 @@ class DialogWebView(
                 dialogWebView.hideCover()
                 dialogWebView.trans.startTrans(null)
             }
-            dialogWebView.runInBackground { applyAreaStyleAgainTask() }
+            dialogWebView.runInBackground { pageStyle() }
         }
 
         override fun onPageFinished(webView: WebView?, url: String?) {

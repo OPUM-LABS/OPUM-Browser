@@ -532,7 +532,7 @@ fun WebViewActivity.refreshThemeColors() {
         val themeLight = pageThemeLight()
         currentPage?.setDarkUi(AppState.darkUi)
         applyThemeColors(themeColor, themeLight, navBarColorNow())
-        areaState.areaToolbar?.applyDark()
+        areaState.areaPicker?.bar?.applyDark()
         quickState.searchPanel?.model?.let { it.look++ }
     }
 }

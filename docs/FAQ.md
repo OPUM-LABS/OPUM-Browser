@@ -214,7 +214,7 @@ cannot reset it for you.
 **Settings › Web Filter** blocks:
 
 - **Ads and cookie banners**, with filter lists you choose (EasyList, AdGuard and more);
-- **Pop-ups and overlays**, and with **Block area** any object you long-press on a page;
+- **Pop-ups and overlays**, and with **Block area** any part of a page you choose (see below);
 - **Blocked links and images**: addresses you block yourself.
 
 When the filter blocks a whole site, a page says so, with one tap to go back or to allow it.
@@ -226,6 +226,22 @@ more sites may stop working with it.
 If a site doesn't work right, open **This site** in the menu (or tap the lock in the address bar), then **Site
 settings**, and turn off **Block ads** or **Block pop-ups** for that site only. All exceptions are listed under **Sites
 where ads are allowed** and **Sites where pop-ups are allowed**, and per site in **Settings › Privacy › Site settings**.
+
+The **Trackers blocked** tile on the start page counts what was blocked. Tap it for the last 7 days; **Reset** starts all
+counters again at 0.
+
+### How do I hide a part of a page for good?
+
+Long-press it and choose **Block area**, or start **Block area** from the menu and tap the part. The bar at the bottom
+shows what is marked:
+
+- **Smaller** and **Larger** change how much is marked, and **Similar ones too** takes all parts of the same kind;
+- **Hide** takes it off the page, now and on every later visit. You can go on tapping other parts;
+- **Undo** brings back what you hid last;
+- **Details** shows the rule itself, if you want to change it by hand.
+
+Drag the bar to the other edge if it covers the part you want. All rules are listed under **Settings › Web Filter ›
+User filter**, where you can change or delete them. They work while the ad blocker is on for the site.
 
 ### Can OPUM Browser use secure DNS (DNS over HTTPS or TLS)?
 
@@ -533,7 +549,8 @@ Tap a file under **Downloads**, or choose OPUM Browser under "Open with" in anot
 
 - **Pictures**: zoom, crop, edit, share, or set as wallpaper for the home screen, the lock screen or both.
 - **PDF and comic books** (ZIP, CBZ): a double tap or two fingers zoom in, and the page stays sharp. The menu has
-  **Go to page** and **Page view**, to turn pages or to scroll.
+  **Go to page** and **Page view**, to turn pages or to scroll. **PDF** and **ZIP** in the menu (under **All actions**)
+  list what you opened last, with the page you stopped at, and what you downloaded.
 - **Text**: search, select, share, read aloud, text size and line wrapping.
 - **Audio**: speed, 10 seconds back or forward and a sleep timer; it goes on in the background with controls in the
   notification.

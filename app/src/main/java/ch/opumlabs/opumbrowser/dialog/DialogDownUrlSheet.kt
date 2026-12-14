@@ -189,7 +189,9 @@ internal fun DialogDownUrl.Form() {
         ) {
             Action(moveAction, AppR.drawable.outline_apps_black_24, AppR.string.open_with)
             Action(shareAction, AppR.drawable.outline_share_black_24, AppR.string.share)
-            Action(playAction, AppR.drawable.baseline_play_arrow_black_24, AppR.string.play)
+            val media = contentType.orEmpty().let { it.startsWith("video") || it.startsWith("audio") || it.contains("mpegurl", ignoreCase = true) }
+            if (media) Action(playAction, AppR.drawable.baseline_play_arrow_black_24, AppR.string.play)
+            else Action(playAction, AppR.drawable.outline_visibility_black_24, AppR.string.preview)
         }
     }
 }

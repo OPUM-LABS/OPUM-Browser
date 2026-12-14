@@ -603,6 +603,12 @@ class WebSiteDialog(
         poll(-1)
     }
 
+    override fun sizeOf(url: String?): Pair<Int, Int>? = ch.opumlabs.opumbrowser.glide.ThumbLoader.sizeOf(url)
+
+    override fun onStartSelect() {
+        if (loaded && status == null && adapter.itemCount() > 0) enterSelect(-1, true)
+    }
+
     override fun onStatusClick() { MainUtil.showToast(ctx, R.string.wait_retry) }
     override fun onBack() { tryClose() }
 

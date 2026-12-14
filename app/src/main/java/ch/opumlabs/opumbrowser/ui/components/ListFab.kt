@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.dp
@@ -56,6 +58,7 @@ fun ListFab(
     ExtendedFloatingActionButton(
         text = { Text(label) }, icon = icon, onClick = onClick, expanded = expanded,
         shape = RoundedCornerShape(20.dp), interactionSource = source,
-        modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+        // the button reads out neither its text nor the icon by itself
+        modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }.semantics { contentDescription = label },
     )
 }

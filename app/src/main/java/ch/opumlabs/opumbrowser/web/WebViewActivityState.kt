@@ -46,7 +46,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogSetUseTts
 import ch.opumlabs.opumbrowser.dialog.DialogWebBookEdit
 import android.webkit.WebChromeClient.FileChooserParams
 import ch.opumlabs.opumbrowser.wview.WebAreaMenu
-import ch.opumlabs.opumbrowser.wview.WebAreaView
 import ch.opumlabs.opumbrowser.view.MySnackbar
 import ch.opumlabs.opumbrowser.behavior.MyBehaviorTop
 import ch.opumlabs.opumbrowser.dialog.DialogViewRead
@@ -55,7 +54,6 @@ import android.print.PrintDocumentAdapter
 import ch.opumlabs.opumbrowser.view.MyBarView
 import ch.opumlabs.opumbrowser.dialog.DialogDownUrl
 import ch.opumlabs.opumbrowser.dialog.DialogViewSrc
-import ch.opumlabs.opumbrowser.dialog.DialogGuideArea
 import ch.opumlabs.opumbrowser.dialog.DialogSetPrivacy
 import ch.opumlabs.opumbrowser.dialog.DialogDownBlob
 import ch.opumlabs.opumbrowser.dialog.DialogSetCookie
@@ -142,7 +140,6 @@ import ch.opumlabs.opumbrowser.dialog.DialogEditShort
 import ch.opumlabs.opumbrowser.dialog.DialogUrlLink
 import ch.opumlabs.opumbrowser.behavior.MyBehaviorBot
 import ch.opumlabs.opumbrowser.dialog.DialogSetDown
-import ch.opumlabs.opumbrowser.dialog.DialogEditArea
 import ch.opumlabs.opumbrowser.dialog.DialogPrompt
 import ch.opumlabs.opumbrowser.dialog.DialogEditAuth
 import ch.opumlabs.opumbrowser.view.MyEditAuto
@@ -554,10 +551,6 @@ class WebDialogsState {
     /** Closing the tabs over the tab limit (saved in the background). */
     var applyTabLimitJob: kotlinx.coroutines.Job? = null
     val applyTabLimitBusy: Boolean get() = applyTabLimitJob.running
-    /** Block-area help: how to pick an area (opened from the area toolbar). */
-    var areaPickGuideDialog: DialogGuideArea? = null
-    /** Block-area help: how to grow / shrink the pick (the pick guide's help button). */
-    var areaResizeGuideDialog: DialogGuideArea? = null
     var setPrivacyDialog: DialogSetPrivacy? = null
     var downBlobDialog: DialogDownBlob? = null
     var popupBlockSnackbar: MySnackbar? = null
@@ -633,11 +626,9 @@ class WebDialogsState {
     var historyDialog: WebHistoryDialog? = null
     var setTmemDialog: DialogSetTmem? = null
     var editShortDialog: DialogEditShort? = null
-    var areaToolbarOn: Boolean = false
     var urlLinkDialog: DialogUrlLink? = null
     var downGuideDialog: DialogConfirm? = null
     var setDownDialog: DialogSetDown? = null
-    var editAreaDialog: DialogEditArea? = null
     var jsMessageDialog: DialogSetMsg? = null
     var snackbar: MySnackbar? = null
     var promptDialog: DialogPrompt? = null
@@ -1098,21 +1089,15 @@ class WebLongPressState {
     var longPressVideo: String? = null
 }
 
-/** Area selection on the page: the area toolbar and the area menu. */
+/** Area selection on the page: the picker and the area menu. */
 class WebAreaState {
     /** Showing the area menu after a long press. */
     var areaMenuJob: kotlinx.coroutines.Job? = null
     val areaMenuBusy: Boolean get() = areaMenuJob.running
-    /** Adding the area toolbar (then placing it). */
-    var areaToolbarJob: kotlinx.coroutines.Job? = null
-    val areaToolbarBusy: Boolean get() = areaToolbarJob.running
     var areaMenu: WebAreaMenu? = null
-    /** Turning on area selection on the page. */
-    var areaSelectJob: kotlinx.coroutines.Job? = null
-    val areaSelectBusy: Boolean get() = areaSelectJob.running
-    var areaResultCallbackText: String? = null
-    var areaToolbar: WebAreaView? = null
-    /** The area toolbar picks the part of a page to watch (Watch this page), with the watch sheet's other choices. */
+    /** Picking a part of the page (Block area). */
+    var areaPicker: AreaPicker? = null
+    /** The picker is for the part of a page to watch (Watch this page), with the watch sheet's other choices. */
     var watchPick: PageWatchDraft? = null
     var areaMenuX: Int = 0
     var areaMenuY: Int = 0

@@ -239,7 +239,7 @@ fun WebViewActivity.runLinkAction(imageUrl: String?, action: Int, type: Int, lin
 
         12 -> if (!onStartPage) {
             closeUrlLinkDialog()
-            addAreaToolbar(true)
+            startAreaPicker(true)
         } else {
             showToast(this, AppR.string.not_supported_page)
         }
@@ -320,7 +320,7 @@ fun WebViewActivity.onUrlLinkAction(action: Int, url: String?, label: String?) {
 
         12 -> if (!onStartPage) {
             closeUrlLinkDialog()
-            addAreaToolbar(true)
+            startAreaPicker(true)
         } else {
             showToast(this, AppR.string.not_supported_page)
         }

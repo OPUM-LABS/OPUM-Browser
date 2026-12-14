@@ -110,7 +110,7 @@ class DialogEditCmd(
             helpBadge = false
         }
         if (hostActivity == null || guideDialog != null) return
-        val guide = DialogGuideArea(hostActivity, 2, null)
+        val guide = DialogGuideArea(hostActivity, 2)
         guideDialog = guide
         guide.setOnDismissListener(DialogInterface.OnDismissListener {
             guideDialog?.dismiss()

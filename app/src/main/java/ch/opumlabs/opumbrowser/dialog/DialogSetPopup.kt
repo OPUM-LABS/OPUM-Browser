@@ -156,8 +156,8 @@ class DialogSetPopup(context: Context?) : ComposeBottomDialog(context) {
             override fun onApply() {
                 msgDialog?.dismiss()
                 msgDialog = null
-                if (usedMask != 8190 || !MainUtil.sameObject(itemOrder, "")) {
-                    usedMask = 8190
+                if (usedMask != ZoneSettings.ALL_MENU_ITEMS || !MainUtil.sameObject(itemOrder, "")) {
+                    usedMask = ZoneSettings.ALL_MENU_ITEMS
                     itemOrder = ""
                     items.clear()
                     items.addAll(buildItems(true))

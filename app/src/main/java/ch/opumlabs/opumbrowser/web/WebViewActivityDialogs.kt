@@ -220,18 +220,7 @@ fun WebViewActivity.closeAllDialogs() {
         dialogBlockImage.dismiss()
         dialogsState.blockImageDialog = null
     }
-    dialogsState.areaPickGuideDialog?.let { dialogGuideArea ->
-        dialogGuideArea.dismiss()
-        dialogsState.areaPickGuideDialog = null
-    }
-    this.dialogsState.areaResizeGuideDialog?.let { resizeGuide ->
-        resizeGuide.dismiss()
-        this.dialogsState.areaResizeGuideDialog = null
-    }
-    dialogsState.editAreaDialog?.let { dialogEditArea ->
-        dialogEditArea.dismiss()
-        dialogsState.editAreaDialog = null
-    }
+    areaState.areaPicker?.closeDetails()
     closeJsMessageDialog()
     dialogsState.promptDialog?.let { dialogPrompt ->
         dialogPrompt.dismiss()
@@ -555,7 +544,7 @@ fun WebViewActivity.showUrlLinkDialog(linkUrl: String?, imageUrl: String?, linkF
     if ((fromFollowUp == true)) {
         if (noImage) {
             if (noRedirect) {
-                if (areaState.areaToolbar == null) {
+                if (areaState.areaPicker == null) {
                     showToast(this, AppR.string.invalid_url)
                     return
                 }
@@ -570,7 +559,7 @@ fun WebViewActivity.showUrlLinkDialog(linkUrl: String?, imageUrl: String?, linkF
         openImageMode = 0
     } else {
         if (!noRedirect && ZoneSettings.openLink.value != 0) {
-            if (areaState.areaToolbar == null) {
+            if (areaState.areaPicker == null) {
                 hidePageOverlays(true)
                 onUrlLinkAction(ZoneSettings.openLink.value, redirectTarget, label)
                 return
@@ -581,7 +570,7 @@ fun WebViewActivity.showUrlLinkDialog(linkUrl: String?, imageUrl: String?, linkF
         if (noImage || openImageMode == 0) {
             openImageMode = 0
         } else if (openImageMode != 4 && openImageMode != 9) {
-            if (areaState.areaToolbar == null) {
+            if (areaState.areaPicker == null) {
                 hidePageOverlays(true)
                 runLinkAction(shownImage, ZoneSettings.openImage.value, 0, label, linkFlag, null)
                 return
@@ -724,9 +713,6 @@ fun WebViewActivity.isAnyDialogOpen(overFavourites: kotlin.Boolean = false): kot
         dialogsState.allowPopupDialog,
         dialogsState.blockLinkDialog,
         dialogsState.blockImageDialog,
-        dialogsState.areaPickGuideDialog,
-        dialogsState.areaResizeGuideDialog,
-        dialogsState.editAreaDialog,
         dialogsState.jsMessageDialog,
         dialogsState.promptDialog,
         dialogsState.editAuthDialog,

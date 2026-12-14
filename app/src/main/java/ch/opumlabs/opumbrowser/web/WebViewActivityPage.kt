@@ -603,16 +603,9 @@ fun WebViewActivity.hidePageOverlays(hide: kotlin.Boolean) {
     hideMoveHint()
     longPressState.linkTitlePill?.hideSoon()
     areaState.areaMenu?.hideSoon()
-    if (areaState.areaToolbar != null) {
-        if ((hide == true)) {
-            evalJs(
-                currentPage,
-                "(function(){window.sblast=null;window.sbchkc=false;myClr();document.removeEventListener('touchstart',myTc1);document.removeEventListener('touchmove',myTc2);document.removeEventListener('touchend',myTc3);})();",
-                true
-            )
-        }
+    if (areaState.areaPicker != null) {
         val webCoord = this.webCoord ?: return
-        webCoord.post { removeAreaToolbar(this) }
+        webCoord.post { stopAreaPicker() }
     }
 }
 
@@ -786,7 +779,7 @@ fun WebViewActivity.handleUrlOverride(source: String?): kotlin.Boolean {
     var linkMode: Int
     val decodedUrl: String?
     if (this.currentPage != null) {
-        if (areaState.areaToolbar != null) {
+        if (areaState.areaPicker != null) {
             finishProgress()
             return true
         }
@@ -1061,7 +1054,7 @@ fun WebViewActivity.updatePageProgress(pageProgress: Int) {
     pageState.pageProgress = pageProgress
     if (pageProgress == 100) maybeShowPageTip()
     val loadBar = pageState.progressBar ?: return
-    if (areaState.areaToolbar != null) {
+    if (areaState.areaPicker != null) {
         loadBar.setSkipDraw(true)
         pageBars.setBarIconsLoading(false)
         return

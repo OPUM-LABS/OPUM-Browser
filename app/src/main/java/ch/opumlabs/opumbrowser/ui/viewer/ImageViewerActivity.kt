@@ -121,6 +121,7 @@ import ch.opumlabs.opumbrowser.data.book.DataBookPdf
 import ch.opumlabs.opumbrowser.db.book.DbBookAlbum
 import ch.opumlabs.opumbrowser.db.book.DbBookCmp
 import ch.opumlabs.opumbrowser.db.book.DbBookPdf
+import ch.opumlabs.opumbrowser.list.RecentFiles
 import ch.opumlabs.opumbrowser.dialog.DialogSetImage
 import ch.opumlabs.opumbrowser.dialog.DialogSetImage.ChangedListener
 import ch.opumlabs.opumbrowser.main.MainApp
@@ -245,6 +246,8 @@ open class ImageViewerActivity : OpumComposeActivity() {
         when (type) {
             ListKind.ALBUM, ListKind.PDF, ListKind.ARCHIVE -> {
                 path = intent.getStringExtra("EXTRA_PATH")
+                title = intent.getStringExtra("EXTRA_NAME")
+                startPage = intent.getIntExtra(EXTRA_START, 0)
                 bookIndex = index
                 if (path.isNullOrEmpty()) {
                     val item = when (type) {
@@ -277,6 +280,10 @@ open class ImageViewerActivity : OpumComposeActivity() {
         val context = applicationContext
         lifecycleScope.launchWork(context, "ImageViewer.openBook", {
             var book: Compress? = null
+            // a file from another app goes on where it was left, like one from the list
+            if (intent.data != null && ListSettings.albumContinue.value) {
+                startPage = RecentFiles.opened(context, FileKind.of(type), 200).firstOrNull { it.path == path }?.page ?: 0
+            }
             try {
                 book = Compress.create(context, type, path, referer)
                 if (book.javaClass == Compress::class.java && (type == ListKind.ALBUM || type == ListKind.ARCHIVE) && CompressUtilZip.canOpen(context, path)) {
@@ -907,6 +914,9 @@ open class ImageViewerActivity : OpumComposeActivity() {
     }
 
     companion object {
+        /** The page a book given by its address starts at. */
+        const val EXTRA_START = "EXTRA_START"
+
         /** `EXTRA_TYPE` for the pictures of a web page (the book kinds are [ListKind.ALBUM], [ListKind.PDF] and [ListKind.ARCHIVE]). */
         const val WEB_IMAGES = 12
     }

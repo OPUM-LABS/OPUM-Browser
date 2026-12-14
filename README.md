@@ -43,6 +43,7 @@ archive themselves when you stop using them.
 **Private by design**
 - Web Filter for ads, trackers, pop-ups, cookie banners and overlays, with the filter lists you choose (EasyList,
   AdGuard and more), built on [adblock-rust](https://github.com/brave/adblock-rust)
+- Block area: tap any part of a page to hide it for good, with undo
 - A clear page when the Web Filter blocks a site, with one tap to go back or allow it
 - Incognito mode with its own tabs and an optional lock
 - App lock with fingerprint, face or PIN
@@ -101,6 +102,9 @@ archive themselves when you stop using them.
 - Save pages, print to PDF
 - Viewers for images, PDF, comic books and text: sharp zoom, go to page, search in texts, read aloud, and they remember
   the place
+- All pictures of a page in one list, with their sizes; save some or all at once
+- Memos: quick notes that save themselves
+- Your own user scripts, with an editor: line numbers, search, undo
 - Audio player with speed, sleep timer and controls in the notification; page source with colours, line numbers and search
 - SSH client (turn it on in Settings › General): looks like another workspace, with the browser's bars, the tab bar
   (when on) for the sessions, split screen with two sessions in one tab, a session overview in the tab overview's

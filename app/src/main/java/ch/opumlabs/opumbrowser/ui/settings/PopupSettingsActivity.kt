@@ -79,7 +79,7 @@ class PopupSettingsActivity : WebFilterActivity() {
             }
             item {
                 SettingRow(title = stringResource(R.string.wf_help_area), onClick = {
-                    ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this@PopupSettingsActivity) { host -> DialogGuideArea(host, 3, null) }
+                    ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this@PopupSettingsActivity) { host -> DialogGuideArea(host, 3) }
                 })
             }
             settingsHeader(getString(R.string.hd_apps))

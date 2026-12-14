@@ -191,18 +191,7 @@ fun WebViewActivity.isBusy(): kotlin.Boolean {
     if (dialogBlockImage != null && dialogBlockImage.isShownNow()) {
         return true
     }
-    val dialogGuideArea = dialogsState.areaPickGuideDialog
-    if (dialogGuideArea != null && dialogGuideArea.isShownNow()) {
-        return true
-    }
-    val resizeGuide = this.dialogsState.areaResizeGuideDialog
-    if (resizeGuide != null && resizeGuide.isShownNow()) {
-        return true
-    }
-    val dialogEditArea = dialogsState.editAreaDialog
-    if (dialogEditArea != null && dialogEditArea.isShownNow()) {
-        return true
-    }
+    if (areaState.areaPicker?.detailsOpen == true) return true
     val jsMessageDialog = this.dialogsState.jsMessageDialog
     if (jsMessageDialog != null && jsMessageDialog.isShownNow()) {
         return true

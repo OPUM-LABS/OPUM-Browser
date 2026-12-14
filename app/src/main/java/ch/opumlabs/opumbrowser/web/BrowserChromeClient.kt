@@ -169,7 +169,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
         var webBody: MyWebBody? = null
         var transState: TranslateState = TranslateState.IDLE
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar == null || consoleMessage == null) {
+        if (webViewActivity.areaState.areaPicker == null || consoleMessage == null) {
             transState = if (webViewActivity.isTranslateActive()) TranslateState.IDLE else webViewActivity.translateState.transState
             if (webViewActivity.isTranslateActive() || transState == TranslateState.DETECTING || transState == TranslateState.DETECTED) {
                 canTranslate = false
@@ -228,8 +228,6 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
                         }
                     }
                 }
-            } else if (webViewActivity.areaState.areaToolbar != null && !webViewActivity.areaState.areaSelectBusy) {
-                webViewActivity.startAreaSelect()
             }
         }
         return super.onConsoleMessage(consoleMessage)
@@ -242,7 +240,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
         message: Message?
     ): Boolean {
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar == null && !webViewActivity.isPaused && webViewActivity.dialogsState.loadDialogKind == 0 && webViewActivity.videoFrame == null && webViewActivity.dialogsState.popupBlockSnackbar == null && webViewActivity.dialogsState.popupMenuDialog == null && webViewActivity.pageState.pendingPage == null && !webViewActivity.pageState.popupWindowPending) {
+        if (webViewActivity.areaState.areaPicker == null && !webViewActivity.isPaused && webViewActivity.dialogsState.loadDialogKind == 0 && webViewActivity.videoFrame == null && webViewActivity.dialogsState.popupBlockSnackbar == null && webViewActivity.dialogsState.popupMenuDialog == null && webViewActivity.pageState.pendingPage == null && !webViewActivity.pageState.popupWindowPending) {
             webViewActivity.pageState.popupWindowPending = true
             webViewActivity.pageState.popupLoadState = 0
             webViewActivity.pageState.popupUrl = null
@@ -293,7 +291,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             return false
         }
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar != null) {
+        if (webViewActivity.areaState.areaPicker != null) {
             result.cancel()
             return true
         }
@@ -342,7 +340,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             return false
         }
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar != null) {
+        if (webViewActivity.areaState.areaPicker != null) {
             result.cancel()
             return true
         }
@@ -365,7 +363,7 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             return false
         }
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar != null) {
+        if (webViewActivity.areaState.areaPicker != null) {
             result.cancel()
             return true
         }

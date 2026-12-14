@@ -4,7 +4,14 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import ch.opumlabs.opumbrowser.ui.browser.SelectTick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,9 +44,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -70,12 +75,19 @@ internal interface PictureHost {
     val statusText: String?
     val thumbs: SnapshotStateMap<Int, Bitmap>
     val failed: SnapshotStateMap<Int, Boolean>
+    /** "Hide small pictures" is on; null = not offered here. */
+    val hideSmall: Boolean? get() = null
+    fun onHideSmall() {}
+    /** Width and height of the picture at [url] in its file, when known. */
+    fun sizeOf(url: String?): Pair<Int, Int>?
     fun requestThumb(position: Int)
     /** The file type shown on a tile ("JPG"), or "" when the address does not tell. */
     fun badge(url: String?): String
     fun onBack()
     fun onFilter()
     fun onRefresh()
+    /** Select mode with nothing ticked yet. */
+    fun onStartSelect()
     fun onSelectAll()
     fun onTileTap(position: Int)
     fun onTileLong(position: Int)
@@ -100,11 +112,9 @@ internal fun PictureListScreen(host: PictureHost) {
                     style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1,
                 )
                 if (select) {
-                    IconButton(onClick = { host.onSelectAll() }, enabled = loaded) {
-                        if (adapter.allChecked()) Icon(Sym.Check, contentDescription = stringResource(android.R.string.selectAll), tint = colors.primary)
-                        else Icon(painterResource(R.drawable.outline_radio_button_unchecked_black_24), contentDescription = stringResource(android.R.string.selectAll))
-                    }
+                    TextButton(onClick = { host.onSelectAll() }, enabled = loaded) { Text(stringResource(R.string.all)) }
                 } else {
+                    TextButton(onClick = { host.onStartSelect() }, enabled = loaded && total > 0) { Text(stringResource(R.string.tab_select)) }
                     IconButton(onClick = { host.onFilter() }) { Icon(painterResource(R.drawable.outline_filter_list_black_24), contentDescription = stringResource(R.string.a11y_filter)) }
                     IconButton(onClick = { host.onRefresh() }) { Icon(Sym.Refresh, contentDescription = stringResource(R.string.refresh)) }
                 }
@@ -112,6 +122,17 @@ internal fun PictureListScreen(host: PictureHost) {
             if (host.barVisible) {
                 if (host.progress < 0f) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 else LinearProgressIndicator(progress = { host.progress }, modifier = Modifier.fillMaxWidth())
+            }
+            val small = host.hideSmall
+            if (small != null) {
+                FilterChip(
+                    selected = small, onClick = { host.onHideSmall() }, enabled = loaded && !select,
+                    label = { Text(stringResource(R.string.images_no_small)) },
+                    leadingIcon = if (!small) null else {
+                        { Icon(Sym.Check, null, Modifier.size(18.dp)) }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             }
             Box(Modifier.weight(1f).fillMaxWidth().background(colors.surfaceContainer)) {
                 if (loaded && total == 0) {
@@ -130,11 +151,17 @@ internal fun PictureListScreen(host: PictureHost) {
                     modifier = Modifier.fillMaxWidth().clickable { host.onStatusClick() }.padding(vertical = 12.dp),
                 )
             }
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
-                val enabled = loaded && (if (select) adapter.checkedCount > 0 else total > 0)
-                TextButton(onClick = { host.onAction(0) }, enabled = enabled, modifier = Modifier.weight(1f).fillMaxSize()) { Text(stringResource(R.string.download)) }
-                TextButton(onClick = { host.onAction(1) }, enabled = enabled, modifier = Modifier.weight(1f).fillMaxSize()) { Text(stringResource(R.string.zip)) }
-                TextButton(onClick = { host.onAction(2) }, enabled = enabled, modifier = Modifier.weight(1f).fillMaxSize()) { Text(stringResource(R.string.album)) }
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val count = if (select) adapter.checkedCount else total
+                val enabled = loaded && count > 0
+                Button(onClick = { host.onAction(0) }, enabled = enabled, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.download) + if (enabled) " ($count)" else "", maxLines = 1)
+                }
+                OutlinedButton(onClick = { host.onAction(1) }, enabled = enabled) { Text(stringResource(R.string.zip), maxLines = 1) }
+                OutlinedButton(onClick = { host.onAction(2) }, enabled = enabled) { Text(stringResource(R.string.album), maxLines = 1) }
             }
         }
     }
@@ -186,35 +213,29 @@ private fun PictureTile(host: PictureHost, position: Int, size: Dp, select: Bool
     LaunchedEffect(position, address, missing) { if (missing) host.requestThumb(position) }
     val selected = select && adapter.checked?.getOrNull(position) == true
     val bitmap = host.thumbs[position]
+    val badge = host.badge(address)
+    val pixels = host.sizeOf(address)?.let { "${it.first} × ${it.second}" }.orEmpty()
+    val name = listOf(stringResource(R.string.image) + " ${position + 1}", badge, pixels).filter { it.isNotEmpty() }.joinToString(", ")
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(colors.surface)
-            .pointerInput(position) { detectTapGestures(onTap = { host.onTileTap(position) }, onLongPress = { host.onTileLong(position) }) },
+        Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(if (selected) colors.primaryContainer else colors.surface)
+            .combinedClickable(onClick = { host.onTileTap(position) }, onLongClick = { host.onTileLong(position) })
+            .semantics { contentDescription = name; if (select) this.selected = selected },
         contentAlignment = Alignment.Center,
     ) {
         if (bitmap != null) {
-            Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+            Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(if (selected) 12.dp else 4.dp))
         } else if (address.isNullOrEmpty() || host.failed[position] == true) {
             Icon(painterResource(R.drawable.outline_error_black_web_24), contentDescription = null, tint = colors.onSurfaceVariant)
         } else {
             Icon(painterResource(R.drawable.outline_image_black_web_24), contentDescription = null, tint = colors.onSurfaceVariant)
         }
-        val badge = host.badge(address)
-        if (badge.isNotEmpty()) {
+        val label = listOf(badge, pixels).filter { it.isNotEmpty() }.joinToString("  ")
+        if (label.isNotEmpty()) {
             Surface(
-                shape = RoundedCornerShape(6.dp), color = colors.surfaceContainerHighest,
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
-            ) { Text(badge, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
+                shape = RoundedCornerShape(6.dp), color = colors.surfaceContainerHighest.copy(alpha = 0.9f), contentColor = colors.onSurface,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(4.dp),
+            ) { Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
         }
-        if (select) {
-            if (selected) Box(Modifier.fillMaxSize().background(Color(0x71000000)))
-            if (selected) {
-                Icon(Sym.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.align(Alignment.TopStart).padding(4.dp))
-            } else {
-                Icon(painterResource(R.drawable.outline_radio_button_unchecked_black_24), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.align(Alignment.TopStart).padding(4.dp))
-            }
-            Surface(shape = RoundedCornerShape(6.dp), color = colors.surfaceContainerHighest, modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
-                Text(TextFormat.countLabel(position + 1, adapter.itemCount()), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-            }
-        }
+        if (select) SelectTick(selected, Modifier.align(Alignment.TopStart).padding(6.dp))
     }
 }

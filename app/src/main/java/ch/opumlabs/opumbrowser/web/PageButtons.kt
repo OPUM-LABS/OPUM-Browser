@@ -616,8 +616,8 @@ class PageButtons(val wa: WebViewActivity) {
                 }
                 webAreaMenu.hideSoon()
             }
-            val webAreaView = areaState.areaToolbar
-            if (webAreaView != null && webAreaView.touched) {
+            val areaBar = areaState.areaPicker?.bar
+            if (areaBar != null && areaBar.touched) {
                 return true
             }
             val tabUndoSnackbar = tabsState.tabUndoSnackbar
@@ -688,7 +688,7 @@ class PageButtons(val wa: WebViewActivity) {
             floatingState.moveHint?.touching = false
             longPressState.linkTitlePill?.touching = false
             areaState.areaMenu?.touching = false
-            areaState.areaToolbar?.touched = false
+            areaState.areaPicker?.bar?.touched = false
             tabsState.tabUndoSnackbar?.hintShown = false
             dialogsState.popupBlockSnackbar?.hintShown = false
             barsState.appBlockSnackbar?.hintShown = false

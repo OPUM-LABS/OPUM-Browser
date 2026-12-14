@@ -11,6 +11,8 @@ object AlbumSettings : SettingStore() {
     override fun open(context: Context): PrefCore? = PrefAlbum.get(context, false)
 
     val guideDown = bool("mGuideDown") { true }
+    /** The image list leaves out icons and other small pictures. */
+    val imageNoSmall = bool("mImageNoSmall") { false }
     val imageType = int("mImageType2") { 126 }
     val guideTab = bool("mGuideTab") { true }
     val filterAdd = string("mFilterAdd4") { "" }
@@ -27,6 +29,8 @@ object AlbumSettings : SettingStore() {
     val uboBlockedDay = long("mUboBlockedDay") { 0L }
     /** Requests the web filter blocked on [uboBlockedDay]. */
     val uboBlockedToday = long("mUboBlockedToday") { 0L }
+    /** The day the blocked counters were set back to 0 (epoch ms); 0 = they count since the install. */
+    val uboResetTime = long("mUboResetTime") { 0L }
     /** The last days' numbers ("Privacy this week" home tile, 2026-12-03; `WeekCounts`). */
     val uboWeek = string("mUboWeek") { "" }
     val transMode = int("mTransMode2") { 0 }

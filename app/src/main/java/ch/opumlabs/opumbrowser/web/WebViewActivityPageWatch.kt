@@ -23,7 +23,6 @@ import androidx.core.content.ContextCompat
 import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.main.Background
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
-import ch.opumlabs.opumbrowser.main.PageScripts.evalJs
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 import ch.opumlabs.opumbrowser.ui.browser.SheetTitle
 import ch.opumlabs.opumbrowser.ui.components.DialogButton
@@ -36,7 +35,7 @@ import ch.opumlabs.opumbrowser.watch.PageWatchText
 
 /*
  * Watch this page (menu action 79, 2026-12-04): a sheet with how often, which part, scripts, cookies and Wi-Fi only.
- * "Pick a part" closes the sheet and starts the area picker in watch mode ([WebAreaState.watchPick]); its tick hands
+ * "Pick a part" closes the sheet and starts the area picker in watch mode ([WebAreaState.watchPick]); its button hands
  * the picked part's CSS selector back ([watchPartPicked]) and the sheet opens again with it.
  */
 
@@ -85,32 +84,17 @@ fun WebViewActivity.openPageWatchList() {
 
 /** Starts the area picker for the part to watch; the sheet's other choices wait in [draft]. */
 internal fun WebViewActivity.pickWatchPart(draft: PageWatchDraft) {
-    val context = appContext ?: return
     closeAllSnackbars()
     areaState.watchPick = draft
-    addAreaToolbar(false)
-    showToast(context, AppR.string.page_watch_pick_hint)
+    startAreaPicker(false)
 }
 
-/** The area picker's tick in watch mode: reads the picked part's selector, closes the picker, opens the sheet again. */
-internal fun WebViewActivity.watchPartPicked() {
+/** The area picker's button in watch mode: closes the picker and opens the sheet again with the part ([selector]). */
+internal fun WebViewActivity.watchPartPicked(selector: String) {
     val draft = areaState.watchPick ?: return
-    val page = currentPage ?: return
-    page.evaluateJavascript("(function(){return window.sbcmd||null;})();") { value ->
-        val selector = value?.takeIf { it != "null" && it.length > 2 }?.let {
-            try { org.json.JSONArray("[$it]").getString(0) } catch (_: Exception) { null }
-        }
-        webCoord?.post {
-            if (selector == null) {
-                appContext?.let { showToast(it, AppR.string.backup_target) }
-                return@post
-            }
-            areaState.watchPick = null
-            hidePageOverlays(true)
-            evalJs(currentPage, "window.sbcmd=null;window.sbattr=null;", true)
-            if (!isClosing) PageWatchSheet(this, draft.copyWith(selector = selector))
-        }
-    }
+    areaState.watchPick = null
+    hidePageOverlays(true)
+    webCoord?.post { if (!isClosing) PageWatchSheet(this, draft.copyWith(selector = selector)) }
 }
 
 /** The area picker was closed in watch mode without a pick: the sheet comes back as it was. */

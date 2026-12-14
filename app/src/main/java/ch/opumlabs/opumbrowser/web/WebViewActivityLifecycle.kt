@@ -81,7 +81,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookUser.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbTabThumb.Companion.get
 import ch.opumlabs.opumbrowser.dialog.DialogSetTts
-import ch.opumlabs.opumbrowser.dialog.DialogWebView
 import ch.opumlabs.opumbrowser.dialog.applyColors
 import ch.opumlabs.opumbrowser.dialog.applyTextStyle
 import ch.opumlabs.opumbrowser.main.AppActions
@@ -748,8 +747,8 @@ fun WebViewActivity.lifecycleOnCreateContextMenu(contextMenu: ContextMenu?, view
             webBody.postDelayed(Runnable { pinterestBodyReset(this) }, 400L)
         }
     }
-    val page: WebNestView? = if (areaState.areaToolbar == null && videoFrame == null) currentPage else null
-    if (areaState.areaToolbar == null && videoFrame == null && page != null) {
+    val page: WebNestView? = if (areaState.areaPicker == null && videoFrame == null) currentPage else null
+    if (areaState.areaPicker == null && videoFrame == null && page != null) {
         try {
             val hitTestResult = page.hitTestResult
             val type = hitTestResult.type
@@ -944,11 +943,6 @@ fun WebViewActivity.lifecycleOnPause(superOnPause: () -> Unit) {
     val dialogAllowPopup = dialogsState.allowPopupDialog
     val dialogBlockLink = dialogsState.blockLinkDialog
     val dialogBlockImage = dialogsState.blockImageDialog
-    val dialogEditArea = dialogsState.editAreaDialog
-    val previewDialog: DialogWebView? = if (dialogEditArea != null) dialogEditArea.previewDialog else null
-    if (dialogEditArea != null && previewDialog != null) {
-        previewDialog.pausePage()
-    }
     dialogsState.gridDialog?.closeChildren(isClosing)
     dialogsState.siteDialog?.closeChildren(isClosing)
     this.dialogsState.previewDialog?.pauseMedia()
@@ -1060,11 +1054,6 @@ fun WebViewActivity.lifecycleOnResume(superOnResume: () -> Unit) {
         dialogsState.allowPopupDialog?.refreshState(true)
         dialogsState.blockLinkDialog?.refreshBlock(true)
         dialogsState.blockImageDialog?.applyBlocked(true)
-        val dialogEditArea = dialogsState.editAreaDialog
-        val previewDialog: DialogWebView? = if (dialogEditArea != null) dialogEditArea.previewDialog else null
-        if (dialogEditArea != null && previewDialog != null) {
-            previewDialog.resumePage()
-        }
         dialogsState.gridDialog?.onShowAgain()
         dialogsState.siteDialog?.onShowAgain()
         this.dialogsState.previewDialog?.resumeMedia()

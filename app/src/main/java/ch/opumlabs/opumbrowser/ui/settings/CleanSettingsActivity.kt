@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.ui.settings
 
 import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -14,10 +15,11 @@ import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.SettingRow
 import ch.opumlabs.opumbrowser.ui.components.SettingsScaffold
 import ch.opumlabs.opumbrowser.ui.components.SubpageMark
+import ch.opumlabs.opumbrowser.ui.lists.UserFilterListActivity
 
 /**
  * Settings › Web filter. Only links since 2026-11-25: ads and cookie banners, pop-ups and overlays, blocked links and
- * images. The browser opens this page (or one of the three) for a result; a filter change on a page opened from here
+ * images, and the user's own rules (what Block area hid). The browser opens this page (or one of the three) for a result; a filter change on a page opened from here
  * is passed on ([WebFilterActivity]). Reset restores all three pages.
  */
 class CleanSettingsActivity : WebFilterActivity() {
@@ -35,6 +37,12 @@ class CleanSettingsActivity : WebFilterActivity() {
         ) {
             item { SettingRow(title = stringResource(R.string.wf_ads_page), onClick = { pageResult.launch(pageIntent(AdsSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
             item { SettingRow(title = stringResource(R.string.wf_pop_page), onClick = { pageResult.launch(pageIntent(PopupSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
+            item {
+                SettingRow(
+                    title = stringResource(R.string.user_filter), summary = stringResource(R.string.user_filter_sum),
+                    onClick = { startActivity(Intent(context, UserFilterListActivity::class.java)) }, mark = { SubpageMark() },
+                )
+            }
             item { SettingRow(title = stringResource(R.string.wf_blocked_page), onClick = { pageResult.launch(pageIntent(BlockedSettingsActivity::class.java)) }, mark = { SubpageMark() }) }
         }
 

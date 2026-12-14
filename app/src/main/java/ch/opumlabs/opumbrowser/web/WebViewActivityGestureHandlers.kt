@@ -701,6 +701,11 @@ fun WebViewActivity.startEdgeGesture() {
             return
         }
     }
+    // text selected on the page: Back only clears the selection
+    if (dialogsState.actionMode != null) {
+        finishActionMode()
+        return
+    }
     if (dialogsState.menuListDialog != null) {
         closeMenuDialogs()
         return
@@ -735,7 +740,7 @@ fun WebViewActivity.startEdgeGesture() {
         destroyPopupPage()
         return
     }
-    if (areaState.areaToolbar != null) {
+    if (areaState.areaPicker != null) {
         hidePageOverlays(true)
         return
     }

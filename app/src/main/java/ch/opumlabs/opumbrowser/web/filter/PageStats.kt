@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.web.filter
 
 import android.content.Context
 import android.net.Uri
+import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -12,7 +13,7 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
  * What the web filter did on the page each WebView shows, for the Web Filter dialog (`DialogSetAdblock`), like the
  * popup of the uBlock Origin extension: requests checked / blocked per domain and tracking parameters removed. A page's
  * numbers start with its main-frame request (`WebClean.intercept`); requests of later in-page navigations add to them.
- * Also keeps the number of requests blocked since install (`AlbumSettings.uboBlockedTotal`, saved now and then) and
+ * Also keeps the number of requests blocked since install or the last [reset] (`AlbumSettings.uboBlockedTotal`, saved now and then) and
  * today (`uboBlockedToday`, for the "Trackers blocked" home tile).
  * Only what passes the filter is counted: nothing while the Ad blocker is off or the site is allowed.
  */
@@ -144,6 +145,27 @@ object PageStats {
             rollDay()
             return week?.last(count, day) ?: emptyList()
         }
+    }
+
+    /** Sets every kept number back to 0 (today, the week, the total); they count from now on. The open pages keep theirs. */
+    fun reset(context: Context?) {
+        loadTotal()
+        total.set(0L)
+        synchronized(this) {
+            rollDay()
+            today = 0L
+            week = WeekCounts.parse(null)
+        }
+        unsaved.incrementAndGet()
+        save(context)
+        AlbumSettings.edit(context?.applicationContext) { set(AlbumSettings.uboResetTime, System.currentTimeMillis()) }
+    }
+
+    /** What the total counts from: "Blocked since install", or since the day of the last [reset]. */
+    fun totalLabel(context: Context): String {
+        val time = AlbumSettings.uboResetTime.value
+        if (time <= 0L) return context.getString(R.string.ubo_sum_total)
+        return context.getString(R.string.blocked_since, java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(time)))
     }
 
     private fun loadTotal() {

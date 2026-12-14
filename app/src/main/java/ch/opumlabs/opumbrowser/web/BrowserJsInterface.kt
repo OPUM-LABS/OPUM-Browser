@@ -583,7 +583,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onLongPars2(html: String?) {
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar == null && webViewActivity.videoFrame == null && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
+        if (webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
         ) {
             webViewActivity.runInBackground(LongPressInspect(webViewActivity, html = html))
         }
@@ -592,7 +592,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onLongParse() {
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaToolbar == null && webViewActivity.videoFrame == null && !webViewActivity.bridgeState.longParseDone && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
+        if (webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && !webViewActivity.bridgeState.longParseDone && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
         ) {
             webViewActivity.bridgeState.longParseDone = true
             webViewActivity.runInBackground(Runnable { clearLongPressScript(webViewActivity) })

@@ -3,7 +3,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 <b>Privat von Grund auf</b>
 • Kein Konto, keine Werbung, keine Analyse, keine Absturzberichte: was du tust, bleibt auf deinem Gerät
 • Der Webfilter blockiert Werbung, Tracker, Pop-ups, Cookie-Banner und störende Einblendungen, mit den Filterlisten deiner Wahl (uBlock Origin, EasyList, AdGuard und mehr)
-• Blockiert der Webfilter eine Seite, siehst du warum, mit einem Tipp zurück oder zum Erlauben
+• Teile einer Seite antippen und dauerhaft ausblenden
 • Inkognito-Modus mit eigenen Tabs und optionaler Sperre
 • App-Sperre mit Fingerabdruck, Gesicht oder PIN
 • Verschlüsselte Backups, geschützt durch ein Passwort, das nur du kennst, auch automatisch jeden Tag oder jede Woche

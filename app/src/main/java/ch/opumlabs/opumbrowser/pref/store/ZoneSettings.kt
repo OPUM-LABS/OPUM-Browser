@@ -97,10 +97,12 @@ object ZoneSettings : SettingStore() {
     const val TWO_TAB = -1
     val popNoti = bool("mPopNoti") { true }
     val snkGuide = bool("mSnkGuide") { true }
+    /** All items of the link and image menus, "Block area" included (bits 1 to 13; 12 is unused). */
+    const val ALL_MENU_ITEMS = 16382
     /** Link menu items (bit mask). */
-    val useLink = int("mUseLink7") { 8190 }
+    val useLink = int("mUseLink7") { ALL_MENU_ITEMS }
     /** Image menu items (bit mask). */
-    val useImg = int("mUseImg5") { 8190 }
+    val useImg = int("mUseImg5") { ALL_MENU_ITEMS }
     val linkOrder = string("mLinkOrder6") { "" }
     val imgOrder = string("mImgOrder4") { "" }
     val searchUse = string("mSearchUse2") { "" }

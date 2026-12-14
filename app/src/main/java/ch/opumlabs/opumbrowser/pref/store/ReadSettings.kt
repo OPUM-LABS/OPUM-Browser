@@ -40,14 +40,11 @@ object ReadSettings : SettingStore() {
     val guideTts = bool("mGuideTts") { true }
     val notiPath = bool("mNotiPath") { true }
     val notiArea = bool("mNotiArea") { true }
-    val notiAre = bool("mNotiAre2") { true }
-    val notiAre3 = bool("mNotiAre3") { true }
     val autoSpeak = bool("mAutoSpeak") { false }
     val autoTrans = bool("mAutoTrans") { false }
     /** Pictures in the reader (off: just the text, and the pictures are not downloaded). */
     val readImages = bool("mReadImages") { false }
     val viewTrans = bool("mViewTrans") { false }
-    val areaMulti = bool("mAreaMulti") { true }
     val penSize = int("mPenSize") { 10 }
     val penAlpha = int("mPenAlpha") { 0 }
     val penColor = int("mPenColor") { MainConst.presetColors[1] }

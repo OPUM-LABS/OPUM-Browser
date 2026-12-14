@@ -68,6 +68,8 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
     } else null
     // the site of the feed, for the button that opens it
     val site = feed?.let { try { java.net.URI(it).let { u -> "${u.scheme}://${u.host}" } } catch (_: Exception) { null } }
+    var resets by remember { mutableStateOf(0) }
+    var resetting by remember { mutableStateOf(false) }
     OpumSheet(
         onDismiss = onDismiss,
         title = title,
@@ -77,6 +79,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
             tile.type == TileType.READ_LATER -> ({ TextButton(onClick = { close(); host.readLaterList() }) { Text(stringResource(R.string.read_later_list)) } })
             tile.type == TileType.PAGE_WATCH -> ({ TextButton(onClick = { close(); host.pageWatchList() }) { Text(stringResource(R.string.page_watch_list)) } })
             tile.type == TileType.TRACKERS -> ({
+                TextButton(onClick = { resetting = true }) { Text(stringResource(R.string.reset)) }
                 TextButton(onClick = {
                     close()
                     try {
@@ -93,7 +96,7 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
         },
     ) {
         when (tile.type) {
-            TileType.TRACKERS -> WeekDetails()
+            TileType.TRACKERS -> WeekDetails(resets)
             TileType.RECENT -> RecentDetails(host)
             TileType.DOWNLOADS -> DownloadDetails(pages = false)
             TileType.SAVED -> DownloadDetails(pages = true)
@@ -104,6 +107,12 @@ internal fun TileDetails(tile: HomeTile, host: TileHost, onDismiss: () -> Unit) 
             else -> Unit
         }
         Spacer(Modifier.padding(bottom = 8.dp))
+    }
+    if (resetting) {
+        ch.opumlabs.opumbrowser.ui.components.ConfirmDialog(
+            title = stringResource(R.string.blocked_reset), message = stringResource(R.string.blocked_reset_sum),
+            onConfirm = { ch.opumlabs.opumbrowser.web.filter.PageStats.reset(context); resets++ }, onDismiss = { resetting = false },
+        )
     }
 }
 
@@ -226,11 +235,12 @@ private fun OpumSheetScope.OnThisDayDetails(host: TileHost) {
 
 /** The web filter's week: a bar per day with its number, then the totals. */
 @Composable
-private fun WeekDetails() {
+private fun WeekDetails(resets: Int) {
     val context = LocalContext.current
     var days by remember { mutableStateOf<List<ch.opumlabs.opumbrowser.web.filter.WeekCounts.Day>?>(null) }
     var totals by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    LaunchedEffect(Unit) {
+    // read again after a reset ([resets])
+    LaunchedEffect(resets) {
         days = withContext(Dispatchers.IO) { ch.opumlabs.opumbrowser.web.filter.PageStats.lastDays(context, 7) }
         totals = withContext(Dispatchers.IO) { TileData.blocked(context) }
     }
@@ -259,7 +269,7 @@ private fun WeekDetails() {
     WeekRow(stringResource(R.string.tile_week_blocked), format.format(list.sumOf { it.blocked }))
     WeekRow(stringResource(R.string.tile_countdown_today), format.format(list.last().blocked))
     WeekRow(stringResource(R.string.tile_week_cleaned), format.format(list.sumOf { it.cleaned }))
-    totals?.let { WeekRow(stringResource(R.string.tile_week_total), format.format(it.second)) }
+    totals?.let { WeekRow(ch.opumlabs.opumbrowser.web.filter.PageStats.totalLabel(context), format.format(it.second)) }
 }
 
 @Composable

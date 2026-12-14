@@ -1458,7 +1458,7 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                             showToast(webViewActivity, AppR.string.not_supported_page)
                         } else {
                             webViewActivity.closeMenuDialogs()
-                            webViewActivity.addAreaToolbar(false)
+                            webViewActivity.startAreaPicker(false)
                         }
                     }
                 }

@@ -232,7 +232,7 @@ entfernt. Einen anderen Weg gibt es nicht: OPUM Browser hat kein Konto und kann 
 **Einstellungen › Webfilter** blockiert:
 
 - **Werbung und Cookie-Banner**, mit Filterlisten deiner Wahl (EasyList, AdGuard und mehr);
-- **Pop-ups und Overlays**, und mit der **Zonenblockierung** jedes Objekt, das du auf einer Seite lange drückst;
+- **Pop-ups und Overlays**, und mit der **Zonenblockierung** jeder Teil einer Seite, den du auswählst (siehe unten);
 - **Blockierte Links und Bilder**: Adressen, die du selbst sperrst.
 
 Blockiert der Filter eine ganze Seite, sagt eine Hinweisseite das, mit einem Tipp zum Zurückgehen oder Erlauben.
@@ -245,6 +245,22 @@ Funktioniert eine Seite nicht richtig, öffne **Diese Seite** im Menü (oder tip
 dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-ups blockieren** nur für diese Seite aus.
 Alle Ausnahmen stehen unter **Seiten, auf denen Werbung erlaubt ist** und **Seiten, auf denen Pop-ups erlaubt sind**,
 und je Seite unter **Einstellungen › Datenschutz › Website-Einstellungen**.
+
+Die Kachel **Blockierte Tracker** auf der Startseite zählt, was blockiert wurde. Tippe darauf für die letzten 7 Tage;
+**Zurücksetzen** lässt alle Zähler wieder bei 0 beginnen.
+
+### Wie blende ich einen Teil einer Seite dauerhaft aus?
+
+Drücke lange darauf und wähle **Zonenblockierung**, oder starte **Zonenblockierung** im Menü und tippe auf den Teil. Die
+Leiste unten zeigt, was markiert ist:
+
+- **Kleiner** und **Größer** ändern, wie viel markiert ist, und **Auch ähnliche** nimmt alle Teile derselben Art dazu;
+- **Ausblenden** nimmt es von der Seite, jetzt und bei jedem späteren Besuch. Du kannst gleich weitere Teile antippen;
+- **Rückgängig** holt zurück, was du zuletzt ausgeblendet hast;
+- **Details** zeigt die Regel selbst, falls du sie von Hand ändern willst.
+
+Verdeckt die Leiste den gewünschten Teil, zieh sie an den anderen Rand. Alle Regeln stehen unter **Einstellungen ›
+Webfilter › Benutzerfilter**, wo du sie änderst oder löschst. Sie wirken, solange der Werbeblocker für die Seite an ist.
 
 ### Kann OPUM Browser sicheres DNS nutzen (DNS over HTTPS oder TLS)?
 
@@ -579,7 +595,9 @@ Tippe unter **Downloads** auf eine Datei oder wähle OPUM Browser in einer ander
 - **Bilder**: vergrößern, zuschneiden, bearbeiten, teilen oder als Hintergrund für Startbildschirm, Sperrbildschirm oder
   beide nehmen.
 - **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrößern, und die Seite bleibt scharf. Im Menü
-  springst du zu einer Seite und wählst, ob du blätterst oder scrollst.
+  springst du zu einer Seite und wählst, ob du blätterst oder scrollst. **PDF** und **ZIP** im Menü (unter **Alle
+  Aktionen**) zeigen, was du zuletzt geöffnet hast, mit der Seite, bei der du aufgehört hast, und was du
+  heruntergeladen hast.
 - **Text**: suchen, markieren, teilen, vorlesen, Schriftgröße und Zeilenumbruch.
 - **Audio**: Geschwindigkeit, 10 Sekunden vor oder zurück und ein Sleep-Timer; läuft im Hintergrund weiter, mit
   Steuerung in der Benachrichtigung.

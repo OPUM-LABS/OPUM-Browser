@@ -835,18 +835,7 @@ internal fun downBusyListener(webViewActivity: WebViewActivity): DownBusyListene
             if (dialogBlockImage != null && dialogBlockImage.isOpen()) {
                 return true
             }
-            val dialogGuideArea = webViewActivity.dialogsState.areaPickGuideDialog
-            if (dialogGuideArea != null && dialogGuideArea.isOpen()) {
-                return true
-            }
-            val resizeGuide = webViewActivity.dialogsState.areaResizeGuideDialog
-            if (resizeGuide != null && resizeGuide.isOpen()) {
-                return true
-            }
-            val dialogEditArea = webViewActivity.dialogsState.editAreaDialog
-            if (dialogEditArea != null && dialogEditArea.isOpen()) {
-                return true
-            }
+            if (webViewActivity.areaState.areaPicker?.detailsOpen == true) return true
             val jsMessageDialog = webViewActivity.dialogsState.jsMessageDialog
             if (jsMessageDialog != null && jsMessageDialog.isOpen()) {
                 return true

@@ -13,7 +13,6 @@ import ch.opumlabs.opumbrowser.main.WebData.lacksAlgorithmicDark
 import ch.opumlabs.opumbrowser.main.WebData.needsDesktopMode
 import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
-import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -29,16 +28,6 @@ import kotlin.toString
 import ch.opumlabs.opumbrowser.web.isDesktopAgent
 
 object PageScripts {
-    /** Element picker: switch between one and several elements. */
-    @JvmStatic
-    fun areaMultiJs(multi: Boolean): String = JsAssets.fill("area_multi", "multi" to multiFlag(multi))
-
-    private fun multiFlag(multi: Boolean) = if (multi) "true;" else "false;"
-
-    /** Element picker: move the mark to the parent of the focused element. */
-    @JvmStatic
-    fun areaUpScript(): String = JsAssets.text("area_up")
-
     @JvmStatic
     fun googleLensJs(lensMode: Int): String = getGoogleLens(lensMode)
 
@@ -542,12 +531,4 @@ object PageScripts {
         sb.append("})();")
         evalJs(webNestView, sb.toString(), true)
     }
-
-    /** Element picker: the touch handlers, with the toolbar variant when [areaToolbarOn]. */
-    @JvmStatic
-    fun areaScriptJs(areaToolbarOn: Boolean): String = JsAssets.fill(
-        "area",
-        "multi" to multiFlag(ReadSettings.areaMulti.value),
-        "toolbar" to if (areaToolbarOn) JsAssets.text("area_toolbar") else ""
-    )
 }

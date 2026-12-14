@@ -3,7 +3,8 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 <b>Private by design</b>
 • No account, no ads, no analytics, no crash reporting: what you do stays on your device
 • Web Filter blocks ads, trackers, pop-ups, cookie banners and annoying overlays, with the filter lists you choose (uBlock Origin, EasyList, AdGuard and more)
-• A clear page tells you when the Web Filter blocks a site, with one tap to go back or allow it
+• Tap any part of a page to hide it for good
+• A clear page when a whole site is blocked
 • Incognito mode with its own tabs, and an optional lock
 • App lock with fingerprint, face or PIN
 • Encrypted backups protected by a password only you know, also automatically every day or week
