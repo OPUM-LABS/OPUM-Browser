@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ring and dot of the app icon without its background, for the home-screen widgets -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M12,3.5A8.5,8.5 0,1 1,12 20.5A8.5,8.5 0,1 1,12 3.5Z"
+      android:strokeWidth="2.4">
+    <aapt:attr name="android:strokeColor">
+      <gradient android:type="linear" android:startX="3" android:startY="3" android:endX="21" android:endY="21">
+        <item android:offset="0.0" android:color="#FF29F0FF"/>
+        <item android:offset="0.55" android:color="#FF1EA8FF"/>
+        <item android:offset="1.0" android:color="#FF196DFF"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:fillColor="#FF1EA8FF"
+      android:pathData="M12,10.2A1.8,1.8 0,1 1,12 13.8A1.8,1.8 0,1 1,12 10.2Z"/>
+</vector>

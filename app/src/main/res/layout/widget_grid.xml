@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The favourites widget: a grid of widget_tile -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card_back"
+    android:clipToOutline="true">
+    <GridView
+        android:id="@+id/grid_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:columnWidth="68dp"
+        android:gravity="center_horizontal"
+        android:numColumns="auto_fit"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="10dp"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="4dp"/>
+    <TextView
+        android:id="@+id/empty_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/widget_note"
+        android:textSize="14sp"/>
+</FrameLayout>
