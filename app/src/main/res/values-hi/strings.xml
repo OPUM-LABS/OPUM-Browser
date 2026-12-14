@@ -2289,4 +2289,21 @@
     <string name="look_grain">ग्रेन</string>
     <string name="look_vignette">विगनेट</string>
     <string name="look_fish_eye">फ़िशआई</string>
+    <string name="sleep_timer">स्लीप टाइमर</string>
+    <string name="source_live">पेज जैसा अभी है</string>
+    <string name="text_wrap">लाइनें लपेटें</string>
+    <string name="text_too_long">टेक्स्ट कॉपी करने के लिए बहुत लंबा है। इसे शेयर करें या सेव करें।</string>
+    <string name="qr_light">लाइट</string>
+    <string name="qr_from_picture">तस्वीर से स्कैन करें</string>
+    <string name="qr_none">इस तस्वीर में कोई QR कोड नहीं है</string>
+    <string name="qr_no_camera">स्कैनर को कैमरे की ज़रूरत है। Android की सेटिंग में अनुमति दें या कोई तस्वीर स्कैन करें।</string>
+    <string name="qr_again">फिर से स्कैन करें</string>
+    <string name="go_to_page">पेज पर जाएं</string>
+    <string name="page_view">पेज दृश्य</string>
+    <string name="capture_whole">पूरा पेज</string>
+    <string name="capture_width">पेज की चौड़ाई</string>
+    <string name="wallpaper_home">होम स्क्रीन</string>
+    <string name="wallpaper_lock">लॉक स्क्रीन</string>
+    <string name="wallpaper_both">दोनों</string>
+    <string name="open_file">फ़ाइल खोलें</string>
 </resources>

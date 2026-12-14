@@ -973,10 +973,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"/>
         </provider>
-        <!-- the QR scanner (zxing-android-embedded): turns with the phone like the rest of the app -->
+        <!-- the QR scanner; the library's own screen is not used -->
+        <activity
+            android:name="ch.opumlabs.opumbrowser.ui.scan.QrScanActivity"
+            android:exported="false"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"/>
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            tools:remove="android:screenOrientation"/>
+            tools:node="remove"/>
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

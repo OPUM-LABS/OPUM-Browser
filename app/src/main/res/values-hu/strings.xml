@@ -2290,4 +2290,21 @@ Kérlek, próbáld újra később."</string>
     <string name="look_grain">Szemcse</string>
     <string name="look_vignette">Vignetta</string>
     <string name="look_fish_eye">Halszem</string>
+    <string name="sleep_timer">Elalvási időzítő</string>
+    <string name="source_live">Az oldal mostani állapota</string>
+    <string name="text_wrap">Sortörés</string>
+    <string name="text_too_long">A szöveg túl hosszú a másoláshoz. Oszd meg vagy mentsd el.</string>
+    <string name="qr_light">Fény</string>
+    <string name="qr_from_picture">Beolvasás képről</string>
+    <string name="qr_none">Ezen a képen nincs QR-kód</string>
+    <string name="qr_no_camera">A beolvasóhoz kamera kell. Engedélyezd az Android beállításaiban, vagy olvass be egy képet.</string>
+    <string name="qr_again">Új beolvasás</string>
+    <string name="go_to_page">Ugrás oldalra</string>
+    <string name="page_view">Oldalnézet</string>
+    <string name="capture_whole">Teljes oldal</string>
+    <string name="capture_width">Oldalszélesség</string>
+    <string name="wallpaper_home">Kezdőképernyő</string>
+    <string name="wallpaper_lock">Zárolási képernyő</string>
+    <string name="wallpaper_both">Mindkettő</string>
+    <string name="open_file">Fájl megnyitása</string>
 </resources>

@@ -2272,4 +2272,21 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="look_grain">그레인</string>
     <string name="look_vignette">비네트</string>
     <string name="look_fish_eye">어안</string>
+    <string name="sleep_timer">취침 타이머</string>
+    <string name="source_live">현재 상태의 페이지</string>
+    <string name="text_wrap">줄 바꿈</string>
+    <string name="text_too_long">텍스트가 너무 길어 복사할 수 없습니다. 공유하거나 저장하세요.</string>
+    <string name="qr_light">조명</string>
+    <string name="qr_from_picture">사진에서 스캔</string>
+    <string name="qr_none">이 사진에 QR 코드가 없습니다</string>
+    <string name="qr_no_camera">스캐너에 카메라가 필요합니다. Android 설정에서 허용하거나 사진을 스캔하세요.</string>
+    <string name="qr_again">다시 스캔</string>
+    <string name="go_to_page">페이지로 이동</string>
+    <string name="page_view">페이지 보기</string>
+    <string name="capture_whole">전체 페이지</string>
+    <string name="capture_width">페이지 너비</string>
+    <string name="wallpaper_home">홈 화면</string>
+    <string name="wallpaper_lock">잠금 화면</string>
+    <string name="wallpaper_both">둘 다</string>
+    <string name="open_file">파일 열기</string>
 </resources>

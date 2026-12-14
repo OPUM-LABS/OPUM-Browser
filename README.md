@@ -93,12 +93,15 @@ archive themselves when you stop using them.
 **Handy tools**
 - Screenshots in one tap, also of whole pages
 - Image editor: crop and turn, arrows and highlighter, text, effects; hide names and faces before you share
-- QR code scanner in the address bar
+- QR code scanner in the address bar, also for codes in a picture; shows where a link leads before it opens
 - Search on the open site right from the address bar, or keep its search as a search engine
 - Desktop sites with one switch
 - Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
-- Save pages, print to PDF, viewers for images, PDF and text
+- Save pages, print to PDF
+- Viewers for images, PDF, comic books and text: sharp zoom, go to page, search in texts, read aloud, and they remember
+  the place
+- Audio player with speed, sleep timer and controls in the notification; page source with colours, line numbers and search
 - SSH client (turn it on in Settings › General): looks like another workspace, with the browser's bars, the tab bar
   (when on) for the sessions, split screen with two sessions in one tab, a session overview in the tab overview's
   layouts (with search, selecting and mini mode) and a start screen like the start page

@@ -2292,4 +2292,21 @@
     <string name="look_grain">Grain</string>
     <string name="look_vignette">Vignette</string>
     <string name="look_fish_eye">Fisheye</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="source_live">Page as it is now</string>
+    <string name="text_wrap">Wrap lines</string>
+    <string name="text_too_long">The text is too long to copy. Share or save it instead.</string>
+    <string name="qr_light">Light</string>
+    <string name="qr_from_picture">Scan from picture</string>
+    <string name="qr_none">No QR code found in this picture</string>
+    <string name="qr_no_camera">The scanner needs the camera. You can allow it in Android\'s settings, or scan a picture.</string>
+    <string name="qr_again">Scan again</string>
+    <string name="go_to_page">Go to page</string>
+    <string name="page_view">Page view</string>
+    <string name="capture_whole">Whole page</string>
+    <string name="capture_width">Page width</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_both">Both</string>
+    <string name="open_file">Open file</string>
 </resources>

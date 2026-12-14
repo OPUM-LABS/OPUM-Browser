@@ -2272,4 +2272,21 @@ Silakan coba lagi nanti."</string>
     <string name="look_grain">Butiran</string>
     <string name="look_vignette">Vinyet</string>
     <string name="look_fish_eye">Mata ikan</string>
+    <string name="sleep_timer">Timer tidur</string>
+    <string name="source_live">Halaman saat ini</string>
+    <string name="text_wrap">Bungkus baris</string>
+    <string name="text_too_long">Teks terlalu panjang untuk disalin. Bagikan atau simpan saja.</string>
+    <string name="qr_light">Lampu</string>
+    <string name="qr_from_picture">Pindai dari gambar</string>
+    <string name="qr_none">Tidak ada kode QR di gambar ini</string>
+    <string name="qr_no_camera">Pemindai memerlukan kamera. Izinkan di setelan Android, atau pindai gambar.</string>
+    <string name="qr_again">Pindai lagi</string>
+    <string name="go_to_page">Buka halaman</string>
+    <string name="page_view">Tampilan halaman</string>
+    <string name="capture_whole">Seluruh halaman</string>
+    <string name="capture_width">Lebar halaman</string>
+    <string name="wallpaper_home">Layar utama</string>
+    <string name="wallpaper_lock">Layar kunci</string>
+    <string name="wallpaper_both">Keduanya</string>
+    <string name="open_file">Buka file</string>
 </resources>

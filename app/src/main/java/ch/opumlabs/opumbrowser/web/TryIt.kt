@@ -44,7 +44,7 @@ fun WebViewActivity.takeTryIt() {
     }
     when (val action = TryIt.take()) {
         0 -> {}
-        TryIt.LONG_SHOT -> BrowserSettingListener(this).onSetting(null, 1, false, 0)
+        TryIt.LONG_SHOT -> BrowserSettingListener(this).start()
         TryIt.QR_SCAN -> startQrScan()
         else -> runMenuItem(webCoord, action)
     }

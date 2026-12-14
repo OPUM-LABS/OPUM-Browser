@@ -2271,4 +2271,21 @@
     <string name="look_grain">颗粒</string>
     <string name="look_vignette">暗角</string>
     <string name="look_fish_eye">鱼眼</string>
+    <string name="sleep_timer">睡眠定时器</string>
+    <string name="source_live">页面当前状态</string>
+    <string name="text_wrap">自动换行</string>
+    <string name="text_too_long">文本太长，无法复制。请改为分享或保存。</string>
+    <string name="qr_light">灯光</string>
+    <string name="qr_from_picture">从图片扫描</string>
+    <string name="qr_none">此图片中没有二维码</string>
+    <string name="qr_no_camera">扫描器需要使用相机。您可以在 Android 设置中允许，或扫描图片。</string>
+    <string name="qr_again">重新扫描</string>
+    <string name="go_to_page">转到页面</string>
+    <string name="page_view">页面视图</string>
+    <string name="capture_whole">整页</string>
+    <string name="capture_width">页面宽度</string>
+    <string name="wallpaper_home">主屏幕</string>
+    <string name="wallpaper_lock">锁定屏幕</string>
+    <string name="wallpaper_both">两者</string>
+    <string name="open_file">打开文件</string>
 </resources>

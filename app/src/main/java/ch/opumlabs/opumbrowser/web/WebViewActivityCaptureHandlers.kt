@@ -12,7 +12,6 @@ import ch.opumlabs.opumbrowser.db.DbUtil.query
 import ch.opumlabs.opumbrowser.db.book.DbBookBlock.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookFilter.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookUser.Companion.get
-import ch.opumlabs.opumbrowser.main.ScreenUtil.topBarHeight
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
 import ch.opumlabs.opumbrowser.main.UrlUtil.shortHostOf
 import ch.opumlabs.opumbrowser.main.ImageUtil.cachedIcon
@@ -54,13 +53,11 @@ import ch.opumlabs.opumbrowser.db.book.DbBookWeb.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.getValue
 import ch.opumlabs.opumbrowser.db.book.DbBookDown.Companion.get
 import ch.opumlabs.opumbrowser.main.MainApp
-import android.view.ViewGroup
 import ch.opumlabs.opumbrowser.web.WebNestView
 import android.webkit.ValueCallback
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import android.content.Intent
 import ch.opumlabs.opumbrowser.db.DbUtil
-import android.view.ViewParent
 import android.content.DialogInterface
 import ch.opumlabs.opumbrowser.view.MySnackbar
 import ch.opumlabs.opumbrowser.main.MainUri.UriItem
@@ -88,7 +85,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.lang.Exception
 import ch.opumlabs.opumbrowser.main.UrlUtil
-import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.WebData
 
@@ -327,12 +323,10 @@ class BrowserBlobListener(val wa: WebViewActivity) : DialogBlobListener {
     }
 }
 
-internal fun showCaptureDialog(wa: WebViewActivity, coverViewCheckBusy: Boolean = false): Runnable {
+/** Draws the whole page (stretched to its full height by then) at half size and opens the long screenshot with it. */
+internal fun showCaptureDialog(wa: WebViewActivity): Runnable {
     fun showCapture() {
-        var memoryHeight: Int = 0
-        var maxHeight: Int = 0
         val webViewActivity = wa
-        val coverViewCheckBusy = coverViewCheckBusy
         val captureFreeMemory = webViewActivity.captureState.captureFreeMemory
         if (webViewActivity.currentPage == null || webViewActivity.isClosing || webViewActivity.isAnyDialogOpen()) {
             return
@@ -344,79 +338,41 @@ internal fun showCaptureDialog(wa: WebViewActivity, coverViewCheckBusy: Boolean 
             dialogCapture.dismiss()
             webViewActivity.dialogsState.captureDialog = null
         }
-        if (!coverViewCheckBusy || webViewActivity.onStartPage) {
-            webViewActivity.tabsState.currentFrame?.let { webNestFrame ->
-                try {
-                    val width = webNestFrame.width
-                    var height = webNestFrame.height
-                    if (width != 0 && height != 0) {
-                        val memoryHeight = if (captureFreeMemory > 0) (captureFreeMemory / ((width.toLong()) shl 5)).toInt() else 0
-                        if (captureFreeMemory > 0 && height > memoryHeight) {
-                            height = memoryHeight
-                        }
-                        val float = -ScreenUtil.topBarHeight().toFloat()
-                        val frameWidth = Math.round(width.toFloat())
-                        val frameHeight = Math.round(height + float)
-                        val parent: ViewParent? = if (frameWidth != 0 && frameHeight > 0) webNestFrame.parent else null
-                        if (frameWidth != 0 && frameHeight > 0 && parent != null && (parent is ViewGroup)) {
-                            webNestFrame.resetOffsets()
-                            val viewGroup = parent
-                            val bitmapCreateBitmap = Bitmap.createBitmap(
-                                frameWidth,
-                                frameHeight,
-                                Bitmap.Config.ARGB_8888
-                            )
-                            val canvas = Canvas(bitmapCreateBitmap)
-                            canvas.drawColor(if (AppState.darkWeb) 0xFF000000.toInt() else -1)
-                            if ((float).compareTo(0.0f) != 0) {
-                                canvas.translate(0.0f, float)
-                            }
-                            viewGroup.draw(canvas)
-                            bitmap = bitmapCreateBitmap
-                        }
-                    }
-                } catch (e: Exception) {
-                    AppLog.skipped("WebViewActivityDialogsHandlers.showCapture", e)
-                } catch (_: OutOfMemoryError) {
-                }
-            }
-        } else {
-            if (webViewActivity.pageState.coverView == null) {
-                webViewActivity.removeCoverView()
-                return
-            }
-            webViewActivity.currentPage?.let { currentPage ->
-                try {
-                    val width = currentPage.width
-                    var height = currentPage.height
-                    if (width != 0 && height != 0) {
-                        val maxHeight = if (captureFreeMemory > 0) (captureFreeMemory / ((width.toLong()) shl 5)).toInt() else 0
-                        if (captureFreeMemory > 0 && height > maxHeight) {
-                            height = maxHeight
-                        }
-                        val halfWidth = Math.round(width * 0.5f)
-                        val halfHeight = Math.round(height * 0.5f)
-                        if (halfWidth != 0 && halfHeight != 0) {
-                            currentPage.invalidate()
-                            val bitmapCreateBitmap = Bitmap.createBitmap(
-                                halfWidth,
-                                halfHeight,
-                                Bitmap.Config.ARGB_8888
-                            )
-                            val canvas = Canvas(bitmapCreateBitmap)
-                            canvas.drawColor(if (AppState.darkWeb) 0xFF000000.toInt() else -1)
-                            canvas.scale(0.5f, 0.5f)
-                            currentPage.draw(canvas)
-                            bitmap = bitmapCreateBitmap
-                        }
-                    }
-                } catch (e: Exception) {
-                    AppLog.skipped("WebViewActivityDialogsHandlers.showCapture", e)
-                } catch (_: OutOfMemoryError) {
-                }
-            }
+        if (webViewActivity.pageState.coverView == null) {
             webViewActivity.removeCoverView()
+            return
         }
+        webViewActivity.currentPage?.let { currentPage ->
+            try {
+                val width = currentPage.width
+                var height = currentPage.height
+                if (width != 0 && height != 0) {
+                    val maxHeight = if (captureFreeMemory > 0) (captureFreeMemory / ((width.toLong()) shl 5)).toInt() else 0
+                    if (captureFreeMemory > 0 && height > maxHeight) {
+                        height = maxHeight
+                    }
+                    val halfWidth = Math.round(width * 0.5f)
+                    val halfHeight = Math.round(height * 0.5f)
+                    if (halfWidth != 0 && halfHeight != 0) {
+                        currentPage.invalidate()
+                        val bitmapCreateBitmap = Bitmap.createBitmap(
+                            halfWidth,
+                            halfHeight,
+                            Bitmap.Config.ARGB_8888
+                        )
+                        val canvas = Canvas(bitmapCreateBitmap)
+                        canvas.drawColor(if (AppState.darkWeb) 0xFF000000.toInt() else -1)
+                        canvas.scale(0.5f, 0.5f)
+                        currentPage.draw(canvas)
+                        bitmap = bitmapCreateBitmap
+                    }
+                }
+            } catch (e: Exception) {
+                AppLog.skipped("WebViewActivityDialogsHandlers.showCapture", e)
+            } catch (_: OutOfMemoryError) {
+            }
+        }
+        webViewActivity.removeCoverView()
         if (!isBitmapOk(bitmap)) {
             showToast(webViewActivity, AppR.string.image_fail)
             return
@@ -425,7 +381,6 @@ internal fun showCaptureDialog(wa: WebViewActivity, coverViewCheckBusy: Boolean 
         val captureDialog = DialogCapture(
             webViewActivity,
             bitmap,
-            coverViewCheckBusy,
             webViewActivity.pageTitleOf(webViewActivity.currentPage, webViewActivity.pageState.pageUrl)
         )
         webViewActivity.dialogsState.captureDialog = captureDialog

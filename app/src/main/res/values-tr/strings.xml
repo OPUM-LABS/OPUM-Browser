@@ -2289,4 +2289,21 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="look_grain">Gren</string>
     <string name="look_vignette">Vinyet</string>
     <string name="look_fish_eye">Balık gözü</string>
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="source_live">Sayfanın şu anki hâli</string>
+    <string name="text_wrap">Satırları kaydır</string>
+    <string name="text_too_long">Metin kopyalanamayacak kadar uzun. Bunun yerine paylaşın veya kaydedin.</string>
+    <string name="qr_light">Işık</string>
+    <string name="qr_from_picture">Resimden tara</string>
+    <string name="qr_none">Bu resimde QR kod yok</string>
+    <string name="qr_no_camera">Tarayıcı için kamera gerekli. Android ayarlarından izin verin veya bir resim tarayın.</string>
+    <string name="qr_again">Yeniden tara</string>
+    <string name="go_to_page">Sayfaya git</string>
+    <string name="page_view">Sayfa görünümü</string>
+    <string name="capture_whole">Tüm sayfa</string>
+    <string name="capture_width">Sayfa genişliği</string>
+    <string name="wallpaper_home">Ana ekran</string>
+    <string name="wallpaper_lock">Kilit ekranı</string>
+    <string name="wallpaper_both">Her ikisi</string>
+    <string name="open_file">Dosya aç</string>
 </resources>

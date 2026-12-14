@@ -118,9 +118,7 @@ import ch.opumlabs.opumbrowser.main.UrlSites.isGoogleSearch
 import ch.opumlabs.opumbrowser.main.UrlExtract.normalizeUrl
 import ch.opumlabs.opumbrowser.main.WebData
 import ch.opumlabs.opumbrowser.main.WebData.initUserAgent
-import ch.opumlabs.opumbrowser.main.WebData.lacksAlgorithmicDark
 import ch.opumlabs.opumbrowser.main.WebData.resetTextSizePref
-import ch.opumlabs.opumbrowser.main.WebData.setAlgorithmicDark
 import ch.opumlabs.opumbrowser.pref.PrefPdf.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSet.putInt
 import ch.opumlabs.opumbrowser.pref.PrefSync
@@ -282,18 +280,7 @@ fun WebViewActivity.lifecycleOnConfigurationChanged(configuration: Configuration
                 }
             }
         }
-        dialogViewSrc != null -> {
-            val darkUi = AppState.darkUi
-            if (dialogViewSrc.darkShown != darkUi) {
-                dialogViewSrc.darkShown = darkUi
-                dialogViewSrc.applyTheme()
-                if (WebData.lacksAlgorithmicDark()) {
-                    dialogViewSrc.applyDarkCss(darkUi)
-                } else {
-                    setAlgorithmicDark(dialogViewSrc.srcView?.settings, darkUi)
-                }
-            }
-        }
+        dialogViewSrc != null -> {}
         dialogsState.bookmarksDialog != null || dialogsState.historyDialog != null -> {}
         dialogsState.gridDialog != null -> dialogsState.gridDialog?.refresh()
         else -> {

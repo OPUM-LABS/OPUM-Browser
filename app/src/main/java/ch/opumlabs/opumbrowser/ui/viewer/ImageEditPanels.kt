@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -301,10 +300,7 @@ internal fun CropPanel(
     onRatio: (Float) -> Unit, onTurn: () -> Unit, onFlip: (Boolean) -> Unit, onCrop: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(ratio == 0f, { onRatio(0f) }, { Text(stringResource(R.string.photo_free)) })
-            for ((label, value) in cropRatios(width, height)) FilterChip(kotlin.math.abs(ratio - value) < 0.001f, { onRatio(value) }, { Text(label) })
-        }
+        CropShapes(width, height, ratio, onRatio = onRatio)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onTurn) { Icon(painterResource(R.drawable.outline_rotate_right_black_24), stringResource(R.string.photo_rotate)) }
             IconButton(onClick = { onFlip(true) }) { Icon(painterResource(R.drawable.outline_flip_black_24), stringResource(R.string.photo_flip_h)) }

@@ -627,4 +627,21 @@
     <string name="look_grain">顆粒</string>
     <string name="look_vignette">暗角</string>
     <string name="look_fish_eye">魚眼</string>
+    <string name="sleep_timer">睡眠計時器</string>
+    <string name="source_live">頁面目前狀態</string>
+    <string name="text_wrap">自動換行</string>
+    <string name="text_too_long">文字太長，無法複製。請改為分享或儲存。</string>
+    <string name="qr_light">燈光</string>
+    <string name="qr_from_picture">從圖片掃描</string>
+    <string name="qr_none">這張圖片中沒有 QR 碼</string>
+    <string name="qr_no_camera">掃描器需要使用相機。你可以在 Android 設定中允許，或掃描圖片。</string>
+    <string name="qr_again">重新掃描</string>
+    <string name="go_to_page">前往頁面</string>
+    <string name="page_view">頁面檢視</string>
+    <string name="capture_whole">整頁</string>
+    <string name="capture_width">頁面寬度</string>
+    <string name="wallpaper_home">主畫面</string>
+    <string name="wallpaper_lock">鎖定畫面</string>
+    <string name="wallpaper_both">兩者</string>
+    <string name="open_file">開啟檔案</string>
 </resources>

@@ -2289,4 +2289,21 @@ Bitte versuche es später noch einmal."</string>
     <string name="look_grain">Körnung</string>
     <string name="look_vignette">Vignette</string>
     <string name="look_fish_eye">Fischauge</string>
+    <string name="sleep_timer">Sleep-Timer</string>
+    <string name="source_live">Seite, wie sie jetzt ist</string>
+    <string name="text_wrap">Zeilen umbrechen</string>
+    <string name="text_too_long">Der Text ist zu lang zum Kopieren. Teile oder speichere ihn stattdessen.</string>
+    <string name="qr_light">Licht</string>
+    <string name="qr_from_picture">Aus Bild scannen</string>
+    <string name="qr_none">In diesem Bild ist kein QR-Code</string>
+    <string name="qr_no_camera">Der Scanner braucht die Kamera. Du kannst sie in den Android-Einstellungen erlauben oder ein Bild scannen.</string>
+    <string name="qr_again">Nochmal scannen</string>
+    <string name="go_to_page">Gehe zu Seite</string>
+    <string name="page_view">Seitenansicht</string>
+    <string name="capture_whole">Ganze Seite</string>
+    <string name="capture_width">Seitenbreite</string>
+    <string name="wallpaper_home">Startbildschirm</string>
+    <string name="wallpaper_lock">Sperrbildschirm</string>
+    <string name="wallpaper_both">Beide</string>
+    <string name="open_file">Datei öffnen</string>
 </resources>

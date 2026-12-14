@@ -53,7 +53,6 @@ import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
-import ch.opumlabs.opumbrowser.script.CriterionMatcher.matches
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.view.MyEngineMenu
 import ch.opumlabs.opumbrowser.view.MyEngineMenu.MyEngineListener
@@ -258,23 +257,13 @@ fun WebViewActivity.hideKeyboard() {
     this.webCoord?.postDelayed(Runnable { barsState.keyboardHiding = false }, 100L)
 }
 
-/** Opens the QR scanner (the address bar's QR button), asking for the camera first when needed. */
+/** Opens the QR scanner (the address bar's QR button, the search widget); it asks for the camera itself. */
 fun WebViewActivity.startQrScan() {
-    if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-        launchQrScanner()
-    } else {
-        try { qrCamera.launch(android.Manifest.permission.CAMERA) } catch (e: Exception) { AppLog.skipped("WebViewActivityAddressHandlers.startQrScan", e) }
+    try {
+        qrScanner.launch(Intent(this, ch.opumlabs.opumbrowser.ui.scan.QrScanActivity::class.java))
+    } catch (e: Exception) {
+        AppLog.skipped("WebViewActivityAddressHandlers.startQrScan", e)
     }
-}
-
-/** The scanner itself, once the camera may be used. */
-fun WebViewActivity.launchQrScanner() {
-    val options = com.journeyapps.barcodescanner.ScanOptions()
-        .setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.QR_CODE)
-        .setPrompt(getString(AppR.string.qr_scan_hint))
-        .setBeepEnabled(false)
-        .setOrientationLocked(false)
-    try { qrScanner.launch(options) } catch (e: Exception) { AppLog.skipped("WebViewActivityAddressHandlers.launchQrScanner", e) }
 }
 
 /**
@@ -284,9 +273,7 @@ fun WebViewActivity.launchQrScanner() {
 fun WebViewActivity.onQrScanned(contents: String?) {
     val text = contents?.trim().orEmpty()
     if (text.isEmpty() || isClosing) return
-    val link = text.startsWith("http://", true) || text.startsWith("https://", true) ||
-        (!text.contains(' ') && android.util.Patterns.WEB_URL.matcher(text).matches())
-    if (link) {
+    if (ch.opumlabs.opumbrowser.ui.scan.QrCodes.isLink(text)) {
         finishAddressEdit(text)
         return
     }

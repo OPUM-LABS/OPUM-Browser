@@ -510,7 +510,8 @@ background, and the only permission needed is notifications; without it, changes
 ### How do I take a screenshot of a whole page?
 
 Tap **Screenshot** in the menu. A small preview appears with Share, Edit and **Long screenshot**, which captures the
-whole page from top to bottom.
+whole page from top to bottom. Zoom in and only what is on the screen gets saved, or tap **Crop** and draw a frame, free
+or in a fixed shape.
 
 ### How do I hide a name or a face in a picture?
 
@@ -525,6 +526,25 @@ Tap **Edit** in the screenshot's preview, or the pencil while you look at a pict
 
 The copy keeps the size of the original (pictures over 24 megapixels, or 16 on phones with less memory, are made
 smaller), and the original stays as it is. Details such as the place a photo was taken are not copied.
+
+### Which files can OPUM Browser open itself?
+
+Tap a file under **Downloads**, or choose OPUM Browser under "Open with" in another app:
+
+- **Pictures**: zoom, crop, edit, share, or set as wallpaper for the home screen, the lock screen or both.
+- **PDF and comic books** (ZIP, CBZ): a double tap or two fingers zoom in, and the page stays sharp. The menu has
+  **Go to page** and **Page view**, to turn pages or to scroll.
+- **Text**: search, select, share, read aloud, text size and line wrapping.
+- **Audio**: speed, 10 seconds back or forward and a sleep timer; it goes on in the background with controls in the
+  notification.
+
+Books, texts and audio open where you stopped. Everything stays on your phone.
+
+### Is it safe to scan a QR code?
+
+Scanning opens nothing by itself. The scanner shows the text and, for a link, the site it leads to; it opens only when
+you tap **Open**. Check the site's name: a sticker over the real code is a common trick. With **Scan from picture** it reads
+a code from a screenshot or photo. The codes are read on your phone.
 
 ### How do I search inside a site?
 

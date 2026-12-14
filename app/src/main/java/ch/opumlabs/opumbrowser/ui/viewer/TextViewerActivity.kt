@@ -11,19 +11,12 @@ import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import android.content.Intent
 import android.graphics.Typeface
 import android.media.AudioManager
-import android.net.Uri
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,12 +26,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import ch.opumlabs.opumbrowser.ui.components.EdgeBar
 import ch.opumlabs.opumbrowser.ui.components.Spinner
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +42,25 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import ch.opumlabs.opumbrowser.db.book.DbBookVpos
+import androidx.compose.runtime.snapshotFlow
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.material3.Button
+import ch.opumlabs.opumbrowser.ui.components.EmptyState
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenu
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,21 +68,15 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSaveSource
 import ch.opumlabs.opumbrowser.dialog.DialogDownPage.DownPageListener
@@ -82,12 +86,7 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.TtsDetailDialog
 import ch.opumlabs.opumbrowser.ui.settings.FontSettingsActivity
 import kotlinx.coroutines.launch
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.nio.charset.Charset
-import java.nio.charset.StandardCharsets
 import java.util.Locale
-import java.util.zip.GZIPInputStream
 import kotlin.math.roundToInt
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.StreamUtil
@@ -97,8 +96,10 @@ import ch.opumlabs.opumbrowser.main.FileNames
 
 /**
  * Plain-text viewer (`.txt`, `.xml`, source files, or a page address): opens `EXTRA_PATH` (a file path, content URI or
- * web address, with `EXTRA_REFERER` / `EXTRA_NAME`) or the intent's data. Tap shows or hides the bars; pinch zooms the
- * text (the stored text size percent); long-press a line to have it read aloud from there. Replaces `MainTxtView`.
+ * web address, with `EXTRA_REFERER` / `EXTRA_NAME`) or the intent's data. The text is a [TextPane]: whole paragraphs
+ * (they were cut into pieces before 2026-12-14), a long press selects, pinch changes the size (the stored text size
+ * percent), find, line numbers for source files. A tap shows or hides the bars; while the text is read aloud it goes on
+ * from the tapped paragraph. Where the text was left is remembered.
  */
 class TextViewerActivity : OpumComposeActivity() {
 
@@ -109,49 +110,34 @@ class TextViewerActivity : OpumComposeActivity() {
         private const val TEXT_MIN = 50
         private const val TEXT_MAX = 500
         private const val BASE_SP = 18f
-
-        /** Splits a long line at a sentence or word end after about 80 characters, as the old viewer did. */
-        private fun breakAt(length: Int, start: Int, line: String): Int {
-            if (length - start > 128) {
-                val from = start + 80
-                if (from < length) {
-                    val sentence = line.indexOf(". ", from)
-                    val sentenceEnd = sentence + 2
-                    if (sentence <= from || sentenceEnd > length || sentenceEnd - start > 128) {
-                        val dot = line.indexOf('.', from)
-                        val dotEnd = dot + 1
-                        if (dot <= from || dotEnd > length || dotEnd - start > 128) {
-                            val space = line.indexOf(' ', from)
-                            val spaceEnd = space + 1
-                            if (space > from && spaceEnd <= length && spaceEnd - start <= 128 && length - spaceEnd >= 10) return spaceEnd
-                        } else if (length - dotEnd >= 10) {
-                            return dotEnd
-                        }
-                    } else if (length - sentenceEnd >= 10) {
-                        return sentenceEnd
-                    }
-                }
-                return from
-            }
-            return length
-        }
+        private const val SOURCE_SP = 13f
+        /** The longest text that is read. */
+        private const val LIMIT = 24 * 1024 * 1024
+        private val PLAIN = setOf("", "txt", "text", "md", "log", "srt", "vtt", "smi")
+        private val MARKUP = setOf("htm", "html", "xhtml", "xml", "svg", "rss", "opml")
     }
 
     private var source: String? = null
     private var referer: String? = null
     private var name: String? = null
-    private var lines by mutableStateOf<List<String>?>(null)
+    /** The name to show: the one given, else the file's own. */
+    private var title by mutableStateOf<String?>(null)
+    private var sheet by mutableStateOf<ShownText?>(null)
+    /** The first character on screen (kept for the next time) and the one to start with. */
+    private var seen = 0
+    private var restoreAt by mutableIntStateOf(0)
     private var loading by mutableStateOf(true)
-    private var memoryFailed by mutableStateOf(false)
     private var loadToken = 0
     private var textPercent by mutableIntStateOf(ReadSettings.textSize.value)
+    private var exactPercent = 0f
     private var typefaceTick by mutableIntStateOf(0)
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    private var pendingStart = -1
+    private var pendingStart = false
     private var speakState by mutableIntStateOf(0) // 0 stopped, 1 playing, 2 paused
-    private var speakLine by mutableIntStateOf(-1)
+    /** The piece read aloud now (characters of the text). */
+    private var spoken by mutableStateOf<IntRange?>(null)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         // from another app: only its file, never one of the app's own (OutsideIntents)
@@ -168,6 +154,7 @@ class TextViewerActivity : OpumComposeActivity() {
         if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this, intent)) return
         setIntent(intent)
         stopSpeaking()
+        savePosition()
         readIntent(intent)
         load()
     }
@@ -194,7 +181,8 @@ class TextViewerActivity : OpumComposeActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (isFinishing) saveTextSize()
+        saveTextSize()
+        savePosition()
     }
 
     override fun onDestroy() {
@@ -209,12 +197,20 @@ class TextViewerActivity : OpumComposeActivity() {
         ReadSettings.edit(applicationContext) { set(ReadSettings.textSize, textPercent) }
     }
 
+    private fun savePosition() {
+        val path = source ?: return
+        if (sheet == null) return
+        DbBookVpos.savePosition(applicationContext, seen, path)
+    }
+
     private fun load() {
         val path = source
         val ref = referer
+        val given = name
         val token = ++loadToken
-        lines = null
-        memoryFailed = false
+        sheet = null
+        title = given
+        seen = 0
         loading = true
         if (path.isNullOrEmpty()) {
             loading = false
@@ -222,69 +218,41 @@ class TextViewerActivity : OpumComposeActivity() {
         }
         val context = applicationContext
         lifecycleScope.launchWork(context, "TextViewer.load", {
-            val result = ArrayList<String>()
+            val shown = given?.takeIf { it.isNotBlank() } ?: FileNames.shownName(context, path)
             var failedMemory = false
-            try {
-                var input: java.io.InputStream?
-                var charset: Charset? = null
-                var gzip = false
-                if (URLUtil.isNetworkUrl(path)) {
-                    val first = StreamUtil.openHttpConnection(0, 0, context, path, ref, true)
-                    if (first == null || first.responseCode != 200) {
-                        input = null
-                    } else {
-                        input = first.inputStream
-                        gzip = "gzip" == first.contentEncoding
-                        charset = try {
-                            Charset.forName(StreamUtil.detectCharset(if (gzip) GZIPInputStream(input) else input))
-                        } catch (_: Exception) {
-                            StandardCharsets.UTF_8
-                        }
-                        first.disconnect()
-                        val again = StreamUtil.openHttpConnection(0, 0, context, path, ref, true)
-                        if (again != null && again.responseCode == 200) input = again.inputStream
-                    }
-                } else {
-                    charset = try {
-                        Charset.forName(StreamUtil.detectCharset(StreamUtil.openUriInput(context, path)))
-                    } catch (_: Exception) {
-                        StandardCharsets.UTF_8
-                    }
-                    input = StreamUtil.openUriInput(context, path)
-                }
-                if (input != null) {
-                    val reader = BufferedReader(InputStreamReader(if (gzip) GZIPInputStream(input) else input, charset ?: StandardCharsets.UTF_8))
-                    reader.use {
-                        while (token == loadToken) {
-                            val line = try { it.readLine() } catch (_: OutOfMemoryError) { failedMemory = true; null } catch (_: Exception) { continue } ?: break
-                            val length = line.length
-                            if (length <= 128) {
-                                result.add(line)
-                                continue
-                            }
-                            var start = 0
-                            var end = breakAt(length, 0, line)
-                            while (end < length) {
-                                result.add(line.substring(start, end))
-                                val next = breakAt(length, end, line)
-                                start = end
-                                end = next
-                            }
-                            if (start < length) result.add(line.substring(start))
-                        }
-                    }
-                }
+            val text = try {
+                val bytes = if (URLUtil.isNetworkUrl(path)) StreamUtil.download(context, path, ref, LIMIT)
+                else StreamUtil.openUriInput(context, path)?.use { StreamUtil.readUpTo(it, LIMIT) }
+                bytes?.takeIf { it.isNotEmpty() }?.let { ShownText(TextRows.decode(it, StreamUtil::guessCharset), extension(shown) in MARKUP) }
             } catch (e: Exception) {
                 AppLog.skipped("TextViewerActivity.load", e)
+                null
+            } catch (_: OutOfMemoryError) {
+                failedMemory = true
+                null
             }
-            Pair(result, failedMemory)
-        }) { (result, failedMemory) ->
+            Loaded(shown, text, DbBookVpos.positionOf(context, path), failedMemory)
+        }) { result ->
             if (token != loadToken) return@launchWork
-            lines = if (result.isEmpty()) null else result
+            title = result.name
+            restoreAt = result.position
+            seen = result.position
+            sheet = result.sheet
             loading = false
-            memoryFailed = failedMemory
-            if (failedMemory) MainUtil.showToast(this, R.string.out_of_memory)
+            if (result.failedMemory) MainUtil.showToast(this, R.string.out_of_memory)
         }
+    }
+
+    private class Loaded(val name: String?, val sheet: ShownText?, val position: Int, val failedMemory: Boolean)
+
+    private fun extension(name: String?): String = name?.substringAfterLast('.', "")?.lowercase().orEmpty()
+
+    private fun shareText() {
+        val text = sheet?.text ?: return
+        val file = title?.takeIf { it.contains('.') } ?: "${title ?: "text"}.txt"
+        lifecycleScope.launchWork(applicationContext, "TextViewer.share", {
+            FileNames.shareCopy(applicationContext, file, text)
+        }) { path -> if (path != null) AppIntents.shareFile(0, this, path, null, "text/plain") }
     }
 
     // ---- speech ----
@@ -305,13 +273,14 @@ class TextViewerActivity : OpumComposeActivity() {
         }
     }
 
-    private fun startSpeaking(index: Int) {
-        val list = lines ?: return
-        if (index !in list.indices) return
-        speakLine = index
+    /** Reads aloud from character [from] on. */
+    private fun startSpeaking(from: Int) {
+        val text = sheet?.text ?: return
+        val piece = TextRows.speech(text, from) ?: return
+        spoken = piece
         speakState = 1
         if (tts == null) {
-            pendingStart = index
+            pendingStart = true
             tts = ch.opumlabs.opumbrowser.main.SpeechGuard.create(applicationContext, speechListener) { engine ->
                 runOnUiThread {
                     if (engine == null) {
@@ -319,8 +288,8 @@ class TextViewerActivity : OpumComposeActivity() {
                     } else {
                         ttsReady = true
                         applyTtsPrefs()
-                        if (pendingStart >= 0 && speakState == 1) speakCurrent()
-                        pendingStart = -1
+                        if (pendingStart && speakState == 1) speakCurrent()
+                        pendingStart = false
                     }
                 }
             }
@@ -330,16 +299,12 @@ class TextViewerActivity : OpumComposeActivity() {
     }
 
     private fun speakCurrent() {
-        val list = lines ?: return
-        var speakLineNow = speakLine
-        while (speakLineNow in list.indices && list[speakLineNow].isBlank()) speakLineNow++
-        if (speakLineNow !in list.indices) { stopSpeaking(); return }
-        speakLine = speakLineNow
-        val max = minOf(TextToSpeech.getMaxSpeechInputLength(), 160)
-        val chunk = list[speakLineNow].take(max)
+        val text = sheet?.text ?: return
+        val piece = spoken ?: return
+        val words = text.substring(piece.first, piece.last + 1).take(TextToSpeech.getMaxSpeechInputLength())
         // a dead engine is made again once; when it still does not speak, the viewer says so (2026-11-26)
         ch.opumlabs.opumbrowser.main.SpeechGuard.speak(
-            tts, chunk, "line$speakLineNow",
+            tts, words, "at${piece.first}",
             recreate = { done ->
                 ch.opumlabs.opumbrowser.main.SpeechGuard.release(tts)
                 ttsReady = false
@@ -351,7 +316,7 @@ class TextViewerActivity : OpumComposeActivity() {
         )
     }
 
-    /** What the engine reports while speaking: the next line when one is done; a failure stops and says so. */
+    /** What the engine reports while speaking: the next piece when one is done; a failure stops and says so. */
     private val speechListener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) { ch.opumlabs.opumbrowser.main.SpeechGuard.started(utteranceId) }
         override fun onStop(utteranceId: String?, interrupted: Boolean) { ch.opumlabs.opumbrowser.main.SpeechGuard.ended(utteranceId) }
@@ -364,9 +329,7 @@ class TextViewerActivity : OpumComposeActivity() {
         override fun onDone(utteranceId: String?) {
             ch.opumlabs.opumbrowser.main.SpeechGuard.ended(utteranceId)
             runOnUiThread {
-                if (speakState != 1 || utteranceId != "line$speakLine") return@runOnUiThread
-                val size = lines?.size ?: 0
-                if (speakLine >= size - 1) stopSpeaking() else moveSpeaking(1)
+                if (speakState == 1 && utteranceId == "at${spoken?.first}") moveSpeaking(1)
             }
         }
     }
@@ -378,10 +341,13 @@ class TextViewerActivity : OpumComposeActivity() {
         ch.opumlabs.opumbrowser.main.SpeechGuard.showDown(this)
     }
 
+    /** The next ([delta] 1) or the previous piece; after the last one speaking ends. */
     private fun moveSpeaking(delta: Int) {
-        val list = lines ?: return
-        val next = (speakLine + delta).coerceIn(0, list.size - 1)
-        speakLine = next
+        val text = sheet?.text ?: return
+        val now = spoken ?: return
+        val next = TextRows.speech(text, if (delta > 0) now.last + 1 else TextRows.speechBefore(text, now.first))
+        if (next == null) { stopSpeaking(); return }
+        spoken = next
         if (speakState == 1) speakCurrent()
     }
 
@@ -394,182 +360,166 @@ class TextViewerActivity : OpumComposeActivity() {
     private fun stopSpeaking() {
         ch.opumlabs.opumbrowser.main.SpeechGuard.cancelAll()
         speakState = 0
-        speakLine = -1
-        pendingStart = -1
+        spoken = null
+        pendingStart = false
         try { tts?.stop() } catch (_: Exception) {}
     }
 
     // ---- screen ----
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
         val context: Context = this
         val state = rememberLazyListState()
         val snack = remember { SnackbarHostState() }
-        val scope = rememberCoroutineScope()
         var bars by remember { mutableStateOf(true) }
         var menu by remember { mutableStateOf(false) }
         var ttsDialog by remember { mutableStateOf(false) }
-        var sheet by remember { mutableIntStateOf(0) } // 1 brightness, 2 text size, 3 volume
-        val list = lines
-        val network = URLUtil.isNetworkUrl(source)
-        val family = remember(typefaceTick) {
+        var panel by remember { mutableIntStateOf(0) } // 1 brightness, 2 text size, 3 volume
+        var wrap by remember { mutableStateOf(ReadSettings.textWrap.value) }
+        val finder = remember { TextFinder() }
+        val shown = sheet
+        val source = extension(title) !in PLAIN
+        val family = remember(typefaceTick, source) {
             var face: Typeface? = null
             if (ReadSettings.userFont.value && !ReadSettings.fontPath.value.isNullOrEmpty()) {
                 face = StreamUtil.loadTypeface(context, FileNames.readerFontPath(context))
             } else if (ReadSettings.fontBold.value) {
                 face = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
-            face?.let { FontFamily(it) } ?: FontFamily.Default
+            if (source) FontFamily.Monospace else face?.let { FontFamily(it) } ?: FontFamily.Default
         }
-        val saveLabel = stringResource(R.string.save_success)
-        val openLabel = stringResource(R.string.open_with)
         val openDoc = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val uri = result.data?.data
             if (result.resultCode == RESULT_OK && uri != null) {
                 AppIntents.keepUriPermission(applicationContext, uri)
-                source = uri.toString()
+                stopSpeaking()
+                savePosition()
+                finder.close()
+                this.source = uri.toString()
                 referer = null
                 name = null
                 load()
             }
         }
 
-        LaunchedEffect(speakLine) {
-            val speakLineNow = speakLine
-            if (speakLineNow >= 0 && state.layoutInfo.visibleItemsInfo.none { it.index == speakLineNow }) state.animateScrollToItem(speakLineNow)
+        // where the text was left, then keeping track of where it is
+        LaunchedEffect(shown) {
+            if (shown == null) return@LaunchedEffect
+            state.scrollToItem(if (restoreAt > 0) TextRows.rowAt(shown.rows, restoreAt) else 0)
+            snapshotFlow { state.firstVisibleItemIndex }.collect { seen = shown.rows.getOrNull(it)?.start ?: 0 }
+        }
+        LaunchedEffect(spoken) {
+            val at = spoken?.first ?: return@LaunchedEffect
+            val row = TextRows.rowAt(shown?.rows ?: return@LaunchedEffect, at)
+            if (state.layoutInfo.visibleItemsInfo.none { it.index == row }) state.animateScrollToItem(row)
+        }
+        FindInText(finder, shown, state) { seen }
+        BackHandler(finder.open) { finder.close() }
+        // the bars make room while the finger scrolls on, and come back on the way up
+        val follow = remember {
+            object : NestedScrollConnection {
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    if (source == NestedScrollSource.UserInput) {
+                        if (consumed.y < -8f) bars = false else if (consumed.y > 8f) bars = true
+                    }
+                    return Offset.Zero
+                }
+            }
         }
 
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Box(Modifier.fillMaxSize()) {
-                Box(
-                    Modifier.fillMaxSize()
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                do {
-                                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                                    val zoom = event.calculateZoom()
-                                    if (zoom != 1f) {
-                                        textPercent = (textPercent * zoom).roundToInt().coerceIn(TEXT_MIN, TEXT_MAX)
-                                    }
-                                } while (event.changes.any { it.pressed })
-                            }
-                        },
-                ) {
-                    when {
-                        list != null -> LazyColumn(
-                            state = state,
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 96.dp),
-                            modifier = Modifier.fillMaxSize(),
-                        ) {
-                            itemsIndexed(list) { index, line ->
-                                Text(
-                                    text = line.ifEmpty { " " },
-                                    fontFamily = family,
-                                    fontSize = (BASE_SP * textPercent / 100f).sp,
-                                    // relative to the font size: the theme's fixed 24 sp made wrapped lines overlap
-                                    // once the text was zoomed past it
-                                    lineHeight = 1.4.em,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.fillMaxWidth()
-                                        .background(if (index == speakLine && speakState != 0) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                        .combinedClickable(onClick = { bars = !bars }, onLongClick = { if (line.isNotBlank()) startSpeaking(index) }),
-                                )
-                            }
-                        }
-                        loading -> Spinner(Modifier.align(Alignment.Center))
-                        else -> Text(stringResource(R.string.empty), Modifier.align(Alignment.Center), style = MaterialTheme.typography.bodyLarge)
-                    }
+            Box(Modifier.fillMaxSize().imePadding()) {
+                val edges = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+                when {
+                    shown != null -> TextPane(
+                        shown, state, family, (if (source) SOURCE_SP else BASE_SP) * textPercent / 100f, wrap, numbers = source, finder = finder,
+                        padding = PaddingValues(start = 16.dp, end = 16.dp, top = edges.calculateTopPadding() + 72.dp, bottom = edges.calculateBottomPadding() + 80.dp),
+                        onZoom = { zoomText(it) },
+                        onTap = { row -> if (speakState != 0) startSpeaking(shown.rows[row].start) else if (!finder.open) bars = !bars },
+                        modifier = Modifier.fillMaxSize().nestedScroll(follow), spoken = spoken,
+                    )
+                    loading -> Spinner(Modifier.align(Alignment.Center))
+                    this@TextViewerActivity.source == null -> EmptyState(
+                        R.drawable.outline_sticky_note_black_24, stringResource(R.string.txt_viewer), modifier = Modifier.align(Alignment.Center),
+                        action = { Button(onClick = { pickFile(openDoc) }) { Text(stringResource(R.string.open_file)) } },
+                    )
+                    else -> Text(stringResource(R.string.empty), Modifier.align(Alignment.Center), style = MaterialTheme.typography.bodyLarge)
                 }
 
-                EdgeBar(bars, top = true, Modifier.align(Alignment.TopCenter)) {
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)) {
-                        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
-                            Text(
-                                name ?: source?.let { Uri.decode(it).substringAfterLast('/') } ?: stringResource(R.string.doc),
-                                Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            if (network && list != null) {
-                                IconButton(onClick = {
-                                    var dialog: DialogSaveSource? = null
-                                    ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(context as android.app.Activity, requestCodes = intArrayOf(19), onResult = { c, r, intent -> dialog?.onPickResult(c, r, intent) }) { host ->
-                                        DialogSaveSource(host, name, null, ArrayList<String?>(list), object : DownPageListener {
-                                            override fun onSave(url: String?, path: String?, bitmap: android.graphics.Bitmap?) {
-                                                dialog?.dismiss()
-                                                runOnUiThread {
-                                                    scope.launch {
-                                                        if (path.isNullOrEmpty()) {
-                                                            snack.showSnackbar(getString(R.string.save_fail))
-                                                        } else if (snack.showSnackbar(saveLabel, openLabel) == SnackbarResult.ActionPerformed) {
-                                                            AppIntents.openWithApp(this@TextViewerActivity, path, "text/plain", true, false)
-                                                        }
-                                                    }
-                                                }
+                // keeps the clock readable while the bar is away
+                Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)).statusBarsPadding())
+                EdgeBar(bars || finder.open || shown == null, top = true, Modifier.align(Alignment.TopCenter)) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Box(Modifier.statusBarsPadding().displayCutoutPadding().heightIn(min = 64.dp), contentAlignment = Alignment.Center) {
+                            if (finder.open) {
+                                FindBar(finder)
+                            } else {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
+                                    Text(
+                                        title ?: stringResource(R.string.doc),
+                                        Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    IconButton(onClick = { finder.open = true }, enabled = shown != null) { Icon(Sym.Search, stringResource(R.string.find_word)) }
+                                    Box {
+                                        IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
+                                        BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+                                            val network = URLUtil.isNetworkUrl(this@TextViewerActivity.source)
+                                            BubbleMenuItem(stringResource(R.string.open_file), { menu = false; pickFile(openDoc) }, R.drawable.outline_sticky_note_black_24)
+                                            BubbleMenuItem(stringResource(R.string.share), { menu = false; shareText() }, R.drawable.outline_share_black_24, enabled = shown != null)
+                                            if (network) {
+                                                BubbleMenuItem(stringResource(R.string.save), { menu = false; saveText(snack) }, R.drawable.outline_download_black_24, enabled = shown != null)
+                                                BubbleMenuItem(stringResource(R.string.copy_url), {
+                                                    menu = false
+                                                    MainUtil.copyTextToast(context, R.string.copied_clipboard, "Copied URL", this@TextViewerActivity.source)
+                                                }, R.drawable.outline_link_black_24)
                                             }
-                                        }).also { dialog = it }
+                                            BubbleMenuItem(stringResource(R.string.text_wrap), {
+                                                menu = false
+                                                wrap = !wrap
+                                                ReadSettings.edit(applicationContext) { set(ReadSettings.textWrap, wrap) }
+                                            }, R.drawable.outline_wrap_text_black_24, checked = wrap)
+                                            BubbleMenuItem(stringResource(R.string.font), {
+                                                menu = false
+                                                startActivity(Intent(context, FontSettingsActivity::class.java).putExtra(FontSettingsActivity.EXTRA_PAGE, true))
+                                            }, R.drawable.outline_text_fields_black_24)
+                                            BubbleMenuItem(stringResource(R.string.tts_settings_item), {
+                                                menu = false
+                                                stopSpeaking()
+                                                ttsDialog = true
+                                            }, R.drawable.outline_volume_up_black_24)
+                                        }
                                     }
-                                }) { Icon(painterResource(R.drawable.outline_download_black_24), contentDescription = stringResource(R.string.save), tint = MaterialTheme.colorScheme.onSurface) }
-                                IconButton(onClick = { MainUtil.copyTextToast(context, R.string.copied_clipboard, "Copied URL", source) }) {
-                                    Icon(painterResource(R.drawable.outline_link_black_24), contentDescription = stringResource(R.string.copy_url), tint = MaterialTheme.colorScheme.onSurface)
-                                }
-                            }
-                            IconButton(onClick = {
-                                try {
-                                    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension("txt") ?: "text/*"
-                                    val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-                                    openDoc.launch(pick)
-                                } catch (e: Exception) {
-                                    AppLog.skipped("TextViewerActivity.onSave", e)
-                                }
-                            }) { Icon(painterResource(R.drawable.outline_sticky_note_black_24), contentDescription = stringResource(R.string.open_with), tint = MaterialTheme.colorScheme.onSurface) }
-                            Box {
-                                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
-                                ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.font)) }, onClick = {
-                                        menu = false
-                                        startActivity(Intent(context, FontSettingsActivity::class.java).putExtra(FontSettingsActivity.EXTRA_PAGE, true))
-                                    })
-                                    DropdownMenuItem(text = { Text("TTS") }, onClick = {
-                                        menu = false
-                                        stopSpeaking()
-                                        ttsDialog = true
-                                    })
                                 }
                             }
                         }
                     }
                 }
 
-                EdgeBar(bars && list != null, top = false, Modifier.align(Alignment.BottomCenter)) {
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)) {
+                EdgeBar((bars || speakState != 0) && shown != null && !finder.open, top = false, Modifier.align(Alignment.BottomCenter)) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                         Row(
                             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val tint = MaterialTheme.colorScheme.onSurface
-                            IconButton(onClick = { sheet = 1 }) { Icon(painterResource(R.drawable.outline_brightness_6_black_24), stringResource(R.string.brightness), tint = tint) }
-                            IconButton(onClick = { sheet = 2 }) { Icon(painterResource(R.drawable.outline_text_fields_black_24), stringResource(R.string.text_size), tint = tint) }
-                            IconButton(onClick = { sheet = 3 }) { Icon(painterResource(R.drawable.outline_volume_up_black_24), stringResource(R.string.volume), tint = tint) }
+                            IconButton(onClick = { panel = 1 }) { Icon(painterResource(R.drawable.outline_brightness_6_black_24), stringResource(R.string.brightness)) }
+                            IconButton(onClick = { panel = 2 }) { Icon(painterResource(R.drawable.outline_text_fields_black_24), stringResource(R.string.text_size)) }
+                            IconButton(onClick = { panel = 3 }) { Icon(painterResource(R.drawable.outline_volume_up_black_24), stringResource(R.string.volume)) }
                             Box(Modifier.weight(1f))
                             if (speakState != 0) {
-                                IconButton(onClick = { moveSpeaking(-1) }) { Icon(painterResource(R.drawable.baseline_fast_rewind_black_24), stringResource(R.string.seek_rewind), tint = tint) }
+                                IconButton(onClick = { moveSpeaking(-1) }) { Icon(painterResource(R.drawable.baseline_fast_rewind_black_24), stringResource(R.string.seek_rewind)) }
                             }
                             if (speakState == 1) {
-                                IconButton(onClick = { pauseSpeaking() }) { Icon(painterResource(R.drawable.baseline_pause_black_24), stringResource(R.string.pause), tint = tint) }
+                                IconButton(onClick = { pauseSpeaking() }) { Icon(painterResource(R.drawable.baseline_pause_black_24), stringResource(R.string.pause)) }
                             } else {
-                                IconButton(onClick = {
-                                    val l = lines ?: return@IconButton
-                                    val first = if (speakLine in l.indices) speakLine else state.firstVisibleItemIndex
-                                    startSpeaking(first)
-                                }) { Icon(painterResource(R.drawable.baseline_play_arrow_black_24), stringResource(R.string.play), tint = tint) }
+                                IconButton(onClick = { startSpeaking(spoken?.first ?: firstWhole(state) ?: seen) }) { Icon(painterResource(R.drawable.baseline_play_arrow_black_24), stringResource(R.string.speak_page)) }
                             }
                             if (speakState != 0) {
-                                IconButton(onClick = { stopSpeaking() }) { Icon(painterResource(R.drawable.baseline_stop_black_24), stringResource(R.string.stop), tint = tint) }
-                                IconButton(onClick = { moveSpeaking(1) }) { Icon(painterResource(R.drawable.baseline_fast_forward_black_24), stringResource(R.string.seek_forward), tint = tint) }
+                                IconButton(onClick = { stopSpeaking() }) { Icon(painterResource(R.drawable.baseline_stop_black_24), stringResource(R.string.stop)) }
+                                IconButton(onClick = { moveSpeaking(1) }) { Icon(painterResource(R.drawable.baseline_fast_forward_black_24), stringResource(R.string.seek_forward)) }
                             }
                         }
                     }
@@ -577,10 +527,10 @@ class TextViewerActivity : OpumComposeActivity() {
 
                 SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp))
 
-                if (sheet != 0) {
-                    ModalBottomSheet(onDismissRequest = { if (sheet == 2) saveTextSize(); sheet = 0 }) {
+                if (panel != 0) {
+                    ModalBottomSheet(onDismissRequest = { if (panel == 2) saveTextSize(); panel = 0 }) {
                         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                            when (sheet) {
+                            when (panel) {
                                 1 -> BrightnessControls()
                                 2 -> {
                                     Text(stringResource(R.string.text_size) + ": $textPercent%", style = MaterialTheme.typography.titleMedium)
@@ -599,6 +549,49 @@ class TextViewerActivity : OpumComposeActivity() {
             }
         }
         if (ttsDialog) TtsDetailDialog(context) { ttsDialog = false; applyTtsPrefs() }
+    }
+
+    /** Where the first paragraph starts that begins on screen. */
+    private fun firstWhole(state: LazyListState): Int? =
+        state.layoutInfo.visibleItemsInfo.firstOrNull { it.offset >= 0 }?.let { sheet?.rows?.getOrNull(it.index)?.start }
+
+    /** Size changes from a pinch come in tiny steps, so they are added up before they are rounded. */
+    private fun zoomText(by: Float) {
+        if (exactPercent.roundToInt() != textPercent) exactPercent = textPercent.toFloat()
+        exactPercent = (exactPercent * by).coerceIn(TEXT_MIN.toFloat(), TEXT_MAX.toFloat())
+        textPercent = exactPercent.roundToInt()
+    }
+
+    private fun pickFile(launcher: androidx.activity.result.ActivityResultLauncher<Intent>) {
+        try {
+            launcher.launch(
+                Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/*", "application/json", "application/xml", "application/javascript"))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
+            )
+        } catch (e: Exception) {
+            AppLog.skipped("TextViewerActivity.pickFile", e)
+        }
+    }
+
+    /** Saves a text from the web as a file. */
+    private fun saveText(snack: SnackbarHostState) {
+        val text = sheet?.text ?: return
+        var dialog: DialogSaveSource? = null
+        ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this, requestCodes = intArrayOf(19), onResult = { c, r, intent -> dialog?.onPickResult(c, r, intent) }) { host ->
+            DialogSaveSource(host, title, text, null, object : DownPageListener {
+                override fun onSave(url: String?, path: String?, bitmap: android.graphics.Bitmap?) {
+                    dialog?.dismiss()
+                    lifecycleScope.launch {
+                        if (path.isNullOrEmpty()) {
+                            snack.showSnackbar(getString(R.string.save_fail))
+                        } else if (snack.showSnackbar(getString(R.string.save_success), getString(R.string.open_with)) == SnackbarResult.ActionPerformed) {
+                            AppIntents.openWithApp(this@TextViewerActivity, path, "text/plain", true, false)
+                        }
+                    }
+                }
+            }).also { dialog = it }
+        }
     }
 
     @Composable

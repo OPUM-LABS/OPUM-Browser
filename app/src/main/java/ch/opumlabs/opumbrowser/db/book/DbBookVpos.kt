@@ -76,6 +76,15 @@ class DbBookVpos(context: Context?, nameParam: String?, factory: CursorFactory?,
     companion object {
         var cached: DbBookVpos? = null
 
+        /** Where [path] (a video, a recording, a text) was left, 0 when nothing is remembered. Reads the database. */
+        fun positionOf(context: Context?, path: String): Int = try {
+            DbUtil.query(get(context).writableDatabase, "DbBookVpos_table", arrayOf("_pos"), "_path=?", arrayOf(path), null)?.use {
+                if (it.moveToFirst()) it.getInt(0) else 0
+            } ?: 0
+        } catch (_: Throwable) {
+            0
+        }
+
         @JvmStatic
         fun get(context: Context?): DbBookVpos {
             cached?.let { existing ->

@@ -17,6 +17,26 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import android.view.KeyEvent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import ch.opumlabs.opumbrowser.compress.CompressUtilPdf
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,6 +78,7 @@ import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -126,8 +147,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * Pages are read through [Compress] like before, so the same files, passwords-free archives, sorting and saved reading
  * positions keep working. Swipe or tap the edge areas to turn pages (direction, view mode per orientation, tap areas,
  * volume keys and thumbnail strip follow the existing image settings), pinch / double-tap to zoom, tap the middle for
- * the page slider and tools. Page-curl effects and the other per-mode details of the old viewer are gone; the
- * continuous modes share one vertical list. Replaces `ImageViewActivity` and its reader classes.
+ * the page slider and tools, tap the page number to go to a page. The continuous modes share one vertical list, which
+ * zooms as a whole. What is on screen of a zoomed page is drawn again in full sharpness ([SharpPart], 2026-12-14).
  */
 open class ImageViewerActivity : OpumComposeActivity() {
 
@@ -139,6 +160,8 @@ open class ImageViewerActivity : OpumComposeActivity() {
     private var bookIndex = -1
     private var path: String? = null
     private var title: String? = null
+    /** The file's own name, read while the book opens. */
+    @Volatile private var shownName: String? = null
     private var referer: String? = null
     private var loadType = 0
     private var startPage = 0
@@ -149,7 +172,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
     private var failed by mutableStateOf(false)
     private var count by mutableIntStateOf(0)
     private var needPassword by mutableStateOf(false)
-    private var currentPage = 0
+    private var currentPage by mutableIntStateOf(0)
     private var prefTick by mutableIntStateOf(0)
     private var keyTurn: ((Boolean) -> Boolean)? = null
 
@@ -266,6 +289,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
             } catch (e: Throwable) {
                 AppLog.skipped("ImageViewerActivity.openBook", e)
             }
+            if (title.isNullOrEmpty()) shownName = FileNames.shownName(context, path)
             val noPages = book == null || max(book.entryCount(), book.pathNames?.size ?: 0) == 0
             if (noPages && (type == ListKind.ALBUM || type == ListKind.ARCHIVE) && !path.isNullOrEmpty()) openWithPlatformZip(context)
             book
@@ -326,7 +350,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
         compress = book
         val total = if (zip != null) zipNames.size else if (book == null) 0 else max(book.entryCount(), book.pathNames?.size ?: 0)
         count = total
-        if (title.isNullOrEmpty()) title = path?.let { android.net.Uri.decode(it).substringAfterLast('/') }
+        if (title.isNullOrEmpty()) title = shownName
         if (total == 0) {
             if (book != null && (type == ListKind.ALBUM || type == ListKind.ARCHIVE) && CompressUtilZip2.isValid(book.realPath())) needPassword = true else failed = true
         } else {
@@ -422,6 +446,26 @@ open class ImageViewerActivity : OpumComposeActivity() {
         return result
     }
 
+    /** [part] of page [index] in [wide] pixels, for a zoomed page; null when there is nothing sharper. */
+    private suspend fun sharpPart(index: Int, part: Rect, wide: Int): SharpPart? = withContext(Dispatchers.IO) {
+        val book = compress
+        val width = wide.coerceIn(1, 2 * max(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels))
+        val bitmap = try {
+            if (zip == null && book is CompressUtilPdf) {
+                book.renderPart(index, part.left, part.top, part.right, part.bottom, width)
+            } else if (type == WEB_IMAGES) {
+                null
+            } else {
+                val bytes = if (zip != null) zipBytes(index) else book?.streamFor(book.nameAt(index))?.use { it.readBytes() }
+                bytes?.let { SharpParts.ofPicture(it, part, width) }
+            }
+        } catch (e: Throwable) {
+            AppLog.skipped("ImageViewerActivity.sharpPart", e)
+            null
+        }
+        bitmap?.let { SharpPart(part, it) }
+    }
+
     private suspend fun thumb(index: Int): Bitmap? {
         thumbs[index]?.let { return it }
         if (zip != null) {
@@ -473,6 +517,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
         var bars by remember { mutableStateOf(true) }
         var menu by remember { mutableStateOf(false) }
         var brightnessSheet by remember { mutableStateOf(false) }
+        var goToPage by remember { mutableStateOf(false) }
         val rtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
         val background = Color(ImageSettings.backColor.value)
 
@@ -491,7 +536,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
                         val list = rememberLazyListState(initialFirstVisibleItemIndex = startPage.coerceIn(0, count - 1))
                         val vertical = mode == 3
                         val current = if (vertical) list.firstVisibleItemIndex else pager.currentPage
-                        currentPage = current
+                        SideEffect { currentPage = current }
 
                         fun goTo(index: Int) {
                             val target = index.coerceIn(0, count - 1)
@@ -504,21 +549,12 @@ open class ImageViewerActivity : OpumComposeActivity() {
                         }
 
                         if (vertical) {
-                            LazyColumn(state = list, modifier = Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { bars = !bars }) {
-                                itemsIndexed(List(count) { it }) { _, index ->
-                                    val state by pageState(index)
-                                    val loaded = state.bitmap
-                                    if (loaded != null) {
-                                        Image(loaded.asImageBitmap(), null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
-                                    } else {
-                                        Box(Modifier.fillMaxWidth().aspectRatio(0.7f), contentAlignment = Alignment.Center) { PageFailedOrLoading(state.done) }
-                                    }
-                                }
-                            }
+                            ScrollBook(list) { bars = !bars }
                         } else {
                             HorizontalPager(state = pager, reverseLayout = reverse, beyondViewportPageCount = 1, modifier = Modifier.fillMaxSize()) { index ->
                                 val state by pageState(index)
                                 ZoomPage(
+                                    index = index,
                                     bitmap = state.bitmap,
                                     done = state.done,
                                     onTap = { x, width ->
@@ -537,12 +573,16 @@ open class ImageViewerActivity : OpumComposeActivity() {
                             }
                         }
 
+                        // another page view (chosen, or the one for the turned phone) goes on at the same page
+                        LaunchedEffect(vertical) { if (vertical) list.scrollToItem(pager.currentPage) else pager.scrollToPage(list.firstVisibleItemIndex) }
+
                         LaunchedEffect(Unit) {
-                            snapshotFlow { current }.collect { c -> for (index in intArrayOf(c + 1, c - 1)) if (index in 0 until count) page(index) }
+                            snapshotFlow { currentPage }.collect { c -> for (index in intArrayOf(c + 1, c - 1)) if (index in 0 until count) page(index) }
                         }
 
-                        Overlay(bars, current, count, ::goTo, { sharePage(current) }, onMenu = { menu = true }, menuOpen = menu,
+                        Overlay(bars, current, count, ::goTo, { sharePage(current) }, onPageNumber = { goToPage = true }, onMenu = { menu = true }, menuOpen = menu,
                             onMenuDismiss = { menu = false }, onBrightness = { brightnessSheet = true })
+                        if (goToPage) PageDialog(count, onGo = { goToPage = false; goTo(it - 1) }, onCancel = { goToPage = false })
                     }
                     needPassword -> PasswordDialog(onOk = { tryPassword(it) }, onCancel = { finish() })
                     failed -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -563,22 +603,25 @@ open class ImageViewerActivity : OpumComposeActivity() {
 
     @Composable
     private fun androidx.compose.foundation.layout.BoxScope.Overlay(
-        visible: Boolean, current: Int, total: Int, goTo: (Int) -> Unit, onShare: () -> Unit,
+        visible: Boolean, current: Int, total: Int, goTo: (Int) -> Unit, onShare: () -> Unit, onPageNumber: () -> Unit,
         onMenu: () -> Unit, menuOpen: Boolean, onMenuDismiss: () -> Unit, onBrightness: () -> Unit,
     ) {
         EdgeBar(visible, top = true, Modifier.align(Alignment.TopCenter)) {
-            Row(Modifier.fillMaxWidth().background(Color(0xCC000000)).statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up), tint = Color.White) }
-                Column(Modifier.weight(1f)) {
-                    Text(title ?: "", color = Color.White, maxLines = 1, style = MaterialTheme.typography.titleMedium)
-                    Text("${current + 1} / $total", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).pointerInput(Unit) { detectTapGestures { } }.statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up)) }
+                Column(Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.go_to_page), enabled = total > 1, onClick = onPageNumber).padding(vertical = 6.dp)) {
+                    Text(title ?: "", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                    Text("${current + 1} / $total", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 Box {
-                    IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options), tint = Color.White) }
+                    IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menuOpen, onDismiss = onMenuDismiss) {
+                        if (total > 1) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.go_to_page)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_find_in_page_black_24) }, onClick = { onMenuDismiss(); onPageNumber() })
+                        }
                         DropdownMenuItem(text = { Text(stringResource(R.string.brightness)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_brightness_6_black_24) }, onClick = { onMenuDismiss(); onBrightness() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_share_black_24) }, onClick = { onMenuDismiss(); onShare() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.view_port) + " / " + stringResource(R.string.view_land)) }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.page_view)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_fullscreen_black_24) }, onClick = {
                             onMenuDismiss()
                             ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this@ImageViewerActivity as android.app.Activity, onDismiss = { prefTick++ }) { host ->
                                 DialogSetImage(host, object : ChangedListener { override fun onChanged() { prefTick++ } })
@@ -593,7 +636,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
             }
         }
         EdgeBar(visible, top = false, Modifier.align(Alignment.BottomCenter)) {
-            Column(Modifier.fillMaxWidth().background(Color(0xCC000000)).navigationBarsPadding()) {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding()) {
                 // follows the setting live (the settings page is opened on top of the viewer)
                 val showThumb by ImageSettings.showThumb.flow.collectAsState()
                 if (showThumb) {
@@ -604,13 +647,13 @@ open class ImageViewerActivity : OpumComposeActivity() {
                             val bmp by produceState<Bitmap?>(thumbs[index], index) { if (value == null) value = thumb(index) }
                             Box(
                                 Modifier.width(64.dp).height(88.dp).padding(2.dp)
-                                    .then(if (index == current) Modifier.border(2.dp, Color.White) else Modifier)
+                                    .then(if (index == current) Modifier.border(2.dp, MaterialTheme.colorScheme.primary) else Modifier)
                                     .clickable { goTo(index) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 val bitmap = bmp
                                 if (bitmap != null) Image(bitmap.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                else Text("${index + 1}", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                else Text("${index + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -626,17 +669,133 @@ open class ImageViewerActivity : OpumComposeActivity() {
         }
     }
 
+    /** All pages below each other; two fingers (or a double tap) zoom the whole strip, which then also moves sideways. */
     @Composable
-    private fun ZoomPage(bitmap: Bitmap?, done: Boolean, onTap: (Float, Int) -> Unit) {
+    private fun ScrollBook(list: LazyListState, onTap: () -> Unit) {
+        var zoom by remember { mutableFloatStateOf(1f) }
+        var left by remember { mutableFloatStateOf(0f) } // how far the strip is moved, 0 or less
+        var size by remember { mutableStateOf(IntSize.Zero) }
+        val sharp = remember { mutableStateMapOf<Int, SharpPart>() }
+
+        fun zoomAt(point: Offset, by: Float) {
+            val next = (zoom * by).coerceIn(1f, 6f)
+            val factor = next / zoom
+            left = (point.x - (point.x - left) * factor).coerceIn(-size.width * (next - 1f), 0f)
+            list.dispatchRawDelta(point.y / zoom - point.y / next)
+            zoom = next
+        }
+
+        // the pages on screen once nothing moves any more
+        LaunchedEffect(list) {
+            snapshotFlow { listOf(zoom, left, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, size, list.layoutInfo.visibleItemsInfo.size) }.collectLatest {
+                if (size.width == 0) return@collectLatest
+                delay(200)
+                val window = Rect(-left / zoom, 0f, (size.width - left) / zoom, size.height / zoom)
+                val seen = list.layoutInfo.visibleItemsInfo.toList()
+                sharp.keys.filter { key -> seen.none { it.index == key } }.forEach { sharp.remove(it) }
+                for (item in seen) {
+                    val shown = size.width * zoom
+                    val bitmap = cache[item.index]
+                    val part = SharpParts.inside(Rect(0f, item.offset.toFloat(), size.width.toFloat(), (item.offset + item.size).toFloat()), window)
+                    if (bitmap == null || part == null || shown <= bitmap.width * 1.1f) { sharp.remove(item.index); continue }
+                    sharpPart(item.index, part, (part.width * shown).roundToInt())?.let { sharp[item.index] = it }
+                }
+            }
+        }
+
+        Box(
+            Modifier.fillMaxSize().clipToBounds().onSizeChanged { size = it }
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = { onTap() },
+                        onDoubleTap = { zoomAt(it, if (zoom > 1.01f) 1f / zoom else 2.5f) },
+                    )
+                }
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val pan = event.calculatePan()
+                            if (event.changes.count { it.pressed } >= 2) {
+                                zoomAt(event.calculateCentroid(), event.calculateZoom())
+                                list.dispatchRawDelta(-pan.y / zoom)
+                                event.changes.forEach { it.consume() }
+                            }
+                            // one finger scrolls the list as usual; sideways is done here
+                            if (zoom > 1f && pan.x != 0f) left = (left + pan.x).coerceIn(-size.width * (zoom - 1f), 0f)
+                        } while (event.changes.any { it.pressed })
+                    }
+                },
+        ) {
+            LazyColumn(
+                state = list,
+                // laid out in as much height as the zoomed strip shows, so its end can be reached
+                modifier = Modifier.layout { measurable, limits ->
+                    val placed = measurable.measure(limits.copy(minHeight = 0, maxHeight = (limits.maxHeight / zoom).roundToInt()))
+                    layout(limits.maxWidth, limits.maxHeight) { placed.place(0, 0) }
+                }.graphicsLayer {
+                    transformOrigin = TransformOrigin(0f, 0f)
+                    scaleX = zoom
+                    scaleY = zoom
+                    translationX = left
+                },
+            ) {
+                itemsIndexed(List(count) { it }) { _, index ->
+                    val state by pageState(index)
+                    val loaded = state.bitmap
+                    if (loaded != null) {
+                        Image(
+                            loaded.asImageBitmap(), null, contentScale = ContentScale.FillWidth,
+                            modifier = Modifier.fillMaxWidth().drawWithContent {
+                                drawContent()
+                                sharp[index]?.let { with(SharpParts) { drawSharp(it, Rect(Offset.Zero, this@drawWithContent.size)) } }
+                            },
+                        )
+                    } else {
+                        Box(Modifier.fillMaxWidth().aspectRatio(0.7f), contentAlignment = Alignment.Center) { PageFailedOrLoading(state.done) }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun ZoomPage(index: Int, bitmap: Bitmap?, done: Boolean, onTap: (Float, Int) -> Unit) {
         var zoom by remember { mutableFloatStateOf(1f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
         var size by remember { mutableStateOf(IntSize.Zero) }
+        var sharp by remember(bitmap) { mutableStateOf<SharpPart?>(null) }
+
+        fun zoomAt(point: Offset, by: Float, pan: Offset = Offset.Zero) {
+            val next = (zoom * by).coerceIn(1f, 8f)
+            val centre = point - Offset(size.width / 2f, size.height / 2f)
+            val moved = centre - (centre - offset) * (next / zoom) + pan
+            val limitX = size.width * (next - 1f) / 2f
+            val limitY = size.height * (next - 1f) / 2f
+            offset = Offset(moved.x.coerceIn(-limitX, limitX), moved.y.coerceIn(-limitY, limitY))
+            zoom = next
+        }
+
+        LaunchedEffect(zoom, offset, size, bitmap) {
+            if (bitmap == null || size.width == 0) return@LaunchedEffect
+            delay(200)
+            val space = Size(size.width.toFloat(), size.height.toFloat())
+            val page = SharpParts.fitted(bitmap.width, bitmap.height, space)
+            val shown = page.width * zoom
+            // the window in the page's own (unzoomed) coordinates
+            val middle = Offset(space.width / 2, space.height / 2)
+            val window = Rect(middle - (middle + offset) / zoom, space / zoom)
+            val part = SharpParts.inside(page, window)
+            sharp = if (part == null || shown <= bitmap.width * 1.1f) null else sharpPart(index, part, (part.width * shown).roundToInt())
+        }
+
         Box(
             Modifier.fillMaxSize().onSizeChanged { size = it }
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { onTap(it.x, size.width) },
-                        onDoubleTap = { if (zoom > 1.01f) { zoom = 1f; offset = Offset.Zero } else zoom = 2.5f },
+                        onDoubleTap = { zoomAt(it, if (zoom > 1.01f) 1f / zoom else 2.5f) },
                     )
                 }
                 .pointerInput(Unit) {
@@ -645,12 +804,11 @@ open class ImageViewerActivity : OpumComposeActivity() {
                         do {
                             val event = awaitPointerEvent()
                             val pressed = event.changes.count { it.pressed }
-                            if (pressed >= 2 || zoom > 1.01f) {
-                                val zoomChange = event.calculateZoom()
-                                val calculatePan = event.calculatePan()
-                                if (zoomChange != 1f || calculatePan != Offset.Zero) {
-                                    zoom = (zoom * zoomChange).coerceIn(1f, 6f)
-                                    offset += calculatePan
+                            if (pressed >= 2 || (pressed == 1 && zoom > 1.01f)) {
+                                val by = event.calculateZoom()
+                                val pan = event.calculatePan()
+                                if (by != 1f || pan != Offset.Zero) {
+                                    zoomAt(event.calculateCentroid(), by, pan)
                                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                                 }
                             }
@@ -659,17 +817,47 @@ open class ImageViewerActivity : OpumComposeActivity() {
                     }
                 }
                 .graphicsLayer {
-                    val limitX = size.width * (zoom - 1f) / 2f
-                    val limitY = size.height * (zoom - 1f) / 2f
                     scaleX = zoom; scaleY = zoom
-                    translationX = offset.x.coerceIn(-limitX, limitX)
-                    translationY = offset.y.coerceIn(-limitY, limitY)
+                    translationX = offset.x
+                    translationY = offset.y
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (bitmap != null) Image(bitmap.asImageBitmap(), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            else PageFailedOrLoading(done)
+            if (bitmap != null) {
+                Image(
+                    bitmap.asImageBitmap(), null, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().drawWithContent {
+                        drawContent()
+                        sharp?.let { with(SharpParts) { drawSharp(it, fitted(bitmap.width, bitmap.height, this@drawWithContent.size)) } }
+                    },
+                )
+            } else {
+                PageFailedOrLoading(done)
+            }
         }
+    }
+
+    /** Asks for a page number. */
+    @Composable
+    private fun PageDialog(total: Int, onGo: (Int) -> Unit, onCancel: () -> Unit) {
+        var text by remember { mutableStateOf("") }
+        val number = text.toIntOrNull()?.takeIf { it in 1..total }
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focus.requestFocus() }
+        ch.opumlabs.opumbrowser.ui.components.OpumSheetDialog(
+            onDismissRequest = onCancel,
+            title = { Text(stringResource(R.string.go_to_page)) },
+            text = {
+                OutlinedTextField(
+                    value = text, onValueChange = { text = it.filter(Char::isDigit).take(6) }, singleLine = true,
+                    placeholder = { Text("1 – $total") }, modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { number?.let(onGo) }),
+                )
+            },
+            confirmButton = { TextButton(onClick = { number?.let(onGo) }, enabled = number != null) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     /** One page's picture; [done] tells "could not be decoded" (e.g. an SVG) apart from "still loading". */

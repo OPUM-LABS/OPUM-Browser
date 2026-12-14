@@ -245,7 +245,10 @@ object UrlUtil {
             return null
         }
         val pathSlash = input.indexOf('/', schemeEnd)
-        return if (pathSlash <= schemeEnd) input.substring(schemeEnd) else input.substring(schemeEnd, pathSlash)
+        val host = if (pathSlash <= schemeEnd) input.substring(schemeEnd) else input.substring(schemeEnd, pathSlash)
+        if (!input.startsWith("http") || !host.contains('@')) return host
+        // "https://bank.example@other.site/" is other.site: what stands before the @ is a user name
+        return host.substringBefore('?').substringBefore('#').substringAfterLast('@')
     }
 
     @JvmStatic

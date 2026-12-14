@@ -85,7 +85,6 @@ import ch.opumlabs.opumbrowser.ui.components.Sym
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -149,19 +148,6 @@ class ImageEditActivity : OpumComposeActivity() {
         val path = data?.toString() ?: intent.getStringExtra("EXTRA_PATH")
         referer = if (data == null) intent.getStringExtra("EXTRA_REFERER") else null
         if (!path.isNullOrEmpty()) loadPicture(path, null, referer)
-    }
-
-    /** The picture's own name without its ending, for the name of the copy. */
-    private fun suggestedName(alpha: Boolean): String? {
-        val uri = source
-        if (uri != null && uri.startsWith("content://")) try {
-            contentResolver.query(Uri.parse(uri), arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) FileNames.stripExtension(c.getString(0))?.takeIf { it.isNotBlank() }?.let { return it }
-            }
-        } catch (e: Exception) {
-            AppLog.skipped("ImageEditActivity.suggestedName", e)
-        }
-        return FileNames.stripExtension(FileNames.guessDownloadName(uri, null, if (alpha) "image/png" else "image/jpg", true))
     }
 
     override fun onResume() {
@@ -382,7 +368,7 @@ class ImageEditActivity : OpumComposeActivity() {
                 return@launch
             }
             val ext = if (bitmap.hasAlpha()) ".png" else ".jpg"
-            val name = withContext(Dispatchers.IO) { suggestedName(bitmap.hasAlpha()) }
+            val name = withContext(Dispatchers.IO) { FileNames.copyName(applicationContext, source, bitmap.hasAlpha()) }
             if (share) {
                 writeFile(FileNames.cacheFilePath(applicationContext, (FileNames.safeFileName(name) ?: "picture") + ext), bitmap, now, share = true, thenReturn = false)
             } else {

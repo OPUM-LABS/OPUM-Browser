@@ -2271,4 +2271,21 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="look_grain">粒子</string>
     <string name="look_vignette">周辺減光</string>
     <string name="look_fish_eye">魚眼</string>
+    <string name="sleep_timer">スリープタイマー</string>
+    <string name="source_live">現在の状態のページ</string>
+    <string name="text_wrap">行を折り返す</string>
+    <string name="text_too_long">テキストが長すぎてコピーできません。共有または保存してください。</string>
+    <string name="qr_light">ライト</string>
+    <string name="qr_from_picture">画像から読み取る</string>
+    <string name="qr_none">この画像に QR コードはありません</string>
+    <string name="qr_no_camera">スキャナーにはカメラが必要です。Android の設定で許可するか、画像を読み取ってください。</string>
+    <string name="qr_again">もう一度読み取る</string>
+    <string name="go_to_page">ページへ移動</string>
+    <string name="page_view">ページの表示</string>
+    <string name="capture_whole">ページ全体</string>
+    <string name="capture_width">ページの幅</string>
+    <string name="wallpaper_home">ホーム画面</string>
+    <string name="wallpaper_lock">ロック画面</string>
+    <string name="wallpaper_both">両方</string>
+    <string name="open_file">ファイルを開く</string>
 </resources>

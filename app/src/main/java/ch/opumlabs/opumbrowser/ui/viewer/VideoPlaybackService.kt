@@ -7,10 +7,11 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
 /**
- * Background playback of the video player ([VideoPlayerActivity], setting "Background playback"): while the player is
- * hidden and the setting is on, this service holds the player's [MediaSession], so Media3 shows the media notification
- * (play / pause, seek, lock screen) and keeps the sound going. The player itself stays with the activity; the service
- * neither makes nor releases it. It stops when the player comes back or closes, or when the app is swiped away.
+ * Background playback of the video player ([VideoPlayerActivity], setting "Background playback") and of the audio player
+ * ([ch.opumlabs.opumbrowser.main.MainMusicActivity], always): while the player is hidden, this service holds its
+ * [MediaSession], so Media3 shows the media notification (play / pause, seek, lock screen) and keeps the sound going.
+ * The player itself stays with the activity; the service neither makes nor releases it. It stops when the player comes
+ * back or closes, or when the app is swiped away. One player at a time: the last one hidden has the notification.
  */
 class VideoPlaybackService : MediaSessionService() {
 
@@ -22,6 +23,7 @@ class VideoPlaybackService : MediaSessionService() {
             stopSelf()
             return START_NOT_STICKY
         }
+        for (other in sessions) if (other !== session) removeSession(other)
         if (!isSessionAdded(session)) addSession(session)
         return super.onStartCommand(intent, flags, startId)
     }
@@ -50,8 +52,9 @@ class VideoPlaybackService : MediaSessionService() {
             }
         }
 
-        fun stop(context: Context) {
-            if (current == null) return
+        /** [session]'s player is back in front or closes; another player's background playback is left alone. */
+        fun stop(context: Context, session: MediaSession?) {
+            if (session == null || current !== session) return
             try { context.stopService(Intent(context, VideoPlaybackService::class.java)) } catch (e: Throwable) { AppLog.skipped("VideoPlaybackService.stop", e) }
             current = null
         }

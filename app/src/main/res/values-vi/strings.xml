@@ -2271,4 +2271,21 @@ Vui lòng thử lại sau."</string>
     <string name="look_grain">Hạt</string>
     <string name="look_vignette">Tối viền</string>
     <string name="look_fish_eye">Mắt cá</string>
+    <string name="sleep_timer">Hẹn giờ ngủ</string>
+    <string name="source_live">Trang ở trạng thái hiện tại</string>
+    <string name="text_wrap">Ngắt dòng</string>
+    <string name="text_too_long">Văn bản quá dài để sao chép. Hãy chia sẻ hoặc lưu.</string>
+    <string name="qr_light">Đèn</string>
+    <string name="qr_from_picture">Quét từ ảnh</string>
+    <string name="qr_none">Không có mã QR trong ảnh này</string>
+    <string name="qr_no_camera">Trình quét cần máy ảnh. Bạn có thể cho phép trong cài đặt Android hoặc quét một ảnh.</string>
+    <string name="qr_again">Quét lại</string>
+    <string name="go_to_page">Đến trang</string>
+    <string name="page_view">Kiểu xem trang</string>
+    <string name="capture_whole">Toàn trang</string>
+    <string name="capture_width">Chiều rộng trang</string>
+    <string name="wallpaper_home">Màn hình chính</string>
+    <string name="wallpaper_lock">Màn hình khóa</string>
+    <string name="wallpaper_both">Cả hai</string>
+    <string name="open_file">Mở tệp</string>
 </resources>

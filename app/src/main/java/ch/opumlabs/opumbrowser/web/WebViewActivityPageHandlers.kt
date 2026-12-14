@@ -809,7 +809,7 @@ internal fun blobDownloadScript(wa: WebViewActivity, url: String? = null, mime: 
 internal fun coverViewCheck(wa: WebViewActivity, scrollRange: Int = 0): Runnable {
     fun showCaptureDialog() {
         val webViewActivity = wa
-        webViewActivity.runInBackground(showCaptureDialog(webViewActivity, coverViewCheckBusy = true))
+        webViewActivity.runInBackground(showCaptureDialog(webViewActivity))
     }
     return Runnable {
         val webViewActivity = wa

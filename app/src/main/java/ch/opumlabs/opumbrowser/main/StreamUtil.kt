@@ -457,29 +457,46 @@ object StreamUtil {
         webView.loadDataWithBaseURL(base, html, "text/html; charset=utf-8", "UTF-8", base)
     }
 
-    @JvmStatic
-    fun detectCharset(inputStream: InputStream?): String {
-        if (inputStream == null) {
-            return "EUC-KR"
+    /** The character set the first part of [bytes] looks like, null when the detector cannot tell. */
+    fun guessCharset(bytes: ByteArray): String? {
+        val detector = UniversalDetector(null)
+        var at = 0
+        while (at < bytes.size && !detector.isDone) {
+            val count = minOf(8192, bytes.size - at)
+            detector.handleData(bytes, at, count)
+            at += count
         }
-        val bytes = ByteArray(8192)
-        val universalDetector = UniversalDetector(null)
-        while (!universalDetector.isDone) {
-            // a read error ends the sample (before 2026-12-01 a broken stream looped here forever)
-            val count = try { inputStream.read(bytes) } catch (_: Exception) { -1 }
-            if (count <= 0) {
-                break
-            }
-            universalDetector.handleData(bytes, 0, count)
+        detector.dataEnd()
+        val charset = detector.detectedCharset
+        detector.reset()
+        return charset
+    }
+
+    /** At most [limit] bytes of the web address [url] (with the site's cookies and [referer]), null when it fails. */
+    fun download(context: Context?, url: String, referer: String?, limit: Int): ByteArray? {
+        val connection = openHttpConnection(0, 0, context, url, referer, true) ?: return null
+        return try {
+            if (connection.responseCode != 200) return null
+            val plain = connection.inputStream
+            (if ("gzip" == connection.contentEncoding) java.util.zip.GZIPInputStream(plain) else plain).use { readUpTo(it, limit) }
+        } catch (e: Exception) {
+            AppLog.skipped("StreamUtil.download", e)
+            null
+        } finally {
+            connection.disconnect()
         }
-        universalDetector.dataEnd()
-        try {
-            inputStream.close()
-        } catch (_: Exception) {
+    }
+
+    /** What [input] gives, at most [limit] bytes. */
+    fun readUpTo(input: InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        while (out.size() < limit) {
+            val count = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
+            if (count <= 0) break
+            out.write(buffer, 0, count)
         }
-        val charset = universalDetector.detectedCharset
-        universalDetector.reset()
-        return if (charset == null || "WINDOWS-1252" == charset) "EUC-KR" else charset
+        return out.toByteArray()
     }
 
     @JvmStatic

@@ -2361,4 +2361,21 @@
     <string name="look_grain">حبيبات</string>
     <string name="look_vignette">تعتيم الحواف</string>
     <string name="look_fish_eye">عين السمكة</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="source_live">الصفحة كما هي الآن</string>
+    <string name="text_wrap">التفاف الأسطر</string>
+    <string name="text_too_long">النص أطول من أن يُنسخ. شاركه أو احفظه بدلًا من ذلك.</string>
+    <string name="qr_light">الضوء</string>
+    <string name="qr_from_picture">المسح من صورة</string>
+    <string name="qr_none">لا يوجد رمز QR في هذه الصورة</string>
+    <string name="qr_no_camera">يحتاج الماسح إلى الكاميرا. يمكنك السماح بها في إعدادات Android أو مسح صورة.</string>
+    <string name="qr_again">مسح مرة أخرى</string>
+    <string name="go_to_page">الانتقال إلى صفحة</string>
+    <string name="page_view">عرض الصفحة</string>
+    <string name="capture_whole">الصفحة كاملة</string>
+    <string name="capture_width">ملء العرض</string>
+    <string name="wallpaper_home">الشاشة الرئيسية</string>
+    <string name="wallpaper_lock">شاشة القفل</string>
+    <string name="wallpaper_both">كلتاهما</string>
+    <string name="open_file">فتح ملف</string>
 </resources>

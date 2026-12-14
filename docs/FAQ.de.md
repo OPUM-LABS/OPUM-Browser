@@ -551,7 +551,8 @@ ohne sie erscheinen Änderungen nur unter **Beobachtete Seiten**.
 ### Wie mache ich einen Screenshot einer ganzen Seite?
 
 Tippe im Menü auf **Screenshot**. Eine kleine Vorschau erscheint mit Teilen, Bearbeiten und **Langer Screenshot**, der
-die ganze Seite von oben bis unten aufnimmt.
+die ganze Seite von oben bis unten aufnimmt. Vergrößerst du das Bild, wird nur gespeichert, was du siehst. Mit
+**Zuschneiden** ziehst du einen Rahmen, frei oder in einem festen Format.
 
 ### Wie mache ich einen Namen oder ein Gesicht auf einem Bild unkenntlich?
 
@@ -570,6 +571,26 @@ Tippe in der Vorschau des Screenshots auf **Bearbeiten** oder beim Ansehen eines
 
 Die Kopie behält die Größe des Originals (Bilder über 24 Megapixel, auf Geräten mit weniger Speicher über 16, werden
 verkleinert), und das Original bleibt unverändert. Angaben wie der Aufnahmeort werden nicht mitkopiert.
+
+### Welche Dateien öffnet OPUM Browser selbst?
+
+Tippe unter **Downloads** auf eine Datei oder wähle OPUM Browser in einer anderen App unter „Öffnen mit“:
+
+- **Bilder**: vergrößern, zuschneiden, bearbeiten, teilen oder als Hintergrund für Startbildschirm, Sperrbildschirm oder
+  beide nehmen.
+- **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrößern, und die Seite bleibt scharf. Im Menü
+  springst du zu einer Seite und wählst, ob du blätterst oder scrollst.
+- **Text**: suchen, markieren, teilen, vorlesen, Schriftgröße und Zeilenumbruch.
+- **Audio**: Geschwindigkeit, 10 Sekunden vor oder zurück und ein Sleep-Timer; läuft im Hintergrund weiter, mit
+  Steuerung in der Benachrichtigung.
+
+Bücher, Texte und Audio öffnen dort, wo du aufgehört hast. Alles bleibt auf deinem Telefon.
+
+### Ist es sicher, einen QR-Code zu scannen?
+
+Das Scannen allein öffnet nichts. Der Scanner zeigt den Text und bei einem Link die Seite, zu der er führt; sie öffnet
+sich erst, wenn du auf **Öffnen** tippst. Achte auf den Namen der Seite: Ein Aufkleber über dem echten Code ist ein
+verbreiteter Trick. Der Scanner liest auch Codes aus einem Screenshot oder Foto. Gelesen wird auf deinem Telefon.
 
 ### Wie suche ich innerhalb einer Seite?
 

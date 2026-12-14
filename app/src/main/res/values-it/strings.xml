@@ -2308,4 +2308,21 @@ Riprova tra poco."</string>
     <string name="look_grain">Grana</string>
     <string name="look_vignette">Vignettatura</string>
     <string name="look_fish_eye">Fisheye</string>
+    <string name="sleep_timer">Timer di spegnimento</string>
+    <string name="source_live">Pagina com’è adesso</string>
+    <string name="text_wrap">A capo automatico</string>
+    <string name="text_too_long">Il testo è troppo lungo per essere copiato. Condividilo o salvalo.</string>
+    <string name="qr_light">Luce</string>
+    <string name="qr_from_picture">Scansiona un’immagine</string>
+    <string name="qr_none">Nessun codice QR in questa immagine</string>
+    <string name="qr_no_camera">Lo scanner ha bisogno della fotocamera. Consentila nelle impostazioni di Android o scansiona un’immagine.</string>
+    <string name="qr_again">Scansiona di nuovo</string>
+    <string name="go_to_page">Vai alla pagina</string>
+    <string name="page_view">Vista pagina</string>
+    <string name="capture_whole">Pagina intera</string>
+    <string name="capture_width">Larghezza pagina</string>
+    <string name="wallpaper_home">Schermata Home</string>
+    <string name="wallpaper_lock">Schermata di blocco</string>
+    <string name="wallpaper_both">Entrambe</string>
+    <string name="open_file">Apri file</string>
 </resources>

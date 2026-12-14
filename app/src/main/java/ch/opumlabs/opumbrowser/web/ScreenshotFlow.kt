@@ -185,7 +185,7 @@ class ScreenshotPreview(private val host: WebViewActivity, private val picture: 
                         }
                         Action(R.drawable.outline_edit_black_24, R.string.edit, enabled = shot.path != null) { edit() }
                         Action(R.drawable.outline_vertical_align_bottom_black_24, R.string.shot_long) {
-                            close(); delete(); BrowserSettingListener(host).onSetting(null, 1, false, 0)
+                            close(); delete(); BrowserSettingListener(host).start()
                         }
                         Action(R.drawable.outline_delete_black_20, R.string.delete, enabled = shot.path != null) { close(); delete() }
                     }

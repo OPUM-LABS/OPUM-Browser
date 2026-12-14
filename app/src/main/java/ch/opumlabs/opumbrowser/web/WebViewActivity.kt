@@ -26,7 +26,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil.hostLabelUpper
 import ch.opumlabs.opumbrowser.main.UrlUtil.hostNameOf
 import ch.opumlabs.opumbrowser.main.WebData.setAlgorithmicDark
 import ch.opumlabs.opumbrowser.db.book.DbAdsCmd.Companion.get
-import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.db.book.DbBookTab.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookScript.Companion.get
@@ -55,7 +54,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookDown.Companion.get
 import ch.opumlabs.opumbrowser.main.MainUrl.isMediaUrl
 import ch.opumlabs.opumbrowser.web.WebClean.WebCleanListener
 import ch.opumlabs.opumbrowser.web.WebClean
-import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.MainApp
 import android.webkit.WebView
 import ch.opumlabs.opumbrowser.web.WebNestView
@@ -150,11 +148,9 @@ class WebViewActivity : MainActivity() {
     var currentTabIndex: Int = 0
     /** The screenshot preview in the corner (takeScreenshot), while shown. */
     internal var screenshotPreview: ScreenshotPreview? = null
-    /** The QR scanner of the address bar's QR button (2026-11-27): ZXing's camera screen; the result goes to [onQrScanned]. */
-    internal val qrScanner = registerForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { result -> onQrScanned(result.contents) }
-    /** Camera access for the scanner, asked by the app first (the scanner's own message for a missing camera is wrong). */
-    internal val qrCamera = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) launchQrScanner() else ch.opumlabs.opumbrowser.main.MainUtil.showToast(this, AppR.string.permission_denied)
+    /** The QR scanner ([ch.opumlabs.opumbrowser.ui.scan.QrScanActivity]); what it read goes to [onQrScanned]. */
+    internal val qrScanner = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) onQrScanned(result.data?.getStringExtra(ch.opumlabs.opumbrowser.ui.scan.QrScanActivity.EXTRA_TEXT))
     }
     var isExiting: Boolean = false
     var launchedExternally: Boolean = false

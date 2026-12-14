@@ -281,12 +281,9 @@ class BrowserSettingListener(val wa: WebViewActivity) {
         }
     }
 
-    fun onSetting(viewHolder: Any?, index: Int, checked: Boolean, intValue: Int) {
+    /** The long screenshot. */
+    fun start() {
         val webViewActivity = wa
-        if (index == 0) {
-            webViewActivity.runInBackground(showCaptureDialog(webViewActivity))
-            return
-        }
         if (webViewActivity.onStartPage) {
             showToast(webViewActivity, AppR.string.not_supported_page)
         } else {

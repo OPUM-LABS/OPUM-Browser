@@ -2325,4 +2325,21 @@ Spróbuj ponownie później."</string>
     <string name="look_grain">Ziarno</string>
     <string name="look_vignette">Winieta</string>
     <string name="look_fish_eye">Rybie oko</string>
+    <string name="sleep_timer">Wyłącznik czasowy</string>
+    <string name="source_live">Strona w obecnym stanie</string>
+    <string name="text_wrap">Zawijaj wiersze</string>
+    <string name="text_too_long">Tekst jest za długi do skopiowania. Udostępnij go lub zapisz.</string>
+    <string name="qr_light">Światło</string>
+    <string name="qr_from_picture">Skanuj z obrazu</string>
+    <string name="qr_none">Na tym obrazie nie ma kodu QR</string>
+    <string name="qr_no_camera">Skaner potrzebuje aparatu. Zezwól na niego w ustawieniach Androida lub zeskanuj obraz.</string>
+    <string name="qr_again">Skanuj ponownie</string>
+    <string name="go_to_page">Przejdź do strony</string>
+    <string name="page_view">Widok strony</string>
+    <string name="capture_whole">Cała strona</string>
+    <string name="capture_width">Szerokość strony</string>
+    <string name="wallpaper_home">Ekran główny</string>
+    <string name="wallpaper_lock">Ekran blokady</string>
+    <string name="wallpaper_both">Oba</string>
+    <string name="open_file">Otwórz plik</string>
 </resources>

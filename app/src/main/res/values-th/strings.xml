@@ -2270,4 +2270,21 @@
     <string name="look_grain">เกรน</string>
     <string name="look_vignette">ขอบมืด</string>
     <string name="look_fish_eye">ตาปลา</string>
+    <string name="sleep_timer">ตั้งเวลาปิด</string>
+    <string name="source_live">หน้าเว็บตามที่เป็นอยู่ตอนนี้</string>
+    <string name="text_wrap">ตัดบรรทัด</string>
+    <string name="text_too_long">ข้อความยาวเกินกว่าจะคัดลอกได้ ให้แชร์หรือบันทึกแทน</string>
+    <string name="qr_light">ไฟ</string>
+    <string name="qr_from_picture">สแกนจากรูปภาพ</string>
+    <string name="qr_none">ไม่พบคิวอาร์โค้ดในรูปภาพนี้</string>
+    <string name="qr_no_camera">ตัวสแกนต้องใช้กล้อง คุณอนุญาตได้ในการตั้งค่าของ Android หรือสแกนรูปภาพ</string>
+    <string name="qr_again">สแกนอีกครั้ง</string>
+    <string name="go_to_page">ไปที่หน้า</string>
+    <string name="page_view">มุมมองหน้า</string>
+    <string name="capture_whole">ทั้งหน้า</string>
+    <string name="capture_width">ความกว้างของหน้า</string>
+    <string name="wallpaper_home">หน้าจอหลัก</string>
+    <string name="wallpaper_lock">หน้าจอล็อก</string>
+    <string name="wallpaper_both">ทั้งสองหน้าจอ</string>
+    <string name="open_file">เปิดไฟล์</string>
 </resources>

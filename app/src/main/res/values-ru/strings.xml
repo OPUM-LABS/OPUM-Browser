@@ -2325,4 +2325,21 @@
     <string name="look_grain">Зерно</string>
     <string name="look_vignette">Виньетка</string>
     <string name="look_fish_eye">Рыбий глаз</string>
+    <string name="sleep_timer">Таймер сна</string>
+    <string name="source_live">Страница в текущем виде</string>
+    <string name="text_wrap">Переносить строки</string>
+    <string name="text_too_long">Текст слишком длинный для копирования. Поделитесь им или сохраните его.</string>
+    <string name="qr_light">Свет</string>
+    <string name="qr_from_picture">Сканировать с картинки</string>
+    <string name="qr_none">На этой картинке нет QR-кода</string>
+    <string name="qr_no_camera">Сканеру нужна камера. Разрешите её в настройках Android или отсканируйте картинку.</string>
+    <string name="qr_again">Сканировать ещё раз</string>
+    <string name="go_to_page">Перейти к странице</string>
+    <string name="page_view">Вид страницы</string>
+    <string name="capture_whole">Вся страница</string>
+    <string name="capture_width">Ширина страницы</string>
+    <string name="wallpaper_home">Главный экран</string>
+    <string name="wallpaper_lock">Экран блокировки</string>
+    <string name="wallpaper_both">Оба</string>
+    <string name="open_file">Открыть файл</string>
 </resources>

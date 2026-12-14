@@ -11,7 +11,6 @@ object AppActions {
     const val DOWN_RETRY = "ch.opumlabs.opumbrowser.ACTION_DOWN_RETRY"
     const val FILTER_CANCEL = "ch.opumlabs.opumbrowser.ACTION_FILTER_CANCEL"
     const val IMAGE_CANCEL = "ch.opumlabs.opumbrowser.ACTION_IMAGE_CANCEL"
-    const val MUSIC_PAUSE = "ch.opumlabs.opumbrowser.ACTION_MUSIC_PAUSE"
     const val PIP_FFWD = "ch.opumlabs.opumbrowser.ACTION_PIP_FFWD"
     const val PIP_FRWD = "ch.opumlabs.opumbrowser.ACTION_PIP_FRWD"
     const val PIP_PLAY = "ch.opumlabs.opumbrowser.ACTION_PIP_PLAY"

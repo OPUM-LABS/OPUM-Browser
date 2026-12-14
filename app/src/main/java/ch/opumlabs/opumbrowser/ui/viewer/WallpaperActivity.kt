@@ -8,16 +8,25 @@ import ch.opumlabs.opumbrowser.pref.store.PdfSettings
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.res.painterResource
+import ch.opumlabs.opumbrowser.ui.components.DialogButton
+import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
+import ch.opumlabs.opumbrowser.ui.components.OpumSheet
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,7 +53,7 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil
 
 /**
  * Picks the part of a picture that becomes the wallpaper: the picture fills the screen, pinch to zoom and drag to
- * move, "Set wallpaper" applies exactly what is on screen. Source: `EXTRA_PATH` (file, content URI or web address,
+ * move, "Set as wallpaper" asks for the home screen, the lock screen or both and applies exactly what is on screen. Source: `EXTRA_PATH` (file, content URI or web address,
  * with `EXTRA_REFERER`). Replaces `MainImageWallpaper`.
  */
 class WallpaperActivity : OpumComposeActivity() {
@@ -82,8 +91,8 @@ class WallpaperActivity : OpumComposeActivity() {
         super.finish()
     }
 
-    /** Sets the part of [source] that is visible in a [width] x [height] view as the wallpaper. */
-    private fun apply(source: Bitmap, left: Float, top: Float, scale: Float, width: Int, height: Int) {
+    /** Sets the part of [source] that is visible in a [width] x [height] view as the wallpaper of [where] (WallpaperManager's flags). */
+    private fun apply(source: Bitmap, left: Float, top: Float, scale: Float, width: Int, height: Int, where: Int) {
         saving = true
         lifecycleScope.launchWork(applicationContext, "Wallpaper.apply", {
             var ok = false
@@ -98,7 +107,7 @@ class WallpaperActivity : OpumComposeActivity() {
                     val factor = limit.toFloat() / max(crop.width, crop.height)
                     crop = Bitmap.createScaledBitmap(crop, (crop.width * factor).roundToInt(), (crop.height * factor).roundToInt(), true)
                 }
-                WallpaperManager.getInstance(applicationContext).setBitmap(crop)
+                WallpaperManager.getInstance(applicationContext).setBitmap(crop, null, true, where)
                 ok = true
             } catch (e: Throwable) {
                 AppLog.skipped("WallpaperActivity.apply", e)
@@ -120,6 +129,8 @@ class WallpaperActivity : OpumComposeActivity() {
         var view by remember { mutableStateOf(IntSize.Zero) }
         var zoom by remember(bmp) { mutableFloatStateOf(1f) } // relative to the fill-screen scale
         var offset by remember(bmp) { mutableStateOf(Offset.Zero) } // image centre relative to the view centre
+
+        var choose by remember { mutableStateOf(false) }
 
         Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { view = it }) {
             if (bmp != null && view.width > 0) {
@@ -149,14 +160,33 @@ class WallpaperActivity : OpumComposeActivity() {
                     )
                 }
 
-                Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().background(Color(0x99000000))) {
-                    TextButton(onClick = { finish() }, modifier = Modifier.weight(1f).height(56.dp)) {
-                        Text(stringResource(R.string.cancel), color = Color.White)
+                Surface(
+                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp).widthIn(max = 480.dp),
+                    shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                ) {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        DialogButtonRow {
+                            DialogButton(stringResource(R.string.cancel), { finish() }, filled = false)
+                            DialogButton(stringResource(R.string.set_wallpaper), { choose = true }, enabled = !saving)
+                        }
                     }
-                    TextButton(
-                        onClick = { if (!saving) apply(bmp, left, top, scale, view.width, view.height) },
-                        modifier = Modifier.weight(1f).height(56.dp),
-                    ) { Text(stringResource(R.string.set_wallpaper), color = Color.White) }
+                }
+                if (choose) {
+                    OpumSheet(onDismiss = { choose = false }, title = stringResource(R.string.set_wallpaper)) {
+                        val both = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                        for ((text, icon, where) in listOf(
+                            Triple(R.string.wallpaper_home, R.drawable.outline_home_black_24, WallpaperManager.FLAG_SYSTEM),
+                            Triple(R.string.wallpaper_lock, R.drawable.outline_lock_black_24, WallpaperManager.FLAG_LOCK),
+                            Triple(R.string.wallpaper_both, R.drawable.outline_wallpaper_black_24, both),
+                        )) {
+                            ListItem(
+                                headlineContent = { Text(stringResource(text)) },
+                                leadingContent = { Icon(painterResource(icon), null) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.clickable { choose = false; apply(bmp, left, top, scale, view.width, view.height, where) },
+                            )
+                        }
+                    }
                 }
             } else if (loading || bmp != null) {
                 Spinner(Modifier.align(Alignment.Center))

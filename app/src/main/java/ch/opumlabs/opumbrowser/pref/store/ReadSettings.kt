@@ -16,6 +16,10 @@ object ReadSettings : SettingStore() {
     val userFont = bool("mUserFont") { false }
     val fontPath = string("mFontPath") { "" }
     val fontBold = bool("mFontBold") { false }
+    /** Text viewer and page source: long lines break at the screen's edge (off: the text scrolls sideways). */
+    val textWrap = bool("mTextWrap") { true }
+    /** The page source's text size in percent. */
+    val sourceSize = int("mSourceSize") { 100 }
     val guideDown = bool("mGuideDown") { true }
     val guideSort = bool("mGuideSort") { true }
     val guideGesture = bool("mGuideGesture") { true }

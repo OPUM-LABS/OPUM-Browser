@@ -150,7 +150,13 @@ class CompressUtilPdf(context: Context?, path: String?, referer: String?) : Comp
                         cropHeight = bitmapHeight - (top + bottom)
                     }
                 }
-                return Bitmap.createBitmap(bitmapCreateBitmap, rectW.left, rectW.top, cropWidth, cropHeight)
+                val cut = Bitmap.createBitmap(bitmapCreateBitmap, rectW.left, rectW.top, cropWidth, cropHeight)
+                val shown = android.graphics.RectF(
+                    rectW.left / bitmapWidth.toFloat(), rectW.top / bitmapHeight.toFloat(),
+                    (rectW.left + cropWidth) / bitmapWidth.toFloat(), (rectW.top + cropHeight) / bitmapHeight.toFloat(),
+                )
+                cuts[index] = shown
+                return cut
             } catch (e: Exception) {
                 AppLog.skipped("CompressUtilPdf.renderPage", e)
             } catch (err: OutOfMemoryError) {
@@ -158,6 +164,39 @@ class CompressUtilPdf(context: Context?, path: String?, referer: String?) : Comp
             }
         }
         return null
+    }
+
+    /** Which part of a page is shown when its margins are cut off (shares of the page); filled by [renderPage]. */
+    private val cuts = java.util.concurrent.ConcurrentHashMap<Int, android.graphics.RectF>()
+
+    /**
+     * The part of page [index] between [left], [top], [right] and [bottom] (shares of the page as [renderPage] shows
+     * it), [wide] pixels wide: what is on screen of a zoomed page, sharp.
+     */
+    fun renderPart(index: Int, left: Float, top: Float, right: Float, bottom: Float, wide: Int): Bitmap? {
+        val renderer = openRenderer() ?: return null
+        var page: PdfRenderer.Page? = null
+        return try {
+            page = renderer.openPage(index)
+            val cut = (if (PdfSettings.crop.value) cuts[index] else null) ?: android.graphics.RectF(0f, 0f, 1f, 1f)
+            val x = (cut.left + left * cut.width()) * page.width
+            val y = (cut.top + top * cut.height()) * page.height
+            val scale = wide / ((right - left) * cut.width() * page.width)
+            val high = ((bottom - top) * cut.height() * page.height * scale).toInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(wide, high, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(Color.WHITE)
+            val place = android.graphics.Matrix().apply { setTranslate(-x, -y); postScale(scale, scale) }
+            page.render(bitmap, null, place, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            bitmap
+        } catch (e: Exception) {
+            AppLog.skipped("CompressUtilPdf.renderPart", e)
+            null
+        } catch (e: OutOfMemoryError) {
+            AppLog.skipped("CompressUtilPdf.renderPart", e)
+            null
+        } finally {
+            closeRenderer(renderer, page)
+        }
     }
 
     fun openRenderer(): PdfRenderer? {

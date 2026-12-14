@@ -1011,6 +1011,44 @@ object FileNames {
         return hasImageExtAt(queryIndex, pageUrl)
     }
 
+    /**
+     * The name to show for the file at [address] (a path, a web or a content address): the name its provider gives,
+     * since a content address often ends in a mere number, else the address's last part. Not on the main thread.
+     */
+    fun shownName(context: Context, address: String?): String? {
+        if (address.isNullOrEmpty()) return null
+        val uri = try { android.net.Uri.parse(address) } catch (_: Exception) { null }
+        if (uri?.scheme == "content") {
+            val given = try {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            } catch (_: Exception) {
+                null
+            }
+            if (!given.isNullOrBlank()) return given
+        }
+        val plain = if (uri?.scheme?.startsWith("http") == true) address.substringBefore('#').substringBefore('?') else address
+        return android.net.Uri.decode(plain).trimEnd('/').substringAfterLast('/').ifEmpty { address }
+    }
+
+    /** A name for the copy of the picture at [address], without an ending; not on the main thread. */
+    fun copyName(context: Context, address: String?, alpha: Boolean): String? {
+        if (address?.startsWith("content://") == true) {
+            shownName(context, address)?.let(::stripExtension)?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        return stripExtension(guessDownloadName(address, null, if (alpha) "image/png" else "image/jpg", true))
+    }
+
+    /** Writes [text] as the file [name] into the app's cache, to share it; its path, null when that fails. */
+    fun shareCopy(context: Context, name: String, text: String): String? = try {
+        val folder = File(context.cacheDir, "shared").apply { mkdirs() }
+        File(folder, name.replace('/', '_')).apply { writeText(text) }.path
+    } catch (e: Exception) {
+        AppLog.skipped("FileNames.shareCopy", e)
+        null
+    }
+
     @JvmStatic
     fun parentPathOf(context: Context?, dir: String?): String? {
         var index: Int

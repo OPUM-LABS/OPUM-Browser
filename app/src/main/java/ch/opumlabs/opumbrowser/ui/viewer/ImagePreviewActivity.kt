@@ -12,7 +12,6 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
-import android.net.Uri
 import android.webkit.URLUtil
 import android.widget.ImageView
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,6 +97,8 @@ class ImagePreviewActivity : OpumComposeActivity() {
     private var referer: String? = null
     private var mime: String? = null
     private var isFile = false
+    /** The file's own name for the top bar. */
+    private var shownName by mutableStateOf<String?>(null)
     private var shown by mutableStateOf<Shown?>(null)
     private var loading by mutableStateOf(true)
     private var token = 0
@@ -169,7 +170,9 @@ class ImagePreviewActivity : OpumComposeActivity() {
         val current = ++token
         loading = true
         shown = null
+        shownName = null
         val context = applicationContext
+        lifecycleScope.launchWork(context, "ImagePreview.name", { FileNames.shownName(context, path) }) { if (current == token) shownName = it }
         lifecycleScope.launchWork(context, "ImagePreview.load", {
             var result: Shown? = null
             try {
@@ -367,7 +370,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                 ) {
                     IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up), tint = Color.White) }
                     Text(
-                        source?.let { Uri.decode(it).substringAfterLast('/').substringBefore('?') } ?: "",
+                        shownName ?: "",
                         Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleMedium,
                     )

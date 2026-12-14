@@ -547,14 +547,7 @@ class PageVideo(val wa: WebViewActivity) {
             val webVideoFrame = videoFrame
             if (webVideoFrame != null && (videoState.videoDialogOpen || webVideoFrame.isDialogOpen())) {
                 setOverlayDark(this, lock)
-                return
             }
-            val dialogCapture = dialogsState.captureDialog
-            if (dialogCapture == null || !dialogCapture.editShown) {
-                return
-            }
-            setOverlayDark(this, lock)
-
         }
     }
 

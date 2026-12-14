@@ -462,45 +462,6 @@ object ScreenUtil {
     }
 
     @JvmStatic
-    fun viewSnapshotScaled(view: View?, backColor: Int, scale: kotlin.Float, freeMem: Long, config: Bitmap.Config?): Bitmap? {
-        var config = config
-        var maxHeight: Int = 0
-        if (view == null) {
-            return null
-        }
-        try {
-            val width = view.width
-            var height = view.height
-            if (width != 0 && height != 0) {
-                val maxHeight = if (freeMem > 0) (freeMem / ((width.toLong()) shl 5)).toInt() else 0
-                if (freeMem > 0 && height > maxHeight) {
-                    height = maxHeight
-                }
-                val scaledWidth = Math.round(width * scale)
-                val scaledHeight = Math.round(height * scale)
-                if (scaledWidth != 0 && scaledHeight != 0) {
-                    view.invalidate()
-                    if (config == null) {
-                        config = Bitmap.Config.ARGB_8888
-                    }
-                    val bitmapCreateBitmap = Bitmap.createBitmap(scaledWidth, scaledHeight, config)
-                    val canvas = Canvas(bitmapCreateBitmap)
-                    if (backColor != 0) {
-                        canvas.drawColor(backColor)
-                    }
-                    canvas.scale(scale, scale)
-                    view.draw(canvas)
-                    return bitmapCreateBitmap
-                }
-            }
-        } catch (e: Exception) {
-            AppLog.skipped("ScreenUtil.viewSnapshotScaled", e)
-        } catch (_: OutOfMemoryError) {
-        }
-        return null
-    }
-
-    @JvmStatic
     fun viewScreenX(view: View?): Int {
         if (view == null) {
             return 0

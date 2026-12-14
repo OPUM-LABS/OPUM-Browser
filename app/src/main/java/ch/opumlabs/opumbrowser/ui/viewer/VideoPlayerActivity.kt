@@ -137,7 +137,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.db.book.DbBookVpos
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.subtitle.Subtitle
@@ -271,7 +270,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
     override fun onStart() {
         super.onStart()
         // back from the background: the notification goes, the player shows the picture again
-        VideoPlaybackService.stop(this)
+        VideoPlaybackService.stop(this, session)
         BackPlayGuard.end(this, this)
     }
 
@@ -298,14 +297,14 @@ class VideoPlayerActivity : OpumComposeActivity() {
             // with the app lock: the workspace stays open while it plays; the screen going off locks (and stops it)
             BackPlayGuard.begin(this, this) {
                 pause()
-                VideoPlaybackService.stop(this)
+                VideoPlaybackService.stop(this, session)
             }
         } else if (playing) pause()
     }
 
     override fun onDestroy() {
         savePosition()
-        VideoPlaybackService.stop(this)
+        VideoPlaybackService.stop(this, session)
         BackPlayGuard.end(this, this)
         try { unregisterReceiver(pipReceiver) } catch (_: Throwable) {}
         releasePlayer()
@@ -335,6 +334,13 @@ class VideoPlayerActivity : OpumComposeActivity() {
             intent.getStringExtra("EXTRA_URL")?.takeIf { URLUtil.isNetworkUrl(it) } ?: intent.getStringExtra("EXTRA_ORG")
         } else null
         title = uri?.let { Uri.decode(it.toString()).substringAfterLast('/').substringBefore('?') }
+        // a file from another app has its own name, not the number in its address
+        val address = uri
+        if (address?.scheme == "content") {
+            lifecycleScope.launchWork(applicationContext, "VideoPlayer.name", { FileNames.shownName(applicationContext, address.toString()) }) {
+                if (uri == address && it != null) title = it
+            }
+        }
         pageTitle = intent.getStringExtra("EXTRA_TITLE")?.trim()?.takeIf { it.isNotEmpty() }
         site = intent.getStringExtra("EXTRA_HOST")?.trim()?.takeIf { it.isNotEmpty() }
         poster = intent.getStringExtra("EXTRA_THUMB")?.takeIf { URLUtil.isNetworkUrl(it) }
@@ -408,7 +414,7 @@ class VideoPlayerActivity : OpumComposeActivity() {
             media.setVideoSurfaceView(target)
             // the remembered position, read off the main thread; applied when the player is ready (or at once if it is)
             lifecycleScope.launchWork(applicationContext, "VideoPlayer.savedPosition", {
-                savedPosition(address)
+                DbBookVpos.positionOf(applicationContext, address)
             }) { saved ->
                 if (player !== media || saved <= 0) return@launchWork
                 if (preparedFlag) { if (saved > 3000 && saved < duration - 3000 && media.currentPosition < 3000) media.seekTo(saved.toLong()) }
@@ -571,16 +577,6 @@ class VideoPlayerActivity : OpumComposeActivity() {
     private fun applySpeed(value: Float) {
         speed = value
         try { player?.setPlaybackSpeed(value) } catch (e: Throwable) { AppLog.skipped("VideoPlayerActivity.applySpeed", e) }
-    }
-
-    private fun savedPosition(path: String): Int {
-        return try {
-            DbUtil.query(DbBookVpos.get(applicationContext).writableDatabase, "DbBookVpos_table", arrayOf("_pos"), "_path=?", arrayOf(path), null)?.use {
-                if (it.moveToFirst()) it.getInt(0) else 0
-            } ?: 0
-        } catch (_: Throwable) {
-            0
-        }
     }
 
     private fun savePosition() {

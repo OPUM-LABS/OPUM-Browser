@@ -641,4 +641,21 @@
     <string name="look_grain">Grão</string>
     <string name="look_vignette">Vinheta</string>
     <string name="look_fish_eye">Olho de peixe</string>
+    <string name="sleep_timer">Temporizador</string>
+    <string name="source_live">Página como está agora</string>
+    <string name="text_wrap">Moldar linhas</string>
+    <string name="text_too_long">O texto é demasiado longo para copiar. Partilhe-o ou guarde-o.</string>
+    <string name="qr_light">Luz</string>
+    <string name="qr_from_picture">Ler de uma imagem</string>
+    <string name="qr_none">Nenhum código QR nesta imagem</string>
+    <string name="qr_no_camera">O leitor precisa da câmara. Autorize-a nas definições do Android ou leia uma imagem.</string>
+    <string name="qr_again">Ler de novo</string>
+    <string name="go_to_page">Ir para a página</string>
+    <string name="page_view">Vista da página</string>
+    <string name="capture_whole">Página inteira</string>
+    <string name="capture_width">Largura da página</string>
+    <string name="wallpaper_home">Ecrã principal</string>
+    <string name="wallpaper_lock">Ecrã de bloqueio</string>
+    <string name="wallpaper_both">Ambos</string>
+    <string name="open_file">Abrir ficheiro</string>
 </resources>
