@@ -13,7 +13,7 @@
     <string name="add_icon">Schaltfläche Hinzufügen</string>
     <string name="add_page">Aktuelle Seite hinzufügen</string>
     <string name="add_quick">Zur Startseite von OPUM Browser hinzufügen</string>
-    <string name="add_site">Aktuelle Domain hinzufügen</string>
+    <string name="add_site">Aktuelle Website hinzufügen</string>
     <string name="added">Hinzugefügt</string>
     <string name="addr_icon_info">2. Zum Entfernen tippst du auf das Symbol.</string>
     <string name="address_bar">Adressleiste</string>
@@ -553,9 +553,9 @@ Zu viele Daten können die Browserleistung beeinträchtigen."</string>
     <string name="long_name">Name ist zu lang.</string>
     <string name="margin">Ränder</string>
     <string name="media">Medien</string>
-    <string name="mem_block_list">Liste zur Verhinderung der Speicherfreigabe</string>
-    <string name="mem_block_page">Speicherfreigabe für diese Seite verhindern</string>
-    <string name="mem_block_site">Speicherfreigabe für diese Website verhindern</string>
+    <string name="mem_block_list">Websites, die im Speicher bleiben</string>
+    <string name="mem_block_page">Diese Seite im Speicher behalten</string>
+    <string name="mem_block_site">Diese Website im Speicher behalten</string>
     <string name="mem_keep">Aufbewahrungsfrist für den Speicher</string>
     <string name="mem_limit">Speicherlimit</string>
     <string name="mem_save">Speicherersparnis</string>
@@ -923,8 +923,8 @@ Sites, die HTTPS nicht unterstützen, können möglicherweise keine Verbindung h
     <string name="trans_always_info">Alle Seiten werden immer übersetzt.</string>
     <string name="trans_auto">Automatische Übersetzung</string>
     <string name="trans_auto_info">Wenn eine übersetzbare Sprache erkannt wird, wird diese übersetzt.</string>
-    <string name="trans_block_page">Automatische Übersetzung auf dieser Seite blockieren</string>
-    <string name="trans_block_site">Automatische Übersetzung auf dieser Website blockieren</string>
+    <string name="trans_block_page">Diese Seite nie automatisch übersetzen</string>
+    <string name="trans_block_site">Diese Website nie automatisch übersetzen</string>
     <string name="trans_blocked">Der Übersetzer kann nicht gemäß der Site-Richtlinie ausgeführt werden.</string>
     <string name="trans_except">Seiten, die nie automatisch übersetzt werden</string>
     <string name="trans_except_info">Du kannst Websites eintragen, die nicht automatisch übersetzt werden.</string>

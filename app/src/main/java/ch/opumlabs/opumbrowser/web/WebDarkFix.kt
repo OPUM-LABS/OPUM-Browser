@@ -38,6 +38,16 @@ object WebDarkFix {
      * pictures of elements without text (a filter would invert their text too) and those of
      * `::before` / `::after`. Pixels are read through a 40x40 canvas;
      * cross-site pictures only when their server allows it (CORS), otherwise they are left alone.
+     *
+     * Part 3 (charts): the WebView keeps the colours of larger drawings, so the black labels of a chart stood on the
+     * darkened page (owner's report on digitec.ch, price history). `charts` gives dark `<text>` and dark thin lines the
+     * opposite lightness, but only where the page shows behind them: labels on a shape of the drawing (a white plot
+     * area, a bright bar), on a picture or on an area that was dark already keep their colour. Charts drawn later
+     * (opened sections, page changes) are found by a MutationObserver, those
+     * drawn in a closed section by an IntersectionObserver once they show. Charts on a `<canvas>` cannot be reached.
+     *
+     * Every change goes through `put`, so it is taken back when the page turns light and returns when it turns dark.
+     * The listener has a query object of its own: reading `matches` (`mq`, on page changes) just before the event swallows it.
      */
     private const val SCRIPT = """(function(){
 if(window.__opumDarkFix)return;window.__opumDarkFix=1;
@@ -54,8 +64,13 @@ var d=document.documentElement,b=document.body;if(!d||!b)return;
 if(!claimsDark())return;
 var c=parse(getComputedStyle(b).backgroundColor)||parse(getComputedStyle(d).backgroundColor);
 if(!c&&window.innerWidth>0){c=bgOf(document.elementFromPoint(window.innerWidth/2,window.innerHeight/2));}
-if(c&&lum(c)>0.4){d.style.setProperty('color-scheme','light','important');}
+if(c&&lum(c)>0.4){put(d,'color-scheme','light');}
 }catch(e){}}
+var puts=[];
+function put(el,prop,val){puts.push([el,prop,val,el.style.getPropertyValue(prop),el.style.getPropertyPriority(prop)]);el.style.setProperty(prop,val,'important');}
+function turn(dark){for(var i=0;i<puts.length;i++){var p=puts[i];if(dark)p[0].style.setProperty(p[1],p[2],'important');
+else if(p[3])p[0].style.setProperty(p[1],p[3],p[4]);else p[0].style.removeProperty(p[1]);}
+if(sheet)sheet.disabled=!dark;}
 var verdict={};
 function analyse(url,done){
 if(verdict[url]!==undefined){if(verdict[url]!==null)done(verdict[url]);else (verdict[url+'#w']=verdict[url+'#w']||[]).push(done);return;}
@@ -92,14 +107,14 @@ if(el.querySelector('use'))return;var shapes=el.querySelectorAll('path,rect,circ
 var paints=0,ok=true;
 for(var k=0;k<shapes.length&&ok;k++){var sc=getComputedStyle(shapes[k]);[sc.fill,sc.stroke].forEach(function(v){
 if(!ok||!v||v==='none')return;if(v.indexOf('url(')>=0){ok=false;return;}var pc=parse(v);if(!pc)return;paints++;if(lum(pc)>=0.18)ok=false;});}
-if(ok&&paints>0)el.style.setProperty('filter','invert(1) hue-rotate(180deg)','important');return;}
+if(ok&&paints>0)put(el,'filter','invert(1) hue-rotate(180deg)');return;}
 if(el.tagName==='IMG'){
 if(el.__opumDk||!el.complete||!small(r.width,r.height)||webViewInverts(r.width,r.height,false))return;el.__opumDk=1;
 var src=el.currentSrc||el.src;if(!src||src.indexOf('data:')===0&&src.length>20000)return;
-analyse(src,function(v){if(v)el.style.setProperty('filter','invert(1) hue-rotate(180deg)','important');});return;}
+analyse(src,function(v){if(v)put(el,'filter','invert(1) hue-rotate(180deg)');});return;}
 var cs=getComputedStyle(el);
 if(!el.__opumDkBg&&small(r.width,r.height)&&!webViewInverts(r.width,r.height,false)&&!(el.textContent||'').trim()&&!el.querySelector('img,svg,video,canvas,input')){var u=urlOf(cs.backgroundImage);if(u){el.__opumDkBg=1;
-analyse(u,function(v){if(v)el.style.setProperty('filter','invert(1) hue-rotate(180deg)','important');});}}
+analyse(u,function(v){if(v)put(el,'filter','invert(1) hue-rotate(180deg)');});}}
 ['::before','::after'].forEach(function(ps){
 if(el['__opumDk'+ps])return;var pc=getComputedStyle(el,ps);if(!pc||pc.content==='none')return;
 var u2=urlOf(pc.backgroundImage)||urlOf(pc.content);if(!u2)return;
@@ -107,12 +122,50 @@ var pw=parseFloat(pc.width)||r.width,ph=parseFloat(pc.height)||r.height;if(!smal
 analyse(u2,function(v){if(v)invertPseudo(el,ps);});});
 })(all[i]);}
 }catch(e){}}
+function flip(c){var m=Math.max(c[0],c[1],c[2]),n=Math.min(c[0],c[1],c[2]),t=255-m-n;
+return'rgb('+c.map(function(v){return Math.max(0,Math.min(255,Math.round(v+t)));}).join(',')+')';}
+function onPage(svg){for(var e=svg;e&&e.nodeType===1;e=e.parentElement){var cs=getComputedStyle(e);
+if(cs.backgroundImage.indexOf('url(')>=0)return false;var c=parse(cs.backgroundColor);if(c)return lum(c)>0.4;}return true;}
+function covers(sh,x,y){var r=sh.r;if(x<r.left||x>r.right||y<r.top||y>r.bottom)return false;if(!sh.el.isPointInFill)return true;
+try{return sh.el.isPointInFill(new DOMPoint(x,y).matrixTransform(sh.el.getScreenCTM().inverse()));}catch(e){return true;}}
+var io=null;
+function shownLater(svg){if(!window.IntersectionObserver)return;
+if(!io)io=new IntersectionObserver(function(l){for(var i=0;i<l.length;i++)if(l[i].isIntersecting&&l[i].boundingClientRect.width>=1){io.unobserve(l[i].target);later();}});
+io.observe(svg);}
+function chart(svg){
+var r=svg.getBoundingClientRect();if(r.width<1||r.height<1){shownLater(svg);return;}if(webViewInverts(r.width,r.height,true)||svg.style.filter)return;
+var els=svg.querySelectorAll('text,tspan,path,line,polyline,rect,circle,ellipse,polygon,image,use');
+if(!els.length||els.length>4000||!onPage(svg))return;
+var shapes=[];
+function free(x,y){for(var i=shapes.length-1;i>=0;i--)if(covers(shapes[i],x,y))return false;return true;}
+for(var i=0;i<els.length;i++){var el=els[i],tag=el.tagName;
+if(el.closest('defs,clipPath,mask,pattern,marker,symbol'))continue;
+if(tag==='image'||tag==='use'){shapes.push({el:el,r:el.getBoundingClientRect()});continue;}
+var cs=getComputedStyle(el),b,c;
+if(tag==='text'||tag==='tspan'){if(el.__opumDk)continue;c=parse(cs.fill);if(!c||lum(c)>=0.18)continue;
+b=el.getBoundingClientRect();if(b.width<1||b.height<1)continue;
+if(free((b.left+b.right)/2,(b.top+b.bottom)/2)){el.__opumDk=1;put(el,'fill',flip(c));}continue;}
+if(tag!=='line'&&cs.fill!=='none'){if(parseFloat(cs.fillOpacity)*parseFloat(cs.opacity)>=0.5&&(cs.fill.indexOf('url(')>=0||parse(cs.fill)))shapes.push({el:el,r:el.getBoundingClientRect()});continue;}
+if(el.__opumDk)continue;c=parse(cs.stroke);if(!c||lum(c)>=0.05)continue;
+try{var m=el.getPointAtLength(el.getTotalLength()/2),q=new DOMPoint(m.x,m.y).matrixTransform(el.getScreenCTM());
+if(free(q.x,q.y)){el.__opumDk=1;put(el,'stroke',flip(c));}}catch(e){}}}
+function charts(){try{
+if(!mq.matches||claimsDark())return;
+var all=document.getElementsByTagName('svg'),max=Math.min(all.length,500);
+for(var i=0;i<max;i++){if(!(all[i].parentElement&&all[i].parentElement.closest('svg')))chart(all[i]);}
+}catch(e){}}
+var planned=0;
+function later(){if(planned)return;planned=setTimeout(function(){planned=0;charts();},300);}
+function drawn(list){if(planned||!mq.matches)return;
+for(var i=0;i<list.length;i++){var a=list[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];
+if(n.nodeType===1&&(n.ownerSVGElement||n.tagName==='svg'||n.getElementsByTagName('svg').length)){later();return;}}}}
 function watch(){try{
+new MutationObserver(drawn).observe(document,{childList:true,subtree:true});
 new MutationObserver(check).observe(document.documentElement,{attributes:true,attributeFilter:['style','class','data-theme','data-mode','data-color-scheme']});
 }catch(e){}}
-if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){check();watch();logos();});}else{check();watch();logos();}
-window.addEventListener('load',function(){check();logos();setTimeout(function(){check();logos();},500);setTimeout(function(){check();logos();},2500);});
-try{mq.addEventListener('change',check);}catch(e){}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){check();watch();logos();charts();});}else{check();watch();logos();charts();}
+window.addEventListener('load',function(){function run(){check();logos();charts();}run();setTimeout(run,500);setTimeout(run,2500);});
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){turn(e.matches);check();logos();charts();});}catch(e){}
 })();"""
 
     /** Registers the script on [view] (once per WebView, like the other document-start scripts). */

@@ -509,8 +509,8 @@
     <string name="invalid_file">Invalid file</string>
     <string name="invalid_path">Invalid path</string>
     <string name="invalid_url">Invalid URL</string>
-    <string name="item_block_page">Block on current page</string>
-    <string name="item_block_site">Block on current site</string>
+    <string name="item_block_page">Block on this page</string>
+    <string name="item_block_site">Block on this site</string>
     <plurals name="item_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
@@ -518,8 +518,8 @@
     <string name="java_script">Using JavaScript (Recommended)</string>
     <string name="java_script_info">Some browser features will not work if JavaScript is disabled.</string>
     <string name="js_black">Sites where JavaScript is blocked</string>
-    <string name="js_block_page">Block JavaScript on current page</string>
-    <string name="js_block_site">Block JavaScript on current site</string>
+    <string name="js_block_page">Block JavaScript on this page</string>
+    <string name="js_block_site">Block JavaScript on this site</string>
     <string name="js_title">JavaScript</string>
     <string name="keyboard_secure">Private keyboard</string>
     <string name="keyboard_secure_info_1">It does not save what you type on the keyboard.</string>
@@ -566,9 +566,9 @@
     <string name="long_name">Name is too long.</string>
     <string name="margin">Margin</string>
     <string name="media">Media</string>
-    <string name="mem_block_list">Memory release prevention list</string>
-    <string name="mem_block_page">Prevent memory release for current page</string>
-    <string name="mem_block_site">Prevent memory release for current site</string>
+    <string name="mem_block_list">Sites kept in memory</string>
+    <string name="mem_block_page">Keep this page in memory</string>
+    <string name="mem_block_site">Keep this site in memory</string>
     <string name="mem_keep">Memory retention period</string>
     <string name="mem_limit">Memory limit</string>
     <string name="mem_save">Memory saving</string>
@@ -938,8 +938,8 @@
     <string name="trans_always_info">All pages are always translated.</string>
     <string name="trans_auto">Automatic translation</string>
     <string name="trans_auto_info">If a translatable language is detected, it will be translated.</string>
-    <string name="trans_block_page">Block automatic translations on current page</string>
-    <string name="trans_block_site">Block automatic translations on current site</string>
+    <string name="trans_block_page">Never translate this page automatically</string>
+    <string name="trans_block_site">Never translate this site automatically</string>
     <string name="trans_blocked">Translator cannot be run according to site policy.</string>
     <string name="trans_except">Sites that are never translated automatically</string>
     <string name="trans_except_info">You can register sites that do not use automatic translation.</string>

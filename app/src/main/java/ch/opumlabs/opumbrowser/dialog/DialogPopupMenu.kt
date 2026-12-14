@@ -65,6 +65,8 @@ class DialogPopupMenu(mainActivity: MainActivity?, theme: Int, urlParam: String?
                 val iconView = MyRoundImage(ctx)
                 iconView.setScaleType(ScaleType.CENTER_CROP)
                 iconView.setCircleRadius(MainApp.dp40 / 2.0f)
+                // the site's letter on a grey circle, without one it got lost on the sheet
+                fun showLetter() = iconView.showLetterNeutral(0, host, null)
                 if (urlParam.isNullOrEmpty()) {
                     iconView.showLetterIcon(MainConst.ICON_LIGHT, R.drawable.outline_public_black_24, host, null)
                 } else {
@@ -78,10 +80,10 @@ class DialogPopupMenu(mainActivity: MainActivity?, theme: Int, urlParam: String?
                         child.itemType = 11
                         child.path = urlParam
                         loader = MainListLoader(ctx, false, object : ListLoadListener {
-                            override fun onFailed(childItem: ChildItem?, view: View?) { iconView.showLetterIcon(MainConst.ICON_LIGHT, R.drawable.outline_public_black_24, host, null) }
+                            override fun onFailed(childItem: ChildItem?, view: View?) { showLetter() }
                             override fun onLoaded(childItem: ChildItem?, view: View?, bitmap: Bitmap?) {
                                 if (ImageUtil.isBitmapOk(bitmap)) { iconView.setIconSmall(true); iconView.setImageBitmap(bitmap) }
-                                else iconView.showLetterIcon(MainConst.ICON_LIGHT, R.drawable.outline_public_black_24, host, null)
+                                else showLetter()
                             }
                         })
                         iconView.setTag(0)
@@ -115,7 +117,7 @@ class DialogPopupMenu(mainActivity: MainActivity?, theme: Int, urlParam: String?
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.close)) }
             }
         }

@@ -172,7 +172,8 @@ class DialogSetTrans(
                 }
             }
             HorizontalDivider()
-            LazyColumn(Modifier.weight(1f, fill = false)) {
+            // the rows have 16 dp of their own: 24 as in the other sheets
+            LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 8.dp)) {
                 item {
                     var menu by remember { mutableStateOf(false) }
                     Box {
@@ -210,7 +211,7 @@ class DialogSetTrans(
                         },
                     )
                 }
-                item { HorizontalDivider() }
+                item { HorizontalDivider(Modifier.padding(horizontal = 16.dp)) }
                 if (path != null) {
                     item {
                         SettingSwitchRow(
@@ -225,7 +226,12 @@ class DialogSetTrans(
                         )
                     }
                 }
-                item { SettingRow(title = stringResource(R.string.trans_except), enabled = !busy, onClick = { openBlacklist() }) }
+                item {
+                    SettingRow(
+                        title = stringResource(R.string.trans_except), enabled = !busy, onClick = { openBlacklist() },
+                        trailing = { Icon(painterResource(R.drawable.outline_chevron_right_black_24), contentDescription = null) },
+                    )
+                }
             }
             Button(
                 onClick = { listener?.onApply() },
