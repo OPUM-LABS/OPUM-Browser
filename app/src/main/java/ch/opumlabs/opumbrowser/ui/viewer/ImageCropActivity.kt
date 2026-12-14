@@ -115,7 +115,7 @@ class ImageCropActivity : OpumComposeActivity() {
 
     private fun load() {
         lifecycleScope.launchWork(applicationContext, "ImageCrop.load", {
-            ImageSource.load(applicationContext, path, uri, referer)
+            ImageSource.load(applicationContext, path, uri, referer)?.also { ImageSource.dropUnusedAlpha(it) }
         }) { result ->
             bitmap = result
             failed = result == null
@@ -135,7 +135,7 @@ class ImageCropActivity : OpumComposeActivity() {
                     ImageUtil.scaleBitmap(iconSize, iconSize, out)?.let { out = it }
                 }
                 val format = if (out.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
-                ok = ImageUtil.saveBitmap(context, out, target, format)
+                ok = ImageUtil.saveBitmap(context, out, target, format, if (icon) 100 else ImageUtil.PHOTO_QUALITY)
                 if (ok && !icon) {
                     val item = MainUri.createIn(context, target, MainUri.storageVolume())
                     if (item != null) DbBookDown.addFile(context, target, null, item)
@@ -161,7 +161,7 @@ class ImageCropActivity : OpumComposeActivity() {
         val suggestion = FileNames.stripExtension(FileNames.guessDownloadName(path, null, if (cropped.hasAlpha()) "image/png" else "image/jpg", true))
         var dialog: DialogDownEdit? = null
         ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this as android.app.Activity, requestCodes = intArrayOf(19), onResult = { c, r, intent -> dialog?.onPickResult(c, r, intent) }) { host ->
-            DialogDownEdit(host, suggestion, cropped, object : DownPageListener {
+            DialogDownEdit(host, suggestion, cropped, ext = if (cropped.hasAlpha()) ".png" else ".jpg", downPageListener = object : DownPageListener {
                 override fun onSave(url: String?, path: String?, bitmap: Bitmap?) {
                     dialog?.dismiss()
                     runOnUiThread { save(path, bitmap ?: cropped) }
@@ -248,14 +248,12 @@ class ImageCropActivity : OpumComposeActivity() {
     }
 }
 
-private enum class Grip { NONE, MOVE, LEFT, TOP, RIGHT, BOTTOM, TL, TR, BL, BR }
-
 /** The picture with a dimmed surround, a rectangle to drag (corners, edges, inside to move) and thirds guides. */
 @Composable
 private fun CropCanvas(bitmap: Bitmap, crop: Rect, fixedSquare: Boolean, onCrop: (Rect) -> Unit, modifier: Modifier = Modifier) {
     val image = remember(bitmap) { bitmap.asImageBitmap() }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    var grip by remember { mutableStateOf(Grip.NONE) }
+    var grip by remember { mutableStateOf(CropGrip.NONE) }
     val accent = MaterialTheme.colorScheme.primary
     // fit-center of the bitmap in the canvas
     val scale = if (size.width == 0) 1f else minOf(size.width / bitmap.width.toFloat(), size.height / bitmap.height.toFloat())
@@ -270,72 +268,18 @@ private fun CropCanvas(bitmap: Bitmap, crop: Rect, fixedSquare: Boolean, onCrop:
             val minSide = 48.dp.toPx() / scale
             detectDragGestures(
                 onDragStart = { start ->
-                    val rect = current
-                    val rectLeft = originX + rect.left * scale
-                    val rectTop = originY + rect.top * scale
-                    val rr = originX + rect.right * scale
-                    val rectBottom = originY + rect.bottom * scale
-                    fun near(a: Float, b: Float) = kotlin.math.abs(a - b) <= slop
-                    val x = start.x
-                    val y = start.y
-                    grip = when {
-                        near(x, rectLeft) && near(y, rectTop) -> Grip.TL
-                        near(x, rr) && near(y, rectTop) -> Grip.TR
-                        near(x, rectLeft) && near(y, rectBottom) -> Grip.BL
-                        near(x, rr) && near(y, rectBottom) -> Grip.BR
-                        !fixedSquare && near(x, rectLeft) && y in rectTop..rectBottom -> Grip.LEFT
-                        !fixedSquare && near(x, rr) && y in rectTop..rectBottom -> Grip.RIGHT
-                        !fixedSquare && near(y, rectTop) && x in rectLeft..rr -> Grip.TOP
-                        !fixedSquare && near(y, rectBottom) && x in rectLeft..rr -> Grip.BOTTOM
-                        x in rectLeft..rr && y in rectTop..rectBottom -> Grip.MOVE
-                        else -> Grip.NONE
-                    }
+                    val box = Rect(originX + current.left * scale, originY + current.top * scale, originX + current.right * scale, originY + current.bottom * scale)
+                    grip = cropGripAt(box, start.x, start.y, slop, !fixedSquare)
                 },
-                onDragEnd = { grip = Grip.NONE },
-                onDragCancel = { grip = Grip.NONE },
+                onDragEnd = { grip = CropGrip.NONE },
+                onDragCancel = { grip = CropGrip.NONE },
             ) { change, drag ->
-                if (grip == Grip.NONE) return@detectDragGestures
+                if (grip == CropGrip.NONE) return@detectDragGestures
                 change.consume()
-                val dx = drag.x / scale
-                val dy = drag.y / scale
-                val maxW = bitmap.width.toFloat()
-                val maxH = bitmap.height.toFloat()
-                var newLeft = current.left
-                var newTop = current.top
-                var newRight = current.right
-                var newBottom = current.bottom
-                when (grip) {
-                    Grip.MOVE -> {
-                        val w = newRight - newLeft
-                        val h = newBottom - newTop
-                        newLeft = (newLeft + dx).coerceIn(0f, maxW - w); newTop = (newTop + dy).coerceIn(0f, maxH - h)
-                        newRight = newLeft + w; newBottom = newTop + h
-                    }
-                    Grip.LEFT -> newLeft = (newLeft + dx).coerceIn(0f, newRight - minSide)
-                    Grip.RIGHT -> newRight = (newRight + dx).coerceIn(newLeft + minSide, maxW)
-                    Grip.TOP -> newTop = (newTop + dy).coerceIn(0f, newBottom - minSide)
-                    Grip.BOTTOM -> newBottom = (newBottom + dy).coerceIn(newTop + minSide, maxH)
-                    Grip.TL, Grip.TR, Grip.BL, Grip.BR -> {
-                        val left = grip == Grip.TL || grip == Grip.BL
-                        val top = grip == Grip.TL || grip == Grip.TR
-                        if (fixedSquare) {
-                            // keep it square: follow the larger movement, anchored at the opposite corner
-                            val delta = if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) (if (left) -dx else dx) else (if (top) -dy else dy)
-                            val side = (newRight - newLeft + delta).coerceAtLeast(minSide)
-                            val anchorX = if (left) newRight else newLeft
-                            val anchorY = if (top) newBottom else newTop
-                            val room = minOf(if (left) anchorX else maxW - anchorX, if (top) anchorY else maxH - anchorY)
-                            val s = side.coerceAtMost(room)
-                            if (left) { newLeft = anchorX - s; newRight = anchorX } else { newLeft = anchorX; newRight = anchorX + s }
-                            if (top) { newTop = anchorY - s; newBottom = anchorY } else { newTop = anchorY; newBottom = anchorY + s }
-                        } else {
-                            if (left) newLeft = (newLeft + dx).coerceIn(0f, newRight - minSide) else newRight = (newRight + dx).coerceIn(newLeft + minSide, maxW)
-                            if (top) newTop = (newTop + dy).coerceIn(0f, newBottom - minSide) else newBottom = (newBottom + dy).coerceIn(newTop + minSide, maxH)
-                        }
-                    }
-                    else -> {}
-                }
-                current = Rect(newLeft, newTop, newRight, newBottom)
+                current = dragCrop(
+                    current, grip, drag.x / scale, drag.y / scale, bitmap.width.toFloat(), bitmap.height.toFloat(), minSide,
+                    if (fixedSquare) 1f else 0f,
+                )
                 onCrop(current)
             }
         }.then(Modifier.pointerInput(Unit) {}),
@@ -346,21 +290,6 @@ private fun CropCanvas(bitmap: Bitmap, crop: Rect, fixedSquare: Boolean, onCrop:
             dstSize = IntSize((bitmap.width * scale).toInt(), (bitmap.height * scale).toInt()),
         )
         val box = Rect(originX + crop.left * scale, originY + crop.top * scale, originX + crop.right * scale, originY + crop.bottom * scale)
-        val dim = Color(0x99000000)
-        val full = Rect(originX, originY, originX + bitmap.width * scale, originY + bitmap.height * scale)
-        drawRect(dim, Offset(full.left, full.top), Size(full.width, box.top - full.top))
-        drawRect(dim, Offset(full.left, box.bottom), Size(full.width, full.bottom - box.bottom))
-        drawRect(dim, Offset(full.left, box.top), Size(box.left - full.left, box.height))
-        drawRect(dim, Offset(box.right, box.top), Size(full.right - box.right, box.height))
-        drawRect(Color.White, box.topLeft, box.size, style = Stroke(2.dp.toPx()))
-        val third = Color(0x66FFFFFF)
-        for (index in 1..2) {
-            drawLine(third, Offset(box.left + box.width * index / 3, box.top), Offset(box.left + box.width * index / 3, box.bottom), 1.dp.toPx())
-            drawLine(third, Offset(box.left, box.top + box.height * index / 3), Offset(box.right, box.top + box.height * index / 3), 1.dp.toPx())
-        }
-        for (corner in listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight)) {
-            drawCircle(accent, 9.dp.toPx(), corner)
-            drawCircle(Color.White, 9.dp.toPx(), corner, style = Stroke(2.dp.toPx()))
-        }
+        drawCropFrame(box, Rect(originX, originY, originX + bitmap.width * scale, originY + bitmap.height * scale), accent)
     }
 }

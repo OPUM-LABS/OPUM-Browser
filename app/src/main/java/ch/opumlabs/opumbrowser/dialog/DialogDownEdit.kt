@@ -39,7 +39,7 @@ import ch.opumlabs.opumbrowser.main.FileNames
 /**
  * Save an edited / cropped / captured image [bitmap] (image editor, crop screen, capture): header with the image and
  * a button that opens it full size ([DialogPreview]; hidden in landscape, [applyLandscape]), or the image icon and [pageTitle]; the name
- * ([pageTitle] + ".jpg") and save location. Save creates the file in the folder (`MainUri.createUri`) and hands its path and the
+ * ([pageTitle] + [ext]) and save location. Save creates the file in the folder (`MainUri.createUri`) and hands its path and the
  * bitmap to [DownPageListener], then closes. Folder picker results come through [onPickResult]. Compose now (on
  * [SaveFolderDialog]); same constructor, shows itself.
  */
@@ -48,7 +48,8 @@ class DialogDownEdit(
     pageTitle: String?,
     bitmap: Bitmap?,
     downPageListener: DownPageListener?,
-) : SaveFolderDialog(mainActivity, ".jpg") {
+    private val ext: String = ".jpg",
+) : SaveFolderDialog(mainActivity, ext) {
     var imageBitmap: Bitmap? = bitmap
     var pageTitle: String? = pageTitle
     var pageListener: DownPageListener? = downPageListener
@@ -59,7 +60,7 @@ class DialogDownEdit(
         start()
     }
 
-    override fun prepare(): String? = FileNames.safeTitleFileName(186, pageTitle, "Capture") + ".jpg"
+    override fun prepare(): String? = FileNames.safeTitleFileName(186, pageTitle, "Capture") + ext
 
     @Composable
     override fun ColumnScope.Header() {

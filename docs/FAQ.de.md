@@ -553,6 +553,24 @@ ohne sie erscheinen Änderungen nur unter **Beobachtete Seiten**.
 Tippe im Menü auf **Screenshot**. Eine kleine Vorschau erscheint mit Teilen, Bearbeiten und **Langer Screenshot**, der
 die ganze Seite von oben bis unten aufnimmt.
 
+### Wie mache ich einen Namen oder ein Gesicht auf einem Bild unkenntlich?
+
+Tippe in der Vorschau des Screenshots auf **Bearbeiten** oder beim Ansehen eines Bildes auf den Stift. Der Bildeditor
+öffnet sich:
+
+- **Verbergen**: Ziehe einen Rahmen über das, was niemand sehen soll. **Verpixeln** und **Weichzeichnen** mitteln die
+  Bildpunkte, **Schwärzen** deckt sie ganz zu. Nimm für Passwörter und Nummern **Schwärzen**: Kurze Texte lassen sich
+  aus einem Mosaik manchmal erraten.
+- **Zeichnen**: Stift, Textmarker, Pfeil, Linie, Rahmen und ein Radierer. **Text** und **Emoji**: zum Verschieben
+  ziehen, mit zwei Fingern Größe und Drehung ändern.
+- **Zuschneiden**: frei oder in einem festen Format, dazu drehen und spiegeln. **Effekte**: mit einem Regler für die
+  Stärke.
+- Zwei Finger vergrößern die Ansicht; ohne gewähltes Werkzeug geht auch ein Doppeltipp. Jeder Schritt lässt sich
+  rückgängig machen.
+
+Die Kopie behält die Größe des Originals (Bilder über 24 Megapixel, auf Geräten mit weniger Speicher über 16, werden
+verkleinert), und das Original bleibt unverändert. Angaben wie der Aufnahmeort werden nicht mitkopiert.
+
 ### Wie suche ich innerhalb einer Seite?
 
 Tippe in die Adressleiste, während die Seite offen ist. Hat die Seite eine eigene Suche, erscheint neben **Auf Seite

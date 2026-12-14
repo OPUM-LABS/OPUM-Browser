@@ -92,6 +92,7 @@ archive themselves when you stop using them.
 
 **Handy tools**
 - Screenshots in one tap, also of whole pages
+- Image editor: crop and turn, arrows and highlighter, text, effects; hide names and faces before you share
 - QR code scanner in the address bar
 - Search on the open site right from the address bar, or keep its search as a search engine
 - Desktop sites with one switch

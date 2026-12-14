@@ -512,6 +512,20 @@ background, and the only permission needed is notifications; without it, changes
 Tap **Screenshot** in the menu. A small preview appears with Share, Edit and **Long screenshot**, which captures the
 whole page from top to bottom.
 
+### How do I hide a name or a face in a picture?
+
+Tap **Edit** in the screenshot's preview, or the pencil while you look at a picture. The image editor opens:
+
+- **Hide**: drag a box over what nobody should see. **Pixelate** and **Blur** average the pixels, **Black out** covers
+  them completely. For passwords and numbers, use **Black out**: short texts can sometimes be guessed from a mosaic.
+- **Draw**: pen, highlighter, arrow, line, box and an eraser. **Text** and **Emoji**: drag to move, two fingers to
+  resize and turn.
+- **Crop**: cut freely or to a fixed shape, turn and mirror. **Effects**: with a slider for the strength.
+- Two fingers zoom in; with no tool chosen, a double tap does too. Every step can be undone.
+
+The copy keeps the size of the original (pictures over 24 megapixels, or 16 on phones with less memory, are made
+smaller), and the original stays as it is. Details such as the place a photo was taken are not copied.
+
 ### How do I search inside a site?
 
 Type in the address bar while the site is open. When the site has its own search, a row **Search on example.com** appears

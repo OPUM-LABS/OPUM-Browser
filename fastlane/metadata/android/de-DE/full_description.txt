@@ -45,7 +45,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Video-Helfer: Vollbild-Steuerung, Geschwindigkeit, Bild-im-Bild, Wiedergabe im Hintergrund
 
 <b>Werkzeuge</b>
-• Screenshots mit einem Tipp, zum Teilen, Bearbeiten und als langer Screenshot ganzer Seiten
+• Screenshots mit einem Tipp, auch ganzer Seiten; zuschneiden, zeichnen, Namen verpixeln
 • QR-Code-Scanner in der Adressleiste
 • Direkt aus der Adressleiste auf der offenen Seite suchen und die Suche einer Seite als Suchmaschine behalten
 • Desktop-Seiten mit einem Schalter, für einen Tab oder alle

@@ -1,58 +1,40 @@
 package ch.opumlabs.opumbrowser.ui.viewer
 
-import androidx.lifecycle.lifecycleScope
-import ch.opumlabs.opumbrowser.async.launchWork
-import ch.opumlabs.opumbrowser.main.AppLog
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import ch.opumlabs.opumbrowser.ui.components.AppSlider
 import android.Manifest
-import ch.opumlabs.opumbrowser.pref.store.ReadSettings
-import ch.opumlabs.opumbrowser.pref.store.PdfSettings
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
-import android.view.Gravity
-import android.widget.FrameLayout
-import android.widget.ImageView
+import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import ch.opumlabs.opumbrowser.ui.components.Spinner
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,86 +43,125 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.async.launchWork
 import ch.opumlabs.opumbrowser.db.book.DbBookDown
 import ch.opumlabs.opumbrowser.dialog.DialogDownEdit
 import ch.opumlabs.opumbrowser.dialog.DialogDownPage.DownPageListener
 import ch.opumlabs.opumbrowser.dialog.DialogSaveConfirm
 import ch.opumlabs.opumbrowser.dialog.DialogSeekAudio.DialogSeekListener
-import ch.opumlabs.opumbrowser.editor.EditorEmoji
-import ch.opumlabs.opumbrowser.editor.core.PhotoDrawView
-import ch.opumlabs.opumbrowser.editor.core.PhotoEditor
-import ch.opumlabs.opumbrowser.editor.core.PhotoEditor.PhotoListener
-import ch.opumlabs.opumbrowser.editor.core.PhotoEditorView
-import ch.opumlabs.opumbrowser.editor.core.PhotoEffectView
-import ch.opumlabs.opumbrowser.editor.core.PhotoEffectView.PhotoSaveListener
-import ch.opumlabs.opumbrowser.editor.core.PhotoTouchListener.ObjHolder
-import ch.opumlabs.opumbrowser.editor.core.TextureRenderer
-import ch.opumlabs.opumbrowser.main.MainConst
+import ch.opumlabs.opumbrowser.editor.Geometry
+import ch.opumlabs.opumbrowser.editor.HideArea
+import ch.opumlabs.opumbrowser.editor.HideStyle
+import ch.opumlabs.opumbrowser.editor.LineKind
+import ch.opumlabs.opumbrowser.editor.LineMark
+import ch.opumlabs.opumbrowser.editor.PhotoHistory
+import ch.opumlabs.opumbrowser.editor.PhotoLook
+import ch.opumlabs.opumbrowser.editor.PhotoRender
+import ch.opumlabs.opumbrowser.editor.PhotoState
+import ch.opumlabs.opumbrowser.editor.StickerMark
+import ch.opumlabs.opumbrowser.main.AppIntents
+import ch.opumlabs.opumbrowser.main.AppLog
+import ch.opumlabs.opumbrowser.main.ColorUtil
+import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.MainUri
 import ch.opumlabs.opumbrowser.main.MainUtil
-import ch.opumlabs.opumbrowser.pref.PrefRead
-import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
-import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
-import ch.opumlabs.opumbrowser.ui.components.GradientPalette
-import kotlin.math.roundToInt
-import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.ScreenUtil
-import ch.opumlabs.opumbrowser.main.AppIntents
-import ch.opumlabs.opumbrowser.main.ColorUtil
-import ch.opumlabs.opumbrowser.main.ImageUtil
-import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.pref.store.PdfSettings
+import ch.opumlabs.opumbrowser.pref.store.ReadSettings
+import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
+import ch.opumlabs.opumbrowser.ui.components.BubbleMenu
+import ch.opumlabs.opumbrowser.ui.components.Spinner
+import ch.opumlabs.opumbrowser.ui.components.Sym
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Photo editor: draw with a pen or erase, add text and emoji stickers (move, scale, rotate them with two fingers), apply
- * one of 23 effects, undo / redo / reset, then save (name and folder chosen in the old "save as" dialog) or share.
- * Source: the intent's data (`EDIT` action) or `EXTRA_PATH` (+ `EXTRA_TYPE`, `EXTRA_REFERER`); without one you pick a
- * picture or take one. On exit with changes it asks to save and returns `EXTRA_PATH` of the saved file. The drawing /
- * effect / sticker engine is the old `editor/core` code hosted in the page; this replaces `EditorActivity`.
+ * Image editor: crop, turn and mirror; draw, highlight, arrows, lines, boxes, erase; hide parts (mosaic, blur, black);
+ * text and emoji; effects with a strength. Two fingers zoom. Every step can be undone ([PhotoHistory]), and the saved
+ * picture has the size of the opened one: the screen only shows it ([PhotoRender]).
+ * Source: the intent's data (`EDIT` action) or `EXTRA_PATH` (+ `EXTRA_REFERER`); without one you pick a picture or take
+ * one. On exit with changes it asks to save and returns `EXTRA_PATH` of the saved file.
  */
 class ImageEditActivity : OpumComposeActivity() {
 
     private var source: String? = null
     private var referer: String? = null
-
-    private var editorView: PhotoEditorView? = null
-    private var editor: PhotoEditor? = null
-    private var hasImage by mutableStateOf(false)
-    private var loading by mutableStateOf(false)
-    private var busy by mutableStateOf(false)
-    private var canUndo by mutableStateOf(false)
-    private var canRedo by mutableStateOf(false)
-    private var effect by mutableIntStateOf(0)
-    private var eraser by mutableStateOf(false)
-    private var textTarget by mutableStateOf<TextTarget?>(null)
     private var cameraUri: Uri? = null
 
-    private class TextTarget(val frame: FrameLayout?, val text: String?, val color: Int)
+    private var picture by mutableStateOf<Bitmap?>(null)
+    private var history: PhotoHistory? = null
+    private var state by mutableStateOf<PhotoState?>(null)
+    private var canUndo by mutableStateOf(false)
+    private var canRedo by mutableStateOf(false)
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    /** What the screen shows: the bitmap, and the last state that belongs to it. */
+    private var frame by mutableStateOf<EditFrame?>(null)
+    private var settled: PhotoState? = null
+    private var baseOf: Geometry? = null
+    private var base: Bitmap? = null
+    private var small: Bitmap? = null
+    private var thumbs by mutableStateOf<List<Bitmap>>(emptyList())
+
+    private var tool by mutableStateOf(EditTool.NONE)
+    private var line by mutableStateOf(LineKind.PEN)
+    private var hideStyle by mutableStateOf(HideStyle.PIXELATE)
+    private var selected by mutableIntStateOf(0)
+    private var nextId = 1
+    private var crop by mutableStateOf(Rect.Zero)
+    private var ratio by mutableFloatStateOf(0f)
+    private var textOf by mutableStateOf<Int?>(null) // 0: a new text, otherwise the sticker to change
+    private var emojiSheet by mutableStateOf(false)
+    private var loading by mutableStateOf(false)
+    private var busy by mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         // from another app: only its file, never one of the app's own (OutsideIntents)
-        if (!ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
-        val data = intent.data
-        if (data != null) {
-            source = data.toString()
-        } else {
-            source = intent.getStringExtra("EXTRA_PATH")
-            referer = intent.getStringExtra("EXTRA_REFERER")
-        }
-        if (ReadSettings.penSize.value < 1 || ReadSettings.penSize.value > 40) ReadSettings.editLocal { set(ReadSettings.penSize, 10) }
-        if (ReadSettings.penAlpha.value < 0 || ReadSettings.penAlpha.value > 90) ReadSettings.editLocal { set(ReadSettings.penAlpha, 0) }
-        if (ReadSettings.eraseSize.value < 1 || ReadSettings.eraseSize.value > 40) ReadSettings.editLocal { set(ReadSettings.eraseSize, 10) }
+        val allowed = ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)
         super.onCreate(savedInstanceState)
-        if (!source.isNullOrEmpty()) loadPicture(source, null, referer)
+        if (allowed) open() else finish()
+    }
+
+    /** Another picture while the editor is open: it replaces the one here, unless that has changes nobody saved. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (busy || history?.unsaved == true) return
+        setIntent(intent)
+        if (ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)) open()
+    }
+
+    private fun open() {
+        val data = intent.data
+        val path = data?.toString() ?: intent.getStringExtra("EXTRA_PATH")
+        referer = if (data == null) intent.getStringExtra("EXTRA_REFERER") else null
+        if (!path.isNullOrEmpty()) loadPicture(path, null, referer)
+    }
+
+    /** The picture's own name without its ending, for the name of the copy. */
+    private fun suggestedName(alpha: Boolean): String? {
+        val uri = source
+        if (uri != null && uri.startsWith("content://")) try {
+            contentResolver.query(Uri.parse(uri), arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) FileNames.stripExtension(c.getString(0))?.takeIf { it.isNotBlank() }?.let { return it }
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("ImageEditActivity.suggestedName", e)
+        }
+        return FileNames.stripExtension(FileNames.guessDownloadName(uri, null, if (alpha) "image/png" else "image/jpg", true))
     }
 
     override fun onResume() {
@@ -153,148 +174,247 @@ class ImageEditActivity : OpumComposeActivity() {
         super.finish()
     }
 
-    /** The old page's views, assembled the same way (image, GL effect layer, drawing layer). */
-    private fun buildEditorView(context: Context): FrameLayout {
-        val view = PhotoEditorView(context)
-        view.imageViewId = R.id.photo_editor_image
-        view.effectKind = 0
-        val image = ImageView(context)
-        view.imageView = image
-        image.id = view.imageViewId
-        image.adjustViewBounds = true
-        val effectView = PhotoEffectView(context)
-        effectView.renderer = TextureRenderer()
-        effectView.textures = IntArray(2)
-        effectView.effectKind = 0
-        effectView.setEGLContextClientVersion(2)
-        effectView.setRenderer(effectView)
-        effectView.renderMode = 0
-        effectView.requestRender()
-        view.effectView = effectView
-        effectView.visibility = android.view.View.GONE
-        val draw = PhotoDrawView(context, null)
-        draw.setup(context)
-        view.drawView = draw
-        view.addView(view.imageView, view.childParams(true))
-        view.addView(view.effectView, view.childParams(false))
-        view.addView(view.drawView, view.childParams(false))
-        editorView = view
-        editor = PhotoEditor(context, view, object : PhotoListener {
-            override fun onUndoRedo(canUndo: Boolean, canRedo: Boolean) { this@ImageEditActivity.canUndo = canUndo; this@ImageEditActivity.canRedo = canRedo }
-            override fun addTextView(frameLayout: FrameLayout?, label: String?, color: Int) { textTarget = TextTarget(frameLayout, label, color) }
-        })
-        return FrameLayout(context).also {
-            it.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { gravity = Gravity.CENTER })
-        }
-    }
-
     private fun loadPicture(path: String?, uri: Uri?, ref: String?) {
         loading = true
-        lifecycleScope.launchWork(applicationContext, "ImageEdit.load", {
-            ImageSource.load(applicationContext, path, uri, ref)
+        val context = applicationContext
+        lifecycleScope.launchWork(context, "ImageEdit.load", {
+            ImageSource.load(context, path, uri, ref, ImageSource.editorPixels(context))?.also { ImageSource.dropUnusedAlpha(it) }
         }) { bitmap ->
             loading = false
             if (bitmap == null) {
                 MainUtil.showToast(this, R.string.image_fail)
                 return@launchWork
             }
-            if (!path.isNullOrEmpty()) source = path else if (uri != null) source = uri.path
-            hasImage = true
-            editor?.clearAll()
-            effect = 0
-            eraser = false
-            editorView?.drawView?.setEraseMode(false)
-            editorView?.imageBitmap = bitmap
+            if (!path.isNullOrEmpty()) source = path else if (uri != null) source = uri.toString()
+            val first = PhotoState(Geometry(bitmap.width, bitmap.height))
+            frame = null
+            settled = null
+            baseOf = null
+            base = null
+            small = null
+            thumbs = emptyList()
+            pick(EditTool.NONE)
+            history = PhotoHistory(first)
+            picture = bitmap
+            sync()
         }
     }
 
-    private fun applyPen() {
-        val draw = editor?.brushView ?: return
-        val paint = draw.drawPaint ?: return
-        val size = ReadSettings.penSize.value.toFloat()
-        if (draw.penSize != size) {
-            draw.penSize = size
-            paint.strokeWidth = ScreenUtil.dpToPx(draw.hostContext, size)
-        }
-        if (draw.penColor != ReadSettings.penColor.value) {
-            draw.penColor = ReadSettings.penColor.value
-            draw.penAlpha = ReadSettings.penAlpha.value
-            paint.color = ReadSettings.penColor.value
-            paint.alpha = ColorUtil.alphaFromPercent(draw.penAlpha)
-        } else if (draw.penAlpha != ReadSettings.penAlpha.value) {
-            draw.penAlpha = ReadSettings.penAlpha.value
-            paint.alpha = ColorUtil.alphaFromPercent(ReadSettings.penAlpha.value)
+    // ---- steps ----
+
+    private fun sync() {
+        val steps = history ?: return
+        val before = state?.geometry
+        state = steps.current
+        canUndo = steps.canUndo
+        canRedo = steps.canRedo
+        if (selected != 0 && steps.current.sticker(selected) == null) selected = 0
+        if (before?.width != steps.current.width || before.height != steps.current.height) wholeFrame()
+    }
+
+    private fun push(next: PhotoState?, tag: String? = null) {
+        if (next == null) return
+        history?.push(next, tag)
+        sync()
+    }
+
+    private fun wholeFrame() {
+        val now = state ?: return
+        ratio = 0f
+        crop = cropFor(now.width.toFloat(), now.height.toFloat(), 0f)
+    }
+
+    private fun cropChanged(): Boolean {
+        val now = state ?: return false
+        return crop.left.roundToInt() > 0 || crop.top.roundToInt() > 0 || crop.right.roundToInt() < now.width || crop.bottom.roundToInt() < now.height
+    }
+
+    private fun applyCrop() {
+        if (tool != EditTool.CROP || !cropChanged()) return
+        push(state?.cropped(crop.left.roundToInt(), crop.top.roundToInt(), crop.right.roundToInt(), crop.bottom.roundToInt()))
+        wholeFrame()
+    }
+
+    /** Turns the picture; the crop frame turns along. */
+    private fun turn() {
+        val before = state ?: return
+        val old = crop
+        val shape = ratio
+        push(before.turned())
+        crop = Rect(before.height - old.bottom, old.left, before.height - old.top, old.right)
+        ratio = if (shape > 0f) 1 / shape else 0f
+    }
+
+    private fun flip(horizontal: Boolean) {
+        val before = state ?: return
+        val old = crop
+        push(before.flipped(horizontal))
+        crop = if (horizontal) Rect(before.width - old.right, old.top, before.width - old.left, old.bottom)
+        else Rect(old.left, before.height - old.bottom, old.right, before.height - old.top)
+    }
+
+    private fun pick(next: EditTool) {
+        tool = next
+        if (next == EditTool.CROP) wholeFrame()
+        val chosen = state?.sticker(selected)
+        if (chosen != null && next != (if (chosen.emoji) EditTool.EMOJI else EditTool.TEXT)) selected = 0
+    }
+
+    /** A tool of the row was tapped: what the frame showed is cut first, so nothing the person set up is lost. */
+    private fun choose(next: EditTool) {
+        applyCrop()
+        pick(next)
+        val now = state ?: return
+        if (next == EditTool.TEXT && now.marks.none { it is StickerMark && !it.emoji }) textOf = 0
+        if (next == EditTool.EMOJI && now.marks.none { it is StickerMark && it.emoji }) emojiSheet = true
+    }
+
+    private fun select(id: Int) {
+        selected = id
+        val chosen = state?.sticker(id) ?: return
+        tool = if (chosen.emoji) EditTool.EMOJI else EditTool.TEXT
+    }
+
+    private fun addSticker(text: String, emoji: Boolean, view: PictureView) {
+        val now = state ?: return
+        // in the middle of what is visible, and large enough to read there
+        val middle = view.toPicture(androidx.compose.ui.geometry.Offset(view.area.width / 2f, view.area.height / 2f))
+        val size = resources.displayMetrics.density * (if (emoji) 64f else 32f) / view.scale
+        val sticker = StickerMark(
+            nextId++, text, emoji, ReadSettings.textColor.value,
+            middle.x.coerceIn(0f, now.width.toFloat()), middle.y.coerceIn(0f, now.height.toFloat()), size,
+        )
+        push(now.withSticker(sticker))
+        select(sticker.id)
+    }
+
+    /** The chosen text or emoji, changed by a slider or a colour; one step in the history per [what]. */
+    private fun changeSticker(what: String, change: (StickerMark) -> StickerMark) {
+        val now = state ?: return
+        val sticker = now.sticker(selected) ?: return
+        push(now.withSticker(change(sticker)), "$what:$selected")
+    }
+
+    private fun lineMark(points: FloatArray, scale: Float): LineMark {
+        val size = when (line) {
+            LineKind.ERASER -> ReadSettings.eraseSize.value
+            LineKind.MARKER -> ReadSettings.markerSize.value
+            else -> ReadSettings.penSize.value
+        }.coerceIn(1, 40)
+        val color = if (line == LineKind.MARKER) ReadSettings.markerColor.value
+        else (ColorUtil.alphaFromPercent(ReadSettings.penAlpha.value.coerceIn(0, 90)) shl 24) or (ReadSettings.penColor.value and 0xFFFFFF)
+        return LineMark(line, points, color, size * resources.displayMetrics.density / scale)
+    }
+
+    private fun hide(area: Rect, scale: Float) {
+        val now = state ?: return
+        // smaller than a fingertip: a slip, not an area
+        val least = 6 * resources.displayMetrics.density / scale
+        val inside = area.intersect(Rect(0f, 0f, now.width.toFloat(), now.height.toFloat()))
+        if (inside.width < least || inside.height < least) return
+        val block = (minOf(now.width, now.height) / 28f).coerceIn(12f, 160f)
+        val geometry = now.geometry.copy(
+            hidden = now.geometry.hidden + HideArea(inside.left, inside.top, inside.right, inside.bottom, hideStyle, block),
+        )
+        push(now.copy(geometry = geometry))
+    }
+
+    /**
+     * Brings the [frame] up to [now]: the parts of the picture that take time, off the main thread. With an effect a
+     * smaller picture comes first, the sharp one when nothing changed for a moment.
+     */
+    private suspend fun refresh(now: PhotoState) {
+        val source = picture ?: return
+        try {
+            if (baseOf != now.geometry || base == null) {
+                val next = PhotoRender.base(source, now.geometry)
+                base = next
+                small = withContext(Dispatchers.Default) { PhotoRender.reduced(next, 1_500_000) }
+                baseOf = now.geometry
+            }
+            val full = base ?: return
+            if (now.look == PhotoLook.NONE || now.strength == 0) {
+                show(now, full)
+                return
+            }
+            val quick = small ?: full
+            show(now, PhotoRender.look(quick, now.look, now.strength))
+            if (quick === full) return
+            delay(150)
+            show(now, PhotoRender.look(full, now.look, now.strength))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            AppLog.skipped("ImageEditActivity.refresh", e)
+            if (frame?.geometry != now.geometry) {
+                // not enough memory for this step: back to the one before
+                MainUtil.showToast(this, R.string.fail)
+                history?.undo()
+                sync()
+            }
         }
     }
 
-    private fun addSticker(color: Int, type: Int, starts: String?) {
-        editor?.addText(color, type, starts)
-    }
-
-    private fun updateTextSticker(frame: FrameLayout, color: Int, labelText: String) {
-        val current = editor ?: return
-        if (!current.addedViews.contains(frame) || labelText.isNullOrEmpty()) return
-        val tag = frame.tag
-        val holder = tag as? ObjHolder ?: return
-        val label = holder.appCompatTextView ?: return
-        label.setTextColor(color)
-        label.text = labelText
-        current.photoEditorView?.updateViewLayout(frame, frame.layoutParams)
+    private fun show(now: PhotoState, bitmap: Bitmap) {
+        settled = now
+        frame = EditFrame(now.geometry, bitmap)
     }
 
     // ---- saving ----
 
     private fun capture(share: Boolean, thenReturn: Boolean) {
-        val current = editor ?: return
+        val original = picture ?: return
+        applyCrop()
+        val now = state ?: return
         busy = true
-        current.save(object : PhotoSaveListener {
-            override fun onSaved(bitmap: Bitmap?) {
-                busy = false
-                if (!ImageUtil.isBitmapOk(bitmap)) {
-                    MainUtil.showToast(this@ImageEditActivity, R.string.image_fail)
-                    return
-                }
-                val alpha = bitmap.hasAlpha()
-                if (share) {
-                    var name = FileNames.guessDownloadName(source, null, null, true)
-                    if (name == null || !ch.opumlabs.opumbrowser.compress.Compress.isImageName(name, true, true)) {
-                        name = FileNames.guessDownloadName(source, null, if (alpha) "image/png" else "image/jpg", true)
-                    }
-                    writeFile(FileNames.cacheFilePath(applicationContext, name), bitmap, true, thenReturn)
-                    return
-                }
-                val suggestion = FileNames.stripExtension(FileNames.guessDownloadName(source, null, if (alpha) "image/png" else "image/jpg", true))
-                var dialog: DialogDownEdit? = null
-                val savedBitmap = bitmap
-                ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(this@ImageEditActivity as android.app.Activity, requestCodes = intArrayOf(19), onResult = { c, r, intent -> dialog?.onPickResult(c, r, intent) }) { host ->
-                    DialogDownEdit(host, suggestion, bitmap, object : DownPageListener {
-                        override fun onSave(url: String?, path: String?, bitmap: Bitmap?) {
-                            dialog?.dismiss()
-                            runOnUiThread { writeFile(path, bitmap ?: savedBitmap, false, thenReturn) }
-                        }
-                    }).also { dialog = it }
-                }
+        lifecycleScope.launch {
+            val bitmap = try {
+                PhotoRender.export(original, now)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                AppLog.skipped("ImageEditActivity.capture", e)
+                null
             }
-
-            override fun onFailed() {
-                busy = false
+            busy = false
+            if (bitmap == null) {
                 MainUtil.showToast(this@ImageEditActivity, R.string.image_fail)
+                return@launch
             }
-        })
+            val ext = if (bitmap.hasAlpha()) ".png" else ".jpg"
+            val name = withContext(Dispatchers.IO) { suggestedName(bitmap.hasAlpha()) }
+            if (share) {
+                writeFile(FileNames.cacheFilePath(applicationContext, (FileNames.safeFileName(name) ?: "picture") + ext), bitmap, now, share = true, thenReturn = false)
+            } else {
+                askName(name, ext, bitmap, now, thenReturn)
+            }
+        }
     }
 
-    private fun writeFile(path: String?, bitmap: Bitmap?, share: Boolean, thenReturn: Boolean) {
+    private fun askName(name: String?, ext: String, bitmap: Bitmap, now: PhotoState, thenReturn: Boolean) {
+        var dialog: DialogDownEdit? = null
+        ch.opumlabs.opumbrowser.ui.prefs.DialogShow.direct(
+            this as android.app.Activity, requestCodes = intArrayOf(19), onResult = { c, r, intent -> dialog?.onPickResult(c, r, intent) },
+        ) { host ->
+            DialogDownEdit(host, name, bitmap, ext = ext, downPageListener = object : DownPageListener {
+                override fun onSave(url: String?, path: String?, bitmap: Bitmap?) {
+                    dialog?.dismiss()
+                    if (bitmap != null) runOnUiThread { writeFile(path, bitmap, now, share = false, thenReturn) }
+                }
+            }).also { dialog = it }
+        }
+    }
+
+    private fun writeFile(path: String?, bitmap: Bitmap, now: PhotoState, share: Boolean, thenReturn: Boolean) {
         busy = true
         val context = applicationContext
         lifecycleScope.launchWork(context, "ImageEdit.writeFile", {
             var ok = false
             try {
-                if (ImageUtil.isBitmapOk(bitmap)) {
-                    val format = if (bitmap.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
-                    ok = ImageUtil.saveBitmap(context, bitmap, path, format)
-                    val item = if (ok) MainUri.createIn(context, path, MainUri.storageVolume()) else null
-                    if (ok && item != null) DbBookDown.addFile(context, path, null, item)
-                }
+                val format = if (bitmap.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+                ok = ImageUtil.saveBitmap(context, bitmap, path, format, ImageUtil.PHOTO_QUALITY)
+                val item = if (ok && !share) MainUri.createIn(context, path, MainUri.storageVolume()) else null
+                if (item != null) DbBookDown.addFile(context, path, null, item)
             } catch (e: Throwable) {
                 AppLog.skipped("ImageEditActivity.writeFile", e)
             }
@@ -309,22 +429,27 @@ class ImageEditActivity : OpumComposeActivity() {
                 setResult(RESULT_OK, Intent().putExtra("EXTRA_PATH", path))
                 finish()
             } else {
+                if (history?.current === now) history?.markSaved()
                 MainUtil.showToast(this, R.string.save_success)
             }
         }
     }
 
+    private fun leave() {
+        if (busy) return
+        if (tool != EditTool.NONE) { pick(EditTool.NONE); return }
+        if (history?.unsaved != true) { finish(); return }
+        DialogSaveConfirm(this, object : DialogSeekListener {
+            override fun onValue(newValue: Int) { if (newValue == 0) capture(share = false, thenReturn = true) else finish() }
+        })
+    }
+
     // ---- screen ----
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
-        var menu by remember { mutableStateOf(false) }
-        var effects by remember { mutableStateOf(false) }
-        var sheet by remember { mutableIntStateOf(0) } // 1 pen, 2 eraser, 3 emoji
-        var resetAsk by remember { mutableStateOf(false) }
-        val container = remember { buildEditorView(this) }
-        val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val view = remember { PictureView() }
+        val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
                 AppIntents.keepUriPermission(applicationContext, uri)
                 loadPicture(null, uri, null)
@@ -333,7 +458,7 @@ class ImageEditActivity : OpumComposeActivity() {
         val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
             val uri = cameraUri
             cameraUri = null
-            if (ok && uri != null) loadPicture(null, uri, null) else MainUtil.showToast(this, R.string.invalid_path)
+            if (ok && uri != null) loadPicture(null, uri, null)
         }
         fun takePhoto() {
             val name = FileNames.newCacheFilePath(applicationContext)
@@ -347,251 +472,194 @@ class ImageEditActivity : OpumComposeActivity() {
             if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) takePhoto()
             else cameraPermission.launch(Manifest.permission.CAMERA)
         }
-        fun pickImage() { try { pick.launch(arrayOf("image/*")) } catch (_: Exception) { MainUtil.showToast(this, R.string.apps_none) } }
+        fun openFile() { try { pickFile.launch(arrayOf("image/*")) } catch (_: Exception) { MainUtil.showToast(this, R.string.apps_none) } }
 
-        fun leave() {
-            if (busy) return
-            val edited = hasImage && (canUndo || effect != 0)
-            if (!edited) { finish(); return }
-            DialogSaveConfirm(this, object : DialogSeekListener {
-                override fun onValue(newValue: Int) { if (newValue == 0) capture(false, true) else finish() }
-            })
-        }
         BackHandler { leave() }
 
-        Surface(Modifier.fillMaxSize(), color = Color.Black) {
-            Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp, bottom = if (effects) 200.dp else 100.dp)) {
-                    AndroidView(
-                        factory = { container },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    if (!hasImage && !loading) {
-                        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            TextButton(onClick = { pickImage() }) {
-                                Icon(painterResource(R.drawable.outline_image_white_24), null, tint = Color.White)
-                                Text(stringResource(R.string.image), Modifier.padding(start = 12.dp), color = Color.White, fontSize = 18.sp)
-                            }
-                            TextButton(onClick = { openCamera() }) {
-                                Icon(painterResource(R.drawable.outline_photo_camera_white_24), null, tint = Color.White)
-                                Text(stringResource(R.string.camera), Modifier.padding(start = 12.dp), color = Color.White, fontSize = 18.sp)
-                            }
-                        }
-                    }
-                    if (loading) Spinner(Modifier.align(Alignment.Center))
-                }
+        val now = state
+        LaunchedEffect(picture, now?.geometry, now?.look, now?.strength) { if (now != null) refresh(now) }
 
-                Row(
-                    Modifier.fillMaxWidth().background(Color(0xCC000000)).statusBarsPadding().padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { leave() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up), tint = Color.White) }
-                    Box(Modifier.weight(1f))
-                    if (hasImage) {
-                        IconButton(onClick = { editor?.undo() }, enabled = canUndo) { Icon(painterResource(R.drawable.outline_undo_white_24), stringResource(R.string.a11y_undo), tint = if (canUndo) Color.White else Color.Gray) }
-                        IconButton(onClick = { editor?.redo() }, enabled = canRedo) { Icon(painterResource(R.drawable.outline_redo_white_24), stringResource(R.string.a11y_redo), tint = if (canRedo) Color.White else Color.Gray) }
-                        IconButton(onClick = { resetAsk = true }) { Icon(painterResource(R.drawable.outline_replay_white_24), stringResource(R.string.reset), tint = Color.White) }
-                        IconButton(onClick = { capture(false, false) }) { Icon(painterResource(R.drawable.outline_download_white_24), stringResource(R.string.save), tint = Color.White) }
-                        IconButton(onClick = { capture(true, false) }) { Icon(Sym.Share, stringResource(R.string.share), tint = Color.White) }
-                    }
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options), tint = Color.White) }
-                        ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.image)) }, onClick = { menu = false; pickImage() })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.camera)) }, onClick = { menu = false; openCamera() })
+        val side = LocalConfiguration.current.let { it.orientation == Configuration.ORIENTATION_LANDSCAPE && it.screenHeightDp < 600 }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                if (side) {
+                    Row(Modifier.fillMaxSize()) {
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            TopRow(::openFile, ::openCamera)
+                            Picture(view, ::openFile, ::openCamera, Modifier.weight(1f).fillMaxWidth())
                         }
+                        Column(Modifier.width(340.dp).fillMaxHeight()) {
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Bottom) { Panel(view) }
+                            ToolRow(tool, picture != null && !busy, ::choose)
+                        }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize()) {
+                        TopRow(::openFile, ::openCamera)
+                        Picture(view, ::openFile, ::openCamera, Modifier.weight(1f).fillMaxWidth())
+                        Panel(view)
+                        ToolRow(tool, picture != null && !busy, ::choose)
                     }
                 }
-
-                if (hasImage) {
-                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xCC000000)).navigationBarsPadding()) {
-                        if (effects) {
-                            LazyRow(Modifier.fillMaxWidth().height(100.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                itemsIndexed(PhotoEffectView.effectNames.toList()) { index, label ->
-                                    Box(
-                                        Modifier.size(100.dp).clickable { editorView?.setEffectType(index); effect = index }
-                                            .padding(4.dp).clip(RoundedCornerShape(8.dp)),
-                                    ) {
-                                        Image(painterResource(PhotoEffectView.effectIcons[index]), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                        Text(
-                                            label ?: "", Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                                                .background(if (index == effect) Color(0xAA3F51B5) else Color(0x99000000)).padding(2.dp),
-                                            color = Color.White, fontSize = 8.sp, textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            ToolButton(R.drawable.outline_edit_white_24, R.string.a11y_draw, !eraser) {
-                                if (!eraser) sheet = 1 else { eraser = false; editor?.brushView?.setEraseMode(false) }
-                            }
-                            ToolButton(R.drawable.baseline_erase_white_24, R.string.a11y_eraser, eraser) {
-                                if (eraser) sheet = 2 else { eraser = true; editor?.brushView?.setEraseMode(true) }
-                            }
-                            ToolButton(R.drawable.outline_text_format_white_24, R.string.a11y_text, false) { textTarget = TextTarget(null, null, 0) }
-                            ToolButton(R.drawable.outline_sentiment_satisfied_white_24, R.string.a11y_emoji, false) { sheet = 3 }
-                            ToolButton(R.drawable.outline_photo_filter_white_24, R.string.a11y_effects, effects) { effects = !effects }
-                        }
-                    }
-                }
-
                 if (busy) {
-                    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = true, onClick = {})) {
-                        Spinner(Modifier.align(Alignment.Center))
-                    }
+                    Box(Modifier.fillMaxSize().background(Color(0x66000000)).clickable(enabled = true, onClick = {}), contentAlignment = Alignment.Center) { Spinner() }
                 }
             }
         }
 
-        if (resetAsk) {
-            ConfirmDialog(
-                message = stringResource(R.string.reset_confirm),
-                title = stringResource(R.string.reset),
-                onConfirm = { editor?.clearAll(); effect = 0 },
-                onDismiss = { resetAsk = false },
+        textOf?.let { id ->
+            TextSheet(
+                old = now?.sticker(id)?.text ?: "",
+                onText = { text ->
+                    textOf = null
+                    val sticker = state?.sticker(id)
+                    if (sticker == null) addSticker(text, false, view) else push(state?.withSticker(sticker.copy(text = text)))
+                },
+                onDismiss = { textOf = null },
             )
         }
+        if (emojiSheet) EmojiSheet(onPick = { emojiSheet = false; addSticker(it, true, view) }, onDismiss = { emojiSheet = false })
+    }
 
-        if (sheet != 0) {
-            ModalBottomSheet(onDismissRequest = { sheet = 0 }) {
-                Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                    when (sheet) {
-                        1 -> PenControls(onApplied = { applyPen(); sheet = 0 })
-                        2 -> EraserControls(onApplied = { sheet = 0 })
-                        3 -> EmojiGrid(onPick = { addSticker(0, 1, it); sheet = 0 })
+    @Composable
+    private fun TopRow(openFile: () -> Unit, openCamera: () -> Unit) {
+        var menu by remember { mutableStateOf(false) }
+        val ready = picture != null && !busy
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { pick(EditTool.NONE); leave() }) { Icon(Sym.Close, stringResource(R.string.close)) }
+            IconButton(onClick = { history?.undo(); sync() }, enabled = canUndo) { Icon(painterResource(R.drawable.outline_undo_white_24), stringResource(R.string.a11y_undo)) }
+            IconButton(onClick = { history?.redo(); sync() }, enabled = canRedo) { Icon(painterResource(R.drawable.outline_redo_white_24), stringResource(R.string.a11y_redo)) }
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { capture(share = true, thenReturn = false) }, enabled = ready) { Icon(Sym.Share, stringResource(R.string.share)) }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
+                BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.reset)) }, enabled = ready && canUndo,
+                        leadingIcon = { Icon(painterResource(R.drawable.outline_restart_alt_black_24), null) },
+                        onClick = { menu = false; picture?.let { push(PhotoState(Geometry(it.width, it.height))) } },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.image)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.outline_image_black_24), null) },
+                        onClick = { menu = false; openFile() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.camera)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.outline_photo_camera_black_24), null) },
+                        onClick = { menu = false; openCamera() },
+                    )
+                }
+            }
+            FilledTonalButton(onClick = { capture(share = false, thenReturn = false) }, enabled = ready, modifier = Modifier.padding(start = 4.dp, end = 8.dp)) {
+                Text(stringResource(R.string.save))
+            }
+        }
+    }
+
+    @Composable
+    private fun Picture(view: PictureView, openFile: () -> Unit, openCamera: () -> Unit, modifier: Modifier) {
+        Box(modifier.background(MaterialTheme.colorScheme.surfaceDim), contentAlignment = Alignment.Center) {
+            val current = state
+            val ready = frame
+            // the drawings always match the picture under them: while a turned or cut one is on its way, the old ones stay
+            val shown = if (current != null && ready?.geometry == current.geometry) current.also { settled = it } else settled
+            when {
+                ready != null && shown != null -> ImageEditCanvas(
+                    frame = ready, state = shown, view = view, tool = tool, selected = selected, crop = crop, ratio = ratio, line = line,
+                    newLine = ::lineMark,
+                    onLine = { push(state?.let { s -> s.copy(marks = s.marks + it) }) },
+                    onHide = ::hide,
+                    onSelect = ::select,
+                    onEditText = { textOf = it.id },
+                    onSticker = { sticker, done -> push(state?.withSticker(sticker), if (done) null else "move:${sticker.id}") },
+                    onCrop = { crop = it },
+                    description = stringResource(R.string.photo_editor),
+                    modifier = Modifier.fillMaxSize(),
+                )
+                loading || picture != null -> Spinner()
+                else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    TextButton(onClick = openFile) {
+                        Icon(painterResource(R.drawable.outline_image_black_24), null)
+                        Text(stringResource(R.string.image), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                    TextButton(onClick = openCamera) {
+                        Icon(painterResource(R.drawable.outline_photo_camera_black_24), null)
+                        Text(stringResource(R.string.camera), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
         }
-
-        textTarget?.let { target -> TextDialog(target, onDismiss = { textTarget = null }) }
     }
 
+    /** What the chosen tool can be set to. */
     @Composable
-    private fun ToolButton(icon: Int, label: Int, active: Boolean, onClick: () -> Unit) {
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier.size(48.dp).clip(CircleShape).background(if (active) Color(0x553F51B5) else Color.Transparent),
-        ) { Icon(painterResource(icon), stringResource(label), tint = Color.White) }
-    }
-
-    @Composable
-    private fun androidx.compose.foundation.layout.ColumnScope.PenControls(onApplied: () -> Unit) {
-        var size by remember { mutableIntStateOf(ReadSettings.penSize.value) }
-        var alpha by remember { mutableIntStateOf(ReadSettings.penAlpha.value) }
-        var color by remember { mutableIntStateOf(ReadSettings.penColor.value) }
-        var position by remember { mutableFloatStateOf(ReadSettings.penPos.value) }
-        Box(
-            Modifier.align(Alignment.CenterHorizontally).size(72.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size((size.coerceAtLeast(2)).dp).clip(CircleShape).background(Color(color).copy(alpha = (100 - alpha) / 100f)))
-        }
-        Text(stringResource(R.string.color_size) + ": $size", Modifier.padding(top = 12.dp))
-        AppSlider(value = size.toFloat(), onValueChange = { size = it.roundToInt() }, valueRange = 1f..40f)
-        Text(stringResource(R.string.color_alpha) + ": $alpha%")
-        AppSlider(value = alpha.toFloat(), onValueChange = { alpha = it.roundToInt() }, valueRange = 0f..90f)
-        ColorPicker(color, position) { newColor, newPosition -> color = newColor; position = newPosition }
-        TextButton(
-            onClick = {
-                if (ReadSettings.penSize.value != size || ReadSettings.penAlpha.value != alpha || ReadSettings.penColor.value != color || ReadSettings.penPos.value != position) {
-                    ReadSettings.editLocal { set(ReadSettings.penSize, size) }; ReadSettings.editLocal { set(ReadSettings.penAlpha, alpha) }; ReadSettings.editLocal { set(ReadSettings.penColor, color) }; ReadSettings.editLocal { set(ReadSettings.penPos, position) }
-                    val prefs = PrefRead.get(applicationContext, false)
-                    prefs.putInt(ReadSettings.penSize.value, "mPenSize")
-                    prefs.putInt(ReadSettings.penAlpha.value, "mPenAlpha")
-                    prefs.putInt(ReadSettings.penColor.value, "mPenColor")
-                    prefs.putFloat("mPenPos", ReadSettings.penPos.value)
-                    prefs.saveAsync()
-                }
-                onApplied()
-            },
-            modifier = Modifier.align(Alignment.End),
-        ) { Text(stringResource(R.string.apply)) }
-    }
-
-    @Composable
-    private fun androidx.compose.foundation.layout.ColumnScope.EraserControls(onApplied: () -> Unit) {
-        var size by remember { mutableIntStateOf(ReadSettings.eraseSize.value) }
-        Text(stringResource(R.string.color_size) + ": $size", style = MaterialTheme.typography.titleMedium)
-        AppSlider(value = size.toFloat(), onValueChange = { size = it.roundToInt() }, valueRange = 1f..40f)
-        TextButton(
-            onClick = {
-                if (ReadSettings.eraseSize.value != size) {
-                    ReadSettings.edit(applicationContext) { set(ReadSettings.eraseSize, size) }
-                }
-                editor?.brushView?.setEraseSize(size)
-                onApplied()
-            },
-            modifier = Modifier.align(Alignment.End),
-        ) { Text(stringResource(R.string.apply)) }
-    }
-
-    @Composable
-    private fun EmojiGrid(onPick: (String) -> Unit) {
-        LazyVerticalGrid(columns = GridCells.Adaptive(52.dp), modifier = Modifier.height(320.dp)) {
-            itemsIndexed(EditorEmoji.emojis.filterNotNull()) { _, emoji ->
-                Box(Modifier.size(52.dp).clickable { onPick(emoji) }, contentAlignment = Alignment.Center) {
-                    Text(emoji, fontSize = 28.sp)
-                }
+    private fun Panel(view: PictureView) {
+        val now = state ?: return
+        when (tool) {
+            EditTool.NONE -> {}
+            EditTool.DRAW -> DrawSettings()
+            EditTool.HIDE -> HidePanel(hideStyle) { hideStyle = it }
+            EditTool.TEXT, EditTool.EMOJI -> {
+                val emoji = tool == EditTool.EMOJI
+                val chosen = now.sticker(selected)
+                val part = minOf(now.width, now.height) / 100f
+                StickerPanel(
+                    emoji = emoji, chosen = chosen, size = ((chosen?.size ?: 0f) / part).roundToInt().coerceIn(2, 60),
+                    onAdd = { if (emoji) emojiSheet = true else textOf = 0 },
+                    onEdit = { textOf = selected },
+                    onDelete = { push(now.withoutSticker(selected)) },
+                    onSize = { size -> changeSticker("size") { it.copy(size = size * part) } },
+                    onColor = { color ->
+                        ReadSettings.editLocal { set(ReadSettings.textColor, color) }
+                        changeSticker("color") { it.copy(color = color) }
+                    },
+                    onDone = { push(state); ReadSettings.save(applicationContext, listOf(ReadSettings.textColor)) },
+                )
             }
-        }
-    }
-
-    /** The old gradient palette (position along the bar gives the colour) plus the eight preset colours. */
-    @Composable
-    private fun ColorPicker(color: Int, position: Float, onChange: (Int, Float) -> Unit) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            MainConst.presetColors.forEachIndexed { index, preset ->
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(Color(preset))
-                        .then(if (preset == color) Modifier.background(Color.Transparent) else Modifier)
-                        .clickable { onChange(preset, MainConst.presetPositions[index]) },
-                ) {
-                    if (preset == color) Box(Modifier.align(Alignment.Center).size(12.dp).clip(CircleShape).background(if (preset == Color.White.hashCode() || preset == -1) Color.Black else Color.White))
-                }
-            }
-        }
-        GradientPalette(
-            colors = MainConst.presetColors,
-            stops = MainConst.presetPositions,
-            position = position,
-            onPick = { c, p -> onChange(c, p) },
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
-    }
-
-    @Composable
-    private fun TextDialog(target: TextTarget, onDismiss: () -> Unit) {
-        var labelText by remember { mutableStateOf(target.text ?: "") }
-        var color by remember { mutableIntStateOf(if (target.frame != null) target.color else ReadSettings.textColor.value) }
-        var position by remember { mutableFloatStateOf(ReadSettings.textPos.value) }
-        ch.opumlabs.opumbrowser.ui.components.OpumSheetDialog(
-            onDismissRequest = onDismiss,
-            text = {
-                Column {
-                    OutlinedTextField(value = labelText, onValueChange = { labelText = it }, label = { Text(stringResource(R.string.empty).let { "Aa" }) }, textStyle = androidx.compose.ui.text.TextStyle(color = Color(color).let { if (it == Color.White) Color.Gray else it }))
-                    ColorPicker(color, position) { newColor, newPosition -> color = newColor; position = newPosition }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (labelText.isNotBlank()) {
-                        if (ReadSettings.textColor.value != color || ReadSettings.textPos.value != position) {
-                            ReadSettings.editLocal { set(ReadSettings.textColor, color) }
-                            ReadSettings.editLocal { set(ReadSettings.textPos, position) }
-                            val prefs = PrefRead.get(applicationContext, false)
-                            prefs.putInt(ReadSettings.textColor.value, "mTextColor")
-                            prefs.putFloat("mTextPos", ReadSettings.textPos.value)
-                            prefs.saveAsync()
-                        }
-                        val frame = target.frame
-                        if (frame == null) addSticker(color, 0, labelText) else updateTextSticker(frame, color, labelText)
+            EditTool.EFFECTS -> {
+                val side = with(LocalDensity.current) { 76.dp.roundToPx() }
+                LaunchedEffect(frame?.geometry) {
+                    val from = small ?: return@LaunchedEffect
+                    thumbs = withContext(Dispatchers.Default) {
+                        val middle = PhotoRender.thumb(from, side)
+                        PhotoLook.entries.map { PhotoRender.look(middle, it, it.start) }
                     }
-                    onDismiss()
-                }) { Text(stringResource(R.string.apply)) }
-            },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        )
+                }
+                EffectPanel(
+                    look = now.look, strength = now.strength, thumbs = thumbs,
+                    onLook = { if (it != now.look) push(now.copy(look = it, strength = it.start), "look") },
+                    onStrength = { push(now.copy(strength = it), "look") },
+                    onDone = {},
+                )
+            }
+            EditTool.CROP -> CropPanel(
+                width = now.width, height = now.height, ratio = ratio, changed = cropChanged(),
+                onRatio = { ratio = it; crop = cropFor(now.width.toFloat(), now.height.toFloat(), it) },
+                onTurn = ::turn,
+                onFlip = ::flip,
+                onCrop = ::applyCrop,
+            )
+        }
+    }
+
+    @Composable
+    private fun DrawSettings() {
+        // the settings are plain values: read again after each change
+        var changes by remember { mutableIntStateOf(0) }
+        val sizeOf = when (line) { LineKind.ERASER -> ReadSettings.eraseSize; LineKind.MARKER -> ReadSettings.markerSize; else -> ReadSettings.penSize }
+        val colorOf = if (line == LineKind.MARKER) ReadSettings.markerColor else ReadSettings.penColor
+        androidx.compose.runtime.key(line) {
+            val size = remember(changes) { sizeOf.value.coerceIn(1, 40) }
+            val color = remember(changes) { colorOf.value or 0xFF000000.toInt() }
+            val alpha = remember(changes) { ReadSettings.penAlpha.value.coerceIn(0, 90) }
+            DrawPanel(
+                kind = line, onKind = { line = it },
+                size = size, onSize = { ReadSettings.editLocal { set(sizeOf, it) }; changes++ },
+                color = color, onColor = { ReadSettings.editLocal { set(colorOf, it) }; changes++ },
+                alpha = alpha, onAlpha = { ReadSettings.editLocal { set(ReadSettings.penAlpha, it) }; changes++ },
+                onDone = { ReadSettings.save(applicationContext, listOf(sizeOf, colorOf, ReadSettings.penAlpha)) },
+            )
+        }
     }
 }

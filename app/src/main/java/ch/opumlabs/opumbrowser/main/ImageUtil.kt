@@ -933,12 +933,16 @@ object ImageUtil {
         return false
     }
 
+    /** JPEG quality of edited and cropped pictures: no visible loss, about a third of the size of 100. */
+    const val PHOTO_QUALITY = 93
+
     @JvmStatic
     fun saveBitmap(
         context: Context?,
         bitmap: Bitmap?,
         path: String?,
-        compressFormat: CompressFormat
+        compressFormat: CompressFormat,
+        quality: Int = 100
     ): Boolean {
         var outputStream: OutputStream?
         var found = false
@@ -950,8 +954,7 @@ object ImageUtil {
                 outputStream = openOutput(context, path, false)
                 try {
                     if (outputStream != null) {
-                        bitmap.compress(compressFormat, 100, outputStream)
-                        found = true
+                        found = bitmap.compress(compressFormat, quality, outputStream)
                     }
                 } catch (e: Exception) {
                     AppLog.skipped("ImageUtil.saveBitmap", e)

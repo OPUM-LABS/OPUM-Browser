@@ -47,10 +47,11 @@ object ReadSettings : SettingStore() {
     val penSize = int("mPenSize") { 10 }
     val penAlpha = int("mPenAlpha") { 0 }
     val penColor = int("mPenColor") { MainConst.presetColors[1] }
-    val penPos = float("mPenPos") { MainConst.presetPositions[1] }
+    /** The editor's highlighter: its own thickness and colour. */
+    val markerSize = int("mMarkerSize") { 20 }
+    val markerColor = int("mMarkerColor") { MainConst.presetColors[3] }
     val eraseSize = int("mEraseSize") { 10 }
     val textColor = int("mTextColor") { MainConst.presetColors[0] }
-    val textPos = float("mTextPos") { MainConst.presetPositions[0] }
     val readAlpha = int("mReadAlpha") { 0 }
     val readColor = int("mReadColor") { MainConst.gradientColorsAlt[3] }
     val readPos = float("mReadPos") { MainConst.presetPositions[3] }
