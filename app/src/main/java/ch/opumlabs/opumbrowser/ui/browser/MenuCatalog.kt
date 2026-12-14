@@ -270,6 +270,9 @@ fun ActionCatalog(
                     )
                 }
             }
+            if (needle.isNotEmpty() && shownGroups.all { it.second.isEmpty() }) {
+                item(key = "nothing") { NothingFound() }
+            }
             for ((title, shown) in shownGroups) {
                 val folded = title == MenuCatalog.LINKS && needle.isEmpty()
                 if (shown.isEmpty() && !folded) continue
@@ -326,6 +329,15 @@ fun ActionCatalog(
             }
         }
     }
+}
+
+/** Instead of an empty list when a search finds nothing. */
+@Composable
+internal fun NothingFound() {
+    Text(
+        stringResource(R.string.search_none), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+    )
 }
 
 /**

@@ -144,8 +144,10 @@ class OnboardingActivity : OpumComposeActivity() {
         BackHandler { if (step > 0) back() else complete() }
 
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            // one column in the middle of a wide screen
+            val side = ch.opumlabs.opumbrowser.ui.components.sideFor(640.dp)
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                Progress(step)
+                Progress(step, side)
                 AnimatedContent(
                     targetState = step,
                     transitionSpec = {
@@ -156,7 +158,7 @@ class OnboardingActivity : OpumComposeActivity() {
                     label = "step",
                 ) { page ->
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp + side, vertical = 16.dp),
                     ) {
                         when (page) {
                             0 -> Welcome()
@@ -174,7 +176,8 @@ class OnboardingActivity : OpumComposeActivity() {
                 }
                 // Back · Skip · Next
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    // "Back" has 12 dp of its own: its text and the main button end at the edges of the page above
+                    Modifier.fillMaxWidth().padding(start = 12.dp + side, end = 24.dp + side, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (step > 0) TextButton(onClick = { back() }) { Text(stringResource(R.string.ob_back)) }
@@ -203,9 +206,9 @@ class OnboardingActivity : OpumComposeActivity() {
 
     /** Segmented progress bar and "Step n of [STEPS]". */
     @Composable
-    private fun Progress(step: Int) {
+    private fun Progress(step: Int, side: androidx.compose.ui.unit.Dp) {
         val label = stringResource(R.string.ob_step, step + 1, STEPS)
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp).semantics { contentDescription = label }) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp + side, end = 24.dp + side, top = 16.dp).semantics { contentDescription = label }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(STEPS) { i ->
                     Box(

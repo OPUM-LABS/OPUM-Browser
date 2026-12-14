@@ -77,8 +77,8 @@ fun WebViewActivity.showTranslateTip() {
 }
 
 /**
- * Shows [tip] above the bottom bar (one at a time, not over dialogs or the setup wizard). While a message bar is at the
- * bottom (undo, pop-up blocked, …) it waits for it to go, up to 20 s, instead of stacking on it.
+ * Shows [tip] above the bottom bar (one at a time, not over dialogs or the setup wizard). While a message bar (undo,
+ * pop-up blocked, …) or the bar of "Block area" is at the bottom it waits for it to go, up to 20 s, instead of stacking on it.
  */
 fun WebViewActivity.showTip(tip: ch.opumlabs.opumbrowser.ui.tips.Tip, attempt: Int = 0) {
     val overlays = floatingState.overlays ?: return
@@ -88,7 +88,7 @@ fun WebViewActivity.showTip(tip: ch.opumlabs.opumbrowser.ui.tips.Tip, attempt: I
     // an event tip (it answers something the user did) waits for a message bar, an open tip or a dialog to go
     val busy = dialogsState.snackbar != null || tabsState.tabUndoSnackbar != null ||
         dialogsState.popupBlockSnackbar != null || barsState.appBlockSnackbar != null ||
-        miscState.tipView != null || isAnyDialogOpen()
+        miscState.tipView != null || areaState.areaPicker != null || isAnyDialogOpen()
     if (busy) {
         if (attempt < 20) mainHandler?.postDelayed({ showTip(tip, attempt + 1) }, 1000)
         return

@@ -707,8 +707,8 @@
     <string name="print_success">列印成功</string>
     <string name="pull_refresh">下拉更新</string>
     <string name="quick_access">快速存取</string>
-    <string name="quick_guide_1">您可以按住圖示來移動</string>
-    <string name="quick_guide_2">您可以透過重疊圖示來建立資料夾</string>
+    <string name="quick_guide_1">長按圖示即可移動。</string>
+    <string name="quick_guide_2">拖放到另一個圖示上即可建立資料夾。</string>
     <string name="quick_home">在主頁上使用</string>
     <string name="rate_app">為應用程式評分</string>
     <string name="reader_empty">此頁面上沒有正文內容</string>
@@ -823,13 +823,13 @@
     <string name="size_width">寬度</string>
     <string name="skip">跳過</string>
     <string name="small_list">小清單</string>
-    <string name="snack_guide">您可以將其變更為不在設定中顯示</string>
+    <string name="snack_guide">你可以在設定中將其關閉。</string>
     <string name="sort">排序方式</string>
     <string name="sort_by">排序方式</string>
     <string name="sort_data">類型</string>
     <string name="sort_ext">擴展</string>
-    <string name="sort_guide_1">您可以按住清單來移動該清單</string>
-    <string name="sort_guide_2">您可以透過重疊清單建立資料夾</string>
+    <string name="sort_guide_1">長按項目即可移動。</string>
+    <string name="sort_guide_2">拖放到另一個項目上即可建立資料夾。</string>
     <string name="sort_name">名稱</string>
     <string name="sort_size">大小</string>
     <string name="sort_time">時間</string>
@@ -865,15 +865,15 @@
     <string name="suggest_order_hint">拖曳 ≡ 可變更順序。第一項會顯示在網址列旁邊。</string>
     <string name="swipe">滑動</string>
     <string name="swipe_delete">滑動刪除</string>
-    <string name="swipe_remove">您可以滑動將其刪除</string>
+    <string name="swipe_remove">滑動訊息即可關閉。</string>
     <string name="swipe_sense">滑動靈敏度</string>
     <string name="system_name">系統</string>
     <string name="tab_add_last">在分頁列表最後</string>
     <string name="tab_add_next">在目前分頁旁邊</string>
     <string name="tab_add_pos">在哪裡新增分頁</string>
     <string name="tab_gesture">分頁手勢</string>
-    <string name="tab_guide_1">1. 您可以透過按住分頁來移動</string>
-    <string name="tab_guide_2">2. 您可以透過重疊分頁來建立資料夾</string>
+    <string name="tab_guide_1">1. 長按分頁即可移動。</string>
+    <string name="tab_guide_2">2. 拖放到另一個分頁上即可建立群組。</string>
     <string name="tab_image">在新分頁中開啟圖片</string>
     <string name="tab_indi_info">在分頁按鈕上顯示分頁位置和分頁數量</string>
     <string name="tab_indicator">分頁指示器</string>
@@ -2288,4 +2288,7 @@
     <string name="area_hide">隱藏</string>
     <string name="memo_title">備忘錄</string>
     <string name="user_filter_sum">你隱藏的頁面部分和自訂規則</string>
+    <string name="sec_plain">連線不安全</string>
+    <string name="sec_plain_info">此網站未使用加密。網路上的其他人可能會讀取或變更你看到和傳送的內容。</string>
+    <string name="search_none">找不到結果</string>
 </resources>

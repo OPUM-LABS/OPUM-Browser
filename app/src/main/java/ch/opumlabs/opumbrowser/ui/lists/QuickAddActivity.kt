@@ -396,7 +396,8 @@ class QuickAddActivity : OpumComposeActivity() {
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val side = ch.opumlabs.opumbrowser.ui.components.readableSide()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp + side, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box {
                         IconPreview(customIcon, iconColor, name.ifEmpty { url }, Modifier.size(64.dp).clickable { iconMenu = true })
@@ -462,16 +463,16 @@ class QuickAddActivity : OpumComposeActivity() {
                     AppListItem(
                         headlineContent = { Text(stringResource(R.string.current_page)) },
                         supportingContent = { Text(startUrl, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.clickable { takeOver(startName, startUrl, 18) },
+                        modifier = Modifier.padding(horizontal = side).clickable { takeOver(startName, startUrl, 18) },
                     )
                 }
-                SecondaryTabRow(selectedTabIndex = tab, containerColor = TabRowDefaults.primaryContainerColor, contentColor = TabRowDefaults.primaryContentColor) {
+                SecondaryTabRow(selectedTabIndex = tab, modifier = Modifier.padding(horizontal = side), containerColor = TabRowDefaults.primaryContainerColor, contentColor = TabRowDefaults.primaryContentColor) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.bookmark)) })
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.history)) })
                 }
                 val shown = if (tab == 0) books else history
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    LazyColumn(Modifier.fillMaxSize()) {
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = side)) {
                         items(shown, key = { "${it.id}-${it.path}-${it.name}" }) { item ->
                             val folderItem = item.isDir
                             AppListItem(

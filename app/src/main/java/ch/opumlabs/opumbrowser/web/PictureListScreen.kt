@@ -152,7 +152,7 @@ internal fun PictureListScreen(host: PictureHost) {
                 )
             }
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(600.dp), vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 val count = if (select) adapter.checkedCount else total

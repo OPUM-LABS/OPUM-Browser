@@ -55,6 +55,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.items as listItems
@@ -1661,7 +1662,7 @@ class ComposeTabOverview(
         val snackbar = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
         var confirmAll by remember { mutableStateOf(false) }
-        val undoLabel = stringResource(R.string.undelete)
+        val undoLabel = stringResource(R.string.undo_action)
         val pane = panes[page]
         LaunchedEffect(page, pane.loaded) { loadOther() }
         LaunchedEffect(Unit) { archivedCount = withContext(Dispatchers.IO) { DbBookTab.archivedCount(activity) } }
@@ -1955,7 +1956,7 @@ class ComposeTabOverview(
                     }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp)) { UndoBar(it, undoTab, token) }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp).widthIn(max = 600.dp)) { UndoBar(it, undoTab, token) }
         }
         if (cleanUpOpen) CleanUpDialog(pane)
         if (archiveOpen) ArchivedSheet(panes[0])

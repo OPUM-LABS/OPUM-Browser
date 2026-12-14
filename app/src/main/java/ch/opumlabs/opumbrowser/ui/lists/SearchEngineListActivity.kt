@@ -17,7 +17,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -76,6 +75,7 @@ import java.io.File
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 /**
  * Search engine chooser: the ten built-in engines (radio = the one in use, switch = shown in the browser's engine
@@ -239,7 +239,7 @@ class SearchEngineListActivity : OpumComposeActivity() {
         ) { padding ->
             LazyColumn(
                 Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
-                contentPadding = PaddingValues(bottom = 96.dp + padding.calculateBottomPadding()),
+                contentPadding = listPadding(96.dp + padding.calculateBottomPadding()),
             ) {
                 if (tab == 0) {
                     items(MainConst.engineNames.size) { position ->

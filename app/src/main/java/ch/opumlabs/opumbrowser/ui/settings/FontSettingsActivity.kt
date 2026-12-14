@@ -18,7 +18,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +68,7 @@ import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.StreamUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 /** A selectable font file. [path] is a file path, a SAF document URI, or `app://package,dir,file` (an asset of another app). */
 private class FontEntry(val path: String, val name: String)
@@ -346,7 +346,7 @@ class FontSettingsActivity : OpumComposeActivity() {
                 val system = systemList.orEmpty()
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding()),
+                    contentPadding = listPadding(16.dp + padding.calculateBottomPadding()),
                 ) {
                     if (tab == 0) {
                         items(apps, key = { it.path }) { FontRow(it, selected) { path -> selected = path } }

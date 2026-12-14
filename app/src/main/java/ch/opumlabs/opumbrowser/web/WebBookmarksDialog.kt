@@ -858,7 +858,7 @@ class WebBookmarksDialog(
         val scroll = rememberScrollState()
         LaunchedEffect(dir) { scroll.animateScrollTo(scroll.maxValue) }
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 8.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = ch.opumlabs.opumbrowser.ui.components.readableSide()).horizontalScroll(scroll).padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { go("/") }, enabled = dir != "/") { Icon(Sym.Home, stringResource(R.string.home_page)) }

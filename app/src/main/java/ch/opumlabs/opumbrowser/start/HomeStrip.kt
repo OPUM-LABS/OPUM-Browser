@@ -114,7 +114,7 @@ fun HomeStrip(
     BoxWithConstraints(modifier.fillMaxWidth().height(STRIP_DP.dp)) {
         val full = maxWidth
         Row(
-            Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).widthIn(min = full).padding(horizontal = 12.dp),
+            Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).widthIn(min = full).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {

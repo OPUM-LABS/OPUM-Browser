@@ -250,7 +250,7 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
         content = {
             for (tile in shown) key(tile.id) { TileCard(tile, shown, dark, colors, host, drag) }
         },
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = HomeTiles.GAP_DP.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = HomeTiles.GAP_DP.dp),
     ) { measurables, constraints ->
         val gap = HomeTiles.GAP_DP.dp.roundToPx()
         val rowHeight = HomeTiles.ROW_DP.dp.roundToPx()
@@ -274,7 +274,7 @@ fun HomeTilesBlock(tiles: List<HomeTile>, dark: Boolean, host: TileHost, modifie
         }
         val height = (rows.size * rowHeight + (rows.size - 1).coerceAtLeast(0) * gap).coerceAtLeast(0)
         layout(width, height) {
-            placeables.forEachIndexed { i, p -> p.place(places[shown[i].id] ?: IntOffset.Zero) }
+            placeables.forEachIndexed { i, p -> p.placeRelative(places[shown[i].id] ?: IntOffset.Zero) }
         }
     }
 }

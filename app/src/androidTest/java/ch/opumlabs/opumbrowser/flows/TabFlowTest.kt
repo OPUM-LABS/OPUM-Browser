@@ -37,13 +37,13 @@ class TabFlowTest {
         Browser.overview()
 
         find(By.desc(str(R.string.close))).click()
-        find(By.text(str(R.string.undelete))).click()
+        find(By.text(str(R.string.undo_action))).click()
         Browser.device.pressBack()
         assertTrue("undo brings it back", Browser.hasTabCount(2))
 
         Browser.overview()
         find(By.desc(str(R.string.close))).click()
-        assertTrue("undo offered", has(By.text(str(R.string.undelete))))
+        assertTrue("undo offered", has(By.text(str(R.string.undo_action))))
         Browser.device.pressBack()
         assertTrue("closed without undo", Browser.hasTabCount(1))
     }

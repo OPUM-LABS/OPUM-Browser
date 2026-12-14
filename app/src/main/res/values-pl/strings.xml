@@ -716,8 +716,8 @@ Spróbuj ponownie później."</string>
     <string name="print_success">Sukces drukowania</string>
     <string name="pull_refresh">Pociągnij, aby odświeżyć</string>
     <string name="quick_access">Szybki dostęp</string>
-    <string name="quick_guide_1">Możesz poruszać się naciskając i przytrzymując ikonę.</string>
-    <string name="quick_guide_2">Możesz tworzyć foldery, nakładając na siebie ikony.</string>
+    <string name="quick_guide_1">Przytrzymaj ikonę, aby ją przenieść.</string>
+    <string name="quick_guide_2">Upuść ją na inną, aby utworzyć folder.</string>
     <string name="quick_home">Użyj na stronie głównej</string>
     <string name="rate_app">Oceń aplikację</string>
     <string name="reader_empty">Na tej stronie nie ma treści.</string>
@@ -832,13 +832,13 @@ Spróbuj ponownie później."</string>
     <string name="size_width">Szerokość</string>
     <string name="skip">Pominąć</string>
     <string name="small_list">Mała lista</string>
-    <string name="snack_guide">Możesz zmienić, aby nie był wyświetlany w ustawieniach.</string>
+    <string name="snack_guide">Możesz go wyłączyć w ustawieniach.</string>
     <string name="sort">Sortuj</string>
     <string name="sort_by">Sortuj według</string>
     <string name="sort_data">Wpisz</string>
     <string name="sort_ext">Rozszerzenie</string>
-    <string name="sort_guide_1">Listę można przesuwać, naciskając ją i przytrzymując.</string>
-    <string name="sort_guide_2">Foldery można tworzyć poprzez nakładanie się list.</string>
+    <string name="sort_guide_1">Przytrzymaj element, aby go przenieść.</string>
+    <string name="sort_guide_2">Upuść go na inny, aby utworzyć folder.</string>
     <string name="sort_name">Imię</string>
     <string name="sort_size">Rozmiar</string>
     <string name="sort_time">Czas</string>
@@ -874,15 +874,15 @@ Spróbuj ponownie później."</string>
     <string name="suggest_order_hint">Przeciągnij ≡, aby zmienić kolejność. Pierwsza pozycja jest wyświetlana tuż przy pasku adresu.</string>
     <string name="swipe">Przesuń palcem</string>
     <string name="swipe_delete">Przesuń i usuń</string>
-    <string name="swipe_remove">Możesz przesunąć, aby go usunąć.</string>
+    <string name="swipe_remove">Przesuń komunikat, aby go zamknąć.</string>
     <string name="swipe_sense">Swipe czułość</string>
     <string name="system_name">System</string>
     <string name="tab_add_last">Koniec listy kart</string>
     <string name="tab_add_next">Obok aktualnej zakładki</string>
     <string name="tab_add_pos">Gdzie dodać zakładki</string>
     <string name="tab_gesture">Gest tabulacji</string>
-    <string name="tab_guide_1">1. Możesz poruszać się naciskając i przytrzymując zakładkę.</string>
-    <string name="tab_guide_2">2. Możesz tworzyć foldery, nakładając zakładki.</string>
+    <string name="tab_guide_1">1. Przytrzymaj kartę, aby ją przenieść.</string>
+    <string name="tab_guide_2">2. Upuść ją na inną kartę, aby utworzyć grupę.</string>
     <string name="tab_image">Otwórz obraz w nowej karcie</string>
     <string name="tab_indi_info">Wyświetl pozycję zakładki i liczbę zakładek na przycisku zakładki</string>
     <string name="tab_indicator">Wskaźnik zakładki</string>
@@ -2342,4 +2342,7 @@ Spróbuj ponownie później."</string>
     <string name="area_hide">Ukryj</string>
     <string name="memo_title">Notatki</string>
     <string name="user_filter_sum">Ukryte części stron i własne reguły</string>
+    <string name="sec_plain">Połączenie nie jest bezpieczne</string>
+    <string name="sec_plain_info">Ta witryna nie używa szyfrowania. Inne osoby w sieci mogą odczytać lub zmienić to, co widzisz i wysyłasz.</string>
+    <string name="search_none">Nic nie znaleziono</string>
 </resources>

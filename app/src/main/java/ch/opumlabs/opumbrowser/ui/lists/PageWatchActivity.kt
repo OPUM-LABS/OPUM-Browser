@@ -7,7 +7,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,6 +42,7 @@ import ch.opumlabs.opumbrowser.ui.components.AppListItem
 import ch.opumlabs.opumbrowser.ui.components.OpumSheet
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 import ch.opumlabs.opumbrowser.watch.PageWatch
 import ch.opumlabs.opumbrowser.watch.PageWatchCheck
 import ch.opumlabs.opumbrowser.watch.PageWatchItem
@@ -137,7 +137,7 @@ class PageWatchActivity : OpumComposeActivity() {
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                     )
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
+                LazyColumn(contentPadding = listPadding(24.dp + padding.calculateBottomPadding())) {
                     items(items, key = { it.id }) { item ->
                         PageWatchRow(
                             item,

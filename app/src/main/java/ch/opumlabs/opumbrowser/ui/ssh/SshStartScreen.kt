@@ -152,7 +152,7 @@ fun SshStartScreen(
     val ground = if (!style.picture) Color(style.background) else if (style.dark) Color.Black else Color.White
     StartPictureBox(shown = style.picture, fallback = ground) {
         Box(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).padding(horizontal = 8.dp)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).padding(horizontal = 8.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(FavouriteLook.contentDp(columns).dp))) {
                 var headPx by remember { mutableIntStateOf(0) }
                 // at the bottom the free space above the servers holds the field at its bottom; when more is needed,
                 // the page scrolls
@@ -160,7 +160,7 @@ fun SshStartScreen(
                 val field: @Composable () -> Unit = {
                     Column(Modifier.fillMaxWidth().onSizeChanged { headPx = it.height }) {
                         QuickField(style, focusQuick, onQuick)
-                        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(style, stringResource(R.string.ssh_keys), onKeys) { Icon(SshIcons.Key, null, Modifier.size(18.dp), tint = it) }
                             Chip(style, stringResource(R.string.ssh_logins), onLogins) { Icon(SshIcons.Login, null, Modifier.size(18.dp), tint = it) }
                         }
@@ -169,7 +169,7 @@ fun SshStartScreen(
                                 stringResource(R.string.ssh_hosts_empty), color = Color(style.labelColor), textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodyMedium,
                                 // on a card like the field and chips, so it can be read on a picture too
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
                                     .clip(RoundedCornerShape(20.dp)).background(cardColor(style)).padding(horizontal = 16.dp, vertical = 12.dp),
                             )
                         }
@@ -326,7 +326,7 @@ private fun QuickField(style: StartStyle, focus: Int, onQuick: (SshTarget) -> Un
     fun go() { target?.let { onQuick(it); state.clearText() } }
     val ink = Color(style.labelColor)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(28.dp)).background(cardColor(style))
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp).clip(RoundedCornerShape(28.dp)).background(cardColor(style))
             .heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

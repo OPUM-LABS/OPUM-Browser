@@ -520,7 +520,11 @@ internal fun ActionTray(
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cols = (maxWidth.value / 84f).toInt().coerceIn(3, 8)
                 LazyColumn(Modifier.fillMaxSize()) {
-                    for ((title, shown) in MenuCatalog.shownGroups(groups, labels, needle, open.toSet(), linksOpen)) {
+                    val shownGroups = MenuCatalog.shownGroups(groups, labels, needle, open.toSet(), linksOpen)
+                    if (needle.isNotEmpty() && shownGroups.all { it.second.isEmpty() }) {
+                        item(key = "nothing") { ch.opumlabs.opumbrowser.ui.browser.NothingFound() }
+                    }
+                    for ((title, shown) in shownGroups) {
                         val folded = title == MenuCatalog.LINKS && needle.isEmpty()
                         if (shown.isEmpty() && !folded) continue
                         item(key = "h$title") {

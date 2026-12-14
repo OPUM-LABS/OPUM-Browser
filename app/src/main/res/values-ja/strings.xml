@@ -707,8 +707,8 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="print_success">印刷成功</string>
     <string name="pull_refresh">引いてリフレッシュ</string>
     <string name="quick_access">クイックアクセス</string>
-    <string name="quick_guide_1">アイコンを長押しして移動することができます。</string>
-    <string name="quick_guide_2">アイコンを重ねフォルダを作成することができます。</string>
+    <string name="quick_guide_1">アイコンを長押しすると移動できます。</string>
+    <string name="quick_guide_2">別のアイコンの上に重ねるとフォルダを作成できます。</string>
     <string name="quick_home">ホームページで使用</string>
     <string name="rate_app">アプリを評価する</string>
     <string name="reader_empty">このページには、本文の内容がありません。</string>
@@ -823,13 +823,13 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="size_width">幅</string>
     <string name="skip">スキップ</string>
     <string name="small_list">小さなリスト</string>
-    <string name="snack_guide">設定で表示されないように変更できます。</string>
+    <string name="snack_guide">設定でオフにできます。</string>
     <string name="sort">並べ替え</string>
     <string name="sort_by">並び替え</string>
     <string name="sort_data">種類</string>
     <string name="sort_ext">拡張子</string>
-    <string name="sort_guide_1">リストを長押しして移動できます。</string>
-    <string name="sort_guide_2">リストを重ねてフォルダを作成できます。</string>
+    <string name="sort_guide_1">項目を長押しすると移動できます。</string>
+    <string name="sort_guide_2">別の項目の上に重ねるとフォルダを作成できます。</string>
     <string name="sort_name">名前</string>
     <string name="sort_size">サイズ</string>
     <string name="sort_time">時間</string>
@@ -865,15 +865,15 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="suggest_order_hint">≡ をドラッグして順番を変更します。最初の項目がアドレスバーのすぐ隣に表示されます。</string>
     <string name="swipe">スワイプ</string>
     <string name="swipe_delete">スワイプ削除</string>
-    <string name="swipe_remove">スワイプして削除できます。</string>
+    <string name="swipe_remove">メッセージをスワイプすると閉じます。</string>
     <string name="swipe_sense">スワイプ感度</string>
     <string name="system_name">システム</string>
     <string name="tab_add_last">タブのリストの終わり</string>
     <string name="tab_add_next">現在のタブの隣</string>
     <string name="tab_add_pos">タブの追加位置</string>
     <string name="tab_gesture">タブ ジェスチャー</string>
-    <string name="tab_guide_1">1. タブを押したままに移動することができます。</string>
-    <string name="tab_guide_2">2. タブを重ねフォルダを作成することができます。</string>
+    <string name="tab_guide_1">1. タブを長押しすると移動できます。</string>
+    <string name="tab_guide_2">2. 別のタブの上に重ねるとグループを作成できます。</string>
     <string name="tab_image">新しいタブで画像を開く</string>
     <string name="tab_indi_info">タブボタンにタブ位置とタブの数を表示</string>
     <string name="tab_indicator">タブインジケーター</string>
@@ -2288,4 +2288,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="area_hide">非表示</string>
     <string name="memo_title">メモ</string>
     <string name="user_filter_sum">非表示にしたページの部分と自分のルール</string>
+    <string name="sec_plain">接続は安全ではありません</string>
+    <string name="sec_plain_info">このサイトは暗号化を使用していません。同じネットワーク上の他の人が、表示内容や送信内容を読み取ったり変更したりできる可能性があります。</string>
+    <string name="search_none">見つかりませんでした</string>
 </resources>

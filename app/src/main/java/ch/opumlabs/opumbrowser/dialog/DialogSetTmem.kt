@@ -8,19 +8,15 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,33 +95,28 @@ class DialogSetTmem(mainActivity: MainActivity?, path: String?) : ComposeBottomD
         siteBlocked = readSiteBlocked()
         pageBlocked = DataBookTmem.instance(appContext).hasSite(pageUrl)
         setSheet {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp)) {
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
-                }
-            }
+            ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(AppR.string.hd_memory)) { openSettings() }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Box {
                     ListItem(
                         headlineContent = { Text(stringResource(AppR.string.mem_limit)) },
                         supportingContent = { Text((limitText(limit) ?: "") + "\n" + (infoText(context) ?: "")) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable { limitMenu = true },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable { limitMenu = true }.padding(horizontal = 8.dp),
                     )
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = limitMenu, onDismiss = { limitMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(AppR.string.history_none)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(AppR.drawable.outline_block_black_24) }, onClick = { limitMenu = false; applyLimit(0) })
                         DropdownMenuItem(text = { Text(stringResource(AppR.string.setting)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(AppR.drawable.outline_settings_black_20) }, onClick = { limitMenu = false; openSeek() })
                     }
                 }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp))
                 SwitchRow(stringResource(AppR.string.mem_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
                 SwitchRow(stringResource(AppR.string.mem_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
                 ListItem(
                     headlineContent = { Text(stringResource(AppR.string.mem_block_list)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.clickable { openList() },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
                 Spacer(Modifier.padding(bottom = 16.dp))
             }
@@ -139,8 +130,8 @@ class DialogSetTmem(mainActivity: MainActivity?, path: String?) : ComposeBottomD
             headlineContent = { Text(title) },
             supportingContent = info?.let { { Text(it) } },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

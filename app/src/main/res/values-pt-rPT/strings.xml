@@ -684,4 +684,7 @@
     <string name="area_hide">Ocultar</string>
     <string name="memo_title">Notas</string>
     <string name="user_filter_sum">Partes de páginas que ocultou e as suas próprias regras</string>
+    <string name="sec_plain">A ligação não é segura</string>
+    <string name="sec_plain_info">Este site não usa encriptação. Outras pessoas na rede podem ler ou alterar o que vê e envia.</string>
+    <string name="search_none">Nada encontrado</string>
 </resources>

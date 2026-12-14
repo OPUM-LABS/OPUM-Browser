@@ -159,7 +159,7 @@ class DialogSetFilter(
                                 Icon(painterResource(AppR.drawable.outline_info_black_24), contentDescription = stringResource(AppR.string.info))
                             }
                         },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                         modifier = Modifier.clickable { toggle(k, !on) },
                     )
                 }

@@ -188,7 +188,8 @@ fun TipCard(
         color = if (glass) tone.copy(alpha = GLASS_TIP) else tone,
         // a see-through colour is not a theme colour, so the text colour is not found by itself
         contentColor = scheme.onPrimaryContainer,
-        shadowElevation = if (glass) 2.dp else 6.dp,
+        // no shadow under a see-through card: it would show through as a lighter rectangle
+        shadowElevation = if (glass) 0.dp else 6.dp,
         border = if (glass) androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(ch.opumlabs.opumbrowser.main.Glass.edgeFor(tone.toArgb()))) else null,
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {

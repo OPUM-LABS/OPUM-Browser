@@ -379,12 +379,16 @@ class MenuSettingsActivity : OpumComposeActivity() {
                 Row(Modifier.fillMaxWidth().height(52.dp).dropZone(dnd, HEAD_ZONE).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     @Composable
                     fun Fixed(name: String) {
-                        Row(
-                            Modifier.weight(1f).fillMaxHeight().clickable { FileNames.showToastText(fixedContext, fixedText) }.alpha(0.55f),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+                        // laid out like PreviewCell, so all four names are on one line
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().clickable { FileNames.showToastText(fixedContext, fixedText) }.alpha(0.55f).padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                         ) {
-                            Icon(painterResource(R.drawable.outline_lock_white_24), fixedText, Modifier.size(12.dp))
-                            Text(name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp))
+                            Icon(painterResource(R.drawable.outline_lock_white_24), fixedText, Modifier.size(20.dp))
+                            Text(
+                                name, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp),
+                            )
                         }
                     }
                     Fixed(filterName)

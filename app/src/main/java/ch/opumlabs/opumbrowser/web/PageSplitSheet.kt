@@ -83,10 +83,10 @@ private fun ActionRow(icon: Int, label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp),
+            painterResource(icon), contentDescription = null, modifier = Modifier.padding(horizontal = 4.dp).size(24.dp),
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
         )
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 20.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
     }
 }
 

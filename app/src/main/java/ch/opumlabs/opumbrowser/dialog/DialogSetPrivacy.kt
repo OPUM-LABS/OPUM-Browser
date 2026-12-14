@@ -10,24 +10,18 @@ import android.content.Intent
 import android.os.Handler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R as AppR
@@ -159,12 +153,7 @@ class DialogSetPrivacy(
         loadMask()
         setSheet {
             if (fromMenu) {
-                Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp)) {
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { openSettings() }) {
-                        Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
-                    }
-                }
+                ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(AppR.string.clear_data)) { openSettings() }
             } else {
                 Spacer(Modifier.padding(top = 12.dp))
             }
@@ -175,8 +164,8 @@ class DialogSetPrivacy(
                         headlineContent = { Text(stringResource(r.title)) },
                         supportingContent = if (r.info != 0) ({ Text(stringResource(r.info)) }) else null,
                         trailingContent = { Checkbox(checked = on, onCheckedChange = { set(r.bit, it) }, enabled = !deleting) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable(enabled = !deleting) { set(r.bit, !on) },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable(enabled = !deleting) { set(r.bit, !on) }.padding(horizontal = 8.dp),
                     )
                 }
             }

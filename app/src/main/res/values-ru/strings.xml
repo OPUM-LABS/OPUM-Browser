@@ -716,8 +716,8 @@
     <string name="print_success">Успешно распечатано</string>
     <string name="pull_refresh">Обновление страницы свайпом вниз</string>
     <string name="quick_access">Быстрый доступ</string>
-    <string name="quick_guide_1">Можно переместить любой значок, удерживая его.</string>
-    <string name="quick_guide_2">Можно создавать папки, перетаскивая значки.</string>
+    <string name="quick_guide_1">Нажмите и удерживайте значок, чтобы переместить его.</string>
+    <string name="quick_guide_2">Отпустите его на другом значке, чтобы создать папку.</string>
     <string name="quick_home">Использовать на домашней странице</string>
     <string name="rate_app">Оценить приложение</string>
     <string name="reader_empty">На этой странице нет текста</string>
@@ -832,13 +832,13 @@
     <string name="size_width">Ширина</string>
     <string name="skip">Пропустить</string>
     <string name="small_list">Компактный список</string>
-    <string name="snack_guide">Можно отключить отображение в настройках.</string>
+    <string name="snack_guide">Его можно отключить в настройках.</string>
     <string name="sort">Сортировать</string>
     <string name="sort_by">Сортировать по</string>
     <string name="sort_data">Тип</string>
     <string name="sort_ext">Расширение</string>
-    <string name="sort_guide_1">Вы можете перемещать список, нажимая и удерживая его.</string>
-    <string name="sort_guide_2">Вы можете создавать папки, перетаскивая списки друг на друга.</string>
+    <string name="sort_guide_1">Нажмите и удерживайте элемент, чтобы переместить его.</string>
+    <string name="sort_guide_2">Отпустите его на другом элементе, чтобы создать папку.</string>
     <string name="sort_name">Имя</string>
     <string name="sort_size">Размер</string>
     <string name="sort_time">Время</string>
@@ -874,15 +874,15 @@
     <string name="suggest_order_hint">Перетащите ≡, чтобы изменить порядок. Первый пункт показывается прямо рядом с адресной строкой.</string>
     <string name="swipe">Свайп</string>
     <string name="swipe_delete">Удаление свайпом</string>
-    <string name="swipe_remove">Проведите пальцем, чтобы удалить.</string>
+    <string name="swipe_remove">Смахните сообщение, чтобы закрыть его.</string>
     <string name="swipe_sense">Чувствительность свайпа</string>
     <string name="system_name">Система</string>
     <string name="tab_add_last">В конце списка вкладок</string>
     <string name="tab_add_next">Рядом с текущей вкладкой</string>
     <string name="tab_add_pos">Позиция новой вкладки</string>
     <string name="tab_gesture">Жест вкладки</string>
-    <string name="tab_guide_1">1. Вы можете перемещать вкладку, удерживая её.</string>
-    <string name="tab_guide_2">2. Вы можете создавать папки, накладывая вкладки друг на друга.</string>
+    <string name="tab_guide_1">1. Нажмите и удерживайте вкладку, чтобы переместить её.</string>
+    <string name="tab_guide_2">2. Отпустите её на другой вкладке, чтобы создать группу.</string>
     <string name="tab_image">Открыть изображение в новой вкладке</string>
     <string name="tab_indi_info">Показывает номер текущей вкладки и общее количество вкладок на кнопке</string>
     <string name="tab_indicator">Индикатор вкладки</string>
@@ -2342,4 +2342,7 @@
     <string name="area_hide">Скрыть</string>
     <string name="memo_title">Заметки</string>
     <string name="user_filter_sum">Скрытые части страниц и ваши собственные правила</string>
+    <string name="sec_plain">Подключение не защищено</string>
+    <string name="sec_plain_info">Этот сайт не использует шифрование. Другие пользователи сети могут прочитать или изменить то, что вы видите и отправляете.</string>
+    <string name="search_none">Ничего не найдено</string>
 </resources>

@@ -711,8 +711,8 @@ Kérlek próbáld újra később."</string>
     <string name="print_success">Nyomtatás sikeres</string>
     <string name="pull_refresh">Frissítés húzással</string>
     <string name="quick_access">Gyorselérés</string>
-    <string name="quick_guide_1">Az ikont lenyomva tartva tudod mozgatni.</string>
-    <string name="quick_guide_2">Függőlegesen egymásra helyezett ikonokkal mappát tudsz létrehozni.</string>
+    <string name="quick_guide_1">Az áthelyezéshez tartsd lenyomva az ikont.</string>
+    <string name="quick_guide_2">Mappa létrehozásához engedd el egy másik ikonon.</string>
     <string name="quick_home">Használat a kezdőlapon</string>
     <string name="rate_app">App értékelése</string>
     <string name="reader_empty">Ezen az oldalon nincs tartalom.</string>
@@ -827,13 +827,13 @@ Kérlek próbáld újra később."</string>
     <string name="size_width">Szélesség</string>
     <string name="skip">Kihagyás</string>
     <string name="small_list">Kis lista</string>
-    <string name="snack_guide">A beállításokban megváltoztathatod, hogy ne jelenjen meg.</string>
+    <string name="snack_guide">A beállításokban kikapcsolhatod.</string>
     <string name="sort">Rendezés</string>
     <string name="sort_by">Rendezési alap</string>
     <string name="sort_data">Típus</string>
     <string name="sort_ext">Kiterjesztés</string>
-    <string name="sort_guide_1">Tartsd lenyomva a listát az szerkesztési módhoz való váltáshoz.</string>
-    <string name="sort_guide_2">Az elemek pozícióját a jobbra mutató nyíllal húzva változtathatod meg.</string>
+    <string name="sort_guide_1">Az áthelyezéshez tartsd lenyomva az elemet.</string>
+    <string name="sort_guide_2">Mappa létrehozásához engedd el egy másik elemen.</string>
     <string name="sort_name">Név</string>
     <string name="sort_size">Méret</string>
     <string name="sort_time">Idő</string>
@@ -869,15 +869,15 @@ Kérlek próbáld újra később."</string>
     <string name="suggest_order_hint">Húzd a ≡ jelet a sorrend módosításához. Az első közvetlenül a címsor mellett jelenik meg.</string>
     <string name="swipe">Húzás</string>
     <string name="swipe_delete">Elcsúsztatással törlés</string>
-    <string name="swipe_remove">Húzással eltávolíthatod őket.</string>
+    <string name="swipe_remove">Az üzenet bezárásához húzd el.</string>
     <string name="swipe_sense">Húzás érzékenység</string>
     <string name="system_name">Rendszer</string>
     <string name="tab_add_last">A füllista végén</string>
     <string name="tab_add_next">A jelenlegi fül mellett</string>
     <string name="tab_add_pos">Hol adjon hozzá füleket</string>
     <string name="tab_gesture">Lap gesztus</string>
-    <string name="tab_guide_1">1. A fület lenyomva tartva tudod mozgatni.</string>
-    <string name="tab_guide_2">2. Függőlegesen egymásra helyezett fülekkel mappát tudsz létrehozni.</string>
+    <string name="tab_guide_1">1. Az áthelyezéshez tartsd lenyomva a lapot.</string>
+    <string name="tab_guide_2">2. Csoport létrehozásához engedd el egy másik lapon.</string>
     <string name="tab_image">Kép megnyitása új lapon</string>
     <string name="tab_indi_info">Mutassa a fül pozícióját és a fülek számát a fül gombon</string>
     <string name="tab_indicator">Fül jelző</string>
@@ -2307,4 +2307,7 @@ Kérlek, próbáld újra később."</string>
     <string name="area_hide">Elrejtés</string>
     <string name="memo_title">Jegyzetek</string>
     <string name="user_filter_sum">Az elrejtett oldalrészek és a saját szabályaid</string>
+    <string name="sec_plain">A kapcsolat nem biztonságos</string>
+    <string name="sec_plain_info">Ez a webhely nem használ titkosítást. A hálózaton mások elolvashatják vagy módosíthatják, amit látsz és küldesz.</string>
+    <string name="search_none">Nincs találat</string>
 </resources>

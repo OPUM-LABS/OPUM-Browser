@@ -157,11 +157,11 @@ fun WebViewActivity.startAreaPicker(pressed: Boolean) {
     val bar = picker.bar
     val params = OverlayParams(-1, -2)
     var moved = 0f
-    params.place = { _, h ->
+    params.place = { w, h ->
         val lowest = h - ScreenUtil.bottomInsetTotal() - bar.measuredHeight
         val highest = minOf(ScreenUtil.topBarHeight(), lowest)
         moved = moved.coerceIn((highest - lowest).toFloat(), 0f)
-        Pair(0, lowest + moved.toInt())
+        Pair((w - bar.measuredWidth) / 2, lowest + moved.toInt())
     }
     bar.onDrag = { moved += it; overlays.relayout(bar) }
     overlays.addCoordView(bar, params)

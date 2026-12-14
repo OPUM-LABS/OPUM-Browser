@@ -195,7 +195,7 @@ class WorkspaceSheet private constructor(
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.fillMaxWidth().clickable { dismiss(); if (!inSsh) openSshMode() },
+                    modifier = Modifier.fillMaxWidth().clickable { dismiss(); if (!inSsh) openSshMode() }.padding(horizontal = 8.dp),
                 )
             }
             ActionRow(stringResource(R.string.space_new), { Icon(Sym.Add, null) }) { adding = true }
@@ -212,7 +212,7 @@ class WorkspaceSheet private constructor(
     private fun SpaceRow(name: String, color: Int, locked: Boolean, chosen: Boolean, onClick: () -> Unit) {
         AppListItem(
             headlineContent = { Text(name) },
-            leadingContent = { WorkspaceDot(color) },
+            leadingContent = { Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { WorkspaceDot(color) } },
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (locked) Icon(Sym.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -220,7 +220,7 @@ class WorkspaceSheet private constructor(
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp),
         )
     }
 
@@ -230,7 +230,7 @@ class WorkspaceSheet private constructor(
             headlineContent = { Text(title) },
             leadingContent = icon,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp),
         )
     }
 

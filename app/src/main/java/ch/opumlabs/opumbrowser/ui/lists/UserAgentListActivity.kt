@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -50,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 private const val TABLE = "DbBookAgent_table"
 
@@ -144,7 +144,7 @@ class UserAgentListActivity : OpumComposeActivity() {
         ) { padding ->
             LazyColumn(
                 Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
-                contentPadding = PaddingValues(bottom = 96.dp + padding.calculateBottomPadding()),
+                contentPadding = listPadding(96.dp + padding.calculateBottomPadding()),
             ) {
                 items(MainConst.agentNames.size.coerceAtMost(4)) { index ->
                     AppListItem(

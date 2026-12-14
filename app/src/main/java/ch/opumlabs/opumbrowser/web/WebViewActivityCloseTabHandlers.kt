@@ -283,7 +283,7 @@ internal fun tabUndoSnackbar(wa: WebViewActivity, undoFrame: ch.opumlabs.opumbro
         }
         webViewActivity.tabsState.tabUndoSnackbar?.snackItem = snackItem
         val tabUndoSnackbar = webViewActivity.tabsState.tabUndoSnackbar ?: return@Runnable
-        val undelete = AppR.string.undelete
+        val undelete = AppR.string.undo_action
         val undoSnackbarListener: SnackbarListener = undoSnackbarListener()
         // the closed tab's title and favicon (2026-12-08), "A | B" for a split
         webNestFrame.backItem?.let { tab ->

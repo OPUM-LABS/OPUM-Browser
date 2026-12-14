@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
@@ -151,6 +152,17 @@ fun SheetTitle(title: String, subtitle: String? = null) {
                 subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
             )
+        }
+    }
+}
+
+/** A sheet's title with a gear that opens the matching settings page. */
+@Composable
+fun SheetHeader(title: String, onSettings: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        IconButton(onClick = onSettings) {
+            Icon(painterResource(R.drawable.outline_settings_black_20), contentDescription = stringResource(R.string.setting))
         }
     }
 }

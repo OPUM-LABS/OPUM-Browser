@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -485,11 +486,12 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
         // the first-use hint in the tip look (theme colours, like the tip and guide cards)
         val guideColor = scheme.primaryContainer
         val guideInk = scheme.onPrimaryContainer
-        val corner = with(density) { MainApp.dp8.toDp() }
+        val corner = 16.dp
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Column(
-                Modifier.fillMaxWidth(if (type == 2) (if (closedTitle != null) 0.9f else 0.7f) else 0.75f)
+                // not across a whole tablet
+                Modifier.widthIn(max = 560.dp).fillMaxWidth(if (type == 2) (if (closedTitle != null) 0.9f else 0.7f) else 0.75f)
                     .graphicsLayer {
                         translationX = dragX.value
                         translationY = slide.value + dragY.value

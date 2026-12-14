@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,6 +49,7 @@ import kotlinx.coroutines.withContext
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.ImageUtil
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 /** One saved login. */
 private class PassEntry(var id: Long, val host: String, var user: String?, var pass: String?, val url: String?, val icon: Bitmap? = null)
@@ -148,7 +148,7 @@ class PassListSettingsActivity : OpumComposeActivity() {
                     val needle = query.trim()
                     val groups = list.filter { needle.isEmpty() || it.host.contains(needle, true) || (it.user ?: "").contains(needle, true) }
                         .groupBy { it.host }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-                    LazyColumn(contentPadding = PaddingValues(bottom = 88.dp + padding.calculateBottomPadding())) {
+                    LazyColumn(contentPadding = listPadding(88.dp + padding.calculateBottomPadding())) {
                         item(key = "search") {
                             androidx.compose.material3.OutlinedTextField(
                                 value = query, onValueChange = { query = it }, singleLine = true,

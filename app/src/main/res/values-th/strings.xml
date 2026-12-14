@@ -706,8 +706,8 @@
     <string name="print_success">ความสำเร็จในการพิมพ์</string>
     <string name="pull_refresh">ดึงเพื่อรีเฟรช</string>
     <string name="quick_access">การเข้าถึงด่วน</string>
-    <string name="quick_guide_1">คุณสามารถย้ายได้โดยกดไอคอนค้างไว้</string>
-    <string name="quick_guide_2">คุณสามารถสร้างโฟลเดอร์โดยใช้ไอคอนที่ทับซ้อนกัน</string>
+    <string name="quick_guide_1">กดไอคอนค้างไว้เพื่อย้าย</string>
+    <string name="quick_guide_2">วางบนไอคอนอื่นเพื่อสร้างโฟลเดอร์</string>
     <string name="quick_home">ใช้ในหน้าแรก</string>
     <string name="rate_app">ให้คะแนนแอป</string>
     <string name="reader_empty">ไม่มีเนื้อหาเนื้อหาในหน้านี้</string>
@@ -822,13 +822,13 @@
     <string name="size_width">ความกว้าง</string>
     <string name="skip">ข้าม</string>
     <string name="small_list">รายการเล็ก ๆ</string>
-    <string name="snack_guide">คุณสามารถเปลี่ยนไม่ให้แสดงในการตั้งค่าได้</string>
+    <string name="snack_guide">คุณปิดได้ในการตั้งค่า</string>
     <string name="sort">เรียงลำดับ</string>
     <string name="sort_by">จัดเรียงตาม</string>
     <string name="sort_data">พิมพ์</string>
     <string name="sort_ext">ส่วนขยาย</string>
-    <string name="sort_guide_1">คุณสามารถย้ายรายการได้โดยกดค้างไว้</string>
-    <string name="sort_guide_2">คุณสามารถสร้างโฟลเดอร์ได้โดยรายการที่ทับซ้อนกัน</string>
+    <string name="sort_guide_1">กดรายการค้างไว้เพื่อย้าย</string>
+    <string name="sort_guide_2">วางบนรายการอื่นเพื่อสร้างโฟลเดอร์</string>
     <string name="sort_name">ชื่อ</string>
     <string name="sort_size">ขนาด</string>
     <string name="sort_time">เวลา</string>
@@ -864,15 +864,15 @@
     <string name="suggest_order_hint">ลาก ≡ เพื่อเปลี่ยนลำดับ รายการแรกจะแสดงติดกับแถบที่อยู่</string>
     <string name="swipe">งาบ</string>
     <string name="swipe_delete">ปัดลบ</string>
-    <string name="swipe_remove">คุณสามารถปัดเพื่อลบออกได้</string>
+    <string name="swipe_remove">ปัดข้อความออกเพื่อปิด</string>
     <string name="swipe_sense">ปัดความไว</string>
     <string name="system_name">ระบบ</string>
     <string name="tab_add_last">ท้ายรายการแท็บ</string>
     <string name="tab_add_next">ถัดจากแท็บปัจจุบัน</string>
     <string name="tab_add_pos">จะเพิ่มแท็บได้ที่ไหน</string>
     <string name="tab_gesture">ท่าทางสัมผัสของแท็บ</string>
-    <string name="tab_guide_1">1. คุณสามารถย้ายได้โดยกดแท็บค้างไว้</string>
-    <string name="tab_guide_2">2. คุณสามารถสร้างโฟลเดอร์โดยใช้แท็บที่ทับซ้อนกัน</string>
+    <string name="tab_guide_1">1. กดแท็บค้างไว้เพื่อย้าย</string>
+    <string name="tab_guide_2">2. วางบนแท็บอื่นเพื่อสร้างกลุ่ม</string>
     <string name="tab_image">เปิดรูปภาพในแท็บใหม่</string>
     <string name="tab_indi_info">แสดงตำแหน่งแท็บและจำนวนแท็บบนปุ่มแท็บ</string>
     <string name="tab_indicator">ตัวบ่งชี้แท็บ</string>
@@ -2287,4 +2287,7 @@
     <string name="area_hide">ซ่อน</string>
     <string name="memo_title">บันทึก</string>
     <string name="user_filter_sum">ส่วนของหน้าที่คุณซ่อน และกฎของคุณเอง</string>
+    <string name="sec_plain">การเชื่อมต่อไม่ปลอดภัย</string>
+    <string name="sec_plain_info">เว็บไซต์นี้ไม่ได้ใช้การเข้ารหัส ผู้อื่นในเครือข่ายอาจอ่านหรือเปลี่ยนแปลงสิ่งที่คุณเห็นและส่งได้</string>
+    <string name="search_none">ไม่พบผลลัพธ์</string>
 </resources>

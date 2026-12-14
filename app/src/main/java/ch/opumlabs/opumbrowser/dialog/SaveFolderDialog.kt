@@ -20,7 +20,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,7 +123,7 @@ abstract class SaveFolderDialog(mainActivity: android.app.Activity?, private val
                     ListItem(
                         headlineContent = { Text(stringResource(AppR.string.save_location)) },
                         supportingContent = { Text(folderLabel ?: stringResource(AppR.string.folder_not_selected), maxLines = 2) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                         modifier = Modifier.clickable(enabled = !busy) { openFolders() }.padding(horizontal = 8.dp),
                     )
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = folderMenu, onDismiss = { folderMenu = false }) {

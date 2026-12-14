@@ -17,7 +17,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -90,6 +89,8 @@ import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.ui.components.listPadding
+import ch.opumlabs.opumbrowser.ui.components.readableSide
 
 /**
  * Albums, PDFs and ZIP archives: the ones opened last, the downloaded ones ([RecentFiles]), one file you pick, and all in a folder you pick (`EXTRA_TYPE` 1 album = image archives, 2 PDF, 3 ZIP;
@@ -395,7 +396,7 @@ class AlbumListActivity : OpumComposeActivity() {
                         onValueChange = { query = it },
                         singleLine = true,
                         label = { Text(stringResource(R.string.search_url)) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp + readableSide(), vertical = 8.dp),
                     )
                 }
                 Box(Modifier.fillMaxSize()) {
@@ -422,7 +423,7 @@ class AlbumListActivity : OpumComposeActivity() {
                     } else {
                         // group headers (Sort → Group by): the folder, or for ZIP files the file type
                         val fold by ListSettings.foldOf(FileKind.of(type)).flow.collectAsState()
-                        LazyColumn(contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding())) {
+                        LazyColumn(contentPadding = listPadding(16.dp + padding.calculateBottomPadding())) {
                             recentRows("opened", R.string.files_opened, openedShown, onForget = { forget(it) }) { openFile(it.path, it.name, it.page) }
                             recentRows("downloaded", R.string.files_downloaded, downloadedShown, onForget = null) { openFile(it.path, it.name, 0) }
                             if (openedShown.isNotEmpty() || downloadedShown.isNotEmpty()) {

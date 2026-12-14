@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -93,7 +93,7 @@ class MainSettingsActivity : OpumComposeActivity() {
 
         Scaffold(
             topBar = {
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     title = {
                         if (searching) {
                             val focus = remember { FocusRequester() }
@@ -261,6 +261,7 @@ class MainSettingsActivity : OpumComposeActivity() {
         }
         val side = ch.opumlabs.opumbrowser.ui.components.readableSide()
         LazyColumn(modifier = modifier, contentPadding = PaddingValues(horizontal = side)) {
+            if (hits.isEmpty() && needle.isNotEmpty()) item { ch.opumlabs.opumbrowser.ui.browser.NothingFound() }
             items(hits) { item ->
                 AppListItem(
                     modifier = Modifier.clickable { onOpen(item.itemId, item.optionId, item.titleText) },

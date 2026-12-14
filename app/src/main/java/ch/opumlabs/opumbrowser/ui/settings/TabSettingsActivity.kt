@@ -28,7 +28,7 @@ class TabSettingsActivity : OpumComposeActivity() {
         var resetting by remember { mutableStateOf(false) }
 
         SettingsScaffold(
-            title = stringResource(R.string.tab_item),
+            title = stringResource(R.string.set_tabs),
             onBack = { finish() },
             onReset = { resetting = true },
         ) {

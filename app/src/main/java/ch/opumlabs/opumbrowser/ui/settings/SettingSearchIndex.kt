@@ -59,6 +59,13 @@ object SettingSearchIndex {
         // the bars' names with the Layout editor's controls, so "transparency" shows which bars it is about
         val barNames = context.getString(R.string.top_bar) + ", " + context.getString(R.string.bot_bar)
 
+        val links = SettingSearchGenerated.links
+        val opens = HashSet<Pair<Int, Int>>()
+        for (i in links.indices step 2) opens.add(Pair(links[i], links[i + 1]))
+        // what the start page says about its pages; the others show the page that opens them
+        val about = settingsPageGroups.flatMap { it.entries }.associate { it.id to context.getString(it.summaryRes) }
+        val openedFrom = HashMap<Int, String>()
+
         val out = ArrayList<SettingItem>()
         val seen = HashSet<String>()
         fun add(rows: IntArray, hand: Boolean) {
@@ -76,6 +83,16 @@ object SettingSearchIndex {
         }
         add(SettingSearchGenerated.rows, hand = false)
         add(manual, hand = true)
-        return out
+        // a page was found twice: itself and the row that opens it, both with the same title. One is enough.
+        val pages = pageNames.filter { (page, name) -> "$page/$name" in seen }
+        out.removeAll { row ->
+            val page = pages.keys.firstOrNull { pages[it] == row.titleText && Pair(row.itemId, it) in opens }
+            if (page != null) pageNames[row.itemId]?.let { openedFrom.putIfAbsent(page, it) }
+            page != null
+        }
+        return ArrayList(out.map { row ->
+            if (pages[row.itemId] != row.titleText || row.summaryText != row.titleText) row
+            else SettingItem(row.itemId, row.optionId, row.titleText, about[row.itemId] ?: openedFrom[row.itemId] ?: row.summaryText)
+        })
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +53,7 @@ import ch.opumlabs.opumbrowser.ui.components.ConfirmDialog
 import ch.opumlabs.opumbrowser.ui.components.OpumSheet
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 import ch.opumlabs.opumbrowser.web.HighlightOpen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -125,7 +125,7 @@ class HighlightsActivity : OpumComposeActivity() {
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                     )
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
+                LazyColumn(contentPadding = listPadding(24.dp + padding.calculateBottomPadding())) {
                     if (items.size > 3) {
                         item(key = "search") {
                             OutlinedTextField(

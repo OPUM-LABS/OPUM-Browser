@@ -142,8 +142,8 @@ class DialogSetTts(mainActivity: MainActivity?) : ComposeBottomDialog(mainActivi
                                 if (langName == null) Text(stringResource(AppR.string.not_support_site))
                             }
                         },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable { openLangMenu() },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable { openLangMenu() }.padding(horizontal = 8.dp),
                     )
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = langMenu, onDismiss = { langMenu = false }) {
                         DropdownMenuItem(

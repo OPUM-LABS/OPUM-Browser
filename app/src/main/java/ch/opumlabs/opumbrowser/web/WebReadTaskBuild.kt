@@ -237,7 +237,7 @@ fun WebReadTask.buildHtml(article: Article?, body: String?): String {
         }
         sb.append("}</style>")
     }
-    sb.append("<style>body{margin:0;padding:16px 16px 40px 16px;}figure,picture{margin:0;}figcaption{margin:0 auto 40px auto;}img{margin:0 auto 20px auto;display:block;max-width:100%;height:auto;}iframe{margin:0 auto 20px auto;display:block;max-width:100%;height:52vw;}svg{margin:0;width:16px;height:16px;}h1,h2{margin:0 auto 20px auto;line-height:1.4;word-wrap:break-word;font-size:24px;}p{margin:0 auto 32px auto;line-height:1.6;word-wrap:break-word;font-size:18px;}a{margin:0 auto 32px auto;line-height:1.6;word-wrap:break-word;font-size:18px;text-decoration:none;}")
+    sb.append("<style>body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:16px 16px 40px 16px;}figure,picture{margin:0;}figcaption{margin:0 auto 40px auto;}img{margin:0 auto 20px auto;display:block;max-width:100%;height:auto;}iframe{margin:0 auto 20px auto;display:block;max-width:100%;height:52vw;}svg{margin:0;width:16px;height:16px;}h1,h2{margin:0 auto 20px auto;line-height:1.4;word-wrap:break-word;font-size:24px;}p{margin:0 auto 32px auto;line-height:1.6;word-wrap:break-word;font-size:18px;}a{margin:0 auto 32px auto;line-height:1.6;word-wrap:break-word;font-size:18px;text-decoration:none;}")
     if (!AppState.darkWeb) {
         sb.append("a:link{color:#4080FF;}")
     }

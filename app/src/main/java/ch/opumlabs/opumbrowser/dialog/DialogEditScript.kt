@@ -145,7 +145,10 @@ class DialogEditScript(private val activity: Activity, item: ChildItem?, listene
     /** The signs scripts need all the time, typed at the cursor. */
     @Composable
     private fun Signs() {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        // left to right like the code, or a "{" would show mirrored in a right-to-left language
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+        ) { Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
                 for (sign in SIGNS) {
                     TextButton(onClick = { edit.type(if (sign == "Tab") "    " else sign) }, enabled = !busy, modifier = Modifier.widthIn(min = 44.dp)) {
@@ -153,7 +156,7 @@ class DialogEditScript(private val activity: Activity, item: ChildItem?, listene
                     }
                 }
             }
-        }
+        } }
     }
 
     private fun save() {

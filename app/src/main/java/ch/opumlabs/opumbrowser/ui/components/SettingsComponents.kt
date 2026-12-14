@@ -176,11 +176,20 @@ val READABLE_WIDTH = 840.dp
 
 /** The side space that keeps a full-width list's rows at most [READABLE_WIDTH] wide and centred; 0 on phones. */
 @Composable
-fun readableSide(): androidx.compose.ui.unit.Dp {
+fun readableSide(): androidx.compose.ui.unit.Dp = sideFor(READABLE_WIDTH)
+
+/** The space around a full-width list's rows: [readableSide] at the sides, [bottom] below the last one. */
+@Composable
+fun listPadding(bottom: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.PaddingValues =
+    readableSide().let { androidx.compose.foundation.layout.PaddingValues(start = it, end = it, bottom = bottom) }
+
+/** The side space that centres content of at most [most] in the window; 0 when the window is narrower. */
+@Composable
+fun sideFor(most: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
     val width = with(androidx.compose.ui.platform.LocalDensity.current) {
         androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp()
     }
-    return ((width - READABLE_WIDTH) / 2).coerceAtLeast(0.dp)
+    return ((width - most) / 2).coerceAtLeast(0.dp)
 }
 
 /**

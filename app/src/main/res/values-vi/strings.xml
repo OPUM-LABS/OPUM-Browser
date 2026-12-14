@@ -707,8 +707,8 @@ Vui lòng thử lại sau."</string>
     <string name="print_success">In thành công</string>
     <string name="pull_refresh">Kéo để làm mới</string>
     <string name="quick_access">Truy cập nhanh</string>
-    <string name="quick_guide_1">Bạn có thể di chuyển bằng cách nhấn và giữ biểu tượng.</string>
-    <string name="quick_guide_2">Bạn có thể tạo thư mục bằng các biểu tượng chồng lên nhau.</string>
+    <string name="quick_guide_1">Nhấn giữ một biểu tượng để di chuyển.</string>
+    <string name="quick_guide_2">Thả lên biểu tượng khác để tạo thư mục.</string>
     <string name="quick_home">Sử dụng trên trang chủ</string>
     <string name="rate_app">Đánh giá ứng dụng</string>
     <string name="reader_empty">Không có nội dung cơ thể trên trang này.</string>
@@ -823,13 +823,13 @@ Vui lòng thử lại sau."</string>
     <string name="size_width">Chiều rộng</string>
     <string name="skip">Bỏ qua</string>
     <string name="small_list">Danh sách nhỏ</string>
-    <string name="snack_guide">Bạn có thể thay đổi nó để không hiển thị trong cài đặt.</string>
+    <string name="snack_guide">Bạn có thể tắt nó trong phần cài đặt.</string>
     <string name="sort">Phân loại</string>
     <string name="sort_by">Sắp xếp theo</string>
     <string name="sort_data">Kiểu</string>
     <string name="sort_ext">Sự mở rộng</string>
-    <string name="sort_guide_1">Bạn có thể di chuyển danh sách bằng cách nhấn và giữ nó.</string>
-    <string name="sort_guide_2">Bạn có thể tạo các thư mục bằng cách xếp chồng các danh sách.</string>
+    <string name="sort_guide_1">Nhấn giữ một mục để di chuyển.</string>
+    <string name="sort_guide_2">Thả lên mục khác để tạo thư mục.</string>
     <string name="sort_name">Tên</string>
     <string name="sort_size">Kích thước</string>
     <string name="sort_time">Thời gian</string>
@@ -865,15 +865,15 @@ Vui lòng thử lại sau."</string>
     <string name="suggest_order_hint">Kéo ≡ để thay đổi thứ tự. Mục đầu tiên hiển thị ngay cạnh thanh địa chỉ.</string>
     <string name="swipe">Vuốt</string>
     <string name="swipe_delete">Vuốt xóa</string>
-    <string name="swipe_remove">Bạn có thể vuốt để loại bỏ nó.</string>
+    <string name="swipe_remove">Vuốt thông báo đi để đóng.</string>
     <string name="swipe_sense">Độ nhạy khi vuốt</string>
     <string name="system_name">Hệ thống</string>
     <string name="tab_add_last">Cuối danh sách tab</string>
     <string name="tab_add_next">Bên cạnh tab hiện tại</string>
     <string name="tab_add_pos">Thêm tab vào đâu</string>
     <string name="tab_gesture">Cử chỉ tab</string>
-    <string name="tab_guide_1">1. Bạn có thể di chuyển bằng cách nhấn và giữ tab.</string>
-    <string name="tab_guide_2">2. Bạn có thể tạo các thư mục bằng các tab chồng lên nhau.</string>
+    <string name="tab_guide_1">1. Nhấn giữ một tab để di chuyển.</string>
+    <string name="tab_guide_2">2. Thả lên tab khác để tạo nhóm.</string>
     <string name="tab_image">Mở hình ảnh trong trang mới</string>
     <string name="tab_indi_info">Hiển thị vị trí tab và số lượng tab trên nút tab</string>
     <string name="tab_indicator">Chỉ báo tab</string>
@@ -2288,4 +2288,7 @@ Vui lòng thử lại sau."</string>
     <string name="area_hide">Ẩn</string>
     <string name="memo_title">Ghi chú</string>
     <string name="user_filter_sum">Các phần trang bạn đã ẩn và quy tắc của riêng bạn</string>
+    <string name="sec_plain">Kết nối không an toàn</string>
+    <string name="sec_plain_info">Trang này không dùng mã hóa. Người khác trong mạng có thể đọc hoặc thay đổi những gì bạn xem và gửi.</string>
+    <string name="search_none">Không tìm thấy</string>
 </resources>

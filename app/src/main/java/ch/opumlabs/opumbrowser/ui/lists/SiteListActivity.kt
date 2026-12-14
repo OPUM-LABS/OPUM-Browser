@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +37,8 @@ import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.main.TextFormat
+import ch.opumlabs.opumbrowser.ui.components.listPadding
+import ch.opumlabs.opumbrowser.ui.components.readableSide
 
 /**
  * Editor for the plain site lists (see [SiteListStore]): newest first, search, add with the + button, tap a row to
@@ -158,10 +159,10 @@ class SiteListActivity : OpumComposeActivity() {
                             onValueChange = { query = it },
                             singleLine = true,
                             label = { Text(stringResource(R.string.search_url)) },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp + readableSide(), vertical = 8.dp),
                         )
                     }
-                    LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 96.dp + padding.calculateBottomPadding())) {
+                    LazyColumn(state = listState, contentPadding = listPadding(96.dp + padding.calculateBottomPadding())) {
                         items(shown, key = { it.id }) { entry ->
                             AppListItem(
                                 headlineContent = { Text(entry.path, maxLines = 2) },

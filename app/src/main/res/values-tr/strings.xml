@@ -710,8 +710,8 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="print_success">Başarıyla yazdırıldı</string>
     <string name="pull_refresh">Yenilemek için çekin</string>
     <string name="quick_access">Hızlı erişim</string>
-    <string name="quick_guide_1">Simgeye basılı tutarak hareket edebilirsiniz.</string>
-    <string name="quick_guide_2">Üst üste gelen simgelerle klasörler oluşturabilirsiniz.</string>
+    <string name="quick_guide_1">Taşımak için bir simgeye basılı tutun.</string>
+    <string name="quick_guide_2">Klasör oluşturmak için başka bir simgenin üzerine bırakın.</string>
     <string name="quick_home">Ana sayfada kullan</string>
     <string name="rate_app">Uygulamayı derecelendirin</string>
     <string name="reader_empty">Bu sayfada okuyucu içeriği yok.</string>
@@ -826,13 +826,13 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="size_width">Genişlik</string>
     <string name="skip">Atla</string>
     <string name="small_list">Küçük liste</string>
-    <string name="snack_guide">Ayarlardan görüntülenmemesini değiştirebilirsiniz.</string>
+    <string name="snack_guide">Ayarlardan kapatabilirsiniz.</string>
     <string name="sort">Sırala</string>
     <string name="sort_by">Göre sırala</string>
     <string name="sort_data">Formatı</string>
     <string name="sort_ext">Uzantı</string>
-    <string name="sort_guide_1">Listeyi basılı tutarak taşıyabilirsiniz.</string>
-    <string name="sort_guide_2">Listeleri çakıştırarak klasörler oluşturabilirsiniz.</string>
+    <string name="sort_guide_1">Taşımak için bir öğeye basılı tutun.</string>
+    <string name="sort_guide_2">Klasör oluşturmak için başka bir öğenin üzerine bırakın.</string>
     <string name="sort_name">Ad</string>
     <string name="sort_size">Boyut</string>
     <string name="sort_time">Zaman</string>
@@ -868,15 +868,15 @@ Lütfen daha sonra tekrar deneyin."</string>
     <string name="suggest_order_hint">Sırayı değiştirmek için ≡ simgesini sürükleyin. İlk öğe adres çubuğunun hemen yanında gösterilir.</string>
     <string name="swipe">Kaydırma</string>
     <string name="swipe_delete">Kaydır sil</string>
-    <string name="swipe_remove">Kaldırmak için kaydırabilirsiniz.</string>
+    <string name="swipe_remove">Kapatmak için mesajı kaydırın.</string>
     <string name="swipe_sense">Kaydırma hassasiyeti</string>
     <string name="system_name">Sistem</string>
     <string name="tab_add_last">Sekme listesinin sonuna</string>
     <string name="tab_add_next">Geçerli sekmenin yanına</string>
     <string name="tab_add_pos">Sekmeler nereye eklensin</string>
     <string name="tab_gesture">Sekme hareketi</string>
-    <string name="tab_guide_1">1. Sekmeyi basılı tutarak hareket edebilirsiniz.</string>
-    <string name="tab_guide_2">2. Üst üste gelen sekmelerle klasörler oluşturabilirsiniz.</string>
+    <string name="tab_guide_1">1. Taşımak için bir sekmeye basılı tutun.</string>
+    <string name="tab_guide_2">2. Grup oluşturmak için başka bir sekmenin üzerine bırakın.</string>
     <string name="tab_image">Resmi yeni sekmede aç</string>
     <string name="tab_indi_info">Sekme düğmesindeki sekme konumunu ve sekme sayısını görüntüleme</string>
     <string name="tab_indicator">Sekme göstergesi</string>
@@ -2306,4 +2306,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="area_hide">Gizle</string>
     <string name="memo_title">Notlar</string>
     <string name="user_filter_sum">Gizlediğiniz sayfa bölümleri ve kendi kurallarınız</string>
+    <string name="sec_plain">Bağlantı güvenli değil</string>
+    <string name="sec_plain_info">Bu site şifreleme kullanmıyor. Ağdaki başkaları gördüklerinizi ve gönderdiklerinizi okuyabilir veya değiştirebilir.</string>
+    <string name="search_none">Sonuç yok</string>
 </resources>

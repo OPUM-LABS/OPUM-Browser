@@ -9,7 +9,6 @@ import android.os.Bundle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -51,6 +50,8 @@ import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.TextFormat
+import ch.opumlabs.opumbrowser.ui.components.listPadding
+import ch.opumlabs.opumbrowser.ui.components.readableSide
 
 /**
  * "Jump to another book" list of the image/PDF/ZIP viewer: the same albums as [AlbumListActivity] (`EXTRA_TYPE` 1, 2
@@ -136,7 +137,7 @@ class BookPickerActivity : OpumComposeActivity() {
                         onValueChange = { query = it },
                         singleLine = true,
                         label = { Text(stringResource(R.string.search_url)) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp + readableSide(), vertical = 8.dp),
                     )
                 }
                 Box(Modifier.fillMaxSize()) {
@@ -144,7 +145,7 @@ class BookPickerActivity : OpumComposeActivity() {
                         if (loading) Spinner(Modifier.align(Alignment.Center))
                         else ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = R.drawable.outline_folder_black_24, title = stringResource(R.string.down_empty_filter))
                     } else {
-                        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding())) {
+                        LazyColumn(state = listState, contentPadding = listPadding(16.dp + padding.calculateBottomPadding())) {
                             items(shown.size, key = { shown[it].path ?: it.toString() }) { index ->
                                 val item = shown[index]
                                 val current = item.path == currentPath

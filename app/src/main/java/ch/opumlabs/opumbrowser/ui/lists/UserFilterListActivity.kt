@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +52,7 @@ import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
 import ch.opumlabs.opumbrowser.ui.OpumComposeActivity
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 /**
  * The user's own ad-filter rules (Filters & scripts > "User filter"; replaces the type 25 page of `DialogListBook`):
@@ -204,7 +204,7 @@ class UserFilterListActivity : OpumComposeActivity() {
                 if (items.isEmpty() && loaded) {
                     ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = R.drawable.outline_verified_user_black_24, title = stringResource(R.string.down_empty_filter))
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding())) {
+                LazyColumn(contentPadding = listPadding(16.dp + padding.calculateBottomPadding())) {
                     itemsIndexed(items, key = { _, it -> it.id }) { index, item ->
                         val on = switched[item.id] ?: item.isEnabled
                         Box {

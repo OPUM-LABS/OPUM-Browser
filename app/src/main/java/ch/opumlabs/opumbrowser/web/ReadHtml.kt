@@ -168,19 +168,19 @@ object ReadHtml {
         }
         sb.append("font{background:transparent !important;box-shadow:none !important;}")
         if (dark) {
-            sb.append("body{margin:0;padding:16px 16px 40px 16px;}")
+            sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:16px 16px 40px 16px;}")
         } else {
             sb.append("@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:opum_user_font !important;}")
             if (firstLoad) {
                 if (ScreenUtil.isFullScreenOff()) {
-                    sb.append("body{margin:0;padding:48px 16px 440px 16px;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:48px 16px 440px 16px;}")
                 } else {
-                    sb.append("body{margin:0;padding:20px 16px 440px 16px;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:20px 16px 440px 16px;}")
                 }
             } else if (ScreenUtil.isFullScreenOff()) {
-                sb.append("body{margin:0;padding:48px 16px 80px 16px;}")
+                sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:48px 16px 80px 16px;}")
             } else {
-                sb.append("body{margin:0;padding:20px 16px 80px 16px;}")
+                sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:20px 16px 80px 16px;}")
             }
             sb.append("img{margin:0 auto 20px auto;display:block;max-width:100%;height:auto;user-select:none;}")
         }
@@ -291,9 +291,9 @@ object ReadHtml {
                 }
                 sb.append("font{background:transparent !important;box-shadow:none !important;}@font-face{font-family:opum_user_font;src:url(\"opum_user_font.ttf\")}body,body *:not([class*=\"icon\"]):not([class^=\"fa\"]):not(ion-icon){font-family:opum_user_font !important;}")
                 if (ScreenUtil.isFullScreenOff()) {
-                    sb.append("body{margin:0;padding:48px 0 80px 0;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:48px 0 80px 0;}")
                 } else {
-                    sb.append("body{margin:0;padding:20px 0 80px 0;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:20px 0 80px 0;}")
                 }
                 sb.append("img{padding:0 16px 0 16px;margin:0 auto 20px auto;display:block;max-width:100%;height:auto;user-select:none;}iframe{margin:40px auto 40px auto;display:block;width:100vw;height:")
                 sb.append(frameIndex)
@@ -322,9 +322,9 @@ object ReadHtml {
                 }
                 sb.append("<style>")
                 if (ScreenUtil.isFullScreenOff()) {
-                    sb.append("body{margin:0;padding:48px 0 40px 0;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:48px 0 40px 0;}")
                 } else {
-                    sb.append("body{margin:0;padding:20px 0 40px 0;}")
+                    sb.append("body{margin:0 auto;max-width:720px;box-sizing:border-box;padding:20px 0 40px 0;}")
                 }
                 sb.append("img{padding:0 16px 0 16px;margin:0 auto 20px auto;display:block;max-width:100%;height:auto;}iframe{margin:40px auto 40px auto;display:block;width:100vw;height:")
                 sb.append(frameIndex)

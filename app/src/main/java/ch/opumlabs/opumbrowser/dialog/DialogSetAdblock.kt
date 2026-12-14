@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
@@ -133,21 +132,12 @@ class DialogSetAdblock(
         adsBlockStart = BrowserSettings.adsBlock.value
         if (stats != null) countHidden(pageView)
         setSheet {
-            // title and the settings icon (Web Filter settings) on top
-            Row(
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(AppR.string.mh_cleaner), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
-                }
-            }
+            ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(AppR.string.mh_cleaner)) { openSettings() }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Summary()
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
                 SwitchRow(stringResource(AppR.string.ads_block), stringResource(AppR.string.ads_block_info), blockOn, true) { changeBlock(it) }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp))
                 SwitchRow(stringResource(AppR.string.ads_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
                 SwitchRow(stringResource(AppR.string.ads_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
                 // the pop-up blocker is part of the web filter: its per-site exception lives here too
@@ -157,8 +147,8 @@ class DialogSetAdblock(
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.ads_white)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.clickable { openList() },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
             }
             Row(
@@ -265,8 +255,8 @@ class DialogSetAdblock(
             headlineContent = { Text(title) },
             supportingContent = info?.let { { Text(it) } },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

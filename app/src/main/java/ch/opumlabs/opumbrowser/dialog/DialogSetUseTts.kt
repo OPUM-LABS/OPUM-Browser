@@ -4,13 +4,10 @@ import android.content.Intent
 import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
@@ -23,7 +20,6 @@ import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.MainActivity
 import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
-import ch.opumlabs.opumbrowser.ui.components.Sym
 
 /**
  * Read-aloud quick settings: the on/off switch (`TtsSettings.ttsMode.value`, `mTtsMode`), a "Detailed settings" row (opens [DialogSetTts])
@@ -51,13 +47,11 @@ class DialogSetUseTts(mainActivity: MainActivity?, dialogApplyListener: DialogAp
 
     init {
         setSheet {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = {
-                    val activity = host ?: return@IconButton
-                    val intent = Intent(context, ch.opumlabs.opumbrowser.ui.settings.TtsSettingsActivity::class.java)
-                    intent.putExtra("EXTRA_POPUP", true)
-                    activity.launchExternalForResult(intent, RequestCode.DIALOG_SETTINGS)
-                }) { Icon(Sym.Settings, contentDescription = stringResource(R.string.setting)) }
+            ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(R.string.speak_page)) {
+                val activity = host ?: return@SheetHeader
+                val intent = Intent(context, ch.opumlabs.opumbrowser.ui.settings.TtsSettingsActivity::class.java)
+                intent.putExtra("EXTRA_POPUP", true)
+                activity.launchExternalForResult(intent, RequestCode.DIALOG_SETTINGS)
             }
             Row(
                 Modifier.fillMaxWidth().clickable { on.value = !on.value; applyMode() }.padding(horizontal = 24.dp, vertical = 12.dp),

@@ -713,8 +713,8 @@ Veuillez réessayer plus tard."</string>
     <string name="print_success">Impression réussie</string>
     <string name="pull_refresh">Tirez pour rafraîchir</string>
     <string name="quick_access">Accès rapide</string>
-    <string name="quick_guide_1">Vous pouvez déplacer par un appui long sur les icônes.</string>
-    <string name="quick_guide_2">Vous pouvez créer des dossiers en superposant des icônes.</string>
+    <string name="quick_guide_1">Appuyez longuement sur une icône pour la déplacer.</string>
+    <string name="quick_guide_2">Déposez-la sur une autre pour créer un dossier.</string>
     <string name="quick_home">"Utiliser sur la page d'accueil"</string>
     <string name="rate_app">"Évaluer l'application"</string>
     <string name="reader_empty">"Il n'y a pas de contenu sur cette page."</string>
@@ -829,13 +829,13 @@ Veuillez réessayer plus tard."</string>
     <string name="size_width">Largeur</string>
     <string name="skip">Sauter</string>
     <string name="small_list">Petite liste</string>
-    <string name="snack_guide">"Vous pouvez le modifier pour qu'il ne s'affiche pas dans les paramètres."</string>
+    <string name="snack_guide">Vous pouvez le désactiver dans les paramètres.</string>
     <string name="sort">Trier</string>
     <string name="sort_by">Trier par</string>
     <string name="sort_data">Type</string>
     <string name="sort_ext">Extension</string>
-    <string name="sort_guide_1">Vous pouvez déplacer la liste en appuyant longuement dessus.</string>
-    <string name="sort_guide_2">Vous pouvez créer des dossiers en superposant des listes.</string>
+    <string name="sort_guide_1">Appuyez longuement sur un élément pour le déplacer.</string>
+    <string name="sort_guide_2">Déposez-le sur un autre pour créer un dossier.</string>
     <string name="sort_name">Nom</string>
     <string name="sort_size">Taille</string>
     <string name="sort_time">Date</string>
@@ -871,15 +871,15 @@ Veuillez réessayer plus tard."</string>
     <string name="suggest_order_hint">Faites glisser ≡ pour changer l\'ordre. Le premier s\'affiche juste à côté de la barre d\'adresse.</string>
     <string name="swipe">Glisser</string>
     <string name="swipe_delete">Glisser pour supprimer</string>
-    <string name="swipe_remove">Vous pouvez faire glisser votre doigt pour le supprimer.</string>
+    <string name="swipe_remove">Balayez le message pour le fermer.</string>
     <string name="swipe_sense">Sensibilité de balayage</string>
     <string name="system_name">Système</string>
     <string name="tab_add_last">Fin de la liste des onglets</string>
     <string name="tab_add_next">"À côté de l'onglet actuel"</string>
     <string name="tab_add_pos">Emplacement nouvel onglet</string>
     <string name="tab_gesture">Geste onglet</string>
-    <string name="tab_guide_1">"1. Vous pouvez vous déplacer en appuyant sur l'onglet et en le maintenant enfoncé."</string>
-    <string name="tab_guide_2">2. Vous pouvez créer des dossiers en superposant des onglets.</string>
+    <string name="tab_guide_1">1. Appuyez longuement sur un onglet pour le déplacer.</string>
+    <string name="tab_guide_2">2. Déposez-le sur un autre onglet pour créer un groupe.</string>
     <string name="tab_image">"Ouvrir l'image dans un nouvel onglet"</string>
     <string name="tab_indi_info">"Afficher la position de l'onglet et le nombre d'onglets sur le bouton d'onglet"</string>
     <string name="tab_indicator">"Indicateur d'onglet"</string>
@@ -2324,4 +2324,7 @@ Veuillez réessayer plus tard."</string>
     <string name="area_hide">Masquer</string>
     <string name="memo_title">Mémos</string>
     <string name="user_filter_sum">Parties de pages masquées et vos propres règles</string>
+    <string name="sec_plain">Connexion non sécurisée</string>
+    <string name="sec_plain_info">Ce site n\'utilise pas de chiffrement. D\'autres personnes sur le réseau peuvent lire ou modifier ce que vous voyez et envoyez.</string>
+    <string name="search_none">Aucun résultat</string>
 </resources>

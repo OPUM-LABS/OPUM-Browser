@@ -77,6 +77,8 @@ class SiteSecurityDialog(
         val cert: SslCertificate? = warned ?: try { webView?.certificate } catch (_: Exception) { null }
         val host = try { android.net.Uri.parse(webView?.url ?: "").host } catch (_: Exception) { null } ?: ""
         val bypassed = warning || nest?.errors?.sslBypassedHost?.let { it.isNotEmpty() && it == host } == true
+        // "http://": nothing is encrypted (until 2026-12-14 it was called secure too)
+        val plain = !bypassed && webView?.url?.startsWith("http://", ignoreCase = true) == true
         val issuedTo = cert?.issuedTo?.cName?.takeIf { it.isNotBlank() }
         val issuedBy = (cert?.issuedBy?.oName?.takeIf { it.isNotBlank() } ?: cert?.issuedBy?.cName)?.takeIf { it.isNotBlank() }
         val validUntil = cert?.validNotAfterDate?.let { DateFormat.getDateInstance(DateFormat.LONG).format(it) }
@@ -87,12 +89,12 @@ class SiteSecurityDialog(
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        if (bypassed) Sym.Warning else Sym.Lock, null,
-                        tint = if (bypassed) warn else ok, modifier = Modifier.size(24.dp),
+                        if (bypassed || plain) Sym.Warning else Sym.Lock, null,
+                        tint = if (bypassed) warn else if (plain) MaterialTheme.colorScheme.onSurfaceVariant else ok, modifier = Modifier.size(24.dp),
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        stringResource(if (bypassed) R.string.sec_bypassed else R.string.sec_secure),
+                        stringResource(if (bypassed) R.string.sec_bypassed else if (plain) R.string.sec_plain else R.string.sec_secure),
                         style = MaterialTheme.typography.titleLarge,
                     )
                 }
@@ -103,11 +105,11 @@ class SiteSecurityDialog(
                     )
                 }
                 Text(
-                    stringResource(if (warning) R.string.sec_warning_info else if (bypassed) R.string.sec_bypassed_info else R.string.sec_secure_info),
+                    stringResource(if (warning) R.string.sec_warning_info else if (bypassed) R.string.sec_bypassed_info else if (plain) R.string.sec_plain_info else R.string.sec_secure_info),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp),
                 )
-                Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!plain) Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (cert == null) {
                             Text(stringResource(R.string.no_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -7,7 +7,6 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,9 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -109,27 +106,21 @@ class DialogSetJava(
         darkInfo = info.append(context.getString(AppR.string.dark_mode_info_2)).toString()
         val infoText = darkInfo
         setSheet {
-            // like the old sheet: only the settings icon on top (the first row already names JavaScript)
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp)) {
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
-                }
-            }
+            ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(AppR.string.js_title)) { openSettings() }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 SwitchRow(stringResource(AppR.string.java_script), infoText, jsOn, true) { setJs(it) }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp))
                 SwitchRow(stringResource(AppR.string.js_block_site), pageHost, siteBlocked, !busy) { setBlock(true, it) }
                 SwitchRow(stringResource(AppR.string.js_block_page), null, pageBlocked, !busy) { setBlock(false, it) }
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.js_black)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.clickable { openList() },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
@@ -144,8 +135,8 @@ class DialogSetJava(
             headlineContent = { Text(title) },
             supportingContent = info?.let { { Text(it) } },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

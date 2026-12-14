@@ -52,7 +52,7 @@ class TipOverlay(
             ) {
                 ch.opumlabs.opumbrowser.ui.tips.TipCard(
                     tip, onDismiss = { close() }, onAction = onAction,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onAction2 = onAction2,
+                    modifier = Modifier.padding(horizontal = 16.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(600.dp), vertical = 8.dp), onAction2 = onAction2,
                 )
             }
         }

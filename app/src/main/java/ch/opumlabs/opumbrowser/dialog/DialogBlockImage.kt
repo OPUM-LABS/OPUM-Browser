@@ -169,10 +169,10 @@ class DialogBlockImage(
             SwitchRow(stringResource(AppR.string.item_block_page), page) { setBlock(2, it) }
             ListItem(
                 headlineContent = { Text(stringResource(AppR.string.blocked_image)) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.clickable(enabled = !working) { openList() },
+                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                modifier = Modifier.clickable(enabled = !working) { openList() }.padding(horizontal = 8.dp),
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { refreshPage = true; dismiss() }) { Text(stringResource(AppR.string.refresh)) }
             }
         }
@@ -184,8 +184,8 @@ class DialogBlockImage(
         ListItem(
             headlineContent = { Text(title) },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = !working) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = !working) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = !working) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

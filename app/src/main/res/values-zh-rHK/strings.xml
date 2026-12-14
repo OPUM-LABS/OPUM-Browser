@@ -670,4 +670,7 @@
     <string name="area_hide">隱藏</string>
     <string name="memo_title">備忘錄</string>
     <string name="user_filter_sum">你隱藏的頁面部分和自訂規則</string>
+    <string name="sec_plain">連線不安全</string>
+    <string name="sec_plain_info">此網站未使用加密。網路上的其他人可能會讀取或變更你看到和傳送的內容。</string>
+    <string name="search_none">找不到結果</string>
 </resources>

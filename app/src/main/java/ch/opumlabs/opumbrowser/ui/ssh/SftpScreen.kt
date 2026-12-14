@@ -256,7 +256,7 @@ fun SftpScreen(
         val fab = ch.opumlabs.opumbrowser.ui.components.rememberFabScroll()
         Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(fab.connection)) {
             PullToRefreshBox(isRefreshing = loading && all.isNotEmpty(), onRefresh = { reload++ }, modifier = Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = ch.opumlabs.opumbrowser.ui.components.listPadding(0.dp)) {
                     if (upTo != null && path != "/") {
                         item(key = "..") {
                             EntryRow(

@@ -726,8 +726,8 @@
     <string name="print_success">تمت الطباعة بنجاح</string>
     <string name="pull_refresh">اسحب للتحديث</string>
     <string name="quick_access">الوصول السريع</string>
-    <string name="quick_guide_1">يمكنك التحريك بالضغط مع الاستمرار على الأيقونة.</string>
-    <string name="quick_guide_2">يمكنك إنشاء مجلدات عن طريق تداخل الأيقونات.</string>
+    <string name="quick_guide_1">اضغط مع الاستمرار على أيقونة لنقلها.</string>
+    <string name="quick_guide_2">أفلتها فوق أيقونة أخرى لإنشاء مجلد.</string>
     <string name="quick_home">استخدام على الصفحة الرئيسية</string>
     <string name="rate_app">تقييم التطبيق</string>
     <string name="reader_empty">لا يوجد محتوى أساسي في هذه الصفحة.</string>
@@ -842,13 +842,13 @@
     <string name="size_width">العرض</string>
     <string name="skip">تخطي</string>
     <string name="small_list">قائمة صغيرة</string>
-    <string name="snack_guide">يمكنك تغيير هذا من الإعدادات لكي لا يتم عرضه مجدداً.</string>
+    <string name="snack_guide">يمكنك إيقافها من الإعدادات.</string>
     <string name="sort">فرز</string>
     <string name="sort_by">فرز حسب</string>
     <string name="sort_data">النوع</string>
     <string name="sort_ext">الامتداد</string>
-    <string name="sort_guide_1">يمكنك نقل القائمة بالضغط عليها مع الاستمرار.</string>
-    <string name="sort_guide_2">يمكنك إنشاء مجلدات عن طريق تداخل القوائم.</string>
+    <string name="sort_guide_1">اضغط مع الاستمرار على عنصر لنقله.</string>
+    <string name="sort_guide_2">أفلته فوق عنصر آخر لإنشاء مجلد.</string>
     <string name="sort_name">الاسم</string>
     <string name="sort_size">الحجم</string>
     <string name="sort_time">الوقت</string>
@@ -884,15 +884,15 @@
     <string name="suggest_order_hint">اسحب ≡ لتغيير الترتيب. يظهر العنصر الأول بجوار شريط العناوين مباشرةً.</string>
     <string name="swipe">سحب</string>
     <string name="swipe_delete">الحذف بالسحب</string>
-    <string name="swipe_remove">يمكنك السحب لإزالته.</string>
+    <string name="swipe_remove">اسحب الرسالة بعيدًا لإغلاقها.</string>
     <string name="swipe_sense">حساسية السحب</string>
     <string name="system_name">النظام</string>
     <string name="tab_add_last">نهاية قائمة علامات التبويب</string>
     <string name="tab_add_next">بجوار علامة التبويب الحالية</string>
     <string name="tab_add_pos">أين تضاف علامات التبويب</string>
     <string name="tab_gesture">إيماءة علامة التبويب</string>
-    <string name="tab_guide_1">١. يمكنك التحريك بالضغط مع الاستمرار على علامة التبويب.</string>
-    <string name="tab_guide_2">٢. يمكنك إنشاء مجلدات عن طريق تداخل علامات التبويب.</string>
+    <string name="tab_guide_1">1. اضغط مع الاستمرار على علامة تبويب لنقلها.</string>
+    <string name="tab_guide_2">2. أفلتها فوق علامة تبويب أخرى لإنشاء مجموعة.</string>
     <string name="tab_image">فتح الصورة في علامة تبويب جديدة</string>
     <string name="tab_indi_info">عرض موضع علامة التبويب وعدد علامات التبويب على زر علامة التبويب</string>
     <string name="tab_indicator">مؤشر علامة التبويب</string>
@@ -2378,4 +2378,7 @@
     <string name="area_hide">إخفاء</string>
     <string name="memo_title">المذكرات</string>
     <string name="user_filter_sum">أجزاء الصفحات التي أخفيتها وقواعدك الخاصة</string>
+    <string name="sec_plain">الاتصال غير آمن</string>
+    <string name="sec_plain_info">لا يستخدم هذا الموقع التشفير. قد يتمكن آخرون على الشبكة من قراءة ما تراه وترسله أو تغييره.</string>
+    <string name="search_none">لا توجد نتائج</string>
 </resources>

@@ -6,18 +6,14 @@ import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.pref.store.BrowserSettings
 import android.content.Intent
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import ch.opumlabs.opumbrowser.ui.components.TickSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -110,13 +106,7 @@ class DialogAllowPopup(
         pageAllowed = DataBookPop.instance(appContext).hasPage(pageUrl)
         adsBlockStart = BrowserSettings.adsBlock.value
         setSheet {
-            // like the old sheet: only the settings icon on top
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp)) {
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { openSettings() }) {
-                    Icon(painterResource(AppR.drawable.outline_settings_black_20), contentDescription = stringResource(AppR.string.setting))
-                }
-            }
+            ch.opumlabs.opumbrowser.ui.browser.SheetHeader(stringResource(AppR.string.hd_popups)) { openSettings() }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Box {
                     AppListItem(
@@ -125,8 +115,8 @@ class DialogAllowPopup(
                             val info = CleanSettingsActivity.popInfos[mode]
                             Text(stringResource(CleanSettingsActivity.popLabels[mode]) + if (info != 0) "\n" + stringResource(info) else "")
                         },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable { modeMenu = true },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable { modeMenu = true }.padding(horizontal = 8.dp),
                     )
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = modeMenu, onDismiss = { modeMenu = false }) {
                         CleanSettingsActivity.popValues.forEach { v ->
@@ -138,14 +128,14 @@ class DialogAllowPopup(
                         }
                     }
                 }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp))
                 SwitchRow(stringResource(AppR.string.pop_allow_site), pageHost, siteAllowed, !busy) { setBlock(true, it) }
                 SwitchRow(stringResource(AppR.string.pop_allow_page), null, pageAllowed, !busy) { setBlock(false, it) }
                 AppListItem(
                     headlineContent = { Text(stringResource(AppR.string.pop_white)) },
                     trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.clickable { openList() },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                 )
             }
             Spacer(Modifier.padding(bottom = 16.dp))
@@ -159,8 +149,8 @@ class DialogAllowPopup(
             headlineContent = { Text(title) },
             supportingContent = info?.let { { Text(it) } },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

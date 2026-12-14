@@ -16,7 +16,6 @@ import android.webkit.URLUtil
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -77,6 +76,7 @@ import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.ui.components.listPadding
 
 /**
  * The ad-block filter lists (`EXTRA_TYPE` 24) and the UserScripts (26). Rows come from the old loaders
@@ -416,7 +416,7 @@ class FilterScriptListActivity : OpumComposeActivity() {
                 if (itemsState.isEmpty() && loaded) {
                     ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = R.drawable.outline_description_black_24, title = stringResource(R.string.down_empty_filter))
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 16.dp + padding.calculateBottomPadding())) {
+                LazyColumn(contentPadding = listPadding(16.dp + padding.calculateBottomPadding())) {
                     if (missingDefaults.isNotEmpty()) {
                         item(key = "ubo-offer") {
                             androidx.compose.material3.Card(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

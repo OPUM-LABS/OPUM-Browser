@@ -374,7 +374,7 @@ abstract class ImagePackDialog(
                         Text(label, maxLines = 2)
                     }
                 },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.clickable { openFolders() }.padding(horizontal = 8.dp),
             )
             ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = folderMenu, onDismiss = { folderMenu = false }) {

@@ -714,8 +714,8 @@ Riprova più tardi."</string>
     <string name="print_success">Stampa inviata</string>
     <string name="pull_refresh">Trascina la pagina per aggiornare</string>
     <string name="quick_access">Accesso rapido</string>
-    <string name="quick_guide_1">Puoi spostare le icone trascinandole dopo un tocco prolungato.</string>
-    <string name="quick_guide_2">"Trascina un'icona sopra un'altra per creare una cartella."</string>
+    <string name="quick_guide_1">Tieni premuta un\'icona per spostarla.</string>
+    <string name="quick_guide_2">Rilasciala sopra un\'altra per creare una cartella.</string>
     <string name="quick_home">Utilizza nella pagina home</string>
     <string name="rate_app">"Valuta l'app"</string>
     <string name="reader_empty">Nessun contenuto rilevato.</string>
@@ -830,13 +830,13 @@ Riprova più tardi."</string>
     <string name="size_width">Larghezza</string>
     <string name="skip">Salta</string>
     <string name="small_list">Lista compatta</string>
-    <string name="snack_guide">Puoi modificare le impostazioni in modo che non sia visualizzato.</string>
+    <string name="snack_guide">Puoi disattivarlo nelle impostazioni.</string>
     <string name="sort">Ordina</string>
     <string name="sort_by">Ordina per</string>
     <string name="sort_data">Tipo</string>
     <string name="sort_ext">Estensione</string>
-    <string name="sort_guide_1">Puoi spostare un elemento trascinandolo dopo un tocco prolungato.</string>
-    <string name="sort_guide_2">"Trascina l'elemento sopra un altro per creare una cartella."</string>
+    <string name="sort_guide_1">Tieni premuto un elemento per spostarlo.</string>
+    <string name="sort_guide_2">Rilascialo sopra un altro per creare una cartella.</string>
     <string name="sort_name">Nome</string>
     <string name="sort_size">Dimensione</string>
     <string name="sort_time">Data</string>
@@ -872,15 +872,15 @@ Riprova più tardi."</string>
     <string name="suggest_order_hint">Trascina ≡ per cambiare l\'ordine. Il primo viene mostrato subito accanto alla barra degli indirizzi.</string>
     <string name="swipe">Scorri</string>
     <string name="swipe_delete">Trascina fuori per chiudere</string>
-    <string name="swipe_remove">Trascina per rimuovere</string>
+    <string name="swipe_remove">Scorri il messaggio per chiuderlo.</string>
     <string name="swipe_sense">Sensibilità trascinamento</string>
     <string name="system_name">Sistema</string>
     <string name="tab_add_last">In fondo</string>
     <string name="tab_add_next">Accanto alla scheda corrente</string>
     <string name="tab_add_pos">Posizione nuova scheda</string>
     <string name="tab_gesture">Gesto schede</string>
-    <string name="tab_guide_1">1. Puoi spostare le schede trascinandole dopo un tocco prolungato.</string>
-    <string name="tab_guide_2">"2. Trascina una scheda sopra un'altra per creare una cartella."</string>
+    <string name="tab_guide_1">1. Tieni premuta una scheda per spostarla.</string>
+    <string name="tab_guide_2">2. Rilasciala sopra un\'altra scheda per creare un gruppo.</string>
     <string name="tab_image">Apri immagine in una nuova scheda</string>
     <string name="tab_indi_info">"Mostra la posizione della scheda attiva e il numero totale delle schede sull'apposito tasto della barra degli strumenti."</string>
     <string name="tab_indicator">Indicatore schede</string>
@@ -2325,4 +2325,7 @@ Riprova tra poco."</string>
     <string name="area_hide">Nascondi</string>
     <string name="memo_title">Memo</string>
     <string name="user_filter_sum">Parti di pagine che hai nascosto e regole tue</string>
+    <string name="sec_plain">Connessione non sicura</string>
+    <string name="sec_plain_info">Questo sito non usa la crittografia. Altri nella rete potrebbero leggere o modificare ciò che vedi e invii.</string>
+    <string name="search_none">Nessun risultato</string>
 </resources>

@@ -40,6 +40,8 @@ import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.web.AreaMark
 import ch.opumlabs.opumbrowser.web.AreaPicker
 
+private const val MAX_WIDTH_DP = 720
+
 /**
  * The bar of the [AreaPicker] at the bottom of the page: what to do, smaller / larger, the similar parts, details and the
  * main button. Dragging it moves it up or down ([onDrag], px), should it cover the part.
@@ -59,6 +61,13 @@ class AreaBar(context: Context, private val picker: AreaPicker) : ComposeOverlay
         dark = AppState.darkUi
     }
 
+    /** No wider than it needs on a tablet, and the page beside it can still be touched. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val most = (MAX_WIDTH_DP * resources.displayMetrics.density).toInt()
+        val width = minOf(MeasureSpec.getSize(widthMeasureSpec), most)
+        super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> touched = true
@@ -74,7 +83,7 @@ class AreaBar(context: Context, private val picker: AreaPicker) : ComposeOverlay
             Modifier.fillMaxWidth().padding(8.dp).pointerInput(Unit) { detectVerticalDragGestures { _, dy -> onDrag(dy) } },
             shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 6.dp,
         ) {
-            BoxWithConstraints(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp)) {
+            BoxWithConstraints(Modifier.padding(start = 16.dp, end = 8.dp, top = if (mark != null) 4.dp else 8.dp)) {
                 if (mark != null && maxWidth >= 600.dp) {
                     // wide and often low (landscape): one line, the page needs the height
                     Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -83,7 +92,7 @@ class AreaBar(context: Context, private val picker: AreaPicker) : ComposeOverlay
                         Main(Modifier.padding(horizontal = 8.dp))
                         Close()
                     }
-                } else Column(Modifier.padding(bottom = 12.dp)) {
+                } else Column(Modifier.padding(bottom = if (mark != null) 12.dp else 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             message(), style = MaterialTheme.typography.bodyMedium,

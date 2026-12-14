@@ -707,8 +707,8 @@
     <string name="print_success">打印成功</string>
     <string name="pull_refresh">下拉刷新</string>
     <string name="quick_access">快速访问</string>
-    <string name="quick_guide_1">您可以按住图标来移动</string>
-    <string name="quick_guide_2">您可以通过重叠图标来创建文件夹</string>
+    <string name="quick_guide_1">长按图标即可移动。</string>
+    <string name="quick_guide_2">拖放到另一个图标上即可创建文件夹。</string>
     <string name="quick_home">在主页上使用</string>
     <string name="rate_app">给应用打分</string>
     <string name="reader_empty">此页面上没有正文内容</string>
@@ -823,13 +823,13 @@
     <string name="size_width">宽度</string>
     <string name="skip">跳过</string>
     <string name="small_list">小列表</string>
-    <string name="snack_guide">您可以将其更改为不在设置中显示</string>
+    <string name="snack_guide">你可以在设置中将其关闭。</string>
     <string name="sort">排序方式</string>
     <string name="sort_by">排序方式</string>
     <string name="sort_data">类型</string>
     <string name="sort_ext">延期</string>
-    <string name="sort_guide_1">您可以通过按住列表来移动该列表</string>
-    <string name="sort_guide_2">您可以通过重叠列表创建文件夹</string>
+    <string name="sort_guide_1">长按项目即可移动。</string>
+    <string name="sort_guide_2">拖放到另一个项目上即可创建文件夹。</string>
     <string name="sort_name">名称</string>
     <string name="sort_size">大小</string>
     <string name="sort_time">时间</string>
@@ -865,15 +865,15 @@
     <string name="suggest_order_hint">拖动 ≡ 可更改顺序。第一项会显示在地址栏旁边。</string>
     <string name="swipe">滑动</string>
     <string name="swipe_delete">滑动删除</string>
-    <string name="swipe_remove">您可以滑动将其删除</string>
+    <string name="swipe_remove">滑动消息即可关闭。</string>
     <string name="swipe_sense">滑动灵敏度</string>
     <string name="system_name">系统</string>
     <string name="tab_add_last">标签列表结束</string>
     <string name="tab_add_next">在当前选项卡旁边</string>
     <string name="tab_add_pos">在哪里添加标签</string>
     <string name="tab_gesture">标签手势</string>
-    <string name="tab_guide_1">1. 您可以通过按住选项卡来移动</string>
-    <string name="tab_guide_2">2. 您可以通过重叠选项卡来创建文件夹</string>
+    <string name="tab_guide_1">1. 长按标签页即可移动。</string>
+    <string name="tab_guide_2">2. 拖放到另一个标签页上即可创建分组。</string>
     <string name="tab_image">在新标签页中打开图像</string>
     <string name="tab_indi_info">在选项卡按钮上显示选项卡位置和选项卡数量</string>
     <string name="tab_indicator">标签指示器</string>
@@ -2288,4 +2288,7 @@
     <string name="area_hide">隐藏</string>
     <string name="memo_title">备忘录</string>
     <string name="user_filter_sum">您隐藏的页面部分和自定义规则</string>
+    <string name="sec_plain">连接不安全</string>
+    <string name="sec_plain_info">此网站未使用加密。网络中的其他人可能会读取或更改你看到和发送的内容。</string>
+    <string name="search_none">未找到结果</string>
 </resources>

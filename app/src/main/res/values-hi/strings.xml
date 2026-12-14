@@ -710,8 +710,8 @@
     <string name="print_success">प्रिंट सफलता</string>
     <string name="pull_refresh">रीफ़्रेश करने के लिए खींचें</string>
     <string name="quick_access">क्विक एक्सेस</string>
-    <string name="quick_guide_1">आप आइकन को दबाकर रख कर आगे बढ़ सकते हैं।</string>
-    <string name="quick_guide_2">आप आइकनों को ओवरलैप करके फोल्डर बना सकते हैं।</string>
+    <string name="quick_guide_1">आइकन को ले जाने के लिए उसे दबाकर रखें।</string>
+    <string name="quick_guide_2">फ़ोल्डर बनाने के लिए उसे दूसरे आइकन पर छोड़ें।</string>
     <string name="quick_home">होम पेज पर प्रयोग करें</string>
     <string name="rate_app">एप्प का मूल्यांकन</string>
     <string name="reader_empty">इस पृष्ठ पर कोई शरीर सामग्री नहीं है।</string>
@@ -826,13 +826,13 @@
     <string name="size_width">चौड़ाई</string>
     <string name="skip">छोड़ें</string>
     <string name="small_list">छोटी सूची</string>
-    <string name="snack_guide">आप इसे सेटिंग्स में प्रदर्शित न होने के लिए बदल सकते हैं।</string>
+    <string name="snack_guide">आप इसे सेटिंग में बंद कर सकते हैं।</string>
     <string name="sort">क्रम से लगाना</string>
     <string name="sort_by">इसके अनुसार क्रमबद्ध करें</string>
     <string name="sort_data">टाइप</string>
     <string name="sort_ext">विस्तार</string>
-    <string name="sort_guide_1">आप सूची को दबाकर रख कर उसे स्थानांतरित कर सकते हैं।</string>
-    <string name="sort_guide_2">आप सूचियों को ओवरलैप करके फ़ोल्डर बना सकते हैं.</string>
+    <string name="sort_guide_1">आइटम को ले जाने के लिए उसे दबाकर रखें।</string>
+    <string name="sort_guide_2">फ़ोल्डर बनाने के लिए उसे दूसरे आइटम पर छोड़ें।</string>
     <string name="sort_name">नाम</string>
     <string name="sort_size">आकार</string>
     <string name="sort_time">समय</string>
@@ -868,15 +868,15 @@
     <string name="suggest_order_hint">क्रम बदलने के लिए ≡ खींचें। पहला आइटम पता बार के ठीक पास दिखाया जाता है।</string>
     <string name="swipe">कड़ी चोट</string>
     <string name="swipe_delete">स्वाइप डिलीट</string>
-    <string name="swipe_remove">इसे हटाने के लिए आप स्वाइप कर सकते हैं.</string>
+    <string name="swipe_remove">संदेश बंद करने के लिए उसे स्वाइप करें।</string>
     <string name="swipe_sense">स्वाइप संवेदनशीलता</string>
     <string name="system_name">व्यवस्था</string>
     <string name="tab_add_last">टैब सूची का अंत</string>
     <string name="tab_add_next">वर्तमान टैब के आगे</string>
     <string name="tab_add_pos">टैब कहां जोड़ें</string>
     <string name="tab_gesture">टैब इशारा</string>
-    <string name="tab_guide_1">1. आप टैब को दबाकर रख कर आगे बढ़ सकते हैं।</string>
-    <string name="tab_guide_2">2. आप टैब को ओवरलैप करके फोल्डर बना सकते हैं।</string>
+    <string name="tab_guide_1">1. टैब को ले जाने के लिए उसे दबाकर रखें।</string>
+    <string name="tab_guide_2">2. समूह बनाने के लिए उसे दूसरे टैब पर छोड़ें।</string>
     <string name="tab_image">नए टैब में चित्र को खोलें</string>
     <string name="tab_indi_info">टैब बटन पर टैब की स्थिति और टैब की संख्या दिखाएं</string>
     <string name="tab_indicator">टैब संकेतक</string>
@@ -2306,4 +2306,7 @@
     <string name="area_hide">छिपाएं</string>
     <string name="memo_title">मेमो</string>
     <string name="user_filter_sum">पेज के वे हिस्से जो आपने छिपाए, और आपके अपने नियम</string>
+    <string name="sec_plain">कनेक्शन सुरक्षित नहीं है</string>
+    <string name="sec_plain_info">यह साइट एन्क्रिप्शन का उपयोग नहीं करती। नेटवर्क पर दूसरे लोग आपके देखे और भेजे गए डेटा को पढ़ या बदल सकते हैं।</string>
+    <string name="search_none">कुछ नहीं मिला</string>
 </resources>

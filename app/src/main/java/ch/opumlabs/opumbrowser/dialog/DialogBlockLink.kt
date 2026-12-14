@@ -173,8 +173,8 @@ class DialogBlockLink(
                         ListItem(
                             headlineContent = { Text(stringResource(AppR.string.lock_type)) },
                             supportingContent = { Text(stringResource(MainConst.lockNames[lockType])) },
-                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            modifier = Modifier.clickable { lockMenu = true },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.clickable { lockMenu = true }.padding(horizontal = 8.dp),
                         )
                         ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = lockMenu, onDismiss = { lockMenu = false }) {
                             MainConst.lockValues.forEach { v ->
@@ -198,8 +198,8 @@ class DialogBlockLink(
                     ListItem(
                         headlineContent = { Text(stringResource(AppR.string.blocked_link)) },
                         trailingContent = { Icon(painterResource(AppR.drawable.outline_chevron_right_white_24), contentDescription = null) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable { openList() },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable { openList() }.padding(horizontal = 8.dp),
                     )
                 }
                 Spacer(Modifier.padding(bottom = 16.dp))
@@ -215,8 +215,8 @@ class DialogBlockLink(
             headlineContent = { Text(title) },
             supportingContent = info?.let { { Text(it) } },
             trailingContent = { Switch(checked = checked, onCheckedChange = onChange, enabled = enabled) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 8.dp),
         )
     }
 

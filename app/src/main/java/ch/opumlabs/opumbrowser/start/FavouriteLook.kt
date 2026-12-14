@@ -69,6 +69,14 @@ object FavouriteLook {
         else -> 5
     }
 
+    /**
+     * The widest the page's content gets (dp): no wider than [CELL_MAX_DP] a favourite, or on a tablet the cards become
+     * long empty bars; but never narrower than a readable page, which the tiles and the row of chips need.
+     */
+    fun contentDp(columns: Int): Int = maxOf(columns * CELL_MAX_DP, 840)
+
+    private const val CELL_MAX_DP = 180
+
     /** The chosen look. */
     fun current(): Int = valid(ch.opumlabs.opumbrowser.pref.store.ZtriSettings.quickLook.value)
 }

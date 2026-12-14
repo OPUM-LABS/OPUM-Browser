@@ -75,6 +75,7 @@ abstract class SettingsIndexTask extends DefaultTask {
         List<String> pageTitles = []
         Set<String> seen = [] as Set
         List<String> skipped = []
+        List<String> links = []
         dir.listFiles().findAll { it.name.endsWith('SettingsActivity.kt') }.sort { it.name }.each { File f ->
             String cls = f.name - '.kt'
             String page = pageOf[cls]
@@ -87,6 +88,10 @@ abstract class SettingsIndexTask extends DefaultTask {
             String pageName = scaffold.find() ? scaffold.group(1) : firstRow?.getAt(0)
             if (pageName != null) pageTitles << "        SettingsPage.${page}, R.string.${pageName},"
             sections.each { name, body -> if (text.contains(name + '(')) rows.addAll(rowsOf(body)) }
+            // the pages this one opens
+            (text =~ /(\w+SettingsActivity)::class/).collect { m -> pageOf[m[1]] }.findAll { it != null && it != page }.unique().each {
+                links << "        SettingsPage.${page}, SettingsPage.${it},"
+            }
             rows.each { r ->
                 if (r[0] in NOT_ROWS) return
                 if (seen.add(page + '/' + r[0])) {
@@ -112,6 +117,11 @@ ${out.join('\n')}
     /** Page id and the page's name, two ints per page. */
     val pageTitles: IntArray = intArrayOf(
 ${pageTitles.join('\n')}
+    )
+
+    /** A page and a page it opens, two ints per pair. */
+    val links: IntArray = intArrayOf(
+${links.join('\n')}
     )
 }
 """

@@ -4,11 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,6 +59,8 @@ import ch.opumlabs.opumbrowser.ui.components.EmptyState
 import ch.opumlabs.opumbrowser.ui.components.ListFab
 import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import ch.opumlabs.opumbrowser.ui.components.Sym
+import ch.opumlabs.opumbrowser.ui.components.listPadding
+import ch.opumlabs.opumbrowser.ui.components.readableSide
 import ch.opumlabs.opumbrowser.ui.components.rememberFabScroll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -146,14 +148,14 @@ class MemoListActivity : OpumComposeActivity() {
                     OutlinedTextField(
                         value = query, onValueChange = { query = it }, singleLine = true,
                         placeholder = { Text(stringResource(R.string.search_action)) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp + readableSide(), vertical = 8.dp).focusRequester(focus),
                     )
                 }
                 if (memos != null && shown.isEmpty()) {
                     if (query.isBlank()) EmptyState(R.drawable.outline_sticky_note_black_24, stringResource(R.string.memo_empty), stringResource(R.string.memo_empty_hint))
                     else EmptyState(R.drawable.outline_sticky_note_black_24, stringResource(R.string.memo_none))
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 96.dp + padding.calculateBottomPadding())) {
+                LazyColumn(contentPadding = listPadding(96.dp + padding.calculateBottomPadding())) {
                     items(shown, key = { it.id }) { memo ->
                         MemoRow(memo, all, onOpen, onDelete, change, Modifier.animateItem())
                     }
@@ -190,12 +192,12 @@ class MemoListActivity : OpumComposeActivity() {
                         BubbleMenuItem(stringResource(R.string.share), { menu = false; share(memo.text) }, R.drawable.outline_share_black_24)
                         BubbleMenuItem(stringResource(R.string.delete), { menu = false; onDelete(memo) }, R.drawable.outline_delete_black_24)
                         if (index > 0) {
-                            BubbleMenuItem(stringResource(R.string.move_top), { menu = false; change { store.setOrder(memo.id, all.first().order - 1) } })
-                            BubbleMenuItem(stringResource(R.string.move_up), { menu = false; swap(all[index - 1]) })
+                            BubbleMenuItem(stringResource(R.string.move_top), { menu = false; change { store.setOrder(memo.id, all.first().order - 1) } }, R.drawable.outline_vertical_align_top_black_24)
+                            BubbleMenuItem(stringResource(R.string.move_up), { menu = false; swap(all[index - 1]) }, R.drawable.outline_keyboard_arrow_up_black_24)
                         }
                         if (index in 0 until all.size - 1) {
-                            BubbleMenuItem(stringResource(R.string.move_down), { menu = false; swap(all[index + 1]) })
-                            BubbleMenuItem(stringResource(R.string.move_bot), { menu = false; change { store.setOrder(memo.id, all.last().order + 1) } })
+                            BubbleMenuItem(stringResource(R.string.move_down), { menu = false; swap(all[index + 1]) }, R.drawable.outline_keyboard_arrow_down_black_24)
+                            BubbleMenuItem(stringResource(R.string.move_bot), { menu = false; change { store.setOrder(memo.id, all.last().order + 1) } }, R.drawable.outline_vertical_align_bottom_black_24)
                         }
                     }
                 }
@@ -267,6 +269,8 @@ class MemoListActivity : OpumComposeActivity() {
                     focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                 ),
+                // the space is inside the field: a tap beside the text still goes to it
+                contentPadding = PaddingValues(horizontal = 16.dp + readableSide(), vertical = 16.dp),
                 modifier = Modifier.fillMaxSize().padding(padding).imePadding().focusRequester(focus),
             )
         }

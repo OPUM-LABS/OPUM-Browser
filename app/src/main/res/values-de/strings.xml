@@ -722,8 +722,8 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="print_success">Drucken erfolgreich</string>
     <string name="pull_refresh">Zum Aktualisieren nach unten ziehen</string>
     <string name="quick_access">Favoriten</string>
-    <string name="quick_guide_1">Sie können sich bewegen, indem Sie das Symbol gedrückt halten.</string>
-    <string name="quick_guide_2">Sie können Ordner erstellen, indem Sie Symbole überlappen.</string>
+    <string name="quick_guide_1">Halte ein Symbol gedrückt, um es zu verschieben.</string>
+    <string name="quick_guide_2">Lege es auf ein anderes, um einen Ordner zu erstellen.</string>
     <string name="quick_home">Verwendung auf der Homepage</string>
     <string name="rate_app">App bewerten</string>
     <string name="reader_empty">Auf dieser Seite befindet sich kein Textinhalt.</string>
@@ -838,13 +838,13 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="size_width">Breite</string>
     <string name="skip">Überspringen</string>
     <string name="small_list">Kleine Liste</string>
-    <string name="snack_guide">Sie können in den Einstellungen ändern, dass es nicht angezeigt wird.</string>
+    <string name="snack_guide">Du kannst sie in den Einstellungen ausschalten.</string>
     <string name="sort">Sortieren</string>
     <string name="sort_by">Sortiere nach</string>
     <string name="sort_data">Art</string>
     <string name="sort_ext">Erweiterung</string>
-    <string name="sort_guide_1">Sie können die Liste verschieben, indem Sie sie gedrückt halten.</string>
-    <string name="sort_guide_2">Sie können Ordner erstellen, indem Sie Listen überlappen.</string>
+    <string name="sort_guide_1">Halte einen Eintrag gedrückt, um ihn zu verschieben.</string>
+    <string name="sort_guide_2">Lege ihn auf einen anderen, um einen Ordner zu erstellen.</string>
     <string name="sort_name">Name</string>
     <string name="sort_size">Größe</string>
     <string name="sort_time">Zeit</string>
@@ -880,15 +880,15 @@ Bitte versuchen Sie es später noch einmal."</string>
     <string name="suggest_order_hint">Ziehe ≡, um die Reihenfolge zu ändern. Der erste Eintrag erscheint direkt neben der Adressleiste.</string>
     <string name="swipe">Wischen</string>
     <string name="swipe_delete">Wischen entfernen</string>
-    <string name="swipe_remove">Sie können es entfernen, indem Sie wischen.</string>
+    <string name="swipe_remove">Wische die Meldung weg, um sie zu schließen.</string>
     <string name="swipe_sense">Wischempfindlichkeit</string>
     <string name="system_name">System</string>
     <string name="tab_add_last">Ende der Tab-Liste</string>
     <string name="tab_add_next">Neben der aktuellen Tab</string>
     <string name="tab_add_pos">Wo Tabs hinzugefügt werden</string>
     <string name="tab_gesture">Tab-Geste</string>
-    <string name="tab_guide_1">1. Sie können sich bewegen, indem Sie die Lasche gedrückt halten.</string>
-    <string name="tab_guide_2">2. Sie können Ordner erstellen, indem Sie Tabs überlappen.</string>
+    <string name="tab_guide_1">1. Halte einen Tab gedrückt, um ihn zu verschieben.</string>
+    <string name="tab_guide_2">2. Lege ihn auf einen anderen Tab, um eine Gruppe zu erstellen.</string>
     <string name="tab_image">Öffne das Bild in einem neuen Tab</string>
     <string name="tab_indi_info">Registerkartenposition und Anzahl der Registerkarten auf der Registerkartenschaltfläche anzeigen</string>
     <string name="tab_indicator">Tab-Anzeige</string>
@@ -2306,4 +2306,7 @@ Bitte versuche es später noch einmal."</string>
     <string name="area_hide">Ausblenden</string>
     <string name="memo_title">Memos</string>
     <string name="user_filter_sum">Teile von Seiten, die du ausgeblendet hast, und eigene Regeln</string>
+    <string name="sec_plain">Verbindung ist nicht sicher</string>
+    <string name="sec_plain_info">Diese Website verwendet keine Verschlüsselung. Andere im Netzwerk können mitlesen oder verändern, was du siehst und sendest.</string>
+    <string name="search_none">Nichts gefunden</string>
 </resources>

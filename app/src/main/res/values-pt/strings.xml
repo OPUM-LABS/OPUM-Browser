@@ -713,8 +713,8 @@ Por favor, tente novamente mais tarde."</string>
     <string name="print_success">Impressão sucesso</string>
     <string name="pull_refresh">Puxe para atualizar</string>
     <string name="quick_access">Acesso rápido</string>
-    <string name="quick_guide_1">Você pode mover pressionando e segurando o ícone.</string>
-    <string name="quick_guide_2">Você pode criar pastas sobrepondo ícones.</string>
+    <string name="quick_guide_1">Toque e segure um ícone para movê-lo.</string>
+    <string name="quick_guide_2">Solte-o sobre outro para criar uma pasta.</string>
     <string name="quick_home">Usar na página inicial</string>
     <string name="rate_app">Avaliar aplicativo</string>
     <string name="reader_empty">Não há conteúdo corporal nesta página.</string>
@@ -829,13 +829,13 @@ Por favor, tente novamente mais tarde."</string>
     <string name="size_width">Largura</string>
     <string name="skip">Pular</string>
     <string name="small_list">Lista pequena</string>
-    <string name="snack_guide">Pode alterá-lo para não ser apresentado nas definições.</string>
+    <string name="snack_guide">Você pode desativá-la nas configurações.</string>
     <string name="sort">Ordenar</string>
     <string name="sort_by">Ordenar por</string>
     <string name="sort_data">Tipo</string>
     <string name="sort_ext">Extensão</string>
-    <string name="sort_guide_1">Você pode mover a lista pressionando e segurando-a.</string>
-    <string name="sort_guide_2">Você pode criar pastas sobrepondo listas.</string>
+    <string name="sort_guide_1">Toque e segure um item para movê-lo.</string>
+    <string name="sort_guide_2">Solte-o sobre outro para criar uma pasta.</string>
     <string name="sort_name">Nome</string>
     <string name="sort_size">Tamanho</string>
     <string name="sort_time">Tempo</string>
@@ -871,15 +871,15 @@ Por favor, tente novamente mais tarde."</string>
     <string name="suggest_order_hint">Arraste ≡ para alterar a ordem. O primeiro aparece logo junto à barra de endereço.</string>
     <string name="swipe">Swipe</string>
     <string name="swipe_delete">Deslizar rapidamente excluir</string>
-    <string name="swipe_remove">Você pode deslizar para removê-lo.</string>
+    <string name="swipe_remove">Deslize a mensagem para fechá-la.</string>
     <string name="swipe_sense">Sensibilidade de deslize</string>
     <string name="system_name">Sistema</string>
     <string name="tab_add_last">Fim da lista de guias</string>
     <string name="tab_add_next">Próximo à guia atual</string>
     <string name="tab_add_pos">Onde adicionar guias</string>
     <string name="tab_gesture">Gesto aba</string>
-    <string name="tab_guide_1">1. Você pode mover pressionando e segurando a guia.</string>
-    <string name="tab_guide_2">2. Você pode criar pastas sobrepondo guias.</string>
+    <string name="tab_guide_1">1. Toque e segure uma guia para movê-la.</string>
+    <string name="tab_guide_2">2. Solte-a sobre outra guia para criar um grupo.</string>
     <string name="tab_image">Abra a imagem em uma nova aba</string>
     <string name="tab_indi_info">Exibir a posição da guia e o número de guias no botão da guia</string>
     <string name="tab_indicator">Indicador de guia</string>
@@ -2324,4 +2324,7 @@ Por favor, tente novamente mais tarde."</string>
     <string name="area_hide">Ocultar</string>
     <string name="memo_title">Notas</string>
     <string name="user_filter_sum">Partes de páginas que você ocultou e suas próprias regras</string>
+    <string name="sec_plain">A conexão não é segura</string>
+    <string name="sec_plain_info">Este site não usa criptografia. Outras pessoas na rede podem ler ou alterar o que você vê e envia.</string>
+    <string name="search_none">Nada encontrado</string>
 </resources>

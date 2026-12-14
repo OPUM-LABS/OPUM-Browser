@@ -183,7 +183,7 @@ class DialogWebBookEdit(
             ListItem(
                 headlineContent = { Text(stringResource(AppR.string.save_location)) },
                 supportingContent = { Text(folderText, maxLines = 2) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.clickable(enabled = !saving) { pickFolder() },
             )
             DialogButtonRow {

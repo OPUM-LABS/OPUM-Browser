@@ -708,8 +708,8 @@ Silakan coba lagi nanti."</string>
     <string name="print_success">Cetak berhasil</string>
     <string name="pull_refresh">Tarik untuk muat ulang halaman</string>
     <string name="quick_access">Akses cepat</string>
-    <string name="quick_guide_1">Anda dapat bergerak dengan menekan dan menahan ikon.</string>
-    <string name="quick_guide_2">Anda dapat membuat folder dengan ikon yang tumpang tindih.</string>
+    <string name="quick_guide_1">Tekan lama ikon untuk memindahkannya.</string>
+    <string name="quick_guide_2">Lepaskan di atas ikon lain untuk membuat folder.</string>
     <string name="quick_home">Gunakan di beranda</string>
     <string name="rate_app">Beri peringkat aplikasi</string>
     <string name="reader_empty">Tidak ada konten tubuh di halaman ini.</string>
@@ -824,13 +824,13 @@ Silakan coba lagi nanti."</string>
     <string name="size_width">Lebar</string>
     <string name="skip">Lewati</string>
     <string name="small_list">Daftar kecil</string>
-    <string name="snack_guide">Anda dapat mengubahnya agar tidak ditampilkan di pengaturan.</string>
+    <string name="snack_guide">Anda dapat mematikannya di setelan.</string>
     <string name="sort">Sortir</string>
     <string name="sort_by">Sortir dengan</string>
     <string name="sort_data">Ketik</string>
     <string name="sort_ext">Perpanjangan</string>
-    <string name="sort_guide_1">Anda dapat memindahkan daftar dengan menekan dan menahannya.</string>
-    <string name="sort_guide_2">Anda dapat membuat folder dengan daftar yang tumpang tindih.</string>
+    <string name="sort_guide_1">Tekan lama item untuk memindahkannya.</string>
+    <string name="sort_guide_2">Lepaskan di atas item lain untuk membuat folder.</string>
     <string name="sort_name">Nama</string>
     <string name="sort_size">Ukuran</string>
     <string name="sort_time">Waktu</string>
@@ -866,15 +866,15 @@ Silakan coba lagi nanti."</string>
     <string name="suggest_order_hint">Seret ≡ untuk mengubah urutan. Yang pertama ditampilkan tepat di samping bilah alamat.</string>
     <string name="swipe">Geser</string>
     <string name="swipe_delete">Geser hapus</string>
-    <string name="swipe_remove">Anda dapat menggeser untuk menghapusnya.</string>
+    <string name="swipe_remove">Geser pesan untuk menutupnya.</string>
     <string name="swipe_sense">Sensitivitas gesek</string>
     <string name="system_name">Sistem</string>
     <string name="tab_add_last">Akhir daftar tab</string>
     <string name="tab_add_next">Di sebelah tab saat ini</string>
     <string name="tab_add_pos">Tempat menambahkan tab tab</string>
     <string name="tab_gesture">Gerakan tab</string>
-    <string name="tab_guide_1">1. Anda dapat bergerak dengan menekan dan menahan tab.</string>
-    <string name="tab_guide_2">2. Anda dapat membuat folder dengan tumpang tindih tab.</string>
+    <string name="tab_guide_1">1. Tekan lama tab untuk memindahkannya.</string>
+    <string name="tab_guide_2">2. Lepaskan di atas tab lain untuk membuat grup.</string>
     <string name="tab_image">Buka gambar di tab baru</string>
     <string name="tab_indi_info">Tampilkan posisi tab dan jumlah tab pada tombol tab</string>
     <string name="tab_indicator">Indikator tab</string>
@@ -2289,4 +2289,7 @@ Silakan coba lagi nanti."</string>
     <string name="area_hide">Sembunyikan</string>
     <string name="memo_title">Memo</string>
     <string name="user_filter_sum">Bagian halaman yang kamu sembunyikan dan aturanmu sendiri</string>
+    <string name="sec_plain">Koneksi tidak aman</string>
+    <string name="sec_plain_info">Situs ini tidak memakai enkripsi. Orang lain di jaringan mungkin dapat membaca atau mengubah yang Anda lihat dan kirim.</string>
+    <string name="search_none">Tidak ada hasil</string>
 </resources>

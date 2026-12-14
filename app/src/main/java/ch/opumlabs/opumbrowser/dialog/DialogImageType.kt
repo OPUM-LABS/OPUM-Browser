@@ -64,7 +64,7 @@ class DialogImageType(
         setSheet {
             Row(
                 Modifier.fillMaxWidth().clickable { bits = if (bits == 126) 0 else 126 }
-                    .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -85,8 +85,8 @@ class DialogImageType(
                     AppListItem(
                         headlineContent = { Text(if (count != null) "$label ($count)" else label) },
                         trailingContent = { Checkbox(checked = on, onCheckedChange = { toggle() }) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable { toggle() },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.clickable { toggle() }.padding(horizontal = 8.dp),
                     )
                 }
             }
