@@ -18,7 +18,6 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -64,8 +63,6 @@ import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
 import ch.opumlabs.opumbrowser.pref.PrefSet.putBoolNow
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.web.WebNestView
-import ch.opumlabs.opumbrowser.widget.WidgetBookProviderDark
-import ch.opumlabs.opumbrowser.widget.WidgetBookProviderLight
 
 
 
@@ -585,17 +582,8 @@ object MainUtil {
 
     @JvmStatic
     fun notifyBookUpdate(context: Context?, always: Boolean) {
-        if ((always || !SyncSettings.secretMode.value) && context != null) {
-            try {
-                val intent = Intent(context, WidgetBookProviderLight::class.java)
-                intent.action = AppActions.BOOKGET_UPDATE
-                context.sendBroadcast(intent)
-                val darkIntent = Intent(context, WidgetBookProviderDark::class.java)
-                darkIntent.action = AppActions.BOOKGET_UPDATE
-                context.sendBroadcast(darkIntent)
-            } catch (e: Exception) {
-                AppLog.skipped("MainUtil.notifyBookUpdate", e)
-            }
+        if (always || !SyncSettings.secretMode.value) {
+            ch.opumlabs.opumbrowser.widget.Widgets.refresh(context, ch.opumlabs.opumbrowser.widget.WidgetKind.BOOKMARKS)
         }
     }
 

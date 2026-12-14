@@ -2225,4 +2225,15 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="media_parts">기타 파일 (%1$d)</string>
     <string name="set_elsewhere">다른 페이지에서 설정합니다</string>
     <string name="set_outside">Android 설정을 엽니다</string>
+    <string name="widget_open">앱에서 열기</string>
+    <string name="widget_qr">QR 코드 스캔</string>
+    <string name="widget_fav_empty">아직 즐겨찾기가 없습니다</string>
+    <string name="widget_read_empty">읽지 않은 글이 없습니다</string>
+    <string name="widget_locked">잠겨 있습니다. 탭하여 열기</string>
+    <string name="widget_search_about">웹 검색, 음성 검색, 시크릿 탭 열기, QR 코드 스캔</string>
+    <string name="widget_book_about">북마크와 폴더</string>
+    <string name="widget_fav_about">시작 페이지의 즐겨찾기를 아이콘으로 표시</string>
+    <string name="widget_read_about">나중에 읽으려고 저장한 글</string>
+    <string name="widget_show">위젯 내용 표시</string>
+    <string name="widget_show_sum">앱 잠금을 사용해도 홈 화면에서 북마크, 즐겨찾기, 저장한 글을 볼 수 있습니다</string>
 </resources>

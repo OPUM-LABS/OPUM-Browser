@@ -2225,4 +2225,15 @@ Silakan coba lagi nanti."</string>
     <string name="media_parts">File lainnya (%1$d)</string>
     <string name="set_elsewhere">Diatur di halaman lain</string>
     <string name="set_outside">Membuka setelan Android</string>
+    <string name="widget_open">Buka di aplikasi</string>
+    <string name="widget_qr">Pindai kode QR</string>
+    <string name="widget_fav_empty">Belum ada favorit</string>
+    <string name="widget_read_empty">Tidak ada artikel yang belum dibaca</string>
+    <string name="widget_locked">Terkunci. Ketuk untuk membuka</string>
+    <string name="widget_search_about">Cari di web, juga dengan suara, buka tab penyamaran, atau pindai kode QR</string>
+    <string name="widget_book_about">Bookmark Anda beserta foldernya</string>
+    <string name="widget_fav_about">Favorit halaman awal Anda sebagai ikon</string>
+    <string name="widget_read_about">Artikel yang Anda simpan untuk dibaca nanti</string>
+    <string name="widget_show">Tampilkan isi widget</string>
+    <string name="widget_show_sum">Bookmark, favorit, dan artikel tersimpan tetap terbaca di layar utama, meskipun aplikasi dikunci</string>
 </resources>

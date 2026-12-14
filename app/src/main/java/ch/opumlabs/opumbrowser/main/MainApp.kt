@@ -352,6 +352,8 @@ class MainApp : Application() {
 
         override fun onActivityStopped(activity: Activity) {
             this@MainApp.startedActivities--
+            // the app is left: the home screen comes next, with what changed meanwhile (bookmarks, workspace, lock)
+            if (this@MainApp.startedActivities == 0) ch.opumlabs.opumbrowser.widget.Widgets.refreshContent(applicationContext)
         }
     }
 

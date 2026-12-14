@@ -2261,4 +2261,15 @@ Riprova tra poco."</string>
     <string name="media_parts">Altri file (%1$d)</string>
     <string name="set_elsewhere">Si imposta in un’altra pagina</string>
     <string name="set_outside">Apre le impostazioni di Android</string>
+    <string name="widget_open">Apri nell\'app</string>
+    <string name="widget_qr">Scansiona codice QR</string>
+    <string name="widget_fav_empty">Ancora nessun accesso rapido</string>
+    <string name="widget_read_empty">Nessun articolo da leggere</string>
+    <string name="widget_locked">Bloccato. Tocca per aprire</string>
+    <string name="widget_search_about">Cerca sul web, anche a voce, apri una scheda in incognito o scansiona un codice QR</string>
+    <string name="widget_book_about">I tuoi preferiti e le loro cartelle</string>
+    <string name="widget_fav_about">L\'accesso rapido della tua pagina iniziale come icone</string>
+    <string name="widget_read_about">Gli articoli salvati per dopo</string>
+    <string name="widget_show">Mostra il contenuto dei widget</string>
+    <string name="widget_show_sum">Preferiti, accesso rapido e articoli salvati restano leggibili nella schermata Home, anche con il blocco dell\'app</string>
 </resources>

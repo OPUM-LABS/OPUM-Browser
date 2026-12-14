@@ -580,4 +580,15 @@
     <string name="media_parts">其他檔案 (%1$d)</string>
     <string name="set_elsewhere">在其他頁面設定</string>
     <string name="set_outside">開啟 Android 設定</string>
+    <string name="widget_open">在應用程式中開啟</string>
+    <string name="widget_qr">掃描 QR 圖碼</string>
+    <string name="widget_fav_empty">尚無我的最愛</string>
+    <string name="widget_read_empty">沒有未讀文章</string>
+    <string name="widget_locked">已鎖定。輕觸即可開啟</string>
+    <string name="widget_search_about">搜尋網路（也可語音搜尋）、開啟無痕分頁或掃描 QR 圖碼</string>
+    <string name="widget_book_about">你的書籤及其資料夾</string>
+    <string name="widget_fav_about">以圖示顯示起始頁的我的最愛</string>
+    <string name="widget_read_about">你儲存以便稍後閱讀的文章</string>
+    <string name="widget_show">顯示小工具內容</string>
+    <string name="widget_show_sum">即使啟用應用程式鎖定，主畫面上仍可看到書籤、我的最愛和已儲存的文章</string>
 </resources>

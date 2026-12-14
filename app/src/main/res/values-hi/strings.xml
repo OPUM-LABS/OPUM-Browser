@@ -2242,4 +2242,15 @@
     <string name="media_parts">अन्य फ़ाइलें (%1$d)</string>
     <string name="set_elsewhere">दूसरे पेज पर सेट होता है</string>
     <string name="set_outside">Android की सेटिंग खुलती है</string>
+    <string name="widget_open">ऐप में खोलें</string>
+    <string name="widget_qr">QR कोड स्कैन करें</string>
+    <string name="widget_fav_empty">अभी कोई पसंदीदा नहीं</string>
+    <string name="widget_read_empty">कोई अपठित लेख नहीं</string>
+    <string name="widget_locked">लॉक है। खोलने के लिए टैप करें</string>
+    <string name="widget_search_about">वेब पर खोजें, बोलकर भी, गुप्त टैब खोलें या QR कोड स्कैन करें</string>
+    <string name="widget_book_about">आपके बुकमार्क और उनके फ़ोल्डर</string>
+    <string name="widget_fav_about">आपके शुरुआती पेज के पसंदीदा, आइकन के रूप में</string>
+    <string name="widget_read_about">बाद में पढ़ने के लिए सहेजे गए लेख</string>
+    <string name="widget_show">विजेट की सामग्री दिखाएं</string>
+    <string name="widget_show_sum">ऐप लॉक होने पर भी बुकमार्क, पसंदीदा और सहेजे गए लेख होम स्क्रीन पर पढ़े जा सकते हैं</string>
 </resources>

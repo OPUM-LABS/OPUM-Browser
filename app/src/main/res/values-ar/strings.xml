@@ -2314,4 +2314,15 @@
     <string name="media_parts">ملفات أخرى (%1$d)</string>
     <string name="set_elsewhere">يُضبط في صفحة أخرى</string>
     <string name="set_outside">يفتح إعدادات Android</string>
+    <string name="widget_open">فتح في التطبيق</string>
+    <string name="widget_qr">مسح رمز QR</string>
+    <string name="widget_fav_empty">لا توجد مفضلات بعد</string>
+    <string name="widget_read_empty">لا توجد مقالات غير مقروءة</string>
+    <string name="widget_locked">مقفل. انقر للفتح</string>
+    <string name="widget_search_about">ابحث في الويب، بالصوت أيضًا، أو افتح علامة تبويب للتصفح المتخفي أو امسح رمز QR</string>
+    <string name="widget_book_about">إشاراتك المرجعية ومجلداتها</string>
+    <string name="widget_fav_about">مفضلات صفحة البداية كأيقونات</string>
+    <string name="widget_read_about">المقالات التي حفظتها لقراءتها لاحقًا</string>
+    <string name="widget_show">إظهار محتوى الأدوات</string>
+    <string name="widget_show_sum">تبقى الإشارات المرجعية والمفضلات والمقالات المحفوظة مقروءة على الشاشة الرئيسية، حتى مع قفل التطبيق</string>
 </resources>

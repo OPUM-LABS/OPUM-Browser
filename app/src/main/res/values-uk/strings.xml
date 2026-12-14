@@ -2278,4 +2278,15 @@
     <string name="media_parts">Інші файли (%1$d)</string>
     <string name="set_elsewhere">Налаштовується на іншій сторінці</string>
     <string name="set_outside">Відкриває налаштування Android</string>
+    <string name="widget_open">Відкрити в застосунку</string>
+    <string name="widget_qr">Сканувати QR-код</string>
+    <string name="widget_fav_empty">Вибраного ще немає</string>
+    <string name="widget_read_empty">Немає непрочитаних статей</string>
+    <string name="widget_locked">Заблоковано. Торкніться, щоб відкрити</string>
+    <string name="widget_search_about">Пошук в інтернеті, зокрема голосом, вкладка інкогніто та сканер QR-кодів</string>
+    <string name="widget_book_about">Ваші закладки та їхні папки</string>
+    <string name="widget_fav_about">Вибране зі стартової сторінки у вигляді значків</string>
+    <string name="widget_read_about">Статті, збережені на потім</string>
+    <string name="widget_show">Показувати вміст віджетів</string>
+    <string name="widget_show_sum">Закладки, вибране та збережені статті видно на головному екрані навіть із блокуванням застосунку</string>
 </resources>

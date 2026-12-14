@@ -2242,4 +2242,15 @@ Bitte versuche es später noch einmal."</string>
     <string name="media_parts">Andere Dateien (%1$d)</string>
     <string name="set_elsewhere">Wird auf einer anderen Seite eingestellt</string>
     <string name="set_outside">Öffnet die Android-Einstellungen</string>
+    <string name="widget_open">In der App öffnen</string>
+    <string name="widget_qr">QR-Code scannen</string>
+    <string name="widget_fav_empty">Noch keine Favoriten</string>
+    <string name="widget_read_empty">Keine ungelesenen Artikel</string>
+    <string name="widget_locked">Gesperrt. Zum Öffnen tippen</string>
+    <string name="widget_search_about">Im Web suchen, auch per Sprache, einen Inkognito-Tab öffnen oder einen QR-Code scannen</string>
+    <string name="widget_book_about">Deine Lesezeichen mit ihren Ordnern</string>
+    <string name="widget_fav_about">Die Favoriten deiner Startseite als Symbole</string>
+    <string name="widget_read_about">Artikel, die du für später gespeichert hast</string>
+    <string name="widget_show">Inhalt der Widgets zeigen</string>
+    <string name="widget_show_sum">Lesezeichen, Favoriten und gespeicherte Artikel bleiben auf dem Startbildschirm lesbar, auch mit App-Sperre</string>
 </resources>

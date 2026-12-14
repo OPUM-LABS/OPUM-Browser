@@ -2224,4 +2224,15 @@
     <string name="media_parts">其他文件 (%1$d)</string>
     <string name="set_elsewhere">在其他页面设置</string>
     <string name="set_outside">打开 Android 设置</string>
+    <string name="widget_open">在应用中打开</string>
+    <string name="widget_qr">扫描二维码</string>
+    <string name="widget_fav_empty">还没有收藏</string>
+    <string name="widget_read_empty">没有未读文章</string>
+    <string name="widget_locked">已锁定。点按即可打开</string>
+    <string name="widget_search_about">搜索网页（也可语音搜索）、打开无痕标签页或扫描二维码</string>
+    <string name="widget_book_about">您的书签及其文件夹</string>
+    <string name="widget_fav_about">以图标显示起始页的收藏</string>
+    <string name="widget_read_about">您保存以便稍后阅读的文章</string>
+    <string name="widget_show">显示小部件内容</string>
+    <string name="widget_show_sum">即使启用应用锁，主屏幕上仍可看到书签、收藏和已保存的文章</string>
 </resources>

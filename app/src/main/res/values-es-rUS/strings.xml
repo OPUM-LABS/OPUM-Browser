@@ -607,4 +607,15 @@
     <string name="media_parts">Otros archivos (%1$d)</string>
     <string name="set_elsewhere">Se ajusta en otra página</string>
     <string name="set_outside">Abre los ajustes de Android</string>
+    <string name="widget_open">Abrir en la aplicación</string>
+    <string name="widget_qr">Escanear código QR</string>
+    <string name="widget_fav_empty">Aún no hay favoritos</string>
+    <string name="widget_read_empty">No hay artículos sin leer</string>
+    <string name="widget_locked">Bloqueado. Toca para abrir</string>
+    <string name="widget_search_about">Busca en la web, también por voz, abre una pestaña de incógnito o escanea un código QR</string>
+    <string name="widget_book_about">Tus marcadores y sus carpetas</string>
+    <string name="widget_fav_about">Los favoritos de tu página de inicio como iconos</string>
+    <string name="widget_read_about">Artículos que guardaste para leer más tarde</string>
+    <string name="widget_show">Mostrar el contenido de los widgets</string>
+    <string name="widget_show_sum">Los marcadores, favoritos y artículos guardados se pueden leer en la pantalla de inicio, incluso con la aplicación bloqueada</string>
 </resources>

@@ -2242,4 +2242,15 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="media_parts">Diğer dosyalar (%1$d)</string>
     <string name="set_elsewhere">Başka bir sayfada ayarlanır</string>
     <string name="set_outside">Android ayarlarını açar</string>
+    <string name="widget_open">Uygulamada aç</string>
+    <string name="widget_qr">QR kodu tara</string>
+    <string name="widget_fav_empty">Henüz favori yok</string>
+    <string name="widget_read_empty">Okunmamış makale yok</string>
+    <string name="widget_locked">Kilitli. Açmak için dokunun</string>
+    <string name="widget_search_about">Web\'de yazarak veya sesle arayın, gizli sekme açın ya da QR kodu tarayın</string>
+    <string name="widget_book_about">Yer imleriniz ve klasörleri</string>
+    <string name="widget_fav_about">Başlangıç sayfanızdaki favoriler, simge olarak</string>
+    <string name="widget_read_about">Daha sonra okumak için kaydettiğiniz makaleler</string>
+    <string name="widget_show">Widget içeriğini göster</string>
+    <string name="widget_show_sum">Uygulama kilidi açıkken bile yer imleri, favoriler ve kayıtlı makaleler ana ekranda okunabilir</string>
 </resources>

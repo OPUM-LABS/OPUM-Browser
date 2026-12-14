@@ -29,8 +29,8 @@ object QuickIcons {
     fun cached(path: String?, secret: Boolean): Bitmap? =
         MainListLoader.cachedListIcon(path, secret)?.takeIf { ImageUtil.isBitmapOk(it) }
 
-    /** Blocking: call off the main thread. Caches what it finds under the list-icon key. */
-    fun load(context: Context?, path: String?, secret: Boolean): Bitmap? {
+    /** Blocking: call off the main thread. Caches what it finds under the list-icon key. [online] false: never asks the site. */
+    fun load(context: Context?, path: String?, secret: Boolean, online: Boolean = true): Bitmap? {
         if (context == null || path.isNullOrEmpty()) return null
         cached(path, secret)?.let { return it }
         var bitmap: Bitmap? = try { ImageUtil.loadAlbumThumb(32, 0L, context, path) } catch (_: Exception) { null }
@@ -38,12 +38,13 @@ object QuickIcons {
             val host = UrlUtil.shortHostOf(path)
             bitmap = if (host.isNullOrEmpty()) null else try { DbBookIcon.iconOf(context, host) } catch (_: Exception) { null }
         }
-        if (!sharp(bitmap)) {
+        if (online && !sharp(bitmap)) {
             // only the page's small favicon (or none, as for YouTube): ask the site itself for a large one
             fetchSharp(context, path, secret)?.let { bitmap = it }
         }
         if (!ImageUtil.isBitmapOk(bitmap)) return null
-        MainListLoader.cacheListIcon(path, bitmap, secret)
+        // a small icon found offline is not kept: the start page would not ask the site for a sharp one any more
+        if (online || sharp(bitmap)) MainListLoader.cacheListIcon(path, bitmap, secret)
         return bitmap
     }
 

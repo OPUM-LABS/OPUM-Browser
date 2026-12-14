@@ -594,4 +594,15 @@
     <string name="media_parts">Autres fichiers (%1$d)</string>
     <string name="set_elsewhere">Se règle sur une autre page</string>
     <string name="set_outside">Ouvre les paramètres d’Android</string>
+    <string name="widget_open">Ouvrir dans l\'application</string>
+    <string name="widget_qr">Scanner un code QR</string>
+    <string name="widget_fav_empty">Rien encore dans l\'accès rapide</string>
+    <string name="widget_read_empty">Aucun article non lu</string>
+    <string name="widget_locked">Verrouillé. Touchez pour ouvrir</string>
+    <string name="widget_search_about">Rechercher sur le Web, aussi à la voix, ouvrir un onglet de navigation privée ou scanner un code QR</string>
+    <string name="widget_book_about">Vos favoris et leurs dossiers</string>
+    <string name="widget_fav_about">L\'accès rapide de votre page d\'accueil sous forme d\'icônes</string>
+    <string name="widget_read_about">Les articles enregistrés pour plus tard</string>
+    <string name="widget_show">Afficher le contenu des widgets</string>
+    <string name="widget_show_sum">Les favoris, l\'accès rapide et les articles enregistrés restent lisibles sur l\'écran d\'accueil, même avec un verrouillage de l\'application</string>
 </resources>

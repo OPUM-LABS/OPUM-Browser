@@ -145,7 +145,7 @@
     <string name="block_ssl_info">Sites whose security certificate is not valid are not opened. The warning shows why, without a Continue button.</string>
     <string name="blocked_image">Blocked images</string>
     <string name="blocked_link">Blocked links</string>
-    <string name="bookmark">Bookmark</string>
+    <string name="bookmark">Bookmarks</string>
     <string name="bot_bar">Bottom bar</string>
     <string name="bright_info">This may not apply if automatic lighting is activated.</string>
     <string name="brightness">Brightness</string>
@@ -2245,4 +2245,15 @@
     <string name="media_parts">Other files (%1$d)</string>
     <string name="set_elsewhere">Set on another page</string>
     <string name="set_outside">Opens Android’s settings</string>
+    <string name="widget_open">Open in the app</string>
+    <string name="widget_qr">Scan QR code</string>
+    <string name="widget_fav_empty">No favourites yet</string>
+    <string name="widget_read_empty">No unread articles</string>
+    <string name="widget_locked">Locked. Tap to open</string>
+    <string name="widget_search_about">Search the web, by voice too, open an incognito tab or scan a QR code</string>
+    <string name="widget_book_about">Your bookmarks and their folders</string>
+    <string name="widget_fav_about">The favourites of your start page as icons</string>
+    <string name="widget_read_about">Articles you saved to read later</string>
+    <string name="widget_show">Show widget contents</string>
+    <string name="widget_show_sum">Bookmarks, favourites and saved articles stay readable on the home screen, even with an app lock</string>
 </resources>

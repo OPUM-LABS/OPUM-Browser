@@ -3,14 +3,14 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 <b>Privat von Grund auf</b>
 • Kein Konto, keine Werbung, keine Analyse, keine Absturzberichte: was du tust, bleibt auf deinem Gerät
 • Der Webfilter blockiert Werbung, Tracker, Pop-ups, Cookie-Banner und störende Einblendungen, mit den Filterlisten deiner Wahl (uBlock Origin, EasyList, AdGuard und mehr)
-• Blockiert der Webfilter eine Seite, sagt dir eine klare Seite warum, mit einem Tipp zurück oder zum Erlauben
+• Blockiert der Webfilter eine Seite, siehst du warum, mit einem Tipp zurück oder zum Erlauben
 • Inkognito-Modus mit eigenen Tabs und optionaler Sperre
 • App-Sperre mit Fingerabdruck, Gesicht oder PIN
 • Verschlüsselte Backups, geschützt durch ein Passwort, das nur du kennst, auch automatisch jeden Tag oder jede Woche
 • Keine Google-Play-Dienste nötig
 
 <b>Ganz nach deinem Geschmack</b>
-• Leisten oben oder unten, Schaltflächen auswählen und gruppieren, das Menü anpassen
+• Leisten oben oder unten, Schaltflächen wählen und gruppieren, Menü anpassen
 • Gesten an den Bildschirmrändern für zurück, vorwärts und Tabwechsel
 • Von jeder Leistentaste wischen für eine Aktion deiner Wahl
 • Scroll-Stick: scrollen, zoomen, Tabs wählen mit dem Daumen
@@ -27,8 +27,9 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 
 <b>Eine Startseite, die für dich arbeitet</b>
 • Kacheln für Wetter, Notizen, eine To-do-Liste, einen Rechner, die Weltuhr, Wechselkurse, Newsfeeds, deine Leseliste, Seitenänderungen und mehr
-• Klein oder groß, per Ziehen dort, wo du sie willst
+• Klein oder groß, per Ziehen angeordnet
 • Das Bild des Tages von Wikipedia oder Bing als Hintergrund
+• Widgets: Suche, Lesezeichen, Favoriten, Später lesen
 
 <b>Deine Lesezeichen überall</b>
 • Lesezeichen mit Chrome, Firefox, Edge und Brave synchronisieren, über die Erweiterung floccus, auf deinem eigenen Server: WebDAV (Nextcloud-Dateien, ein NAS), S3, Git oder Nextcloud Bookmarks

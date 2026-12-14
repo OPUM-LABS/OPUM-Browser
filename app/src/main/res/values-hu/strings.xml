@@ -2243,4 +2243,15 @@ Kérlek, próbáld újra később."</string>
     <string name="media_parts">Egyéb fájlok (%1$d)</string>
     <string name="set_elsewhere">Másik oldalon állítható be</string>
     <string name="set_outside">Az Android beállításait nyitja meg</string>
+    <string name="widget_open">Megnyitás az alkalmazásban</string>
+    <string name="widget_qr">QR-kód beolvasása</string>
+    <string name="widget_fav_empty">Még nincsenek kedvencek</string>
+    <string name="widget_read_empty">Nincs olvasatlan cikk</string>
+    <string name="widget_locked">Zárolva. Koppints a megnyitáshoz</string>
+    <string name="widget_search_about">Keresés a weben, hanggal is, inkognitólap megnyitása vagy QR-kód beolvasása</string>
+    <string name="widget_book_about">A könyvjelzőid és mappáik</string>
+    <string name="widget_fav_about">A kezdőlapod kedvencei ikonként</string>
+    <string name="widget_read_about">A későbbre mentett cikkek</string>
+    <string name="widget_show">Widgetek tartalmának megjelenítése</string>
+    <string name="widget_show_sum">A könyvjelzők, kedvencek és mentett cikkek alkalmazászár mellett is olvashatók a kezdőképernyőn</string>
 </resources>

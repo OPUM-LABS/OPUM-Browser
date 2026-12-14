@@ -16,13 +16,13 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Scroll stick: scroll, zoom, pick tabs with one thumb
 • Light, dark and dark web pages; wallpaper colours or your own colour, text size and font
 • Glass look: see-through bars with the page softly blurred behind them
-• Discover shows what the app can do, the search finds every setting
+• Discover shows what the app can do, search finds every setting
 
 <b>Tabs that stay tidy</b>
 • Tab overview as carousel, grid, list or stack, with tab groups
 • Workspaces: separate sets of tabs and logins, such as work and home
-• Throw a tab away with a flick, undo when you close one by mistake
-• Close duplicates and old tabs in one go, or let unused tabs archive themselves
+• Throw a tab away with a flick, undo a close by mistake
+• Close duplicates and old tabs in one go, or archive unused ones
 • Bigger cards on tablets, closed groups as a stack of cards
 • Split screen: two pages in one tab, side by side or one above the other
 • Tab previews: the tab bar opens into pictures of your pages
@@ -31,6 +31,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Tiles for weather, notes, a to-do list, a calculator, world clock, exchange rates, news feeds, your read-later list, page changes and more
 • Small or large, moved where you want them by dragging
 • The picture of the day from Wikipedia or Bing as background
+• Home-screen widgets: search, bookmarks, favourites, read later
 
 <b>Your bookmarks everywhere</b>
 • Sync bookmarks with Chrome, Firefox, Edge and Brave through the floccus extension, on a server of your own: WebDAV (Nextcloud files, a NAS), S3, Git or Nextcloud Bookmarks
@@ -53,7 +54,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 • Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 • Save pages, print to PDF, viewers for images, PDF and text
-• SSH client: looks like a workspace, with the browser's bars, a tab bar, an overview, split screen for two sessions and a start screen; saved servers with system icons, logins, keys, a key row you arrange, terminal colour schemes, SFTP file transfer (also from the share sheet), fingerprint check
+• SSH client: looks like a workspace, with the browser's bars, a tab bar, an overview, split screen for two sessions and a start screen; saved servers with system icons, logins, keys, a key row you arrange, terminal colour schemes, SFTP file transfer, fingerprint check
 
 <b>For everyone</b>
 • Works on phones and tablets, in portrait and landscape

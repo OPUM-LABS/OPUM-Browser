@@ -23,6 +23,8 @@ object SecretSettings : SettingStore() {
     val lockCode = string("mLockCode2") { "" }
     /** The app lock asks only for locked workspaces (was: only for incognito, until 2026-11-25); false: the whole app. */
     val lockSecret = bool("mLockSecret2") { false }
+    /** The home-screen widgets show bookmarks, favourites and articles although the app lock is on. */
+    val widgetOpen = bool("mWidgetOpen") { false }
     val lockReset = int("mLockReset3") { 112 }
     val lockSkip = bool("mLockSkip") { false }
     val savePass = bool("mSavePass2", legacy = false) { true } // factory default changed 2026-11-23 (old one kept by existing installs)

@@ -73,7 +73,6 @@ import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainDownSvc
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.MainUtil.noOp
-import ch.opumlabs.opumbrowser.main.MainUtil.notifyBookUpdate
 import ch.opumlabs.opumbrowser.main.MainUtil.sameObject
 import ch.opumlabs.opumbrowser.main.PageScripts.evalJs
 import ch.opumlabs.opumbrowser.main.PageScripts.findMediaJs
@@ -108,8 +107,6 @@ import ch.opumlabs.opumbrowser.view.GlideApp
 import ch.opumlabs.opumbrowser.view.MyBarView.BarListener
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import ch.opumlabs.opumbrowser.web.WebViewActivity.Companion.newTabUrl
-import ch.opumlabs.opumbrowser.widget.WidgetSearchProviderDark
-import ch.opumlabs.opumbrowser.widget.WidgetSearchProviderLight
 import java.lang.Exception
 import java.util.ArrayList
 
@@ -385,17 +382,7 @@ internal fun resumeInit(webViewActivity: WebViewActivity) {
         AppState.startupPending = false
         try {
             DbBookDown.clearDone(activity.appContext)
-            if (!MainSettings.widgetBook.value.isNullOrEmpty()) {
-                notifyBookUpdate(activity.appContext, true)
-            }
-            activity.appContext?.let { context ->
-                val light = Intent(context, WidgetSearchProviderLight::class.java)
-                light.action = AppActions.SRCHGET_UPDATE
-                context.sendBroadcast(light)
-                val dark = Intent(context, WidgetSearchProviderDark::class.java)
-                dark.action = AppActions.SRCHGET_UPDATE
-                context.sendBroadcast(dark)
-            }
+            ch.opumlabs.opumbrowser.widget.Widgets.refresh(activity.appContext, *ch.opumlabs.opumbrowser.widget.WidgetKind.entries.toTypedArray())
         } catch (e: Exception) {
             AppLog.skipped("WebViewActivityLifecycleHandlers.resumeInit", e)
         }

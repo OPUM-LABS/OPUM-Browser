@@ -85,6 +85,21 @@ trackers blocked and more.
   under them, more in a row), **Cards** (the standard look) or **Large** (bigger cards, three in a row, easy to hit).
   Picking a look sets its number of columns; **Columns count** below changes it afterwards.
 
+### What widgets are there for the home screen?
+
+Hold an empty spot on the home screen, choose **Widgets** and look for OPUM Browser. All of them follow the phone's light
+or dark mode and its wallpaper colours.
+
+- **Search**: tap the field to type, or the microphone to speak. When the widget is wide enough, it also has buttons for
+  an incognito tab and the QR code scanner.
+- **Bookmarks**: folders open inside the widget, the arrow goes back up. The button in the corner opens the bookmarks
+  in the app.
+- **Favourites**: the favourites of your start page as icons.
+- **Read later**: the articles you haven't read yet. A tap opens one in reader mode.
+
+With an app lock, the widgets show **Locked** instead of your bookmarks, favourites and articles. If you want to see them
+anyway, turn on **Settings › Security & passwords › Show widget contents**.
+
 ### Can I follow Hacker News, Reddit or a blog?
 
 Yes, with your own feeds: Settings › News › My feeds › **RSS feeds**, then add the address. Their articles show on the

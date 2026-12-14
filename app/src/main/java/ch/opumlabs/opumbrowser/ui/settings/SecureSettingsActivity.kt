@@ -47,6 +47,7 @@ class SecureSettingsActivity : OpumComposeActivity() {
         val lockSpacesOnly = rememberPref({ SecretSettings.lockSecret.value }) { SecretSettings.edit(context) { set(SecretSettings.lockSecret, it) } }
         val shotType = rememberPref({ SecretSettings.shotType.value }) { SecretSettings.edit(context) { set(SecretSettings.shotType, it) } }
         val shotSecretOnly = rememberPref({ SecretSettings.shotSecret.value }) { SecretSettings.edit(context) { set(SecretSettings.shotSecret, it) } }
+        val widgetOpen = rememberPref({ SecretSettings.widgetOpen.value }) { SecretSettings.edit(context) { set(SecretSettings.widgetOpen, it) } }
         var lockType by remember { mutableIntStateOf(SecretSettings.lockType.value) }
         var tick by remember { mutableIntStateOf(0) }
         var choosing by remember { mutableIntStateOf(0) } // 6 lock type
@@ -135,6 +136,15 @@ class SecureSettingsActivity : OpumComposeActivity() {
                 )
             }
             if (lockEnabled && !lockSpacesOnly.value) settingsFooter(getString(R.string.lock_reset_info))
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.widget_show),
+                    summary = stringResource(if (lockEnabled) R.string.widget_show_sum else R.string.lock_needed),
+                    checked = widgetOpen.value,
+                    enabled = lockEnabled,
+                    onCheckedChange = widgetOpen::set,
+                )
+            }
             settingsHeader(getString(R.string.hd_keyboard))
             item {
                 SettingSegmentedRow(
@@ -194,6 +204,7 @@ class SecureSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     keyboard.reload(SecretSettings.secureKey.value)
                     shotType.reload(SecretSettings.shotType.value); shotSecretOnly.reload(SecretSettings.shotSecret.value)
+                    widgetOpen.reload(SecretSettings.widgetOpen.value)
                 },
                 onDismiss = { resetting = false },
             )
@@ -223,6 +234,7 @@ class SecureSettingsActivity : OpumComposeActivity() {
             if (SecretSettings.secureKey.value != 2) SecretSettings.reset(context, listOf(SecretSettings.secureKey))
             if (!SecretSettings.shotType.isDefault) SecretSettings.reset(context, listOf(SecretSettings.shotType))
             if (!SecretSettings.shotSecret.isDefault) SecretSettings.reset(context, listOf(SecretSettings.shotSecret))
+            if (!SecretSettings.widgetOpen.isDefault) SecretSettings.reset(context, listOf(SecretSettings.widgetOpen))
         }
 
     }

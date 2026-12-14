@@ -92,6 +92,21 @@ Seitenänderungen, Downloads, blockierte Tracker und mehr.
   mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Groß** (größere Karten, drei pro
   Reihe, leicht zu treffen). Ein Aussehen setzt seine Spaltenzahl; **Spaltenanzahl** darunter ändert sie danach.
 
+### Welche Widgets gibt es für den Startbildschirm?
+
+Halte eine leere Stelle auf dem Startbildschirm gedrückt, wähle **Widgets** und suche OPUM Browser. Alle richten sich nach
+dem hellen oder dunklen Modus des Telefons und den Farben des Hintergrundbilds.
+
+- **Suche**: Tippe auf das Feld zum Schreiben oder auf das Mikrofon zum Sprechen. Ist das Widget breit genug, hat es auch
+  Tasten für einen Inkognito-Tab und den QR-Code-Scanner.
+- **Lesezeichen**: Ordner öffnen sich im Widget, der Pfeil führt zurück. Die Taste in der Ecke öffnet die Lesezeichen in
+  der App.
+- **Favoriten**: die Favoriten deiner Startseite als Symbole.
+- **Später lesen**: die Artikel, die du noch nicht gelesen hast. Ein Tipp öffnet einen im Lesemodus.
+
+Mit einer App-Sperre zeigen die Widgets **Gesperrt** statt deiner Lesezeichen, Favoriten und Artikel. Willst du sie
+trotzdem sehen, schalte **Einstellungen › Sicherheit & Passwörter › Inhalt der Widgets zeigen** ein.
+
 ### Kann ich Hacker News, Reddit oder einem Blog folgen?
 
 Ja, mit eigenen Feeds: Einstellungen › Nachrichten › Meine Feeds › **RSS-Feeds**, dann die Adresse hinzufügen. Ihre

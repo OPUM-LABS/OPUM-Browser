@@ -107,6 +107,8 @@ fun WebViewActivity.takeReadLaterOpen(tries: Int = 0) {
     if (id < 0 && url == null) return
     val handler = mainHandler ?: return
     if (currentPage == null || isClosing || !hasWindowFocus()) {
+        // behind the app lock: the next resume asks again
+        if (isPaused && tries > 0) return
         if (tries < 30) handler.postDelayed({ takeReadLaterOpen(tries + 1) }, 200L) else { ReadLaterOpen.id = -1L; ReadLaterOpen.url = null }
         return
     }

@@ -69,6 +69,8 @@ archive themselves when you stop using them.
   list, page changes and more, small or large
 - Favourites as round icons, cards or large cards for big fingers
 - The picture of the day from Wikipedia or Bing as background, if you like
+- Home-screen widgets: a search field with voice, incognito and QR buttons, your bookmarks, your favourites and your
+  read-later list, in the phone's wallpaper colours and hidden while the app lock is on
 
 </td>
 <td width="50%" valign="top">

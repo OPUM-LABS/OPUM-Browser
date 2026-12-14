@@ -2224,4 +2224,15 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="media_parts">その他のファイル (%1$d)</string>
     <string name="set_elsewhere">別のページで設定します</string>
     <string name="set_outside">Android の設定を開きます</string>
+    <string name="widget_open">アプリで開く</string>
+    <string name="widget_qr">QR コードをスキャン</string>
+    <string name="widget_fav_empty">お気に入りはまだありません</string>
+    <string name="widget_read_empty">未読の記事はありません</string>
+    <string name="widget_locked">ロック中。タップして開きます</string>
+    <string name="widget_search_about">ウェブを検索（音声も可）、シークレット タブを開く、QR コードをスキャン</string>
+    <string name="widget_book_about">ブックマークとそのフォルダ</string>
+    <string name="widget_fav_about">スタートページのお気に入りをアイコンで表示</string>
+    <string name="widget_read_about">あとで読むために保存した記事</string>
+    <string name="widget_show">ウィジェットの内容を表示</string>
+    <string name="widget_show_sum">アプリロック中も、ブックマーク、お気に入り、保存した記事をホーム画面に表示します</string>
 </resources>

@@ -21,4 +21,11 @@ class TryItTest {
         assertFalse(TryIt.pending(now = 60_000))
         assertEquals(0, TryIt.take(now = 1_500))
     }
+
+    @Test
+    fun aWidgetsRequestWaitsForTheAppLock() {
+        TryIt.leave(TryIt.QR_SCAN, validMs = 120_000, now = 1_000)
+        assertTrue(TryIt.pending(now = 60_000))
+        assertEquals(TryIt.QR_SCAN, TryIt.take(now = 60_000))
+    }
 }

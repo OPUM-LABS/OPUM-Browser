@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -51,8 +52,11 @@ object Browser {
 
     fun has(selector: BySelector, timeout: Long = 5_000): Boolean = device.wait(Until.hasObject(selector), timeout) == true
 
-    fun tapDesc(label: String) = find(By.desc(label)).click()
-    fun tapText(label: String) = find(By.text(label)).click()
+    fun tapDesc(label: String) = tap(By.desc(label))
+    fun tapText(label: String) = tap(By.text(label))
+
+    /** A dialog still sliding in can redraw the button between finding and tapping it: then it is looked for once more. */
+    private fun tap(selector: BySelector) = try { find(selector).click() } catch (_: StaleObjectException) { find(selector).click() }
 
     /** Main menu > [item]. */
     fun menu(item: String) {

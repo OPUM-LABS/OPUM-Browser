@@ -2223,4 +2223,15 @@
     <string name="media_parts">ไฟล์อื่นๆ (%1$d)</string>
     <string name="set_elsewhere">ตั้งค่าในหน้าอื่น</string>
     <string name="set_outside">เปิดการตั้งค่า Android</string>
+    <string name="widget_open">เปิดในแอป</string>
+    <string name="widget_qr">สแกนคิวอาร์โค้ด</string>
+    <string name="widget_fav_empty">ยังไม่มีรายการโปรด</string>
+    <string name="widget_read_empty">ไม่มีบทความที่ยังไม่ได้อ่าน</string>
+    <string name="widget_locked">ล็อกอยู่ แตะเพื่อเปิด</string>
+    <string name="widget_search_about">ค้นหาเว็บหรือค้นหาด้วยเสียง เปิดแท็บที่ไม่ระบุตัวตน หรือสแกนคิวอาร์โค้ด</string>
+    <string name="widget_book_about">บุ๊กมาร์กและโฟลเดอร์ของคุณ</string>
+    <string name="widget_fav_about">รายการโปรดจากหน้าเริ่มต้นในรูปแบบไอคอน</string>
+    <string name="widget_read_about">บทความที่คุณบันทึกไว้อ่านภายหลัง</string>
+    <string name="widget_show">แสดงเนื้อหาในวิดเจ็ต</string>
+    <string name="widget_show_sum">บุ๊กมาร์ก รายการโปรด และบทความที่บันทึกไว้ยังอ่านได้บนหน้าจอหลัก แม้จะล็อกแอปไว้</string>
 </resources>

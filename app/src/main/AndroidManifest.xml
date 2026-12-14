@@ -879,14 +879,6 @@
                 <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
         </service>
-        <service
-            android:name="ch.opumlabs.opumbrowser.widget.WidgetBookServiceLight"
-            android:permission="android.permission.BIND_REMOTEVIEWS"
-            android:exported="true"/>
-        <service
-            android:name="ch.opumlabs.opumbrowser.widget.WidgetBookServiceDark"
-            android:permission="android.permission.BIND_REMOTEVIEWS"
-            android:exported="true"/>
         <!-- the start page's timer tile: rings when the time is up -->
         <receiver
             android:name="ch.opumlabs.opumbrowser.quick.tiles.TimerAlarm"
@@ -894,10 +886,9 @@
         <receiver
             android:label="@string/bookmark"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetBookProviderLight"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="ch.opumlabs.opumbrowser.ACTION_BOOKGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -906,10 +897,9 @@
         <receiver
             android:label="@string/bookmark"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetBookProviderDark"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="ch.opumlabs.opumbrowser.ACTION_BOOKGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -918,10 +908,9 @@
         <receiver
             android:label="@string/search_url"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetSearchProviderLight"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="ch.opumlabs.opumbrowser.ACTION_SRCHGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -930,19 +919,49 @@
         <receiver
             android:label="@string/search_url"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetSearchProviderDark"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="ch.opumlabs.opumbrowser.ACTION_SRCHGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_search_info_dark"/>
         </receiver>
+        <receiver
+            android:label="@string/quick_access"
+            android:name="ch.opumlabs.opumbrowser.widget.WidgetFavouritesProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favourites_info"/>
+        </receiver>
+        <receiver
+            android:label="@string/read_later"
+            android:name="ch.opumlabs.opumbrowser.widget.WidgetReadLaterProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_read_later_info"/>
+        </receiver>
+        <!-- never seen: a widget's button hands over to the browser; a task of its own, so nothing else comes to the front -->
         <activity
-            android:theme="@style/SplashTheme"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:name="ch.opumlabs.opumbrowser.widget.WidgetOpenActivity"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"/>
+        <!-- in a task of its own: left open, it doesn't cover the browser -->
+        <activity
+            android:theme="@style/WebViewTheme"
             android:name="ch.opumlabs.opumbrowser.widget.WidgetSearchActivity"
             android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.widgetsearch"
+            android:excludeFromRecents="true"
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustResize"/>
         <provider

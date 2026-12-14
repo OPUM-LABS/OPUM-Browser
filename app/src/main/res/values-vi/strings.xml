@@ -2224,4 +2224,15 @@ Vui lòng thử lại sau."</string>
     <string name="media_parts">Các tệp khác (%1$d)</string>
     <string name="set_elsewhere">Đặt ở trang khác</string>
     <string name="set_outside">Mở cài đặt Android</string>
+    <string name="widget_open">Mở trong ứng dụng</string>
+    <string name="widget_qr">Quét mã QR</string>
+    <string name="widget_fav_empty">Chưa có mục yêu thích</string>
+    <string name="widget_read_empty">Không có bài viết chưa đọc</string>
+    <string name="widget_locked">Đã khóa. Nhấn để mở</string>
+    <string name="widget_search_about">Tìm kiếm trên web, cả bằng giọng nói, mở thẻ ẩn danh hoặc quét mã QR</string>
+    <string name="widget_book_about">Dấu trang và các thư mục của bạn</string>
+    <string name="widget_fav_about">Mục yêu thích trên trang bắt đầu ở dạng biểu tượng</string>
+    <string name="widget_read_about">Bài viết bạn đã lưu để đọc sau</string>
+    <string name="widget_show">Hiện nội dung tiện ích</string>
+    <string name="widget_show_sum">Dấu trang, mục yêu thích và bài viết đã lưu vẫn đọc được trên màn hình chính, ngay cả khi có khóa ứng dụng</string>
 </resources>

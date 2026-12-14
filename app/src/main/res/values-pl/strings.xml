@@ -2278,4 +2278,15 @@ Spróbuj ponownie później."</string>
     <string name="media_parts">Inne pliki (%1$d)</string>
     <string name="set_elsewhere">Ustawiane na innej stronie</string>
     <string name="set_outside">Otwiera ustawienia Androida</string>
+    <string name="widget_open">Otwórz w aplikacji</string>
+    <string name="widget_qr">Skanuj kod QR</string>
+    <string name="widget_fav_empty">Nie ma jeszcze ulubionych</string>
+    <string name="widget_read_empty">Brak nieprzeczytanych artykułów</string>
+    <string name="widget_locked">Zablokowane. Dotknij, aby otworzyć</string>
+    <string name="widget_search_about">Szukaj w sieci, także głosem, otwórz kartę incognito lub zeskanuj kod QR</string>
+    <string name="widget_book_about">Twoje zakładki i ich foldery</string>
+    <string name="widget_fav_about">Ulubione ze strony startowej jako ikony</string>
+    <string name="widget_read_about">Artykuły zapisane na później</string>
+    <string name="widget_show">Pokazuj zawartość widżetów</string>
+    <string name="widget_show_sum">Zakładki, ulubione i zapisane artykuły są widoczne na ekranie głównym, nawet gdy aplikacja jest zablokowana</string>
 </resources>
