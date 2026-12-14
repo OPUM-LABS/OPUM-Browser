@@ -204,6 +204,10 @@ cannot reset it for you.
 
 When the filter blocks a whole site, a page says so, with one tap to go back or to allow it.
 
+**Stricter blocking**: in **Settings › Web Filter › Ads and cookie banners › Ad filter**, tap **+**, then **From list
+(uBlock Origin)**, and tick **OISD small**. It blocks whole ad and tracking domains. It is off by default, because a few
+more sites may stop working with it.
+
 If a site doesn't work right, open **This site** in the menu (or tap the lock in the address bar), then **Site
 settings**, and turn off **Block ads** or **Block pop-ups** for that site only. All exceptions are listed under **Sites
 where ads are allowed** and **Sites where pop-ups are allowed**, and per site in **Settings › Privacy › Site settings**.

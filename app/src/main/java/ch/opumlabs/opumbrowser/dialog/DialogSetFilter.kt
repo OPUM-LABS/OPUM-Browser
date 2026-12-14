@@ -391,6 +391,7 @@ class DialogSetFilter(
          * uBlock Origin's catalog (name, URL, home page, note): its default lists first (Basic), then the optional
          * ones from index [UBO_FUNCTIONAL_AT]. Regional lists come from the Adblock Plus / AdGuard catalogs.
          * EasyList / EasyPrivacy use the same addresses as the Adblock Plus catalog, so they are not added twice.
+         * The selection is stored as indexes into this list, so new entries go at the end.
          * uBO's own lists (uAssets) may use trusted scriptlets (`UboFilter.isTrustedListUrl`).
          */
         val uboFilters: Array<Array<String?>> = arrayOf(
@@ -417,6 +418,8 @@ class DialogSetFilter(
             arrayOf("uBlock filters – Block outsider intrusion into LAN", "$UASSETS/lan-block.txt", UASSETS_HOME, null),
             arrayOf("EasyList/uBO – Cookie Notices", "https://secure.fanboy.co.nz/fanboy-cookiemonster_ubo.txt", "https://easylist.to", null),
             arrayOf("EasyList/uBO – Annoyances", "https://secure.fanboy.co.nz/fanboy-annoyance_ubo.txt", "https://easylist.to", null),
+            // not from uBlock Origin's catalog: whole ad and tracking domains, stricter than the defaults
+            arrayOf("OISD small – Ad and tracking domains", "https://small.oisd.nl/", "https://oisd.nl", null),
         )
 
         /** First optional entry of [uboFilters]; the ones before it are uBlock Origin's defaults. */

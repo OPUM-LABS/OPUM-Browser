@@ -222,6 +222,10 @@ entfernt. Einen anderen Weg gibt es nicht: OPUM Browser hat kein Konto und kann 
 
 Blockiert der Filter eine ganze Seite, sagt eine Hinweisseite das, mit einem Tipp zum Zurückgehen oder Erlauben.
 
+**Strenger blockieren**: Tippe unter **Einstellungen › Webfilter › Werbung und Cookie-Banner › Anzeigenfilter** auf
+**+**, dann auf **Aus Liste (uBlock Origin)**, und wähle **OISD small**. Die Liste sperrt ganze Werbe- und
+Tracking-Domains. Sie ist standardmäßig aus, weil damit ein paar Seiten mehr nicht mehr funktionieren können.
+
 Funktioniert eine Seite nicht richtig, öffne **Diese Seite** im Menü (oder tippe auf das Schloss in der Adressleiste),
 dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-ups blockieren** nur für diese Seite aus.
 Alle Ausnahmen stehen unter **Seiten, auf denen Werbung erlaubt ist** und **Seiten, auf denen Pop-ups erlaubt sind**,
