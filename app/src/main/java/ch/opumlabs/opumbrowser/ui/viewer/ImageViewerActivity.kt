@@ -45,6 +45,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import ch.opumlabs.opumbrowser.ui.components.EdgeBar
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -565,7 +566,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
         visible: Boolean, current: Int, total: Int, goTo: (Int) -> Unit, onShare: () -> Unit,
         onMenu: () -> Unit, menuOpen: Boolean, onMenuDismiss: () -> Unit, onBrightness: () -> Unit,
     ) {
-        androidx.compose.animation.AnimatedVisibility(visible, Modifier.align(Alignment.TopCenter)) {
+        EdgeBar(visible, top = true, Modifier.align(Alignment.TopCenter)) {
             Row(Modifier.fillMaxWidth().background(Color(0xCC000000)).statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, stringResource(R.string.navigate_up), tint = Color.White) }
                 Column(Modifier.weight(1f)) {
@@ -591,7 +592,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
                 }
             }
         }
-        androidx.compose.animation.AnimatedVisibility(visible, Modifier.align(Alignment.BottomCenter)) {
+        EdgeBar(visible, top = false, Modifier.align(Alignment.BottomCenter)) {
             Column(Modifier.fillMaxWidth().background(Color(0xCC000000)).navigationBarsPadding()) {
                 // follows the setting live (the settings page is opened on top of the viewer)
                 val showThumb by ImageSettings.showThumb.flow.collectAsState()

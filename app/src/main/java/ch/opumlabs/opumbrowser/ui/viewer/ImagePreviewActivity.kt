@@ -17,7 +17,6 @@ import android.webkit.URLUtil
 import android.widget.ImageView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import ch.opumlabs.opumbrowser.ui.components.EdgeBar
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -360,7 +360,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
                 Text(stringResource(R.string.image_fail), Modifier.align(Alignment.Center), color = Color.White)
             }
 
-            AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter)) {
+            EdgeBar(bars, top = true, Modifier.align(Alignment.TopCenter)) {
                 Row(
                     Modifier.fillMaxWidth().background(Color(0x99000000)).statusBarsPadding().padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -408,7 +408,7 @@ class ImagePreviewActivity : OpumComposeActivity() {
 
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 56.dp))
             if (current != null) {
-                AnimatedVisibility(bars, Modifier.align(Alignment.BottomStart)) {
+                EdgeBar(bars, top = false, Modifier.align(Alignment.BottomStart)) {
                     Text(
                         "${current.width} x ${current.height}  ${TextFormat.sizeLabel(current.size)}",
                         Modifier.navigationBarsPadding().padding(16.dp).background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 4.dp),

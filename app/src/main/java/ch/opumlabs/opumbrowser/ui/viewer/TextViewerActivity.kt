@@ -18,7 +18,6 @@ import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -37,6 +36,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import ch.opumlabs.opumbrowser.ui.components.EdgeBar
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -484,7 +484,7 @@ class TextViewerActivity : OpumComposeActivity() {
                     }
                 }
 
-                AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter)) {
+                EdgeBar(bars, top = true, Modifier.align(Alignment.TopCenter)) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)) {
                         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { finish() }) { Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.navigate_up)) }
@@ -544,7 +544,7 @@ class TextViewerActivity : OpumComposeActivity() {
                     }
                 }
 
-                AnimatedVisibility(bars && list != null, Modifier.align(Alignment.BottomCenter)) {
+                EdgeBar(bars && list != null, top = false, Modifier.align(Alignment.BottomCenter)) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)) {
                         Row(
                             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
