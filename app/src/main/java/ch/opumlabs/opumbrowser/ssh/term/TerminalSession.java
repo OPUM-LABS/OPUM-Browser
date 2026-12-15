@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.os.Message;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * One terminal: the emulator, the bytes coming from the server (shown on the main thread) and the bytes typed (sent by
@@ -30,6 +31,8 @@ public final class TerminalSession extends TerminalOutput {
 
     /** Written by the connection's reader thread, read on the main thread into the emulator. */
     final ByteQueue mRemoteToTerminalQueue = new ByteQueue(64 * 1024);
+    /** Whether a {@link #MSG_NEW_INPUT} is already on its way to the main thread: one is enough to empty the queue. */
+    private final AtomicBoolean mNewInputMessagePending = new AtomicBoolean();
     /** Written on the main thread (typing), read by the connection's writer thread. */
     final ByteQueue mTerminalToRemoteQueue = new ByteQueue(4096);
     private final byte[] mUtf8InputBuffer = new byte[5];
@@ -82,7 +85,9 @@ public final class TerminalSession extends TerminalOutput {
     public void receive(byte[] data, int offset, int count) {
         if (count <= 0) return;
         mRemoteToTerminalQueue.write(data, offset, count);
-        mMainThreadHandler.sendEmptyMessage(MSG_NEW_INPUT);
+        if (mNewInputMessagePending.compareAndSet(false, true) && !mMainThreadHandler.sendEmptyMessage(MSG_NEW_INPUT)) {
+            mNewInputMessagePending.set(false);
+        }
     }
 
     /** Text shown in the terminal that does not come from the server (status lines), any thread. */
@@ -192,6 +197,8 @@ public final class TerminalSession extends TerminalOutput {
 
         @Override
         public void handleMessage(Message msg) {
+            // reset before reading, so bytes written after the queue is empty send the next message
+            if (msg.what == MSG_NEW_INPUT) mNewInputMessagePending.set(false);
             // before the view has a size there is no emulator yet: the bytes wait in the queue
             if (mEmulator == null) return;
             int bytesRead;

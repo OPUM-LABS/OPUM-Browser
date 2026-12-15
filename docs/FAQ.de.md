@@ -595,9 +595,10 @@ Tippe unter **Downloads** auf eine Datei oder wähle OPUM Browser in einer ander
 - **Bilder**: vergrößern, zuschneiden, bearbeiten, teilen oder als Hintergrund für Startbildschirm, Sperrbildschirm oder
   beide nehmen.
 - **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrößern, und die Seite bleibt scharf. Im Menü
-  springst du zu einer Seite und wählst, ob du blätterst oder scrollst. **PDF** und **ZIP** im Menü (unter **Alle
-  Aktionen**) zeigen, was du zuletzt geöffnet hast, mit der Seite, bei der du aufgehört hast, und was du
-  heruntergeladen hast.
+  springst du zu einer Seite und wählst, ob du blätterst oder scrollst. **PDF** im Menü (unter **Alle Aktionen**)
+  zeigt, was du zuletzt geöffnet hast, mit der Seite, bei der du aufgehört hast, und was du heruntergeladen hast.
+- **Alben und ZIP-Dateien**, die du aus den Bildern einer Seite machst (**Alle Bilder speichern**), sind auch in den **Downloads**,
+  unter **Album** und **ZIP**. Ein Tipp zeigt die Bilder; **Extrahieren** im Menü eines Albums speichert sie einzeln.
 - **Text**: suchen, markieren, teilen, vorlesen, Schriftgröße und Zeilenumbruch.
 - **Audio**: Geschwindigkeit, 10 Sekunden vor oder zurück und ein Sleep-Timer; läuft im Hintergrund weiter, mit
   Steuerung in der Benachrichtigung.

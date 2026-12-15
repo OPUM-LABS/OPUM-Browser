@@ -4,7 +4,12 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.down.DownStatus
 import android.content.ContentValues
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
+import ch.opumlabs.opumbrowser.pref.store.ListSettings
 import ch.opumlabs.opumbrowser.pref.store.SecretSettings
+import ch.opumlabs.opumbrowser.pref.store.Workspaces
+import ch.opumlabs.opumbrowser.db.DbAlbum
+import ch.opumlabs.opumbrowser.db.DbCmp
+import ch.opumlabs.opumbrowser.main.MainUri
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -220,6 +225,54 @@ class DbBookDown(context: Context?, name: String?, factory: CursorFactory?, vers
             }
             addUri(context, kind, uriItem)
             return itemId
+        }
+
+        /**
+         * Lists an album or ZIP file the app made itself. It has no address to download it from again: its own path
+         * stands there ([ch.opumlabs.opumbrowser.list.book.ListBookDown.isMade]), and [page] is the page its pictures are from.
+         */
+        fun addMade(context: Context?, page: String?, uriItem: UriItem): Long = addFile(context, uriItem.uriString, page, uriItem)
+
+        /** Takes the file at [path] off the list; the file itself stays. */
+        fun removePath(context: Context?, path: String?) {
+            if (context == null || path.isNullOrEmpty()) return
+            DbUtil.deleteWhere(get(context).writableDatabase, "DbBookDown_table", "_path=?", arrayOf(path))
+        }
+
+        /**
+         * Once: albums and ZIP files had lists of their own until 2026-12-15. What is in them comes into the downloads,
+         * with its date.
+         */
+        fun importPacks(context: Context) {
+            if (ListSettings.packsInDown.value || SyncSettings.secretMode.value) return
+            val db = get(context).writableDatabase
+            for ((source, table) in listOf(DbAlbum.get(context) to "DbAlbum_table", DbCmp.get(context) to "DbCmp_table")) {
+                try {
+                    DbUtil.query(source.writableDatabase, table, arrayOf("_dir", "_dname", "_path", "_name", "_time", "_size"), null, null, null)?.use {
+                        while (it.moveToNext()) {
+                            val path = it.getString(2)
+                            if (path.isNullOrEmpty() || hasPath(context, path, false) || !MainUri.isFile(context, path)) continue
+                            val values = ContentValues()
+                            values.put("_secret", Workspaces.numberFor(false))
+                            values.put("_status", DownStatus.DONE)
+                            values.put("_type", FileNames.archiveIconFor(it.getString(3)))
+                            values.put("_url", path)
+                            values.put("_dir", it.getString(0))
+                            values.put("_dname", it.getString(1))
+                            values.put("_path", path)
+                            values.put("_name", it.getString(3))
+                            values.put("_size", it.getLong(5))
+                            values.put("_read", it.getLong(5))
+                            values.put("_time", it.getLong(4))
+                            values.put("_rsv4", 0)
+                            DbUtil.insert(db, "DbBookDown_table", values)
+                        }
+                    }
+                } catch (e: Exception) {
+                    AppLog.skipped("DbBookDown.importPacks", e)
+                }
+            }
+            ListSettings.edit(context) { set(ListSettings.packsInDown, true) }
         }
 
         @JvmStatic

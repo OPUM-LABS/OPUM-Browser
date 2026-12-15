@@ -1,9 +1,7 @@
 package ch.opumlabs.opumbrowser.dialog
 
 import android.content.pm.PackageManager
-import ch.opumlabs.opumbrowser.list.ListKind
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -21,16 +19,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R as AppR
-import ch.opumlabs.opumbrowser.db.DbAlbum
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.main.BitmapUtil
 import ch.opumlabs.opumbrowser.main.MainApp
-import ch.opumlabs.opumbrowser.main.MainUri.UriItem
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.RequestCode
-import ch.opumlabs.opumbrowser.pref.store.PathSettings
 import ch.opumlabs.opumbrowser.web.WebViewActivity
 import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.EncryptionMethod
 import java.io.File
 import kotlin.math.min
 import ch.opumlabs.opumbrowser.main.StreamUtil
@@ -54,7 +50,6 @@ class DialogCreateAlbum(
     override val createRes = AppR.string.create_album
     override val fallbackName = "Album"
     override val nameLimit = 184
-    override val listType = ListKind.ALBUM
 
     private var iconMenu by mutableStateOf(false)
     /** Camera output, while the camera runs. */
@@ -65,18 +60,10 @@ class DialogCreateAlbum(
     private var defaultIcon: String? = null
     private var iconFile: String? = null
 
-    override fun rememberListPath(path: String?) {
-        PathSettings.edit(appCtx) { set(PathSettings.albumPath, path) }
-    }
-
-    override fun addToList(context: Context?, uriItem: UriItem) = DbAlbum.addItem(context, uriItem)
-
-    override fun removeFromList(context: Context?, uri: String?) = DbAlbum.removePath(context, uri)
-
-    override fun configure(parameters: ZipParameters) {
+    override fun configure(parameters: ZipParameters): CharArray {
         parameters.isEncryptFiles = true
-        parameters.encryptionMethod = 0
-        parameters.password = "debug_logger_tag".toCharArray()
+        parameters.encryptionMethod = EncryptionMethod.ZIP_STANDARD
+        return "debug_logger_tag".toCharArray()
     }
 
     /** The album icon: the picked file, or the first image scaled down to icon size. */

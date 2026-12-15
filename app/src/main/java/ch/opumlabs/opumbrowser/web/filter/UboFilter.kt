@@ -115,6 +115,9 @@ object UboFilter {
     private val readyLock = java.util.concurrent.locks.ReentrantLock()
     private val ready = readyLock.newCondition()
 
+    /** adblock-rust's version in `native/adblock-jni/Cargo.toml`: a new engine parses the lists again, the kept file is the old one's. */
+    const val ENGINE_VERSION = "0.13.7"
+
     /** Longest wait for the first engine of the process ([awaitEngine]). */
     private const val START_WAIT_MS = 5_000L
 
@@ -429,7 +432,7 @@ object UboFilter {
         val sources = sources(context)
         val userRules = if (userRulesOn(context)) userRules(context) else ""
         val fixes = readAsset(context, FIXES_ASSET) ?: ""
-        val key = key(sources, userRules + "\u0003" + fixes.hashCode() + "\u0003popup1-keep1")
+        val key = key(sources, userRules + "\u0003" + fixes.hashCode() + "\u0003popup1-keep1-" + ENGINE_VERSION)
         if (key == currentKey && current != null) return
 
         val dir = File(context.noBackupFilesDir, "ubo").apply { mkdirs() }
@@ -507,13 +510,15 @@ object UboFilter {
             val popupData = popupEngine?.serialize()
             val keepData = keepEngine?.serialize()
             if (data != null && popupData != null && keepData != null) {
-                runCatching {
+                try {
                     keyFile.delete()
                     File(dir, "engine.dat.tmp").apply { writeBytes(data) }.renameTo(dataFile)
                     File(dir, "popup.dat.tmp").apply { writeBytes(popupData) }.renameTo(popupFile)
                     File(dir, "keep.dat.tmp").apply { writeBytes(keepData) }.renameTo(keepFile)
                     File(dir, "others.txt.tmp").apply { writeText(others.joinToString("\n")) }.renameTo(othersFile)
                     keyFile.writeText(key)
+                } catch (e: Exception) {
+                    AppLog.skipped("UboFilter.build", e) // not kept: the next start parses again
                 }
             }
         }

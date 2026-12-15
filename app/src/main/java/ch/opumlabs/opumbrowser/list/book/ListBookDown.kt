@@ -15,6 +15,7 @@ import ch.opumlabs.opumbrowser.pref.store.SyncSettings
 import ch.opumlabs.opumbrowser.pref.store.ListSettings
 import ch.opumlabs.opumbrowser.pref.store.SecretSettings
 import android.database.Cursor
+import ch.opumlabs.opumbrowser.data.DataUtil
 import ch.opumlabs.opumbrowser.data.book.DataBookDown
 import ch.opumlabs.opumbrowser.data.book.DataBookSearch
 import ch.opumlabs.opumbrowser.db.DbUtil
@@ -370,6 +371,19 @@ class ListBookDown : ListTask() {
 
     companion object {
         /**
+         * Whether a download called [name], stored as [type], belongs under the filter chip [filter] (0 = all). Albums
+         * and archives are stored as "others", so they are told by their name.
+         */
+        fun fits(filter: Int, type: Int, name: String?): Boolean {
+            if (filter == 0) return true
+            val kind = if (type == FileType.OTHER) DataUtil.fileKind(name) else 0
+            return filter == if (kind == FileType.ALBUM || kind == FileType.ARCHIVE) kind else type
+        }
+
+        /** An album or ZIP file the app made: its own path stands where a download has its address. */
+        fun isMade(item: ChildItem): Boolean = !item.path.isNullOrEmpty() && item.path == item.url
+
+        /**
          * Reads DbBookDown rows of the current (normal / secret) mode newer than `minTime`.
          * In list mode rows are filtered by the type filter and get their sort keys. [stopped] ends the read early.
          */
@@ -420,7 +434,7 @@ class ListBookDown : ListTask() {
                         if (type == 0) {
                             type = FileNames.archiveIconFor(name)
                         }
-                        if (listMode && ListSettings.bookDownType.value != 0 && ListSettings.bookDownType.value != type) {
+                        if (listMode && !fits(ListSettings.bookDownType.value, type, name)) {
                             continue
                         }
                         val item = ChildItem()

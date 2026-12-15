@@ -16,7 +16,6 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteOpenHelper
 import ch.opumlabs.opumbrowser.compress.CompressUtilZip.Companion.canOpen
 import ch.opumlabs.opumbrowser.compress.CompressUtilZip2
-import ch.opumlabs.opumbrowser.compress.CompressUtilZip2.Companion.extractStream
 import ch.opumlabs.opumbrowser.db.DbUtil.deleteWhere
 import ch.opumlabs.opumbrowser.db.DbUtil.insert
 import ch.opumlabs.opumbrowser.db.DbUtil.query
@@ -111,7 +110,7 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
                         if (!scope.isActive) {
                             return
                         }
-                        isValid = !CompressUtilZip2.extractStream(dialog.zipPath, legacyBackupKey(0))
+                        isValid = !CompressUtilZip2.opensWith(dialog.zipPath, legacyBackupKey(0))
                         return
                     }
                 }

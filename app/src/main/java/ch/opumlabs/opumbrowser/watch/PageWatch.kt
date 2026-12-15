@@ -266,7 +266,7 @@ object PageWatch {
                 val period = active.minOf { it.interval }.coerceAtLeast(60) * 60_000L
                 val service = ComponentName(app, PageWatchJob::class.java)
                 val pending = scheduler.getPendingJob(JOB_PERIODIC)
-                if (pending?.service?.className != PageWatchJob::class.java.name || pending.intervalMillis != period) {
+                if (pending == null || pending.service.className != PageWatchJob::class.java.name || pending.intervalMillis != period) {
                     scheduler.schedule(
                         JobInfo.Builder(JOB_PERIODIC, service)
                             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)

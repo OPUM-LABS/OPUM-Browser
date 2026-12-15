@@ -75,7 +75,7 @@ class DialogEditScript(private val activity: Activity, item: ChildItem?, listene
     init {
         edit.isEnabled = false
         setPage { Page() }
-        window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        @Suppress("DEPRECATION") window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         setCanceledOnTouchOutside(false)
         show()
         runInBackground {

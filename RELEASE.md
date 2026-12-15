@@ -12,6 +12,8 @@ Play, own website (APK), F-Droid. No crash reporting, no analytics, no ads: the 
 
 - [ ] `versionCode` +1 (every upload needs a higher one) and `versionName` in `app/build.gradle`;
       `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` with the changes.
+- [ ] Outside code: `python3 tools/updates/check.py --new` shows the libraries, and the code and data copied into the
+      project, that have a newer version. Update them, then their entry in `tools/updates/copied.json`.
 - [ ] Baseline profile regenerated after bigger changes: `./gradlew :app:generateBaselineProfile` (see
       `baselineprofile/README.md`).
 - [ ] Tests: `./gradlew :app:testDebugUnitTest`, `./gradlew :app:connectedUitestAndroidTest` (emulator), stability run
@@ -65,7 +67,7 @@ Linux server than on macOS.
 
 What F-Droid needs, in place:
 - GPL-3.0 license, no prebuilt code without source, no Google Play services. F-Droid's scanner stops the build at any
-  `.jar` file in the source, so libraries come from Maven or as source in the app (Material Color Utilities, zip4j).
+  `.jar` file in the source, so libraries come from Maven or as source in the app (Material Color Utilities).
 - No dependency info block in the APK (`dependenciesInfo` in `app/build.gradle`): F-Droid does not accept it.
 - `libopumadblock.so` is rebuilt from source in the recipe (`native/adblock-jni/build.sh android`, fixed Rust, NDK
   and cargo-ndk versions). Rebuild the checked-in libraries with the script after changing the Rust code.

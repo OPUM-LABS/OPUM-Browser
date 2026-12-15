@@ -82,4 +82,11 @@ class UboFilterTest {
         // a real ad link stays one
         assertTrue(ch.opumlabs.opumbrowser.web.WebClean.looksLikeAdPath(UboFilter.adCheckPath("https://ads.test/click?utm_source=a")))
     }
+
+    /** The kept engine file belongs to one engine version, so both places must name the same one. */
+    @Test
+    fun engineVersionMatchesCargo() {
+        val cargo = listOf("native/adblock-jni/Cargo.toml", "../native/adblock-jni/Cargo.toml").map { java.io.File(it) }.first { it.isFile }.readText()
+        assertTrue(cargo.contains("adblock = { version = \"=${UboFilter.ENGINE_VERSION}\""))
+    }
 }

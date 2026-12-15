@@ -102,7 +102,7 @@ class DialogViewSrc(
             val dark by AppState.darkUiFlow.collectAsState()
             OpumTheme(darkTheme = dark) { Page() }
         }
-        window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        @Suppress("DEPRECATION") window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         setCanceledOnTouchOutside(false)
         show()
         host?.swapScreenOnView(window?.decorView?.findViewById(android.R.id.content), true)

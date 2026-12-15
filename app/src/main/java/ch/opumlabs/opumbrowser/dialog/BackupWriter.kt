@@ -17,8 +17,9 @@ import ch.opumlabs.opumbrowser.pref.PrefBookSync
 import ch.opumlabs.opumbrowser.readlater.DbReadLater
 import ch.opumlabs.opumbrowser.sync.BookmarkSyncStore
 import ch.opumlabs.opumbrowser.watch.DbPageWatch
-import net.lingala.zip4j.core.ZipFile
+import ch.opumlabs.opumbrowser.compress.ZipWriter
 import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.CompressionLevel
 import java.io.File
 
 /** What goes into a backup (the save dialog's boxes; an automatic backup takes [ALL]). */
@@ -242,15 +243,11 @@ class BackupWriter(
         private fun zipFiles(files: List<File>, zipPath: String): Boolean {
             if (files.isEmpty()) return false
             return try {
-                val zipFile = ZipFile(zipPath)
-                zipFile.setFileNameCharset(MainConst.defaultCharset)
                 val parameters = ZipParameters()
-                parameters.compressionMethod = 8
-                parameters.compressionLevel = 9
-                // the archive is encrypted as a whole afterwards with the user's password (BackupCrypto)
-                parameters.isEncryptFiles = false
-                zipFile.addFiles(ArrayList(files), parameters)
-                zipFile.progressMonitor.result != 2
+                parameters.compressionLevel = CompressionLevel.MAXIMUM
+                // no password here: the archive is encrypted as a whole afterwards with the user's password (BackupCrypto)
+                ZipWriter.write(zipPath, files, parameters)
+                true
             } catch (e: Exception) {
                 AppLog.skipped("BackupWriter.zipFiles", e)
                 false

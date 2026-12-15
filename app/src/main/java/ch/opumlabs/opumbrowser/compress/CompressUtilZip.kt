@@ -147,84 +147,37 @@ open class CompressUtilZip(context: Context?, path: String?, referer: String?) :
         openZip = null
     }
 
+    /**
+     * Saves an album's pictures into [target] as 1, 2, 3… with their own ending; the first entry is the album's icon
+     * and stays inside. Each picture reports to [compressListener]. False when the album cannot be read or it was
+     * cancelled.
+     */
     override fun extractTo(target: String?, compressListener: CompressListener?): Boolean {
-        var headers: List<FileHeader?>?
-        var listener: CompressListener?
-        var path: String?
-        var read = 0
-        var extracted = false
         if (this.path.isNullOrEmpty()) return false
-        val compressUtilZip = zip2 ?: return false
-        val context = this.context
-        val zipFile = compressUtilZip.openZip ?: return false
-        try {
-            headers = zipFile.headerList()
+        val zipFile = zip2?.openZip ?: return false
+        val headers = try {
+            zipFile.headerList()
         } catch (_: Exception) {
-            headers = null
+            null
         }
-        if (headers.isNullOrEmpty()) {
-            return false
-        }
+        if (headers.isNullOrEmpty()) return false
         val padded = TextFormat.zeroPadFormat(TextFormat.signOf(headers.size))
-        val size = headers.size
-        var entryCount = 0
-        var index = 0
-        while (index < size) {
-            index++
-            val fileHeader = headers[index]
-            if (compressListener != null && compressListener.isCancelled) {
-                return false
+        var number = 0
+        for (fileHeader in headers.drop(1)) {
+            if (compressListener != null && compressListener.isCancelled) return false
+            if (fileHeader == null || fileHeader.isDirectory) continue
+            number++
+            val ending = fileHeader.fileName.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+                .takeIf { it.length <= 5 && it.all(Char::isLetterOrDigit) } ?: ""
+            val name = (if (padded.isNullOrEmpty()) number.toString() else String.format(Locale.US, padded, number)) +
+                "." + ending.ifEmpty { "jpg" }
+            val extracted = try {
+                CompressUtil.unzipEntry(context, zipFile.getInputStream(fileHeader), target, name, fileHeader.uncompressedSize, compressListener)
+            } catch (e: Exception) {
+                AppLog.skipped("CompressUtilZip.extractTo", e)
+                false
             }
-            if (fileHeader != null) {
-                if (entryCount == 0) {
-                    entryCount++
-                } else {
-                    try {
-                        if (fileHeader.isDirectory) {
-                            listener = compressListener
-                            read = entryCount
-                            extracted = false
-                            path = null
-                        } else {
-                            val sb = StringBuilder()
-                            if (padded.isNullOrEmpty()) {
-                                sb.append(entryCount)
-                            } else {
-                                sb.append(String.format(Locale.US, padded, entryCount))
-                            }
-                            sb.append(".jpg")
-                            path = sb.toString()
-                            read = entryCount + 1
-                            try {
-                                listener = compressListener
-                                try {
-                                    extracted = CompressUtil.unzipEntry(
-                                        context,
-                                        zipFile.getInputStream(fileHeader),
-                                        target,
-                                        path,
-                                        fileHeader.uncompressedSize,
-                                        listener
-                                    )
-                                    path = path
-                                } catch (_: Exception) {
-                                    path = path
-                                    entryCount = read
-                                    read = entryCount
-                                    extracted = false
-                                }
-                            } catch (_: Exception) {
-                                listener = compressListener
-                            }
-                        }
-                    } catch (_: Exception) {
-                        listener = compressListener
-                        path = null
-                    }
-                    listener?.onDone(target + "/" + path, extracted)
-                    entryCount = read
-                }
-            }
+            compressListener?.onDone("$target/$name", extracted)
         }
         return true
     }
@@ -458,6 +411,5 @@ open class CompressUtilZip(context: Context?, path: String?, referer: String?) :
     }
 }
 
-/** zip4j's header list is a raw Java `List`: typed here, each entry checked. */
-/** zip4j's untyped header list as file headers. */
-internal fun net.lingala.zip4j.core.ZipFile.headerList(): List<FileHeader?>? = getFileHeaders()?.map { it as FileHeader? }
+/** All entries of the zip. */
+internal fun net.lingala.zip4j.ZipFile.headerList(): List<FileHeader?>? = fileHeaders

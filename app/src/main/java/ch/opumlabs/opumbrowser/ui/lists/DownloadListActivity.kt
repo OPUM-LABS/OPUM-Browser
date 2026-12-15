@@ -2,6 +2,13 @@
 
 package ch.opumlabs.opumbrowser.ui.lists
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import ch.opumlabs.opumbrowser.dialog.DialogExtract
+import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
+import ch.opumlabs.opumbrowser.list.FileKind
+import ch.opumlabs.opumbrowser.list.RecentFiles
+import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.main.VideoType
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.main.AppLog
@@ -298,6 +305,25 @@ class DownloadListActivity : OpumComposeActivity() {
         var sortKey by remember { mutableIntStateOf(ListSettings.bookDownItem.value) }
         var reverse by remember { mutableStateOf(ListSettings.bookDownRvse.value) }
         var group by remember { mutableIntStateOf(ListSettings.bookDownFold.value) }
+        var extractItem by remember { mutableStateOf<ChildItem?>(null) }
+        val extractPick = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val item = extractItem
+            extractItem = null
+            val uri = result.data?.data
+            if (result.resultCode != RESULT_OK || uri == null || item == null) return@rememberLauncherForActivityResult
+            val path = MainUri.treeDocUri(uri)
+            if (path.isNullOrEmpty()) MainUtil.showToast(context, R.string.invalid_path)
+            else DialogExtract(this, item.listType, arrayListOf(item), path, object : DialogApplyListener {
+                override fun onApply() { reloadRequest++ }
+            })
+        }
+        fun pickExtractFolder() {
+            try {
+                extractPick.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
+            } catch (_: Exception) {
+                MainUtil.showToast(context, R.string.not_supported)
+            }
+        }
         val listState = rememberLazyListState()
         val selected = remember { mutableStateListOf<String>() }   // keys "type-id" of the chosen rows
         fun keyOf(item: ChildItem) = "${item.listType}-${item.id}"
@@ -459,23 +485,33 @@ class DownloadListActivity : OpumComposeActivity() {
             // file" choice instead of "Delete file" / "Delete record" (2026-11-20)
             androidx.compose.material3.ModalBottomSheet(onDismissRequest = { itemMenu = null }) {
                 Text(
-                    item.name ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    shownName(item), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
                 )
                 val black = { res: Int, dark: Int -> if (AppState.darkUi) dark else res }
+                val made = ListBookDown.isMade(item)
                 if (item.listType != FileType.SAVED_PAGE) {
-                    SheetLine(black(R.drawable.outline_apps_black_24, R.drawable.outline_apps_dark_24), stringResource(R.string.open_with)) {
-                        itemMenu = null
-                        if (!FileNames.isReadableFile(context, item.path)) MainUtil.showToast(context, R.string.invalid_path)
-                        else openWith(item, true)
+                    if (item.listType == FileType.ALBUM) {
+                        // only this app reads albums; the pictures come out with Extract
+                        SheetLine(black(R.drawable.outline_photo_library_black_24, R.drawable.outline_photo_library_dark_24), stringResource(R.string.extract)) {
+                            itemMenu = null
+                            extractItem = item
+                            pickExtractFolder()
+                        }
+                    } else {
+                        SheetLine(black(R.drawable.outline_apps_black_24, R.drawable.outline_apps_dark_24), stringResource(R.string.open_with)) {
+                            itemMenu = null
+                            if (!FileNames.isReadableFile(context, item.path)) MainUtil.showToast(context, R.string.invalid_path)
+                            else openWith(item, true)
+                        }
                     }
-                    SheetLine(black(R.drawable.outline_download_black_24, R.drawable.outline_download_dark_24), stringResource(R.string.down_again)) { itemMenu = null; redownload(item) }
-                    SheetLine(black(R.drawable.outline_public_black_24, R.drawable.outline_public_dark_24), stringResource(R.string.visit_site)) {
+                    if (!made) SheetLine(black(R.drawable.outline_download_black_24, R.drawable.outline_download_dark_24), stringResource(R.string.down_again)) { itemMenu = null; redownload(item) }
+                    if (!made || !item.referer.isNullOrEmpty()) SheetLine(black(R.drawable.outline_public_black_24, R.drawable.outline_public_dark_24), stringResource(R.string.visit_site)) {
                         itemMenu = null
                         startActivity(AppIntents.browserIntent(context).putExtra("EXTRA_PATH", item.referer).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
                     }
                 }
-                SheetLine(black(R.drawable.outline_link_black_24, R.drawable.outline_link_dark_24), stringResource(R.string.copy_url)) {
+                if (!made) SheetLine(black(R.drawable.outline_link_black_24, R.drawable.outline_link_dark_24), stringResource(R.string.copy_url)) {
                     itemMenu = null
                     MainUtil.copyTextToast(context, R.string.copied_clipboard, "Copied URL", UrlExtract.firstUrlIn(item.url))
                 }
@@ -491,7 +527,7 @@ class DownloadListActivity : OpumComposeActivity() {
             val location = androidx.compose.runtime.remember(item.path) { MainUri.locationLabel(context, item.path) }
             val lines = buildString {
                 append(location ?: item.path ?: "")
-                if (!item.url.isNullOrEmpty()) append("\n\n").append(item.url)
+                if (!item.url.isNullOrEmpty() && !ListBookDown.isMade(item)) append("\n\n").append(item.url)
                 if (item.size > 0) append("\n\n").append(TextFormat.sizeLabel(item.size))
                 if (item.time > 0) append("\n").append(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(item.time)))
             }
@@ -585,7 +621,30 @@ class DownloadListActivity : OpumComposeActivity() {
             }) { uri -> showOpenType(uri, "video/*", false) }
             return
         }
+        // albums, comics and the ZIP files made here hold pictures; any other ZIP file can hold anything
+        if (item.listType == FileType.ALBUM || (item.listType == FileType.ARCHIVE && (ListBookDown.isMade(item) || isComic(item.name)))) {
+            openPictures(item)
+            return
+        }
         showOpenType(item.path, UrlUtil.mimeForUrl(item.name), false)
+    }
+
+    private fun isComic(name: String?): Boolean = name?.substringAfterLast('.', "")?.lowercase() in setOf("cbz", "cbr", "cbt")
+
+    /** An album, comic or ZIP file of pictures in the viewer, at the page it was left at. */
+    private fun openPictures(item: ChildItem) {
+        val context = applicationContext
+        val kind = if (item.listType == FileType.ALBUM) FileKind.ALBUM else FileKind.ZIP
+        lifecycleScope.launchWork(context, "DownloadList.openPictures", {
+            if (!ListSettings.albumContinue.value) 0
+            else RecentFiles.opened(context, kind, 200).firstOrNull { it.path == item.path }?.page ?: 0
+        }) { page ->
+            startActivity(
+                Intent(this, ch.opumlabs.opumbrowser.ui.viewer.ImageViewerActivity::class.java)
+                    .putExtra(Extras.KIND, item.listType).putExtra("EXTRA_PATH", item.path).putExtra("EXTRA_NAME", shownName(item)).putExtra("EXTRA_INDEX", 0)
+                    .putExtra(ch.opumlabs.opumbrowser.ui.viewer.ImageViewerActivity.EXTRA_START, page),
+            )
+        }
     }
 
     /** A segmented download folder holds files named "0...0v" / "0...0vf"; the first one is all zeros. */
@@ -838,7 +897,7 @@ class DownloadListActivity : OpumComposeActivity() {
         DialogFileRename(this, ListKind.DOWNLOADS, item, object : FileRenameListener {
             override fun onRenamed(id: Long, newPath: String?, listType: Int) {
                 // an item of another type than the filter moves the filter back to "all", like before
-                if (ListSettings.bookDownType.value != 0 && ListSettings.bookDownType.value != listType) {
+                if (!ListBookDown.fits(ListSettings.bookDownType.value, listType, MainUri.treeDisplayPath(applicationContext, newPath))) {
                     ListSettings.edit(applicationContext) { set(ListSettings.bookDownType, 0) }
                 }
                 focusId = id
@@ -865,6 +924,7 @@ class DownloadListActivity : OpumComposeActivity() {
         val hidden = SyncSettings.secretMode.value && SecretSettings.secretDown.value == 0L
         if (hidden) return emptyList()
         val minTime = if (SyncSettings.secretMode.value && SecretSettings.secretDown.value > 0) SecretSettings.secretDown.value else 0L
+        DbBookDown.importPacks(context)
         val out = ArrayList<ChildItem?>()
         ListBookDown.loadDownloads(context, minTime, true, out)
         if (ListSettings.bookDownType.value == 0 || ListSettings.bookDownType.value == 8) ListBookDown.loadPages(context, minTime, true, out)
@@ -880,6 +940,10 @@ class DownloadListActivity : OpumComposeActivity() {
         return list
     }
 }
+
+/** The name in the list: an album without its ending, which means nothing outside the app. */
+private fun shownName(item: ChildItem): String =
+    (if (item.listType == FileType.ALBUM) FileNames.stripExtension(item.name) else item.name) ?: ""
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -910,10 +974,11 @@ private fun DownloadRow(
                 Checkbox(checked = isSelected, onCheckedChange = { onClick() })
             } else {
                 val res = if (item.iconRes != 0) item.iconRes else R.drawable.outline_public_black_24
-                Icon(painterResource(res), contentDescription = null, tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.size(32.dp))
+                if (item.listType == FileType.ALBUM && item.itemType != 0) FileCover(item.path, res, ListKind.ALBUM)
+                else Icon(painterResource(res), contentDescription = null, tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.size(32.dp))
             }
         },
-        headlineContent = { Text(item.name ?: "", maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        headlineContent = { Text(shownName(item), maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             when {
                 item.listType == FileType.SAVED_PAGE || status == DownStatus.DONE -> {

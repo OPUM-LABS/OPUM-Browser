@@ -192,7 +192,7 @@ private fun Divider(
                 val span = length.toPx()
                 var lastSnap = -1
                 detectDragGestures(
-                    onDragStart = { begin(0f); lastSnap = -1 },
+                    onDragStart = { val _ = begin(0f); lastSnap = -1 },
                     onDragEnd = { end() },
                     onDragCancel = { end() },
                 ) { change, amount ->

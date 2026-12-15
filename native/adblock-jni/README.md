@@ -1,7 +1,7 @@
 # adblock-jni
 
 JNI bridge from the OPUM Browser web filter to [Brave's adblock-rust](https://github.com/brave/adblock-rust)
-(`adblock` crate, pinned to 0.13.6), which reads uBlock Origin / Adblock Plus filter syntax.
+(`adblock` crate, pinned to 0.13.7), which reads uBlock Origin / Adblock Plus filter syntax.
 
 * Kotlin side: `app/src/main/java/ch/opumlabs/opumbrowser/web/filter/UboEngine.kt` (static `native` methods,
   engine passed as a `long` handle; thread-safe; every native entry point catches panics).
@@ -13,7 +13,7 @@ JNI bridge from the OPUM Browser web filter to [Brave's adblock-rust](https://gi
 * The crate's `single-thread` feature is off on purpose: the WebView checks requests from several threads.
 
 ## Licences of what is linked into libopumadblock.so
-* `adblock` 0.13.6: MPL-2.0 (text: `app/src/main/assets/license/MPL2.txt`). If its files are ever modified,
+* `adblock` 0.13.7: MPL-2.0 (text: `app/src/main/assets/license/MPL2.txt`). If its files are ever modified,
   the modified source must be published.
 * ICU4X crates (`icu_*`, `zerovec`, `yoke`, `tinystr`, ... via `idna`): Unicode-3.0 (`assets/license/Unicode.txt`).
 * All others (jni, regex, serde, serde_json, idna, psl, flatbuffers, addr, memchr, aho-corasick, ...): MIT and/or

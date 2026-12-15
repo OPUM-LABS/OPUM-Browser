@@ -1,0 +1,117 @@
+{
+  "hold": {
+    "org.eclipse.jgit:org.eclipse.jgit": {
+      "line": "5.13.",
+      "why": "5.13 is the last line for Java 8 / Android"
+    }
+  },
+  "copies": [
+    {
+      "name": "Termux terminal (SSH)",
+      "version": "2026-12-11 29e2f153c",
+      "check": {
+        "kind": "commits",
+        "repo": "termux/termux-app",
+        "since": "2026-12-11T23:59:59Z",
+        "paths": [
+          "terminal-emulator/src/main/java",
+          "terminal-view/src/main/java"
+        ]
+      },
+      "where": "app/src/main/java/ch/opumlabs/opumbrowser/ssh/term",
+      "changes": "Package name; TerminalSession talks to SSH instead of a local process; background from the theme. Left out on purpose (2026-12-11): TIFF pictures and the hasLogLevel methods."
+    },
+    {
+      "name": "Readability.js (reader mode)",
+      "version": "0.6.0",
+      "check": {
+        "kind": "tags",
+        "repo": "mozilla/readability"
+      },
+      "where": "app/src/main/assets/reader/Readability.js",
+      "changes": "None."
+    },
+    {
+      "name": "adblock-rust (ad blocker engine)",
+      "version": "0.13.7",
+      "check": {
+        "kind": "crate",
+        "crate": "adblock"
+      },
+      "file": {
+        "path": "native/adblock-jni/Cargo.toml",
+        "pattern": "adblock = \\{ version = \"=([\\d.]+)\""
+      },
+      "where": "native/adblock-jni, app/src/main/jniLibs",
+      "changes": "None. After an update: cargo update, native/adblock-jni/build.sh, UboFilter.ENGINE_VERSION."
+    },
+    {
+      "name": "uBlock Origin resources",
+      "version": "1.77.4",
+      "check": {
+        "kind": "tags",
+        "repo": "gorhill/uBlock",
+        "pattern": "\\d+\\.\\d+\\.\\d+"
+      },
+      "file": {
+        "path": "app/src/main/assets/filter/ubo-resources.meta.json",
+        "pattern": "\"version\": \"([\\d.]+)\""
+      },
+      "where": "app/src/main/assets/filter/ubo-resources.json",
+      "changes": "Built by tools/ubo-resources/build.py, see its README."
+    },
+    {
+      "name": "Brave resources",
+      "version": "2026-12-12 52f72b17f",
+      "check": {
+        "kind": "commits",
+        "repo": "brave/adblock-resources",
+        "since": "2026-12-12T23:59:59Z",
+        "paths": [
+          "dist/resources.json"
+        ]
+      },
+      "where": "app/src/main/assets/filter/brave-resources.json",
+      "changes": "None (dist/resources.json as it is)."
+    },
+    {
+      "name": "jni (Rust, ad blocker bridge)",
+      "version": "0.21.1",
+      "check": {
+        "kind": "crate",
+        "crate": "jni",
+        "line": "0.21.",
+        "why": "0.22 needs our bridge rewritten, no gain for the app"
+      },
+      "file": {
+        "path": "native/adblock-jni/Cargo.lock",
+        "pattern": "name = \"jni\"\\nversion = \"([\\d.]+)\""
+      },
+      "where": "native/adblock-jni",
+      "changes": "None."
+    },
+    {
+      "name": "Material Color Utilities",
+      "version": "Material Components 1.12.0",
+      "check": {
+        "kind": "held",
+        "why": "newer versions change how the app's colours come out; take one only when the look should change"
+      },
+      "where": "app/src/main/java/com/google/android/material/color/utilities",
+      "changes": "Build-only annotations removed."
+    },
+    {
+      "name": "Gradle",
+      "version": "9.9.4",
+      "check": {
+        "kind": "gradle"
+      },
+      "file": {
+        "path": "gradle/wrapper/gradle-wrapper.properties",
+        "pattern": "gradle-([\\d.]+)-bin"
+      },
+      "where": "gradle/wrapper",
+      "changes": "None. Update: ./gradlew wrapper --gradle-version <version>."
+    }
+  ]
+}

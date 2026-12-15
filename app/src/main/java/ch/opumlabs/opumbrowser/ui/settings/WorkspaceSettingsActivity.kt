@@ -68,7 +68,7 @@ class WorkspaceSettingsActivity : OpumComposeActivity() {
         // a workspace locked while the app has no lock yet: the lock is set up first (its type, then its PIN ...)
         var settingUp by remember { mutableIntStateOf(-1) }
         var choosingType by remember { mutableStateOf(false) }
-        val lockAfterSetup = { number: Int ->
+        val lockAfterSetup: (Int) -> Unit = { number ->
             lockType = SecretSettings.lockType.value
             if (lockType != 0 && number >= 0) {
                 // set up for a workspace: the lock asks only for locked workspaces, not at every start

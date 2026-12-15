@@ -549,8 +549,10 @@ Tap a file under **Downloads**, or choose OPUM Browser under "Open with" in anot
 
 - **Pictures**: zoom, crop, edit, share, or set as wallpaper for the home screen, the lock screen or both.
 - **PDF and comic books** (ZIP, CBZ): a double tap or two fingers zoom in, and the page stays sharp. The menu has
-  **Go to page** and **Page view**, to turn pages or to scroll. **PDF** and **ZIP** in the menu (under **All actions**)
-  list what you opened last, with the page you stopped at, and what you downloaded.
+  **Go to page** and **Page view**, to turn pages or to scroll. **PDF** in the menu (under **All actions**) lists what
+  you opened last, with the page you stopped at, and what you downloaded.
+- **Albums and ZIP files** you make from a page's pictures (**Save all images**) are in **Downloads** too, under
+  **Album** and **ZIP**. A tap shows the pictures; **Extract** in an album's menu saves them one by one.
 - **Text**: search, select, share, read aloud, text size and line wrapping.
 - **Audio**: speed, 10 seconds back or forward and a sleep timer; it goes on in the background with controls in the
   notification.

@@ -180,11 +180,10 @@ class WallpaperActivity : OpumComposeActivity() {
                             Triple(R.string.wallpaper_both, R.drawable.outline_wallpaper_black_24, both),
                         )) {
                             ListItem(
-                                headlineContent = { Text(stringResource(text)) },
                                 leadingContent = { Icon(painterResource(icon), null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                 modifier = Modifier.clickable { choose = false; apply(bmp, left, top, scale, view.width, view.height, where) },
-                            )
+                            ) { Text(stringResource(text)) }
                         }
                     }
                 }

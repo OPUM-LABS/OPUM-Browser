@@ -1,10 +1,8 @@
 package ch.opumlabs.opumbrowser.web
 
-import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.ui.state.AppState
 import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.pref.store.SyncSettings
-import ch.opumlabs.opumbrowser.pref.store.ListSettings
 import ch.opumlabs.opumbrowser.pref.store.ZtriSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.pref.store.AlbumSettings
@@ -848,7 +846,6 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                 23 -> {
                     webViewActivity.closeMenuDialogs()
                     val intent = Intent(webViewActivity.appContext, ch.opumlabs.opumbrowser.ui.lists.AlbumListActivity::class.java)
-                    intent.putExtra(Extras.KIND, ListSettings.viewType.value)
                     webViewActivity.startActivity(intent)
                     webViewActivity.miscState.dataCachesDirty = true
                 }

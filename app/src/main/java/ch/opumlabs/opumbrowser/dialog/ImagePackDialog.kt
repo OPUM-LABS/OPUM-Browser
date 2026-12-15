@@ -4,7 +4,6 @@ import ch.opumlabs.opumbrowser.ui.components.DialogButton
 import ch.opumlabs.opumbrowser.ui.components.DialogButtonRow
 import ch.opumlabs.opumbrowser.ui.components.isStopLabel
 import ch.opumlabs.opumbrowser.main.UrlHeaders
-import ch.opumlabs.opumbrowser.main.Extras
 import ch.opumlabs.opumbrowser.async.offMain
 import ch.opumlabs.opumbrowser.down.DownStatus
 import ch.opumlabs.opumbrowser.async.running
@@ -58,13 +57,11 @@ import ch.opumlabs.opumbrowser.compress.Compress.Companion.isSvgName
 import ch.opumlabs.opumbrowser.compress.CompressUtil.CompressListener
 import ch.opumlabs.opumbrowser.dialog.DialogSetFull.DialogApplyListener
 import ch.opumlabs.opumbrowser.down.DownSaveZip.saveAll
-import ch.opumlabs.opumbrowser.main.JarBridge
 import ch.opumlabs.opumbrowser.main.MainApp
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainDownSvc.DownZipListener
 import ch.opumlabs.opumbrowser.main.MainItem.ChildItem
 import ch.opumlabs.opumbrowser.main.MainUri
-import ch.opumlabs.opumbrowser.main.MainUri.UriItem
 import ch.opumlabs.opumbrowser.main.MainUtil
 import ch.opumlabs.opumbrowser.main.RequestCode
 import ch.opumlabs.opumbrowser.pref.PrefPath
@@ -76,9 +73,8 @@ import ch.opumlabs.opumbrowser.view.GlideRequests
 import ch.opumlabs.opumbrowser.view.MyRoundImage
 import ch.opumlabs.opumbrowser.view.anyListener
 import ch.opumlabs.opumbrowser.web.WebViewActivity
-import net.lingala.zip4j.core.ZipFile
+import ch.opumlabs.opumbrowser.compress.ZipWriter
 import net.lingala.zip4j.model.ZipParameters
-import net.lingala.zip4j.progress.ProgressMonitor
 import java.io.File
 import java.util.Locale
 import ch.opumlabs.opumbrowser.main.StreamUtil
@@ -86,13 +82,15 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.TextFormat
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.db.book.DbBookDown
+import ch.opumlabs.opumbrowser.pref.store.ListSettings
 
 /**
  * Packs the selected gallery images into one archive ([imageUrls], page title [pageTitle], [referer]): header with an
  * icon and the title, the image count, the file name (title + [packExt]) and the save location. Create first downloads
  * every image ("Verify image": Total n / m, a bar, the not-loaded count), then shows Total / Fail / Success (Retry for
- * the failed ones, or Create anyway), then packs them (zip4j, with progress) and shows the result; List opens the
- * archive list. "No image" when nothing could be loaded.
+ * the failed ones, or Create anyway), then packs them (zip4j, with progress) and shows the result; List opens
+ * the downloads, where the archive is listed. "No image" when nothing could be loaded.
  *
  * [DialogDownZip] saves a plain zip, [DialogCreateAlbum] an album (an encrypted zip with its icon as the first entry);
  * they supply what differs through the members below.
@@ -118,16 +116,8 @@ abstract class ImagePackDialog(
     protected abstract val fallbackName: String
     protected abstract val nameLimit: Int
 
-    /** The archive list ([ch.opumlabs.opumbrowser.ui.lists.AlbumListActivity] type) and where it starts. */
-    protected abstract val listType: Int
-    protected abstract fun rememberListPath(path: String?)
-
-    /** The app's list of saved archives. */
-    protected abstract fun addToList(context: Context?, uriItem: UriItem)
-    protected abstract fun removeFromList(context: Context?, uri: String?)
-
     /** Extra zip settings (the album encrypts). */
-    protected open fun configure(parameters: ZipParameters) {}
+    protected open fun configure(parameters: ZipParameters): CharArray? = null
 
     /** A file packed first but not counted as an image (the album icon); null for none. Runs in the background. */
     protected open fun extraEntry(files: List<String?>): String? = null
@@ -233,7 +223,6 @@ abstract class ImagePackDialog(
     /** The first progress report belongs to [extraPath]: not counted. */
     private var skipFirstDone = false
     private var zipJob: Job? = null
-    var zipMonitor: ProgressMonitor? = null
     var zipRemaining = 0
     var zipDone = 0
     var zipCount = 0
@@ -522,12 +511,12 @@ abstract class ImagePackDialog(
         messageText.post { startZip() }
     }
 
-    /** The archive list, opened at the archive just made. */
+    /** The downloads, opened at the archive just made. */
     private fun openList() {
-        rememberListPath(lastImage)
-        val intent = Intent(appCtx, ch.opumlabs.opumbrowser.ui.lists.AlbumListActivity::class.java)
-        intent.putExtra(Extras.KIND, listType)
-        hostActivity?.startActivity(intent)
+        if (ListSettings.bookDownType.value != 0) ListSettings.edit(appCtx) { set(ListSettings.bookDownType, 0) }
+        val intent = Intent(appCtx, ch.opumlabs.opumbrowser.ui.lists.DownloadListActivity::class.java)
+        intent.putExtra("EXTRA_PATH", lastImage)
+        hostActivity?.launchExternalForResult(intent, RequestCode.DOWNLOAD_LIST)
         dismiss()
     }
 
@@ -749,7 +738,6 @@ abstract class ImagePackDialog(
             val ok = try {
                 if (items.isNullOrEmpty()) false else offMain(appCtx, "ImagePackDialog.pack") { pack(items) }
             } catch (e: CancellationException) {
-                zipMonitor = null
                 if (isShowing) dismiss()
                 throw e
             }
@@ -758,7 +746,6 @@ abstract class ImagePackDialog(
     }
 
     fun cancelZip() {
-        zipMonitor?.cancelAllTasks()
         zipJob?.cancel()
     }
 
@@ -770,7 +757,6 @@ abstract class ImagePackDialog(
         zipFailed = false
         zipDone = 0
         zipCount = 0
-        zipMonitor = null
         validImages = null
         showForm()
         setCanceledOnTouchOutside(false)
@@ -790,7 +776,7 @@ abstract class ImagePackDialog(
         val ctx = appCtx
         if (!tempUri.isNullOrEmpty()) {
             StreamUtil.deleteUri(ctx, tempUri)
-            removeFromList(ctx, tempUri)
+            DbBookDown.removePath(ctx, tempUri)
         }
         val files = ArrayList<File>()
         for (pathText in items) {
@@ -799,27 +785,23 @@ abstract class ImagePackDialog(
         }
         val path = cacheDir + "/" + System.currentTimeMillis()
         StreamUtil.deleteUri(ctx, path)
-        try {
-            val zipFile = ZipFile(path)
-            zipFile.setFileNameCharset(MainConst.defaultCharset)
-            zipMonitor = zipFile.progressMonitor
+        val packed = try {
             val parameters = ZipParameters()
-            JarBridge.zipListener(parameters, zipListener)
-            parameters.compressionMethod = 8
-            parameters.compressionLevel = 5
-            configure(parameters)
-            zipFile.addFiles(files, parameters)
+            val password = configure(parameters)
+            ZipWriter.write(path, files, parameters, password, zipListener)
+            true
         } catch (e: Exception) {
             AppLog.skipped("ImagePackDialog.pack", e)
+            false
         }
-        val monitor = zipMonitor
-        zipListener.onDone(null, monitor != null && monitor.result != 2)
+        zipListener.onDone(null, packed)
         tempUri = null
         val uriItem = MainUri.createUri(ctx, MainUri.storageVolume(), null, packName + packExt) ?: return false
         tempUri = uriItem.uriString
         val moved = StreamUtil.moveFileOrUri(ctx, path, uriItem.uriString)
         if (moved) {
-            addToList(ctx, uriItem)
+            uriItem.size = FileNames.fileSizeOf(ctx, uriItem.uriString)
+            DbBookDown.addMade(ctx, referer, uriItem)
             lastImage = uriItem.uriString
         }
         return moved
@@ -828,7 +810,6 @@ abstract class ImagePackDialog(
     /** Shows the pack result: Total / Fail / Success, then List or Retry. */
     private fun showPackResult(ok: Boolean) {
         if (!ok) zipCount = zipRemaining
-        zipMonitor = null
         if (actionsNode.shown) return
         showForm()
         scrollNode.shown = true
@@ -983,7 +964,6 @@ abstract class ImagePackDialog(
         imageUrls = null
         validImages = null
         zipFiles = null
-        zipMonitor = null
         folderList = null
         super.dismiss()
     }

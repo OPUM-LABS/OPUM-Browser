@@ -11,7 +11,6 @@ import ch.opumlabs.opumbrowser.pref.PrefList
 object ListSettings : SettingStore() {
     override fun open(context: Context): PrefCore? = PrefList.get(context, false)
 
-    val viewType = int("mViewType") { 2 }
     val albumFold = int("mAlbumFold2") { 0 }
     val albumItem = int("mAlbumItem") { 0 }
     val albumRvse = bool("mAlbumRvse") { false }
@@ -101,6 +100,8 @@ object ListSettings : SettingStore() {
     val bookUserItem = int("mBookUserItem") { 3 }
     val bookUserRvse = bool("mBookUserRvse") { true }
     val bookDownType = int("mBookDownType") { 0 }
+    /** Albums and ZIP files from their old lists were taken into the downloads (DbBookDown.importPacks). */
+    val packsInDown = bool("mPacksInDown") { false }
     val bookDownFold = int("mBookDownFold2") { 0 }
     val bookDownItem = int("mBookDownItem") { 3 }
     val bookDownRvse = bool("mBookDownRvse") { true }

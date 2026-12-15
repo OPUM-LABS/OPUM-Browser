@@ -56,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.dialog.DialogExtract
 import ch.opumlabs.opumbrowser.dialog.DialogFileDelete
 import ch.opumlabs.opumbrowser.dialog.DialogFileDelete.FileDeleteListener
 import ch.opumlabs.opumbrowser.dialog.DialogFileRename
@@ -93,14 +92,14 @@ import ch.opumlabs.opumbrowser.ui.components.listPadding
 import ch.opumlabs.opumbrowser.ui.components.readableSide
 
 /**
- * Albums, PDFs and ZIP archives: the ones opened last, the downloaded ones ([RecentFiles]), one file you pick, and all in a folder you pick (`EXTRA_TYPE` 1 album = image archives, 2 PDF, 3 ZIP;
- * `EXTRA_SHORT` comes from home-screen shortcuts pinned before 2026-11-26 and opens the last type). The list and the folder scan are [ListTaskFiles], so the stored entries, sorting, the viewer's cache and "files added" counts are
- * unchanged. Tap opens the file in the viewer; long-press selects; the menu has extract (albums), rename, share,
- * details and delete file. Replaces `MainListAlbum`.
+ * The PDF files: the ones opened last, the downloaded ones ([RecentFiles]), one file you pick, and all in a folder you
+ * pick. The list and the folder scan are [ListTaskFiles]. Tap opens the file in the viewer; long-press selects; the menu
+ * has rename, share, details and delete file. Albums and ZIP files are in the downloads ([DownloadListActivity]) since
+ * 2026-12-15; the name is from when they had their lists here.
  */
 class AlbumListActivity : OpumComposeActivity() {
 
-    private var type = ListKind.ALBUM
+    private val type = ListKind.PDF
     private var task: ListTask? = null
     private var itemsState by mutableStateOf<List<ChildItem>>(emptyList())
     private var loading by mutableStateOf(true)
@@ -137,12 +136,6 @@ class AlbumListActivity : OpumComposeActivity() {
     }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
-        val short = intent.getBooleanExtra("EXTRA_SHORT", false)
-        type = if (short) ListSettings.viewType.value.takeIf { it in ListKind.ALBUM..ListKind.ARCHIVE } ?: ListKind.ALBUM else intent.getIntExtra(Extras.KIND, ListKind.ALBUM)
-        if (type !in ListKind.ALBUM..ListKind.ARCHIVE) type = ListKind.ALBUM
-        if (ListSettings.viewType.value != type) {
-            ListSettings.edit(applicationContext) { set(ListSettings.viewType, type) }
-        }
         super.onCreate(savedInstanceState)
         task = ListTaskFiles(applicationContext, listener, FileKind.of(type))
         task?.load(true, true, false)
@@ -160,9 +153,9 @@ class AlbumListActivity : OpumComposeActivity() {
             val kind = FileKind.of(type)
             Pair(RecentFiles.opened(context, kind, 5), RecentFiles.downloaded(context, kind, 30))
         }) { found ->
-            opened = found?.first.orEmpty()
+            opened = found.first
             val known = opened.mapTo(HashSet()) { it.path }
-            downloaded = found?.second.orEmpty().filter { it.path !in known }
+            downloaded = found.second.filter { it.path !in known }
             recentRead = true
         }
     }
@@ -187,18 +180,6 @@ class AlbumListActivity : OpumComposeActivity() {
         task = null
     }
 
-    private fun scanPath(): String? = when (type) {
-        ListKind.PDF -> PathSettings.scanPdf.value
-        ListKind.ARCHIVE -> PathSettings.scanZip.value
-        else -> PathSettings.scanAlbum.value
-    }
-
-    private fun scanKey(): String = when (type) {
-        ListKind.PDF -> "mScanPdf"
-        ListKind.ARCHIVE -> "mScanZip"
-        else -> "mScanAlbum"
-    }
-
     private fun rescan() {
         announceAdded = true
         task?.refresh(false)
@@ -213,7 +194,6 @@ class AlbumListActivity : OpumComposeActivity() {
         var searching by remember { mutableStateOf(false) }
         var menuFor by remember { mutableStateOf<ChildItem?>(null) }
         var details by remember { mutableStateOf<ChildItem?>(null) }
-        var extractTarget by remember { mutableStateOf<List<ChildItem>?>(null) }
         var more by remember { mutableStateOf(false) }
 
         val items = itemsState
@@ -234,20 +214,10 @@ class AlbumListActivity : OpumComposeActivity() {
                 MainUtil.showToast(context, R.string.invalid_path)
                 return@rememberLauncherForActivityResult
             }
-            // extracting: this folder is where the files go; otherwise it is the folder to scan
-            extractTarget?.let { extract ->
-                extractTarget = null
-                if (extract.isNotEmpty()) {
-                    DialogExtract(this, type, ArrayList(extract), path, object : DialogApplyListener {
-                        override fun onApply() { reloadTick++ }
-                    })
-                }
-                return@rememberLauncherForActivityResult
-            }
-            when (type) {
-                ListKind.PDF -> if (path != PathSettings.scanPdf.value) { PathSettings.editLocal { set(PathSettings.scanPdf, path) }; PrefSet.putString(context, 6, scanKey(), path) }
-                ListKind.ARCHIVE -> if (path != PathSettings.scanZip.value) { PathSettings.editLocal { set(PathSettings.scanZip, path) }; PrefSet.putString(context, 6, scanKey(), path) }
-                else -> if (path != PathSettings.scanAlbum.value) { PathSettings.editLocal { set(PathSettings.scanAlbum, path) }; PrefSet.putString(context, 6, scanKey(), path) }
+            // the folder to scan
+            if (path != PathSettings.scanPdf.value) {
+                PathSettings.editLocal { set(PathSettings.scanPdf, path) }
+                PrefSet.putString(context, 6, "mScanPdf", path)
             }
             AppIntents.keepUriPermission(context, data)
             MainUtil.showToast(context, R.string.dir_scanning)
@@ -267,8 +237,7 @@ class AlbumListActivity : OpumComposeActivity() {
             try {
                 filePick.launch(
                     Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType(if (type == ListKind.PDF) "application/pdf" else "*/*")
-                        .also { if (type != ListKind.PDF) it.putExtra(Intent.EXTRA_MIME_TYPES, ARCHIVES) }
+                        .setType("application/pdf")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
                 )
             } catch (_: Exception) {
@@ -279,7 +248,7 @@ class AlbumListActivity : OpumComposeActivity() {
         fun pickFolder() {
             try {
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                val initial = scanPath()
+                val initial = PathSettings.scanPdf.value
                 if (!initial.isNullOrEmpty()) {
                     intent.putExtra("android.provider.extra.INITIAL_URI", Uri.parse(initial))
                 }
@@ -323,12 +292,6 @@ class AlbumListActivity : OpumComposeActivity() {
             })
         }
 
-        fun extract(list: List<ChildItem>) {
-            if (list.isEmpty()) return
-            extractTarget = list
-            pickFolder()
-        }
-
         BackHandler(enabled = selected.isNotEmpty()) { selected.clear() }
 
         Scaffold(
@@ -341,11 +304,6 @@ class AlbumListActivity : OpumComposeActivity() {
                             IconButton(onClick = { selected.clear(); selected.addAll(items.map { keyOf(it) }) }) {
                                 Icon(Sym.Check, contentDescription = stringResource(R.string.all))
                             }
-                            if (type == ListKind.ALBUM) {
-                                TextButton(onClick = { val list = chosen(); selected.clear(); extract(list) }) {
-                                    Text(stringResource(R.string.extract))
-                                }
-                            }
                             IconButton(onClick = { val list = chosen(); selected.clear(); deleteFiles(list) }) {
                                 Icon(Sym.Delete, contentDescription = stringResource(R.string.delete_file))
                             }
@@ -353,7 +311,7 @@ class AlbumListActivity : OpumComposeActivity() {
                     )
                 } else {
                     SettingsTopBar(
-                        title = stringResource(when (type) { ListKind.PDF -> R.string.pdf; ListKind.ARCHIVE -> R.string.zip; else -> R.string.album }),
+                        title = stringResource(R.string.pdf),
                         onBack = { finish() },
                         actions = {
                             IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
@@ -412,7 +370,7 @@ class AlbumListActivity : OpumComposeActivity() {
                             if (loading) {
                                 Spinner()
                             } else if (loadedOnce && recentRead) {
-                                ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = when (type) { ListKind.PDF -> R.drawable.outline_picture_as_pdf_black_24; ListKind.ARCHIVE -> R.drawable.outline_folder_zip_black_24; else -> R.drawable.outline_photo_library_black_24 }, title = stringResource(R.string.no_found)) {
+                                ch.opumlabs.opumbrowser.ui.components.EmptyState(icon = R.drawable.outline_picture_as_pdf_black_24, title = stringResource(R.string.no_found)) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Button(onClick = { pickFile() }) { Text(stringResource(R.string.open_file)) }
                                         TextButton(onClick = { pickFolder() }) { Text(stringResource(R.string.scan_dir)) }
@@ -421,7 +379,7 @@ class AlbumListActivity : OpumComposeActivity() {
                             }
                         }
                     } else {
-                        // group headers (Sort → Group by): the folder, or for ZIP files the file type
+                        // group headers (Sort → Group by): the folder
                         val fold by ListSettings.foldOf(FileKind.of(type)).flow.collectAsState()
                         LazyColumn(contentPadding = listPadding(16.dp + padding.calculateBottomPadding())) {
                             recentRows("opened", R.string.files_opened, openedShown, onForget = { forget(it) }) { openFile(it.path, it.name, it.page) }
@@ -441,7 +399,6 @@ class AlbumListActivity : OpumComposeActivity() {
                                 val group = when {
                                     searching -> null
                                     fold == 1 -> item.dirName
-                                    fold == 4 && type == ListKind.ARCHIVE -> item.badge ?: FileNames.upperExtOf(item.name)
                                     else -> null
                                 }
                                 if (!group.isNullOrEmpty() && group != lastGroup) {
@@ -461,7 +418,7 @@ class AlbumListActivity : OpumComposeActivity() {
                                                 })
                                             } else {
                                                 val res = if (item.iconRes != 0) item.iconRes else R.drawable.outline_public_black_24
-                                                AlbumCover(item.path, res, type)
+                                                FileCover(item.path, res, type)
                                             }
                                         },
                                         headlineContent = { Text(item.name ?: "", maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -495,7 +452,6 @@ class AlbumListActivity : OpumComposeActivity() {
                 title = { Text(item.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        if (type == ListKind.ALBUM) MenuText(stringResource(R.string.extract)) { menuFor = null; extract(listOf(item)) }
                         MenuText(stringResource(R.string.delete_file)) { menuFor = null; deleteFiles(listOf(item)) }
                         MenuText(stringResource(R.string.rename)) { menuFor = null; rename(item) }
                         MenuText(stringResource(R.string.share)) {
@@ -526,7 +482,7 @@ class AlbumListActivity : OpumComposeActivity() {
         items(files.size, key = { "$key:$it:${files[it].path}" }) { index ->
             val file = files[index]
             AppListItem(
-                leadingContent = { AlbumCover(file.path, FileKind.of(type).iconRes, type) },
+                leadingContent = { FileCover(file.path, FileKind.of(type).iconRes, type) },
                 headlineContent = { Text(file.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 supportingContent = {
                     Text(
@@ -545,9 +501,6 @@ class AlbumListActivity : OpumComposeActivity() {
         }
     }
 
-    private companion object {
-        val ARCHIVES = arrayOf("application/zip", "application/x-zip-compressed", "application/vnd.comicbook+zip", "application/x-cbz", "application/x-tar", "application/gzip", "application/octet-stream")
-    }
 }
 
 @Composable
@@ -572,7 +525,7 @@ private fun MenuText(label: String, onClick: () -> Unit) {
  * PDF's first page as a small page; [fallback] until then or without one.
  */
 @Composable
-private fun AlbumCover(path: String?, fallback: Int, type: Int) {
+internal fun FileCover(path: String?, fallback: Int, type: Int) {
     val pdf = type == ListKind.PDF
     val bitmap by produceState<android.graphics.Bitmap?>(null, path, type) {
         if (path == null || type == ListKind.ARCHIVE) return@produceState
@@ -598,7 +551,7 @@ private fun AlbumCover(path: String?, fallback: Int, type: Int) {
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             modifier = if (pdf) Modifier.size(30.dp, 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
-            else Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape),
+            else Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape),
         )
     } else {
         Icon(painterResource(fallback), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(32.dp))

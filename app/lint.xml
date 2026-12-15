@@ -14,10 +14,6 @@
          See res/xml/network_security_config.xml. -->
     <issue id="InsecureBaseConfiguration" severity="ignore" />
     <issue id="AcceptsUserCertificates" severity="ignore" />
-    <!-- Bundled zip4j library source (net/lingala/zip4j), kept as published: style findings there are not ours. -->
-    <issue id="SuspiciousIndentation"><ignore path="**/net/lingala/zip4j/**" /></issue>
-    <issue id="UseValueOf"><ignore path="**/net/lingala/zip4j/**" /></issue>
-    <issue id="DefaultLocale"><ignore path="**/net/lingala/zip4j/**" /></issue>
     <!-- JGit (bookmark sync over Git) has a trust-all certificate manager it uses only when a repository sets
          http.sslVerify = false; OPUM never sets it, so certificates are always checked. -->
     <issue id="TrustAllX509TrustManager"><ignore path="**/org.eclipse.jgit*.jar" /></issue>

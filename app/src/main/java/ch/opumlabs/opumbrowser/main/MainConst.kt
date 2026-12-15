@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.main
 
+import ch.opumlabs.opumbrowser.list.FileType
 import ch.opumlabs.opumbrowser.R as AppR
 import android.os.Build
 import java.nio.charset.Charset
@@ -675,7 +676,7 @@ object MainConst {
         )
         imageSizeNames = intArrayOf(AppR.string.best_size, AppR.string.reduce_image)
         imageSizeInfos = intArrayOf(AppR.string.best_info, AppR.string.reduce_info)
-        downFilterValues = intArrayOf(0, 8, 4, 5, 6, 7, 43)
-        downFilterNames = intArrayOf(AppR.string.all, AppR.string.page, AppR.string.image, AppR.string.video, AppR.string.audio, AppR.string.doc, AppR.string.others)
+        downFilterValues = intArrayOf(0, 8, 4, 5, 6, 7, FileType.ALBUM, FileType.ARCHIVE, 43)
+        downFilterNames = intArrayOf(AppR.string.all, AppR.string.page, AppR.string.image, AppR.string.video, AppR.string.audio, AppR.string.doc, AppR.string.album, AppR.string.zip, AppR.string.others)
     }
 }
