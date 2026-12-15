@@ -1,4 +1,4 @@
-Welcome to OPUM Browser 1.1!
+Welcome to OPUM Browser v1.1.0!
 • Private: no account, no ads, no tracking; open source
 • Web Filter blocks ads, trackers and cookie banners
 • Bars, buttons and gestures where your thumb reaches them

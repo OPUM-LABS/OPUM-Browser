@@ -1,0 +1,9 @@
+Welcome to OPUM Browser v1.1.0!
+• Private: no account, no ads, no tracking; open source
+• Web Filter blocks ads, trackers and cookie banners
+• Bars, buttons and gestures where your thumb reaches them
+• Tab groups, workspaces, split screen and tab previews
+• Reader mode, read-later list, highlights and page watcher
+• Encrypted backups
+• New to the app? Settings › Discover shows what it can do
+Found a problem or have an idea? Tell us in Settings › About › Send feedback
