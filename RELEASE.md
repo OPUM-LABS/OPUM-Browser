@@ -14,6 +14,7 @@ Play, own website (APK), F-Droid. No crash reporting, no analytics, no ads: the 
       `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` with the changes.
 - [ ] Outside code: `python3 tools/updates/check.py --new` shows the libraries, and the code and data copied into the
       project, that have a newer version. Update them, then their entry in `tools/updates/copied.json`.
+- [ ] Full check passes: `SEEDS="<two new numbers>" zsh tools/check/check.sh` (see `tools/check/README.md`).
 - [ ] Baseline profile regenerated after bigger changes: `./gradlew :app:generateBaselineProfile` (see
       `baselineprofile/README.md`).
 - [ ] Tests: `./gradlew :app:testDebugUnitTest`, `./gradlew :app:connectedUitestAndroidTest` (emulator), stability run
