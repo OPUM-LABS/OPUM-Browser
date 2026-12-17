@@ -1,0 +1,9 @@
+OPUM Browser v1.1.1
+• Text editor: edit and save text files, also on SFTP servers
+• Unit converter now converts time too
+• Address bar: the cursor no longer jumps at the end of a long address
+• App lock: PIN, pattern and password are stored as salted hashes
+• Pages can no longer reach the browser's own page tools
+• Web Filter engine updated
+• Many smaller fixes for downloads, files, widgets and SSH
+Found a problem or have an idea? Tell us in Settings › About › Send feedback

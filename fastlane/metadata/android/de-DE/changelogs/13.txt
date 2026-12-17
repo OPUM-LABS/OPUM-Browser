@@ -1,0 +1,9 @@
+OPUM Browser v1.1.1
+• Texteditor: Textdateien bearbeiten und speichern, auch per SFTP
+• Der Einheitenrechner rechnet jetzt auch Zeit um
+• Adressleiste: Cursor springt am Ende langer Adressen nicht mehr
+• App-Sperre: PIN, Muster und Passwort nur noch als Hash gespeichert
+• Seiten erreichen die Seitenwerkzeuge des Browsers nicht mehr
+• Webfilter-Engine aktualisiert
+• Viele kleine Korrekturen bei Downloads, Dateien, Widgets und SSH
+Idee/ Problem? Einstellungen › Über die App › Feedback senden
