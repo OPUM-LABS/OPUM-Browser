@@ -115,7 +115,8 @@ class PageBlocking(private val view: WebNestView) {
             }
             return object : ValueCallback<String> {
                 override fun onReceiveValue(value: String?) {
-                    val doneUrl = value
+                    // 1 = the cleaning style is already in the page: it was done for this address
+                    val doneUrl = if (value == "1") this@PageBlocking.cleanUrlIn else null
                     if (view.scrollHelper == null) {
                         return
                     }
@@ -161,7 +162,8 @@ class PageBlocking(private val view: WebNestView) {
             adsRunning = false
             return
         }
-        cleanCheckJs = "(function(){if(document.getElementById('sb_cln_style')){return '$cleanUrlIn';}else{return 0;}})();"
+        // the address stays here: pasted into the script, a crafted one (quotes after the #) could run its own code in the page
+        cleanCheckJs = "(function(){return document.getElementById('sb_cln_style')?1:0;})();"
         val adsChanged = this.adsChanged
         this.adsChanged = false
         cleanNewPageIn = adsChanged

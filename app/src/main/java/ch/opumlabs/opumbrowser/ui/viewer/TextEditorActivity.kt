@@ -118,6 +118,15 @@ class TextEditorActivity : OpumComposeActivity() {
         /** The id of the open SSH session ([SshSessions]) whose server holds the file at `EXTRA_PATH`. */
         const val EXTRA_SSH = "EXTRA_SSH"
 
+        private const val DRAFT_KEY = "draft_key"
+        private const val DRAFT_SAME = "draft_same"
+        private const val DRAFT_NAME = "draft_name"
+        private const val DRAFT_LEAVE = "draft_leave"
+        private const val DRAFT_CRLF = "draft_crlf"
+        private const val DRAFT_CHARSET = "draft_charset"
+        private const val DRAFT_BOM = "draft_bom"
+        private const val DRAFT_PLACE = "draft_place"
+
         /** The longest text that is edited, in bytes (a bigger one opens in the viewer only). */
         private const val LIMIT = 2 * 1024 * 1024
         /** Colours stop above this many characters, so typing stays quick. */
@@ -169,10 +178,89 @@ class TextEditorActivity : OpumComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         if (!OutsideIntents.screen(this)) { super.onCreate(savedInstanceState); finish(); return }
         textPercent = ReadSettings.textSize.value.coerceIn(TEXT_MIN, TEXT_MAX)
-        readIntent(intent)
+        val restored = savedInstanceState != null && restoreDraft(savedInstanceState)
+        if (!restored) readIntent(intent)
         super.onCreate(savedInstanceState)
         ScreenUtil.applyScreenOrientation(this)
-        load()
+        if (!restored) {
+            dropOldDrafts()
+            load()
+        }
+    }
+
+    // ---- the draft: kept when Android ends the app in the background ----
+
+    /** The name of this screen's draft files in the cache; the text can be 2 MB, too big for the Bundle. */
+    private var draftKey: String? = null
+
+    private fun draftDir() = File(cacheDir, "editor-drafts")
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val state = doc ?: return
+        try {
+            val key = draftKey ?: java.util.UUID.randomUUID().toString().also { draftKey = it }
+            val dir = draftDir().apply { mkdirs() }
+            val text = state.text.toString()
+            File(dir, "$key.text").writeText(text)
+            val same = text == savedText
+            File(dir, "$key.saved").let { if (same) it.delete() else it.writeText(savedText) }
+            outState.putString(DRAFT_KEY, key)
+            outState.putBoolean(DRAFT_SAME, same)
+            outState.putString(DRAFT_NAME, name)
+            outState.putBoolean(DRAFT_LEAVE, finishAfterSave)
+            outState.putBoolean(DRAFT_CRLF, format.crlf)
+            outState.putString(DRAFT_CHARSET, format.charset.name())
+            outState.putBoolean(DRAFT_BOM, format.bom)
+            when (val at = place) {
+                is Place.Local -> outState.putStringArray(DRAFT_PLACE, arrayOf("local", at.address))
+                is Place.Web -> outState.putStringArray(DRAFT_PLACE, arrayOf("web", at.address, at.referer.orEmpty()))
+                is Place.Server -> outState.putStringArray(DRAFT_PLACE, arrayOf("server", at.session.toString(), at.path, at.host))
+                Place.New -> outState.putStringArray(DRAFT_PLACE, arrayOf("new"))
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("TextEditorActivity.saveDraft", e)
+        }
+    }
+
+    /** Puts back the text, its file and a pending "Save as" from the draft; false when there is none. */
+    private fun restoreDraft(state: Bundle): Boolean {
+        val key = state.getString(DRAFT_KEY) ?: return false
+        val dir = draftDir()
+        return try {
+            val text = File(dir, "$key.text").readText()
+            val saved = if (state.getBoolean(DRAFT_SAME)) text else File(dir, "$key.saved").readText()
+            val where = state.getStringArray(DRAFT_PLACE) ?: return false
+            place = when (where.firstOrNull()) {
+                "local" -> Place.Local(where[1])
+                "web" -> Place.Web(where[1], where[2].ifEmpty { null })
+                "server" -> Place.Server(where[1].toLong(), where[2], where[3])
+                else -> Place.New
+            }
+            name = state.getString(DRAFT_NAME)
+            finishAfterSave = state.getBoolean(DRAFT_LEAVE)
+            format = TextEdits.Format(
+                state.getBoolean(DRAFT_CRLF),
+                runCatching { java.nio.charset.Charset.forName(state.getString(DRAFT_CHARSET)) }.getOrDefault(Charsets.UTF_8),
+                state.getBoolean(DRAFT_BOM),
+            )
+            savedText = saved
+            doc = TextFieldState(text)
+            draftKey = key
+            true
+        } catch (e: Exception) {
+            AppLog.skipped("TextEditorActivity.restoreDraft", e)
+            false
+        } finally {
+            File(dir, "$key.text").delete()
+            File(dir, "$key.saved").delete()
+        }
+    }
+
+    /** Drafts of screens that never came back (the user swiped the app away): gone after a day. */
+    private fun dropOldDrafts() {
+        val old = System.currentTimeMillis() - 24 * 3600_000L
+        draftDir().listFiles()?.forEach { if (it.lastModified() < old) it.delete() }
     }
 
     private fun readIntent(intent: Intent) {
@@ -195,6 +283,7 @@ class TextEditorActivity : OpumComposeActivity() {
 
     override fun onDestroy() {
         loadToken++
+        if (isFinishing) draftKey?.let { key -> File(draftDir(), "$key.text").delete(); File(draftDir(), "$key.saved").delete() }
         super.onDestroy()
     }
 

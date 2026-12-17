@@ -195,7 +195,7 @@ object AppIntents {
                     if (UrlSites.isGoogleUserContent(input)) {
                         pageUrl = input
                     }
-                    val cookie = cookieFor(mainActivity, pageUrl)
+                    val cookie = cookieFor(mainActivity, input)
                     if (!pageUrl.isNullOrEmpty()) {
                         input = pageUrl
                     }
@@ -589,7 +589,7 @@ object AppIntents {
         try {
             // a copy: the caller's map (a WebView request's headers) is not changed
             val headers = HashMap(map)
-            val cookie = cookieFor(context, pageUrl)
+            val cookie = cookieFor(context, url)
             if (!cookie.isNullOrEmpty()) {
                 headers.put("Cookie", cookie)
             }

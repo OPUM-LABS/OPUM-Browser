@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
+import android.text.TextUtils
 import ch.opumlabs.opumbrowser.main.UrlSites
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -192,6 +193,14 @@ object ReadHtml {
         return sb
     }
 
+    /**
+     * The page's text and addresses go into the reader's own HTML escaped: text the site showed as code
+     * (`<img onerror=…>`) must stay text, and a quote in an address must not end the attribute.
+     */
+    private fun text(value: String?): String = TextUtils.htmlEncode(value.orEmpty()).replace("\n", "<br>").replace("\u2028", "<br>")
+
+    private fun attr(value: String?): String = TextUtils.htmlEncode(value.orEmpty())
+
     @JvmStatic
     fun childText(element: Element?, poster: Boolean): String {
         if (element == null) return ""
@@ -199,7 +208,7 @@ object ReadHtml {
         for (child in elementsChildren) {
             val childSrc: String? = if (poster) posterUrl(child) else imageSrc(child)
             if (!childSrc.isNullOrEmpty()) {
-                return "<img src='${childSrc.replace("http://", "https://")}' onerror=\"this.style.display='none';\"></img>"
+                return "<img src='${attr(childSrc.replace("http://", "https://"))}' onerror=\"this.style.display='none';\"></img>"
             }
             val innerText: String = childText(child, poster)
             if (!innerText.isNullOrEmpty()) {
@@ -357,7 +366,7 @@ object ReadHtml {
                             sb.append("'style='margin:0 auto 20px auto;line-height:1.4;word-wrap:break-word;font-size:24px;font-weight:bold;color:")
                         }
                         sb.append(textColor)
-                        sb.append(readItem.articleTitle.orEmpty().replace("\n", "<br>"))
+                        sb.append(text(readItem.articleTitle))
                         sb.append("</p>")
                         newIndex++
                     }
@@ -377,7 +386,7 @@ object ReadHtml {
                         } else {
                             sb.append("'>")
                         }
-                        sb.append(readItem.articleTitle.orEmpty().replace("\n", "<br>"))
+                        sb.append(text(readItem.articleTitle))
                         sb.append("</p>")
                         newIndex++
                     }
@@ -394,12 +403,13 @@ object ReadHtml {
                         } else {
                             sb.append("<img src='")
                         }
-                        sb.append(readItem.subTitle)
+                        sb.append(attr(readItem.subTitle))
                         sb.append("' onerror=\"this.style.display='none';\"></img>")
                     }
-                } else if (itemKind == 4 && !readItem.imageText.isNullOrEmpty()) {
+                } else if (itemKind == 4 && URLUtil.isNetworkUrl(readItem.imageText)) {
+                    // web addresses only: a javascript: frame would run in the reader with the site's address
                     sb.append("<iframe src='")
-                    sb.append(readItem.imageText)
+                    sb.append(attr(readItem.imageText))
                     sb.append("' frameborder='0'></iframe>")
                 }
                 inList = false

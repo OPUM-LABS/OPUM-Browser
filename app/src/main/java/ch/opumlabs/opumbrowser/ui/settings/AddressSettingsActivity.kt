@@ -55,6 +55,7 @@ class AddressSettingsActivity : OpumComposeActivity() {
 
     @Composable
     override fun Content() {
+        if (!settingsLockGate(SettingsLock.Kind.PASSWORDS, this)) return
         val context: Context = this
         val on = rememberPref({ ZtriSettings.addrSave.value }) { ZtriSettings.edit(context) { set(ZtriSettings.addrSave, it) } }
         val builtIn = PassManager.builtIn

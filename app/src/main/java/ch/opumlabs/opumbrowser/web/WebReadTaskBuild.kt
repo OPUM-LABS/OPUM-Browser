@@ -133,6 +133,9 @@ private fun WebReadTask.largestThumbnail(videoJson: JSONObject): String? {
     return null
 }
 
+private val BREAK = Regex("<br\\s*/?>", RegexOption.IGNORE_CASE)
+private val TAG = Regex("<[^>]*>")
+
 fun WebReadTask.parseParagraphs(videoId: String?, document: Document?) {
     var imgUrl: String?
     if (document == null) return
@@ -144,9 +147,12 @@ fun WebReadTask.parseParagraphs(videoId: String?, document: Document?) {
     var first = true
     var imageList: ArrayList<String?>? = null
     for (paragraph in elementsSelect) {
-        val html = paragraph.html()
-        if (!html.isNullOrEmpty()) {
-            val oneLineHtml = html.replace("\n", "")
+        // plain text, line breaks kept as U+2028: the reader escapes it (any page can reach this path with a made-up og:url)
+        val html = org.jsoup.parser.Parser.unescapeEntities(
+            paragraph.html().replace("\n", "").replace(BREAK, "\u2028").replace(TAG, ""), false,
+        )
+        if (html.isNotBlank()) {
+            val oneLineHtml = html
             if (first) {
                 articleTitle = oneLineHtml
                 first = false

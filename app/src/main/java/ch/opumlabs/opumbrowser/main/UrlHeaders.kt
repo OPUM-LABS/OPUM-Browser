@@ -63,7 +63,7 @@ object UrlHeaders {
                     }
                 }
             }
-            val cookie = cookieFor(context, pageUrl)
+            val cookie = cookieFor(context, videoUrl)
             if (pageUrl.isNullOrEmpty()) {
                 pageUrl = videoUrl
             }
@@ -101,11 +101,15 @@ object UrlHeaders {
         return if (!isMedia) "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9" else "application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9"
     }
 
+    /**
+     * The cookies the browser keeps for [url], for a request to [url] itself. Never the page's (the referer's): they
+     * would go to whatever host the file is on (2026-12-17 review: a picture on another server got the page's login).
+     */
     @JvmStatic
-    fun cookieFor(context: Context?, referer: String?): String? {
-        if (referer.isNullOrEmpty()) return null
+    fun cookieFor(context: Context?, url: String?): String? {
+        if (url.isNullOrEmpty()) return null
         val cookieManager = MainApp.cookieManager(context) ?: return null
-        return cookieManager.getCookie(referer)
+        return cookieManager.getCookie(url)
     }
 
     @JvmStatic
@@ -135,7 +139,7 @@ object UrlHeaders {
                             }
                         }
                     }
-                    cookie = cookieFor(context, userAgentText)
+                    cookie = cookieFor(context, referer) // the address asked for (named referer here)
                     if (userAgentText.isNullOrEmpty()) {
                         userAgentText = referer
                     }
@@ -173,7 +177,7 @@ object UrlHeaders {
             if (isGoogleUserContent(imageUrl)) {
                 referer = imageUrl
             }
-            val refererCookie = cookieFor(context, referer)
+            val refererCookie = cookieFor(context, imageUrl)
             if (referer.isNullOrEmpty()) {
                 referer = imageUrl
             }

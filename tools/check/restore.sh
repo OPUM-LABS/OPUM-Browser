@@ -11,7 +11,8 @@ $ADB shell am force-stop $APP
 $ADB shell run-as $APP find databases files shared_prefs | sort > $W/list_after.txt
 comm -13 $W/list_before.txt $W/list_after.txt > $W/extra.txt
 echo "extra entries $(wc -l < $W/extra.txt)"; cat $W/extra.txt
-tail -r $W/extra.txt | while read -r f; do $ADB shell run-as $APP rm -f "$f" 2>/dev/null || $ADB shell run-as $APP rmdir "$f"; done
+# < /dev/null: adb shell would read the rest of the list and the loop would stop after the first file
+tail -r $W/extra.txt | while read -r f; do $ADB shell run-as $APP rm -f "$f" < /dev/null 2>/dev/null || $ADB shell run-as $APP rmdir "$f" < /dev/null; done
 $ADB exec-in run-as $APP tar -xf - < $W/appdata_before.tar
 $ADB shell am force-stop $APP
 $ADB shell run-as $APP find databases files shared_prefs | sort > $W/list_now.txt

@@ -191,7 +191,7 @@ object StreamUtil {
                             }
                         }
                     }
-                    cookie = cookieFor(context, referer)
+                    cookie = cookieFor(context, url)
                     if (referer.isNullOrEmpty()) {
                         referer = url
                     }

@@ -56,6 +56,7 @@ class PasswordSettingsActivity : OpumComposeActivity() {
 
     @Composable
     override fun Content() {
+        if (!settingsLockGate(SettingsLock.Kind.PASSWORDS, this)) return
         val context: Context = this
         val doNotSave = rememberPref({ SecretSettings.savePass.value }) { SecretSettings.edit(context) { set(SecretSettings.savePass, it) } }
         val button = rememberPref({ ZtriSettings.passIcon.value }) { ZtriSettings.edit(context) { set(ZtriSettings.passIcon, it) } }

@@ -31,7 +31,11 @@ class PageOpener(private val activity: ComponentActivity) {
     private val lockLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val target = waiting
         waiting = null
-        if (result.resultCode == Activity.RESULT_OK && target != null) openUnlocked(target)
+        if (result.resultCode == Activity.RESULT_OK && target != null) {
+            // the page asks too (it can be opened from elsewhere): tell it the lock was just given
+            SettingsLock.passed(if (target.page == SettingsPage.SECURITY) SettingsLock.Kind.SECURITY else SettingsLock.Kind.PASSWORDS)
+            openUnlocked(target)
+        }
     }
 
     private val pageLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

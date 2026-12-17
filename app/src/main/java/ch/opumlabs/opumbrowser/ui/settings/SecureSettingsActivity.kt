@@ -42,6 +42,7 @@ class SecureSettingsActivity : OpumComposeActivity() {
 
     @Composable
     override fun Content() {
+        if (!settingsLockGate(SettingsLock.Kind.SECURITY, this)) return
         val context: Context = this
         val keyboard = rememberPref({ SecretSettings.secureKey.value }) { SecretSettings.edit(context) { set(SecretSettings.secureKey, it) } }
         val lockSpacesOnly = rememberPref({ SecretSettings.lockSecret.value }) { SecretSettings.edit(context) { set(SecretSettings.lockSecret, it) } }
@@ -62,7 +63,10 @@ class SecureSettingsActivity : OpumComposeActivity() {
         // addresses sit behind the same lock (2026-11-28)
         var unlockTarget by remember { mutableStateOf<Class<*>>(PasswordSettingsActivity::class.java) }
         val passwordUnlock = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == RESULT_OK) startActivity(android.content.Intent(context, unlockTarget))
+            if (it.resultCode == RESULT_OK) {
+                SettingsLock.passed(SettingsLock.Kind.PASSWORDS)
+                startActivity(android.content.Intent(context, unlockTarget))
+            }
         }
         fun openLocked(target: Class<*>) {
             val passLock = SecretSettings.guardType(1)

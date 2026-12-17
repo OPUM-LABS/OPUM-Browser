@@ -71,6 +71,7 @@ class PassListSettingsActivity : OpumComposeActivity() {
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        if (!settingsLockGate(SettingsLock.Kind.PASSWORDS, this)) return
         val context: Context = this
         var entries by remember { mutableStateOf<List<PassEntry>?>(null) }
         var reloadKey by remember { mutableIntStateOf(0) }
