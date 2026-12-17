@@ -4,6 +4,6 @@ Neu
 • Tab-Vorschau: zwei Finger auf der Tableiste spreizen
 • Doppeltippen zoomt in die Seite
 • Flüssigeres Scrollen ohne Sprünge
-• Tab-Übersicht öffnet weicher, keine weißen Seiten
+• Tab-Übersicht öffnet weicher, keine weissen Seiten
 • Adressleiste behält beim Tippen ihr Aussehen
 • Behoben: schnelle Tipps gingen verloren, und mehr

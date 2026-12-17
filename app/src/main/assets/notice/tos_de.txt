@@ -35,7 +35,7 @@ Die App wird „wie sie ist“ bereitgestellt, ohne Gewährleistung. Wir tun uns
 
 6. Haftungsbeschränkung
 
-Soweit gesetzlich zulässig, haften wir nicht für Schäden aus der Nutzung oder der Unmöglichkeit der Nutzung der App, einschließlich Datenverlust. Bitte sichere Daten, die dir wichtig sind. Die Haftung für Vorsatz und grobe Fahrlässigkeit sowie jede Haftung, die gesetzlich nicht ausgeschlossen werden kann, bleibt unberührt.
+Soweit gesetzlich zulässig, haften wir nicht für Schäden aus der Nutzung oder der Unmöglichkeit der Nutzung der App, einschliesslich Datenverlust. Bitte sichere Daten, die dir wichtig sind. Die Haftung für Vorsatz und grobe Fahrlässigkeit sowie jede Haftung, die gesetzlich nicht ausgeschlossen werden kann, bleibt unberührt.
 
 
 7. Änderungen

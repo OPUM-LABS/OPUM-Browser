@@ -2345,4 +2345,30 @@ Spróbuj ponownie później."</string>
     <string name="sec_plain">Połączenie nie jest bezpieczne</string>
     <string name="sec_plain_info">Ta witryna nie używa szyfrowania. Inne osoby w sieci mogą odczytać lub zmienić to, co widzisz i wysyłasz.</string>
     <string name="search_none">Nic nie znaleziono</string>
+    <string name="tile_convert_time">Czas</string>
+    <string name="tile_unit_day">d</string>
+    <string name="tile_unit_week">tydz.</string>
+    <string name="tile_unit_month">mies.</string>
+    <string name="tile_unit_year">r.</string>
+    <string name="text_editor">Edytor tekstu</string>
+    <string name="text_new">Nowy plik tekstowy</string>
+    <string name="text_new_name">Nowy tekst</string>
+    <string name="text_too_big">Ten plik jest za duży do edycji (ponad 2 MB). Przeglądarka tekstu nadal może go pokazać.</string>
+    <string name="text_open_failed">Nie udało się otworzyć pliku.</string>
+    <string name="text_server_gone">Sesja SSH się zakończyła. Połącz się ponownie z serwerem i spróbuj jeszcze raz.</string>
+    <string name="text_read_only">Tego pliku nie można tu zmienić. Wybierz miejsce na kopię.</string>
+    <string name="text_saved">Zapisano</string>
+    <string name="text_save_as">Zapisz jako…</string>
+    <string name="text_find_replace">Znajdź i zamień</string>
+    <string name="text_replace_with">Zamień na</string>
+    <string name="text_replace">Zamień</string>
+    <string name="text_replace_all">Wszystko</string>
+    <string name="text_line_numbers">Numery wierszy</string>
+    <string name="discover_editor">Pisz i zmieniaj pliki tekstowe, także bezpośrednio na swoich serwerach przez SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">Zamieniono %d miejsce</item>
+        <item quantity="few">Zamieniono %d miejsca</item>
+        <item quantity="many">Zamieniono %d miejsc</item>
+        <item quantity="other">Zamieniono %d miejsca</item>
+    </plurals>
 </resources>

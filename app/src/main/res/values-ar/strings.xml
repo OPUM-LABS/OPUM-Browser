@@ -2381,4 +2381,32 @@
     <string name="sec_plain">الاتصال غير آمن</string>
     <string name="sec_plain_info">لا يستخدم هذا الموقع التشفير. قد يتمكن آخرون على الشبكة من قراءة ما تراه وترسله أو تغييره.</string>
     <string name="search_none">لا توجد نتائج</string>
+    <string name="tile_convert_time">الوقت</string>
+    <string name="tile_unit_day">يوم</string>
+    <string name="tile_unit_week">أسبوع</string>
+    <string name="tile_unit_month">شهر</string>
+    <string name="tile_unit_year">سنة</string>
+    <string name="text_editor">محرر النصوص</string>
+    <string name="text_new">ملف نصي جديد</string>
+    <string name="text_new_name">نص جديد</string>
+    <string name="text_too_big">هذا الملف أكبر من أن يُحرَّر (أكثر من 2 ميغابايت). لا يزال بإمكان عارض النصوص عرضه.</string>
+    <string name="text_open_failed">تعذّر فتح الملف.</string>
+    <string name="text_server_gone">انتهت جلسة SSH. اتصل بالخادم مجددًا ثم حاول مرة أخرى.</string>
+    <string name="text_read_only">لا يمكن تغيير هذا الملف هنا. اختر مكانًا لنسخة منه.</string>
+    <string name="text_saved">تم الحفظ</string>
+    <string name="text_save_as">حفظ باسم…</string>
+    <string name="text_find_replace">بحث واستبدال</string>
+    <string name="text_replace_with">استبدال بـ</string>
+    <string name="text_replace">استبدال</string>
+    <string name="text_replace_all">الكل</string>
+    <string name="text_line_numbers">أرقام الأسطر</string>
+    <string name="discover_editor">اكتب ملفات نصية وعدّلها، حتى مباشرة على خوادمك عبر SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="zero">عدد المواضع المستبدلة: %d</item>
+        <item quantity="one">عدد المواضع المستبدلة: %d</item>
+        <item quantity="two">عدد المواضع المستبدلة: %d</item>
+        <item quantity="few">عدد المواضع المستبدلة: %d</item>
+        <item quantity="many">عدد المواضع المستبدلة: %d</item>
+        <item quantity="other">عدد المواضع المستبدلة: %d</item>
+    </plurals>
 </resources>

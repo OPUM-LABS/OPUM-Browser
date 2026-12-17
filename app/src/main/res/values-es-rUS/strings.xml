@@ -700,4 +700,29 @@
     <string name="sec_plain">La conexión no es segura</string>
     <string name="sec_plain_info">Este sitio no usa cifrado. Otras personas en la red podrían leer o cambiar lo que ves y envías.</string>
     <string name="search_none">Sin resultados</string>
+    <string name="tile_convert_time">Tiempo</string>
+    <string name="tile_unit_day">d</string>
+    <string name="tile_unit_week">sem.</string>
+    <string name="tile_unit_month">mes</string>
+    <string name="tile_unit_year">año</string>
+    <string name="text_editor">Editor de texto</string>
+    <string name="text_new">Nuevo archivo de texto</string>
+    <string name="text_new_name">Texto nuevo</string>
+    <string name="text_too_big">Este archivo es demasiado grande para editarlo (más de 2 MB). El visor de texto aún puede mostrarlo.</string>
+    <string name="text_open_failed">No se pudo abrir el archivo.</string>
+    <string name="text_server_gone">La sesión SSH ha terminado. Vuelve a conectarte al servidor e inténtalo de nuevo.</string>
+    <string name="text_read_only">Este archivo no se puede cambiar aquí. Elige un lugar para una copia.</string>
+    <string name="text_saved">Guardado</string>
+    <string name="text_save_as">Guardar como…</string>
+    <string name="text_find_replace">Buscar y reemplazar</string>
+    <string name="text_replace_with">Reemplazar por</string>
+    <string name="text_replace">Reemplazar</string>
+    <string name="text_replace_all">Todo</string>
+    <string name="text_line_numbers">Números de línea</string>
+    <string name="discover_editor">Escribe y cambia archivos de texto, también directamente en tus servidores por SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d coincidencia reemplazada</item>
+        <item quantity="many">%d coincidencias reemplazadas</item>
+        <item quantity="other">%d coincidencias reemplazadas</item>
+    </plurals>
 </resources>

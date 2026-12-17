@@ -110,7 +110,7 @@ private class Pending(val uri: Uri, val name: String, val size: Long)
 /**
  * The SFTP file browser of a session (2026-12-07; owner: a screen over the session, downloads to the app's download
  * folder): the server's folders from the home folder, the path as steps to tap, folders first. Tap a folder to open
- * it, a file to download it; long press for Download, Rename, Delete, Copy path. ⋮: New folder, Upload, Show hidden
+ * it, a file to download it; long press for Download, Edit (text files, 2026-12-17), Rename, Delete, Copy path. ⋮: New folder, Upload, Show hidden
  * files, Sort by. Upload (also the button at the bottom) takes several files from Android's picker; a name that is
  * there already asks Replace / Keep both / Skip. The transfers of this session show at the bottom with their progress.
  * Back goes up a folder, from the start folder back to the terminal.
@@ -314,6 +314,13 @@ fun SftpScreen(
         OpumSheet(onDismiss = { actions = null }, title = e.name, subtitle = e.path) {
             if (!e.isDir) SheetRow(stringResource(R.string.download), R.drawable.outline_download_black_24) {
                 close(); SftpTransfers.download(context, connection, e)
+            }
+            // text files open in the text editor, which saves them back to the server (2026-12-17)
+            if (!e.isDir && e.size <= 2L * 1024 * 1024 && ch.opumlabs.opumbrowser.ui.viewer.TextEdits.looksLikeText(e.name)) {
+                SheetRow(stringResource(R.string.edit), R.drawable.outline_description_black_24) {
+                    close()
+                    context.startActivity(ch.opumlabs.opumbrowser.ui.viewer.TextEditorActivity.forServer(context, connection.id, e.path, e.name))
+                }
             }
             SheetRow(stringResource(R.string.rename), null, Sym.Edit) { close(); renaming = e }
             SheetRow(stringResource(R.string.sftp_copy_path), R.drawable.outline_link_black_24) {

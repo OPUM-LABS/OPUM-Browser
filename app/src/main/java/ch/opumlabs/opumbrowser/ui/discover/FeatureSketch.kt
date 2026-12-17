@@ -368,6 +368,18 @@ private class SketchPen(private val scope: DrawScope, private val c: ColorScheme
                     line(14f + i * 6.7f, 56f, 14f + i * 6.7f, 57f - (h + beat).coerceIn(2f, 15f), c.primary)
                 }
             }
+            Feature.TEXT_EDITOR -> {
+                // line numbers, and a new line typed with the cursor at its end
+                box(0f, 0f, 13f, H, c.surfaceContainerHighest, 0f)
+                for (i in 0 until 9) box(4f, 13f + i * 10f, 5f, 3f, c.outline.copy(alpha = 0.6f), 1.5f)
+                for (i in 0 until 9) {
+                    if (i == 4) continue
+                    box(17f + (if (i in 1..3 || i in 6..7) 6f else 0f), 13f + i * 10f, if (i % 3 == 2) 22f else 36f, 3.5f, if (i == 2 || i == 7) c.tertiary.copy(alpha = 0.7f) else text, 1.75f)
+                }
+                val typed = 36f * time.again(0.15f, 0.7f)
+                box(23f, 53f, typed, 3.5f, c.primary, 1.75f)
+                if (time.part(0.7f, 0.75f) <= 0f || time.swing(4) > 0f) box(24f + typed, 50f, 1.5f, 9f, c.primary, 0.5f)
+            }
             Feature.LONG_SHOT -> {
                 box(13f, 10f, 42f, 104f, c.surfaceContainerHighest, 2f)
                 box(18f, 17f, 32f, 18f, c.primaryContainer)

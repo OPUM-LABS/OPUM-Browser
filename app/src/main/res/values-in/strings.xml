@@ -2292,4 +2292,27 @@ Silakan coba lagi nanti."</string>
     <string name="sec_plain">Koneksi tidak aman</string>
     <string name="sec_plain_info">Situs ini tidak memakai enkripsi. Orang lain di jaringan mungkin dapat membaca atau mengubah yang Anda lihat dan kirim.</string>
     <string name="search_none">Tidak ada hasil</string>
+    <string name="tile_convert_time">Waktu</string>
+    <string name="tile_unit_day">hr</string>
+    <string name="tile_unit_week">mgg</string>
+    <string name="tile_unit_month">bln</string>
+    <string name="tile_unit_year">thn</string>
+    <string name="text_editor">Editor teks</string>
+    <string name="text_new">File teks baru</string>
+    <string name="text_new_name">Teks baru</string>
+    <string name="text_too_big">File ini terlalu besar untuk diedit (lebih dari 2 MB). Penampil teks tetap dapat menampilkannya.</string>
+    <string name="text_open_failed">File tidak dapat dibuka.</string>
+    <string name="text_server_gone">Sesi SSH telah berakhir. Hubungkan lagi ke server, lalu coba lagi.</string>
+    <string name="text_read_only">File ini tidak dapat diubah di sini. Pilih tempat untuk salinannya.</string>
+    <string name="text_saved">Tersimpan</string>
+    <string name="text_save_as">Simpan sebagai…</string>
+    <string name="text_find_replace">Cari dan ganti</string>
+    <string name="text_replace_with">Ganti dengan</string>
+    <string name="text_replace">Ganti</string>
+    <string name="text_replace_all">Semua</string>
+    <string name="text_line_numbers">Nomor baris</string>
+    <string name="discover_editor">Tulis dan ubah file teks, juga langsung di server Anda melalui SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="other">%d tempat diganti</item>
+    </plurals>
 </resources>

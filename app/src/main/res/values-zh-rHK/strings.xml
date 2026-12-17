@@ -673,4 +673,27 @@
     <string name="sec_plain">連線不安全</string>
     <string name="sec_plain_info">此網站未使用加密。網路上的其他人可能會讀取或變更你看到和傳送的內容。</string>
     <string name="search_none">找不到結果</string>
+    <string name="tile_convert_time">時間</string>
+    <string name="tile_unit_day">天</string>
+    <string name="tile_unit_week">週</string>
+    <string name="tile_unit_month">月</string>
+    <string name="tile_unit_year">年</string>
+    <string name="text_editor">文字編輯器</string>
+    <string name="text_new">新增文字檔案</string>
+    <string name="text_new_name">新文字</string>
+    <string name="text_too_big">這個檔案太大，無法編輯（超過 2 MB）。文字檢視器仍可顯示。</string>
+    <string name="text_open_failed">無法開啟檔案。</string>
+    <string name="text_server_gone">SSH 工作階段已結束。請重新連線到伺服器，然後再試一次。</string>
+    <string name="text_read_only">這個檔案無法在此變更。請選擇一個位置儲存副本。</string>
+    <string name="text_saved">已儲存</string>
+    <string name="text_save_as">另存新檔…</string>
+    <string name="text_find_replace">尋找和取代</string>
+    <string name="text_replace_with">取代為</string>
+    <string name="text_replace">取代</string>
+    <string name="text_replace_all">全部</string>
+    <string name="text_line_numbers">行號</string>
+    <string name="discover_editor">撰寫和修改文字檔案，也能透過 SSH 直接在你的伺服器上修改。</string>
+    <plurals name="text_replaced">
+        <item quantity="other">已取代 %d 處</item>
+    </plurals>
 </resources>

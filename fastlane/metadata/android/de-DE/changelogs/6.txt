@@ -3,8 +3,8 @@ Neu
 • SSH-Client mit SFTP (Einstellungen › Allgemein)
 • Von einer Leistentaste zur Seite wischen führt ihre Aktion aus
 • Die aktuelle Website aus der Adressleiste durchsuchen
-• Favoriten als Symbole, Karten oder große Kacheln
+• Favoriten als Symbole, Karten oder grosse Kacheln
 • Transparenz-Regler für den Glas-Look
 • Websites sehen den Browser als Chrome, weniger Probleme
-• Rückgängig nach dem Schließen zeigt Name und Symbol der Seite
+• Rückgängig nach dem Schliessen zeigt Name und Symbol der Seite
 • Viele Fehlerbehebungen

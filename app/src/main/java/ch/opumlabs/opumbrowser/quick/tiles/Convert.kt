@@ -10,18 +10,20 @@ import java.util.Locale
  * The unit converter tile's sums (2026-12-03): length, weight, temperature, volume, speed and data sizes (2026-12-04,
  * decimal kB / MB and binary KiB / MiB, bytes and bits) on the phone alone;
  * currencies with the European Central Bank's rates ([TileData.rates], the exchange rates tile's source). Units are
- * keyed by their symbol; volumes in cups, pints and gallons are US ones.
+ * keyed by their symbol; volumes in cups, pints and gallons are US ones. Time (2026-12-17): milliseconds to years, a month
+ * and a year as the calendar's averages (365.2425 days a year, a twelfth of it a month); the tile shows days, weeks,
+ * months and years in the user's language.
  */
 object Convert {
     enum class Kind(val key: String) {
-        LENGTH("length"), WEIGHT("weight"), TEMPERATURE("temperature"), VOLUME("volume"), SPEED("speed"), DATA("data"), CURRENCY("currency");
+        LENGTH("length"), WEIGHT("weight"), TEMPERATURE("temperature"), VOLUME("volume"), SPEED("speed"), TIME("time"), DATA("data"), CURRENCY("currency");
 
         companion object {
             fun of(key: String?): Kind = entries.firstOrNull { it.key == key } ?: LENGTH
         }
     }
 
-    /** Each unit's size in the kind's base unit (metre, kilogram, litre, metre per second, byte). */
+    /** Each unit's size in the kind's base unit (metre, kilogram, litre, metre per second, second, byte). */
     private val SIZES: Map<Kind, LinkedHashMap<String, Double>> = mapOf(
         Kind.LENGTH to linkedMapOf("mm" to 0.001, "cm" to 0.01, "m" to 1.0, "km" to 1000.0, "in" to 0.0254, "ft" to 0.3048, "yd" to 0.9144, "mi" to 1609.344),
         Kind.WEIGHT to linkedMapOf("mg" to 1e-6, "g" to 0.001, "kg" to 1.0, "t" to 1000.0, "oz" to 0.028349523125, "lb" to 0.45359237, "st" to 6.35029318),
@@ -30,12 +32,19 @@ object Convert {
             "fl oz" to 0.0295735295625, "cup" to 0.2365882365, "pt" to 0.473176473, "gal" to 3.785411784,
         ),
         Kind.SPEED to linkedMapOf("km/h" to 1 / 3.6, "m/s" to 1.0, "mph" to 0.44704, "kn" to 1852.0 / 3600.0),
+        Kind.TIME to linkedMapOf(
+            "ms" to 0.001, "s" to 1.0, "min" to 60.0, "h" to 3600.0, "d" to 86400.0, "wk" to 604800.0,
+            "mo" to YEAR / 12, "yr" to YEAR,
+        ),
         Kind.DATA to linkedMapOf(
             "B" to 1.0, "kB" to 1e3, "MB" to 1e6, "GB" to 1e9, "TB" to 1e12,
             "KiB" to 1024.0, "MiB" to 1048576.0, "GiB" to 1073741824.0, "TiB" to 1099511627776.0,
             "bit" to 0.125, "kbit" to 125.0, "Mbit" to 125e3, "Gbit" to 125e6,
         ),
     )
+
+    /** The calendar's average year in seconds (Gregorian: 365.2425 days). */
+    private const val YEAR = 365.2425 * 86400
 
     private val TEMPERATURES = listOf("°C", "°F", "K")
 
@@ -53,6 +62,7 @@ object Convert {
         Kind.TEMPERATURE -> "°C" to "°F"
         Kind.VOLUME -> "l" to "gal"
         Kind.SPEED -> "km/h" to "mph"
+        Kind.TIME -> "h" to "min"
         Kind.DATA -> "GB" to "GiB"
         Kind.CURRENCY -> {
             val base = TileData.defaultBase()

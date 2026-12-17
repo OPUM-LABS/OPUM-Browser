@@ -37,8 +37,8 @@ sealed class FeatureControl {
     class OnOff(val page: Int, @param:StringRes val row: Int = 0) : FeatureControl()
     /** Runs [action] in the browser (a menu action or one of [TryIt]'s); [needsPage]: not on the start page. */
     class Try(val action: Int, val needsPage: Boolean = false, val page: Int = 0, @param:StringRes val row: Int = 0) : FeatureControl()
-    /** Opens a list screen. */
-    class ItsList(val screen: Class<*>) : FeatureControl()
+    /** Opens a screen: a list ("Open list"), or another [label] (the text editor's "New text file"). */
+    class ItsList(val screen: Class<*>, @param:StringRes val label: Int = R.string.read_later_open) : FeatureControl()
     /** Opens the settings page that sets it up. */
     class SetUp(val page: Int, @param:StringRes val row: Int = 0) : FeatureControl()
 }
@@ -77,6 +77,7 @@ enum class Feature(
 
     SSH(FeatureGroup.TOOLS, R.string.ssh_setting, R.string.discover_ssh, FeatureControl.OnOff(SettingsPage.GENERAL, R.string.ssh_setting)),
     BACK_PLAY(FeatureGroup.TOOLS, R.string.back_play, R.string.discover_back_play, FeatureControl.OnOff(SettingsPage.MEDIA, R.string.back_play)),
+    TEXT_EDITOR(FeatureGroup.TOOLS, R.string.text_editor, R.string.discover_editor, FeatureControl.ItsList(ch.opumlabs.opumbrowser.ui.viewer.TextEditorActivity::class.java, R.string.text_new), since = 2),
     LONG_SHOT(FeatureGroup.TOOLS, R.string.discover_shot_title, R.string.discover_shot, FeatureControl.Try(TryIt.LONG_SHOT, needsPage = true)),
     START_PAGE(FeatureGroup.TOOLS, R.string.start_page, R.string.discover_start, FeatureControl.SetUp(SettingsPage.QUICK)),
     DAILY_PICTURE(FeatureGroup.TOOLS, R.string.daily_picture, R.string.discover_daily, FeatureControl.OnOff(SettingsPage.QUICK, R.string.daily_picture));
@@ -96,7 +97,7 @@ enum class Feature(
         SSH -> MainSettings.sshOn.value
         BACK_PLAY -> ZoneSettings.backPlay.value
         DAILY_PICTURE -> DailyPicture.enabled()
-        GESTURES, BARS, SPLIT, OVERVIEW, READER, READ_LATER, HIGHLIGHTS, WATCH, LONG_SHOT, START_PAGE -> false
+        GESTURES, BARS, SPLIT, OVERVIEW, READER, READ_LATER, HIGHLIGHTS, WATCH, TEXT_EDITOR, LONG_SHOT, START_PAGE -> false
     }
 
     /** Turns a card with a switch ([FeatureControl.OnOff]) on or off, as its settings page does. */
@@ -113,7 +114,7 @@ enum class Feature(
 
     companion object {
         /** The highest [since] of all cards. */
-        const val NEWEST = 1
+        const val NEWEST = 2
 
         /** The Discover page holds cards the user has not seen. */
         fun anyUnseen(seen: Int): Boolean = seen < NEWEST

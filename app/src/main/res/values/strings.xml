@@ -2312,4 +2312,28 @@
     <string name="sec_plain">Connection is not secure</string>
     <string name="sec_plain_info">This site does not use encryption. Others on the network may be able to read or change what you see and send.</string>
     <string name="search_none">Nothing found</string>
+    <string name="tile_convert_time">Time</string>
+    <string name="tile_unit_day">d</string>
+    <string name="tile_unit_week">wk</string>
+    <string name="tile_unit_month">mo</string>
+    <string name="tile_unit_year">yr</string>
+    <string name="text_editor">Text editor</string>
+    <string name="text_new">New text file</string>
+    <string name="text_new_name">New text</string>
+    <string name="text_too_big">This file is too large to edit (over 2 MB). The text viewer can still show it.</string>
+    <string name="text_open_failed">The file could not be opened.</string>
+    <string name="text_server_gone">The SSH session has ended. Connect to the server again, then try once more.</string>
+    <string name="text_read_only">This file can\'t be changed here. Pick a place for a copy.</string>
+    <string name="text_saved">Saved</string>
+    <string name="text_save_as">Save as…</string>
+    <string name="text_find_replace">Find and replace</string>
+    <string name="text_replace_with">Replace with</string>
+    <string name="text_replace">Replace</string>
+    <string name="text_replace_all">All</string>
+    <string name="text_line_numbers">Line numbers</string>
+    <string name="discover_editor">Write and change text files, also right on your servers over SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d place replaced</item>
+        <item quantity="other">%d places replaced</item>
+    </plurals>
 </resources>

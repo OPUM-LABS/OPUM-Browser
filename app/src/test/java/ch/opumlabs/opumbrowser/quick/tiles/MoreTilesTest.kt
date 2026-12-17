@@ -23,6 +23,20 @@ class MoreTilesTest {
     }
 
     @Test
+    fun convertsTime() {
+        assertEquals(90.0, Convert.convert(Convert.Kind.TIME, 1.5, "h", "min")!!, 1e-9)
+        assertEquals(168.0, Convert.convert(Convert.Kind.TIME, 1.0, "wk", "h")!!, 1e-9)
+        assertEquals(365.2425, Convert.convert(Convert.Kind.TIME, 1.0, "yr", "d")!!, 1e-9)
+        assertEquals(12.0, Convert.convert(Convert.Kind.TIME, 1.0, "yr", "mo")!!, 1e-9)
+        assertEquals(1500.0, Convert.convert(Convert.Kind.TIME, 1.5, "s", "ms")!!, 1e-9)
+        assertEquals("h" to "min", Convert.defaults(Convert.Kind.TIME))
+        assertEquals(Convert.Kind.TIME, Convert.Kind.of("time"))
+        // a large tile picks units whose numbers read well: 3 days as hours / days / weeks, not as milliseconds
+        val others = Convert.others(Convert.Kind.TIME, 72.0, "h", "min").map { it.first }
+        assertTrue("ms" !in others && "d" in others)
+    }
+
+    @Test
     fun convertsUnits() {
         assertEquals(1.609344, Convert.convert(Convert.Kind.LENGTH, 1.0, "mi", "km")!!, 1e-9)
         assertEquals(212.0, Convert.convert(Convert.Kind.TEMPERATURE, 100.0, "°C", "°F")!!, 1e-9)

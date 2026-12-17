@@ -2292,4 +2292,27 @@ HTTPS를 지원하지 않는 사이트는 연결이 안될 수 있습니다."</s
     <string name="sec_plain">연결이 안전하지 않습니다</string>
     <string name="sec_plain_info">이 사이트는 암호화를 사용하지 않습니다. 네트워크의 다른 사람이 보거나 보내는 내용을 읽거나 바꿀 수 있습니다.</string>
     <string name="search_none">결과 없음</string>
+    <string name="tile_convert_time">시간</string>
+    <string name="tile_unit_day">일</string>
+    <string name="tile_unit_week">주</string>
+    <string name="tile_unit_month">개월</string>
+    <string name="tile_unit_year">년</string>
+    <string name="text_editor">텍스트 편집기</string>
+    <string name="text_new">새 텍스트 파일</string>
+    <string name="text_new_name">새 텍스트</string>
+    <string name="text_too_big">이 파일은 너무 커서 편집할 수 없습니다(2MB 초과). 텍스트 뷰어로는 볼 수 있습니다.</string>
+    <string name="text_open_failed">파일을 열 수 없습니다.</string>
+    <string name="text_server_gone">SSH 세션이 종료되었습니다. 서버에 다시 연결한 후 다시 시도하세요.</string>
+    <string name="text_read_only">이 파일은 여기서 변경할 수 없습니다. 사본을 저장할 위치를 선택하세요.</string>
+    <string name="text_saved">저장됨</string>
+    <string name="text_save_as">다른 이름으로 저장…</string>
+    <string name="text_find_replace">찾아 바꾸기</string>
+    <string name="text_replace_with">바꿀 내용</string>
+    <string name="text_replace">바꾸기</string>
+    <string name="text_replace_all">모두</string>
+    <string name="text_line_numbers">줄 번호</string>
+    <string name="discover_editor">텍스트 파일을 작성하고 수정하세요. SSH로 서버의 파일도 바로 수정할 수 있습니다.</string>
+    <plurals name="text_replaced">
+        <item quantity="other">%d곳을 바꿨습니다</item>
+    </plurals>
 </resources>

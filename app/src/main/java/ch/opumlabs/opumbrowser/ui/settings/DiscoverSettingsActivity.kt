@@ -176,7 +176,7 @@ class DiscoverSettingsActivity : OpumComposeActivity() {
                             if (control.page != 0) TextButton(onClick = { openPage(control.page, control.row) }) { Text(stringResource(R.string.setting)) }
                             FilledTonalButton(onClick = { run(control) }) { Text(stringResource(R.string.discover_try)) }
                         }
-                        is FeatureControl.ItsList -> FilledTonalButton(onClick = { run(control) }) { Text(stringResource(R.string.read_later_open)) }
+                        is FeatureControl.ItsList -> FilledTonalButton(onClick = { run(control) }) { Text(stringResource(control.label)) }
                         is FeatureControl.SetUp -> FilledTonalButton(onClick = { run(control) }) { Text(stringResource(R.string.discover_set_up)) }
                     }
                 }

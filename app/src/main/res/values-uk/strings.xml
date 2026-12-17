@@ -2345,4 +2345,30 @@
     <string name="sec_plain">З’єднання не захищене</string>
     <string name="sec_plain_info">Цей сайт не використовує шифрування. Інші користувачі мережі можуть прочитати або змінити те, що ви бачите й надсилаєте.</string>
     <string name="search_none">Нічого не знайдено</string>
+    <string name="tile_convert_time">Час</string>
+    <string name="tile_unit_day">д</string>
+    <string name="tile_unit_week">тиж.</string>
+    <string name="tile_unit_month">міс.</string>
+    <string name="tile_unit_year">р.</string>
+    <string name="text_editor">Текстовий редактор</string>
+    <string name="text_new">Новий текстовий файл</string>
+    <string name="text_new_name">Новий текст</string>
+    <string name="text_too_big">Цей файл завеликий для редагування (понад 2 МБ). Переглядач тексту все одно може його показати.</string>
+    <string name="text_open_failed">Не вдалося відкрити файл.</string>
+    <string name="text_server_gone">Сеанс SSH завершено. Підключіться до сервера знову й спробуйте ще раз.</string>
+    <string name="text_read_only">Цей файл не можна змінити тут. Виберіть місце для копії.</string>
+    <string name="text_saved">Збережено</string>
+    <string name="text_save_as">Зберегти як…</string>
+    <string name="text_find_replace">Знайти й замінити</string>
+    <string name="text_replace_with">Замінити на</string>
+    <string name="text_replace">Замінити</string>
+    <string name="text_replace_all">Усі</string>
+    <string name="text_line_numbers">Номери рядків</string>
+    <string name="discover_editor">Пишіть і змінюйте текстові файли, зокрема просто на своїх серверах через SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">Замінено: %d</item>
+        <item quantity="few">Замінено: %d</item>
+        <item quantity="many">Замінено: %d</item>
+        <item quantity="other">Замінено: %d</item>
+    </plurals>
 </resources>

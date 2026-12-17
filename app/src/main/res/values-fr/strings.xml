@@ -2327,4 +2327,29 @@ Veuillez réessayer plus tard."</string>
     <string name="sec_plain">Connexion non sécurisée</string>
     <string name="sec_plain_info">Ce site n\'utilise pas de chiffrement. D\'autres personnes sur le réseau peuvent lire ou modifier ce que vous voyez et envoyez.</string>
     <string name="search_none">Aucun résultat</string>
+    <string name="tile_convert_time">Durée</string>
+    <string name="tile_unit_day">j</string>
+    <string name="tile_unit_week">sem.</string>
+    <string name="tile_unit_month">mois</string>
+    <string name="tile_unit_year">an</string>
+    <string name="text_editor">Éditeur de texte</string>
+    <string name="text_new">Nouveau fichier texte</string>
+    <string name="text_new_name">Nouveau texte</string>
+    <string name="text_too_big">Ce fichier est trop volumineux pour être modifié (plus de 2 Mo). La visionneuse de texte peut toujours l\'afficher.</string>
+    <string name="text_open_failed">Impossible d\'ouvrir le fichier.</string>
+    <string name="text_server_gone">La session SSH est terminée. Reconnectez-vous au serveur, puis réessayez.</string>
+    <string name="text_read_only">Ce fichier ne peut pas être modifié ici. Choisissez un emplacement pour une copie.</string>
+    <string name="text_saved">Enregistré</string>
+    <string name="text_save_as">Enregistrer sous…</string>
+    <string name="text_find_replace">Rechercher et remplacer</string>
+    <string name="text_replace_with">Remplacer par</string>
+    <string name="text_replace">Remplacer</string>
+    <string name="text_replace_all">Tout</string>
+    <string name="text_line_numbers">Numéros de ligne</string>
+    <string name="discover_editor">Écrivez et modifiez des fichiers texte, même directement sur vos serveurs via SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d occurrence remplacée</item>
+        <item quantity="many">%d occurrences remplacées</item>
+        <item quantity="other">%d occurrences remplacées</item>
+    </plurals>
 </resources>

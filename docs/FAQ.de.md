@@ -30,7 +30,7 @@ du kannst es jederzeit auf demselben Weg zurückstellen.
 
 **Einstellungen › Entdecken** zeigt ihre Funktionen auf Karten, jede mit einer kleinen Zeichnung. Ein Schalter schaltet
 eine Funktion ein, **Ausprobieren** startet sie im Browser, **Liste öffnen** und **Einrichten** führen zur richtigen
-Seite. Ein Häkchen auf der Zeichnung heißt: ist schon an. Viele Funktionen sind aus, bis du sie willst; ein Rundgang
+Seite. Ein Häkchen auf der Zeichnung heisst: ist schon an. Viele Funktionen sind aus, bis du sie willst; ein Rundgang
 lohnt sich also.
 
 - **Ausprobieren** beim Lesemodus und beim Screenshot der ganzen Seite braucht eine offene Webseite.
@@ -80,16 +80,16 @@ Tippe auf der Startseite auf **Kachel hinzufügen** und wähle eine Kachel: Wett
 Countdown, Timer, Weltuhr, Einheitenrechner, Wechselkurse, Krypto, Newsfeed, An diesem Tag, Weiterlesen, Später lesen,
 Seitenänderungen, Downloads, blockierte Tracker und mehr.
 
-- Halte eine Kachel gedrückt für ihr Menü: ihre Einstellungen, **Große Kachel** oder **Kachel entfernen**. Halte sie
+- Halte eine Kachel gedrückt für ihr Menü: ihre Einstellungen, **Grosse Kachel** oder **Kachel entfernen**. Halte sie
   gedrückt und bewege den Finger, um sie an einen anderen Platz zu ziehen.
 - Kacheln mit einer Liste (Weiterlesen, Später lesen, Downloads, ein Newsfeed) zeigen die ganze Liste, wenn du auf die
   Kachel tippst; ein Tipp auf eine Zeile öffnet diese Zeile.
-- Große Kacheln sind zwei Spalten breit (auf dem Handy hochkant die ganze Breite) und zeigen mehr: mehr Tage Wetter,
+- Grosse Kacheln sind zwei Spalten breit (auf dem Handy hochkant die ganze Breite) und zeigen mehr: mehr Tage Wetter,
   mehr Kurse, zwei Spalten mit Zeilen.
 - **Startseiten-Kacheln** in den Einstellungen der Startseite schaltet die Kacheln aus. Suche in den Einstellungen nach
   „Kacheln“, um dorthin zu kommen.
 - **Aussehen der Favoriten** in den Einstellungen der Startseite ändert die Favoriten: **Symbole** (runde Symbole
-  mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Groß** (größere Karten, drei pro
+  mit dem Namen darunter, mehr pro Reihe), **Karten** (das normale Aussehen) oder **Gross** (grössere Karten, drei pro
   Reihe, leicht zu treffen). Ein Aussehen setzt seine Spaltenzahl; **Spaltenanzahl** darunter ändert sie danach.
 
 ### Welche Widgets gibt es für den Startbildschirm?
@@ -136,7 +136,7 @@ Beides findest du unter Einstellungen › Darstellung › Design und Farben.
 - **Zum Aktualisieren nach unten ziehen**: Zieh den Seitenanfang nach unten, um die Seite neu zu laden.
 - **Diagonales Wischen**: Wische nach oben oder unten und dann seitwärts, ohne den Finger anzuheben.
 - **Gesten mit zwei Fingern**: Wische mit zwei Fingern nebeneinander. Jede Richtung kann den Tab verschieben oder
-  schließen, eine Aktion ausführen oder nichts tun.
+  schliessen, eine Aktion ausführen oder nichts tun.
 
 Halte eine Taste in der Leiste gedrückt, um weitere Optionen zu sehen.
 
@@ -152,28 +152,28 @@ Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 Einstellungen › Leisten & Steuerung › Schaltflächen auf der Seite › Scroll-Stick. Er erscheint auf Webseiten, der
 Nachrichtenseite und im Lesemodus, nicht auf der Startseite.
 
-- Schiebe den Knopf nach oben oder unten, um zu scrollen, auf breiten oder vergrößerten Seiten in jede Richtung. Je
+- Schiebe den Knopf nach oben oder unten, um zu scrollen, auf breiten oder vergrösserten Seiten in jede Richtung. Je
   weiter du schiebst, desto schneller geht es; lass los, um anzuhalten. Pfeile an den Seiten zeigen, dass es auch
   seitwärts geht. Die Leisten verschwinden und kommen wieder wie beim Wischen.
 - Ein Tipp führt zurück an den Anfang oder macht, was du unter **Tippen auf den Stick** wählst.
-- Zum Zoomen tippst du kurz auf den Stick und schiebst dann: nach oben wird es größer, nach unten kleiner, und der Knopf
-  zeigt ein + oder −. Zweimal schnell tippen stellt die normale Größe wieder her.
+- Zum Zoomen tippst du kurz auf den Stick und schiebst dann: nach oben wird es grösser, nach unten kleiner, und der Knopf
+  zeigt ein + oder −. Zweimal schnell tippen stellt die normale Grösse wieder her.
 - Halte ihn kurz still und ziehe dann, um ihn zu verschieben. Er bleibt dort, auch in der Tab-Übersicht.
 - In der Tab-Übersicht hebt der Stick einen Tab hervor: Schieben bewegt die Hervorhebung (ein kurzer Stups ist ein Tab),
   ein Tipp öffnet ihn. Das geht bei den Vorschaubildern, in beiden Listen und in einer offenen Gruppe. Im Stapel und im
   Karussell läuft er durch die Karten, und ein Tipp öffnet die mittlere. Während du Tabs auswählst, hakt ein Tipp den
   hervorgehobenen Tab an.
 - Im Lesemodus scrollt Schieben den Artikel, ein Tipp führt an seinen Anfang, und kurz tippen und dann schieben ändert die
-  Textgröße.
+  Textgrösse.
 - In einer SSH-Sitzung scrollt Schieben durch die Ausgabe (in Programmen wie less oder vim durch das Programm), ein Tipp
-  führt zur neusten Zeile, und kurz tippen und dann schieben ändert die Textgröße. Im geteilten Bildschirm scrollt er die
+  führt zur neusten Zeile, und kurz tippen und dann schieben ändert die Textgrösse. Im geteilten Bildschirm scrollt er die
   gewählte Hälfte.
-- Mit **Größe des Sticks** machst du ihn kleiner oder größer; seine Farbe folgt dem Design. Beim Tippen und im Vollbildvideo
+- Mit **Grösse des Sticks** machst du ihn kleiner oder grösser; seine Farbe folgt dem Design. Beim Tippen und im Vollbildvideo
   ist er ausgeblendet, und auf Screenshots ist er nicht zu sehen. Mit TalkBack scrollen seine Aktionen nach
-  oben und unten, vergrößern und verkleinern.
+  oben und unten, vergrössern und verkleinern.
 
-**Doppeltippen zum Zoomen**: Doppeltippen auf eine Seite vergrößert diese Stelle, nochmals doppeltippen stellt die normale
-Größe wieder her. Wo die Seite Tippen selbst braucht (Links, Schaltflächen, Karten, Videos), passiert nichts. Ausschalten
+**Doppeltippen zum Zoomen**: Doppeltippen auf eine Seite vergrössert diese Stelle, nochmals doppeltippen stellt die normale
+Grösse wieder her. Wo die Seite Tippen selbst braucht (Links, Schaltflächen, Karten, Videos), passiert nichts. Ausschalten
 kannst du es unter Einstellungen › Leisten & Steuerung › Gesten › Doppeltippen zum Zoomen.
 
 ---
@@ -205,10 +205,10 @@ Browser startet dann im gewählten Arbeitsbereich neu. „Standard“ ist der no
 Nichts von dem, was du besuchst: Verlauf, Cookies, Anmeldungen und Download-Einträge überstehen das Verlassen von
 Inkognito nicht. Heruntergeladene Dateien bleiben, wo du sie gespeichert hast. Lesezeichen, Artikel für später,
 Markierungen und beobachtete Seiten, die du inkognito anlegst, landen im Arbeitsbereich, aus dem du kommst. Unter
-**Einstellungen › Inkognito** kannst du außerdem:
+**Einstellungen › Inkognito** kannst du ausserdem:
 
 - eine Benachrichtigung zeigen, solange Inkognito-Tabs offen sind;
-- Inkognito-Tabs beim Schließen der App löschen;
+- Inkognito-Tabs beim Schliessen der App löschen;
 - unter **Sicherheit & Passwörter** den privaten Tastaturmodus nutzen (die Tastatur speichert nicht, was du tippst) und
   Bildschirmfotos sperren;
 - Cookies, Do Not Track und Global Privacy Control für Inkognito einstellen.
@@ -239,7 +239,7 @@ Blockiert der Filter eine ganze Seite, sagt eine Hinweisseite das, mit einem Tip
 
 **Strenger blockieren**: Tippe unter **Einstellungen › Webfilter › Werbung und Cookie-Banner › Anzeigenfilter** auf
 **+**, dann auf **Aus Liste (uBlock Origin)**, und wähle **OISD small**. Die Liste sperrt ganze Werbe- und
-Tracking-Domains. Sie ist standardmäßig aus, weil damit ein paar Seiten mehr nicht mehr funktionieren können.
+Tracking-Domains. Sie ist standardmässig aus, weil damit ein paar Seiten mehr nicht mehr funktionieren können.
 
 Funktioniert eine Seite nicht richtig, öffne **Diese Seite** im Menü (oder tippe auf das Schloss in der Adressleiste),
 dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-ups blockieren** nur für diese Seite aus.
@@ -254,7 +254,7 @@ Die Kachel **Blockierte Tracker** auf der Startseite zählt, was blockiert wurde
 Drücke lange darauf und wähle **Zonenblockierung**, oder starte **Zonenblockierung** im Menü und tippe auf den Teil. Die
 Leiste unten zeigt, was markiert ist:
 
-- **Kleiner** und **Größer** ändern, wie viel markiert ist, und **Auch ähnliche** nimmt alle Teile derselben Art dazu;
+- **Kleiner** und **Grösser** ändern, wie viel markiert ist, und **Auch ähnliche** nimmt alle Teile derselben Art dazu;
 - **Ausblenden** nimmt es von der Seite, jetzt und bei jedem späteren Besuch. Du kannst gleich weitere Teile antippen;
 - **Rückgängig** holt zurück, was du zuletzt ausgeblendet hast;
 - **Details** zeigt die Regel selbst, falls du sie von Hand ändern willst.
@@ -270,7 +270,7 @@ Netz nicht mehr, welche Seiten du öffnest. Eine eigene DNS-Einstellung hat OPUM
 immer das DNS des Telefons nutzt.
 
 **Einstellungen › Datenschutz › Sicheres DNS** zeigt, ob es im Netz, in dem du gerade bist, aktiv ist; ein Tipp öffnet
-die Netzwerkeinstellungen von Android. „Nicht aktiv“, obwohl Android auf Automatisch steht, heißt: Dieses Netz bietet
+die Netzwerkeinstellungen von Android. „Nicht aktiv“, obwohl Android auf Automatisch steht, heisst: Dieses Netz bietet
 kein sicheres DNS an. Wähle einen Anbieter per Name, um es überall zu nutzen.
 
 ---
@@ -443,7 +443,7 @@ Die Fehlerseite sagt, welcher dieser Fälle es ist:
 
 ### Was bedeutet die rote Warnung in der Adressleiste, und wann ist „Trotzdem fortfahren“ in Ordnung?
 
-Das rote Dreieck statt des Schlosses heißt: Das Zertifikat der Seite ist ungültig. Es ist abgelaufen, für einen anderen
+Das rote Dreieck statt des Schlosses heisst: Das Zertifikat der Seite ist ungültig. Es ist abgelaufen, für einen anderen
 Namen ausgestellt oder nicht von einer vertrauenswürdigen Stelle. Tippe darauf, um **Zertifikat ungültig** mit dem Grund
 und dem Zertifikat selbst zu sehen.
 
@@ -475,7 +475,7 @@ Geht es dann immer noch nicht, [melde es bitte](#wie-melde-ich-einen-fehler).
 
 - **Hintergrundwiedergabe** lässt den Ton weiterlaufen, wenn du die App verlässt oder den Bildschirm ausschaltest.
 - **Schaltflächen auf einem Video** blendet auf Videos einer Seite Schaltflächen für Vollbild, Bild-in-Bild (PIP),
-  Herunterladen und Geschwindigkeit ein. Auf YouTube nimmt PIP das Video, das im Vollbild läuft: Tippst du außerhalb
+  Herunterladen und Geschwindigkeit ein. Auf YouTube nimmt PIP das Video, das im Vollbild läuft: Tippst du ausserhalb
   des Vollbilds auf die Video-Schaltfläche, tippe danach auf YouTubes Vollbild-Taste, und das Video geht direkt ins
   PIP-Fenster.
 - **YouTube-Autoplay** und **Stummschaltung von YouTube aufheben** findest du dort auch.
@@ -486,8 +486,8 @@ Meistens der erste. Bevor die Liste erscheint, sieht sich OPUM Browser jeden Ein
 nach oben:
 
 - **Alle Qualitäten, bis 1080p** ist das ganze Video; der Player wählt die Qualität, die zu deiner Verbindung passt.
-  Beim Herunterladen wählst du die Qualität selbst; bei jeder steht die Größe („≈“ heißt geschätzt).
-- Die Zeile darunter zeigt die Länge oder die Größe, so erkennst du eine kurze Werbung sofort.
+  Beim Herunterladen wählst du die Qualität selbst; bei jeder steht die Grösse („≈“ heisst geschätzt).
+- Die Zeile darunter zeigt die Länge oder die Grösse, so erkennst du eine kurze Werbung sofort.
 - Unter **Andere Dateien** steht, was du selten brauchst: einzelne Qualitäten und Teile der Einträge darüber.
 - Halte einen Eintrag gedrückt, um seinen Link zu sehen, zu kopieren, zu teilen oder in einer anderen App zu öffnen.
 
@@ -567,7 +567,7 @@ ohne sie erscheinen Änderungen nur unter **Beobachtete Seiten**.
 ### Wie mache ich einen Screenshot einer ganzen Seite?
 
 Tippe im Menü auf **Screenshot**. Eine kleine Vorschau erscheint mit Teilen, Bearbeiten und **Langer Screenshot**, der
-die ganze Seite von oben bis unten aufnimmt. Vergrößerst du das Bild, wird nur gespeichert, was du siehst. Mit
+die ganze Seite von oben bis unten aufnimmt. Vergrösserst du das Bild, wird nur gespeichert, was du siehst. Mit
 **Zuschneiden** ziehst du einen Rahmen, frei oder in einem festen Format.
 
 ### Wie mache ich einen Namen oder ein Gesicht auf einem Bild unkenntlich?
@@ -579,27 +579,31 @@ Tippe in der Vorschau des Screenshots auf **Bearbeiten** oder beim Ansehen eines
   Bildpunkte, **Schwärzen** deckt sie ganz zu. Nimm für Passwörter und Nummern **Schwärzen**: Kurze Texte lassen sich
   aus einem Mosaik manchmal erraten.
 - **Zeichnen**: Stift, Textmarker, Pfeil, Linie, Rahmen und ein Radierer. **Text** und **Emoji**: zum Verschieben
-  ziehen, mit zwei Fingern Größe und Drehung ändern.
+  ziehen, mit zwei Fingern Grösse und Drehung ändern.
 - **Zuschneiden**: frei oder in einem festen Format, dazu drehen und spiegeln. **Effekte**: mit einem Regler für die
   Stärke.
-- Zwei Finger vergrößern die Ansicht; ohne gewähltes Werkzeug geht auch ein Doppeltipp. Jeder Schritt lässt sich
+- Zwei Finger vergrössern die Ansicht; ohne gewähltes Werkzeug geht auch ein Doppeltipp. Jeder Schritt lässt sich
   rückgängig machen.
 
-Die Kopie behält die Größe des Originals (Bilder über 24 Megapixel, auf Geräten mit weniger Speicher über 16, werden
+Die Kopie behält die Grösse des Originals (Bilder über 24 Megapixel, auf Geräten mit weniger Speicher über 16, werden
 verkleinert), und das Original bleibt unverändert. Angaben wie der Aufnahmeort werden nicht mitkopiert.
 
 ### Welche Dateien öffnet OPUM Browser selbst?
 
 Tippe unter **Downloads** auf eine Datei oder wähle OPUM Browser in einer anderen App unter „Öffnen mit“:
 
-- **Bilder**: vergrößern, zuschneiden, bearbeiten, teilen oder als Hintergrund für Startbildschirm, Sperrbildschirm oder
+- **Bilder**: vergrössern, zuschneiden, bearbeiten, teilen oder als Hintergrund für Startbildschirm, Sperrbildschirm oder
   beide nehmen.
-- **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrößern, und die Seite bleibt scharf. Im Menü
+- **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrössern, und die Seite bleibt scharf. Im Menü
   springst du zu einer Seite und wählst, ob du blätterst oder scrollst. **PDF** im Menü (unter **Alle Aktionen**)
   zeigt, was du zuletzt geöffnet hast, mit der Seite, bei der du aufgehört hast, und was du heruntergeladen hast.
 - **Alben und ZIP-Dateien**, die du aus den Bildern einer Seite machst (**Alle Bilder speichern**), sind auch in den **Downloads**,
   unter **Album** und **ZIP**. Ein Tipp zeigt die Bilder; **Extrahieren** im Menü eines Albums speichert sie einzeln.
-- **Text**: suchen, markieren, teilen, vorlesen, Schriftgröße und Zeilenumbruch.
+- **Text**: suchen, markieren, teilen, vorlesen, Schriftgrösse und Zeilenumbruch. Der Stift öffnet ihn im
+  **Texteditor**: Rückgängig und Wiederholen, **Suchen und ersetzen** (im ⋮), Zeilennummern und Farben für Code,
+  **Speichern** und **Speichern unter…**. Die Datei behält ihre Zeilenenden und ihren Zeichensatz; eine, die die App
+  nicht schreiben darf, wird als Kopie gespeichert. **Neue Textdatei** im ⋮ des Textbetrachters beginnt eine leere,
+  und „Bearbeiten mit“ in anderen Apps öffnet eine Datei ebenfalls im Editor. Texte bis 2 MB lassen sich bearbeiten.
 - **Audio**: Geschwindigkeit, 10 Sekunden vor oder zurück und ein Sleep-Timer; läuft im Hintergrund weiter, mit
   Steuerung in der Benachrichtigung.
 
@@ -625,7 +629,7 @@ schaltet die Zeile aus.
 
 ### Wo landen Downloads, und kann ich das ändern?
 
-Standardmäßig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das
+Standardmässig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das
 **Downloadverzeichnis**, gibst Downloads an eine andere App, lässt dich benachrichtigen, wenn ein Download fertig ist,
 und legst fest, wie viele gleichzeitig laufen.
 
@@ -643,23 +647,23 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   kleines `>_`, wo ein Arbeitsbereich seinen Farbpunkt zeigt; sie öffnet eine Übersicht der Sitzungen (und des Startbildschirms, solange er offen ist, wie die Startseite im Browser), in derselben Ansicht wie die
   Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide). Sie sieht
   aus und funktioniert wie die Tab-Übersicht: Der Bildschirm zoomt in seine Karte, das Bild der Startseite kann hinter
-  den Karten stehen, eine zur Seite gewischte Karte schließt ihre Sitzung (mit „Wischen entfernen“ an), und ihr
+  den Karten stehen, eine zur Seite gewischte Karte schliesst ihre Sitzung (mit „Wischen entfernen“ an), und ihr
   ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Wischen entfernen. Ihre Suche
   findet eine Sitzung nach Name oder Adresse; halte eine Karte gedrückt, um Sitzungen auszuwählen, dann **Teilen**
-  (zwei davon) oder **Schließen**; und der **Mini-Modus** (im ⋮, wie in der Tab-Übersicht) zeigt sie als kleines Blatt
+  (zwei davon) oder **Schliessen**; und der **Mini-Modus** (im ⋮, wie in der Tab-Übersicht) zeigt sie als kleines Blatt
   über dem Terminal. Start und
   Neuer Tab öffnen den SSH-Startbildschirm. **Zurück** und **Vorwärts** gehen durch die Sitzungen und den
-  Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schließen nie eine Sitzung.
-  Endet die Shell (`exit`, Strg+D), schließt sich die Sitzung wie beim Schließen ihres Tabs, und du kommst dorthin
+  Startbildschirm in der Reihenfolge, in der du sie besucht hast, wie durch Seiten, und schliessen nie eine Sitzung.
+  Endet die Shell (`exit`, Strg+D), schliesst sich die Sitzung wie beim Schliessen ihres Tabs, und du kommst dorthin
   zurück, wo du vorher warst; eine abgebrochene Verbindung bleibt als Tab mit **Neu verbinden**.
   Ein Wisch über eine Schaltfläche wirkt, wenn seine eigene Aktion in SSH etwas bedeutet, auch auf einer abgeblendeten
   Schaltfläche; die anderen zeigen keine Markierung und tun nichts. Schaltflächen, die nur auf Webseiten etwas bedeuten
   (Lesezeichen, Lesemodus …), bleiben
   an ihrem Platz, abgeblendet. Neu laden verbindet neu, das Adressfeld verbindet mit `user@host[:port]`, und das Menü
   sieht aus wie das des Browsers: oben Schlüssel, Gespeicherte Anmeldungen, Arbeitsbereiche und Einstellungen, darunter
-  Neue Sitzung, Neu verbinden, Sitzung schließen, ssh-Befehl kopieren, Geteilter Bildschirm, Dateien, Textgröße (ein Schieberegler wie im Browser;
+  Neue Sitzung, Neu verbinden, Sitzung schliessen, ssh-Befehl kopieren, Geteilter Bildschirm, Dateien, Textgrösse (ein Schieberegler wie im Browser;
   das Terminal mit zwei Fingern zu zoomen geht auch), Terminalfarben (die Farbschemas weiter unten), Bildschirm an,
-  Alle schließen und Web.
+  Alle schliessen und Web.
 - Der Startbildschirm funktioniert wie die Startseite des Browsers: deine gespeicherten Server sind ihre Favoriten,
   im selben Aussehen, mit demselben **⋮**-Menü (Startseite, Hintergrund, Hinzufügen, Unten). Drücke
   lange auf einen Server, um auszuwählen, zu verschieben, zu bearbeiten oder zu löschen; lass einen auf einen anderen
@@ -668,7 +672,7 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Anmeldung. Ein neuer Server wird nur gespeichert; mit **Nach dem Speichern verbinden** verbindet er sofort. Oder
   gib oben im Feld `user@host` ein, um ohne Speichern zu verbinden.
 - Jeder Server hat ein **Symbol**: Auf **Automatisch** zeigt es das System des Servers (Ubuntu, Debian, Raspberry Pi,
-  Proxmox, TrueNAS, Synology, macOS und mehr; ein Windows-Server zeigt den Computer), erkannt an der Begrüßung, die der
+  Proxmox, TrueNAS, Synology, macOS und mehr; ein Windows-Server zeigt den Computer), erkannt an der Begrüssung, die der
   Server sendet, und nach der Anmeldung an einem kurzen, nur lesenden Befehl (`uname`, `/etc/os-release`) auf einem
   eigenen, verborgenen Kanal, bei jeder Verbindung neu (ein kopierter Server mit anderer Adresse bekommt sein eigenes);
   bis dahin steht der Anfangsbuchstabe. Oder wähle selbst das Logo eines Systems oder ein Gerät (Server,
@@ -678,16 +682,16 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   Server zugleich: Änderst du die Anmeldung, ändern sich alle Server, die sie nutzen. Löschst du sie, fragen ihre
   Server nach dem Passwort.
 - Eine Tastenreihe über der Tastatur hat Esc, Ctrl, Alt, Tab, die Pfeile und mehr. Mit zwei Fingern änderst du die
-  Schriftgröße, lange drücken markiert Text zum Kopieren.
+  Schriftgrösse, lange drücken markiert Text zum Kopieren.
 - **Dateien** (SFTP) – im SSH-Menü, oder **Dateien** im Formular eines gespeicherten Servers (lange drücken; es
   verbindet zuerst): die Ordner des Servers ab deinem Home-Ordner, oben der Pfad, mit dem du zu jedem Schritt
   zurücktippst, Ordner zuerst. Tippe auf einen Ordner, um ihn zu öffnen, und auf eine Datei, um sie in den
-  Download-Ordner der App (den des Browsers) zu laden; lange drücken für Herunterladen, Umbenennen, Löschen und Pfad
-  kopieren (löschen lassen sich nur leere Ordner). **Hochladen** schickt eine oder mehrere Dateien vom Telefon in den
+  Download-Ordner der App (den des Browsers) zu laden; lange drücken für Herunterladen, Bearbeiten (Textdateien: sie öffnen sich im Texteditor,
+  und Speichern schreibt sie zurück auf den Server), Umbenennen, Löschen und Pfad kopieren (löschen lassen sich nur leere Ordner). **Hochladen** schickt eine oder mehrere Dateien vom Telefon in den
   gezeigten Ordner; gibt es den Namen schon, fragt es: Ersetzen, Beide behalten oder Überspringen. ⋮ hat Neuer
   Ordner, Versteckte Dateien zeigen und Sortiere nach. Der Fortschritt steht unten und in einer Benachrichtigung, mit
   Abbrechen, und **Öffnen** (die Datei) und **Ordner** (der Download-Ordner, in der Dateien-App) für eine
-  heruntergeladene Datei. Es nutzt die Verbindung der Sitzung (keine zweite Anmeldung); wer die Sitzung schließt,
+  heruntergeladene Datei. Es nutzt die Verbindung der Sitzung (keine zweite Anmeldung); wer die Sitzung schliesst,
   stoppt ihre Übertragungen (es fragt vorher).
 - **Mit SFTP hochladen** im Teilen-Menü anderer Apps (solange der SSH-Client an ist): teile eine oder mehrere Dateien,
   wähle eine offene Sitzung oder einen gespeicherten Server (er verbindet zuerst), öffne den Ordner, in den sie
@@ -708,8 +712,8 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   die Tastenzeile unter beiden Hälften tippt in diese Hälfte, und Leisten und Menü wirken auf sie. Die Trennlinie
   rastet bei einem Drittel, der Hälfte und zwei Dritteln ein, doppelt tippen tauscht die Hälften, und an einen Rand
   gezogen löst sie diese Sitzung als eigenen Tab heraus. Ein Tipp auf sie oder **Geteilter Bildschirm** im Menü bietet
-  dann **Tabs trennen**, **Diese Seite schließen** und **Seiten tauschen**; die Karte in der Übersicht hat eine Taste
-  zum Trennen. Schließt du den Tab, enden beide Sitzungen; endet eine
+  dann **Tabs trennen**, **Diese Seite schliessen** und **Seiten tauschen**; die Karte in der Übersicht hat eine Taste
+  zum Trennen. Schliesst du den Tab, enden beide Sitzungen; endet eine
   Sitzung von selbst, bleibt die andere im Tab.
 - **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
   Arbeitsbereich-Menü der Tab-Übersicht und unter **Arbeitsbereiche**, wechselt zwischen Browser und deinen Sitzungen.
@@ -747,7 +751,7 @@ dem Telefon funktioniert wie gewohnt). Port-Weiterleitung und Jump-Hosts gibt es
   Tab stattdessen auf einen anderen, entsteht eine Gruppe und die Kästchen verschwinden. Zurück beendet zuerst das
   Auswählen.
 - **Aufräumen**: Tabs, die du länger nicht geöffnet hast, können von selbst unter **Archivierte Tabs** landen
-  (**Einstellungen › Tabs › Tabs schließen**). Die Tab-Übersicht bietet auch an, doppelte Tabs zu schließen. Einen
+  (**Einstellungen › Tabs › Tabs schliessen**). Die Tab-Übersicht bietet auch an, doppelte Tabs zu schliessen. Einen
   geschlossenen Tab holst du mit Rückgängig zurück.
 
 ### Wie funktioniert der geteilte Bildschirm?
@@ -756,24 +760,24 @@ Der geteilte Bildschirm zeigt zwei Seiten in einem Tab: übereinander, wenn du d
 wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entscheidest, wo es dir hilft.
 
 - **Starten**: **Hauptmenü › Alle Aktionen › Geteilter Bildschirm** (mit **Menü bearbeiten** kommt es ins Menü) fragt,
-  was in die andere Hälfte kommt: ein neuer Tab oder einer deiner offenen Tabs. Außerdem: einen Link gedrückt halten ›
+  was in die andere Hälfte kommt: ein neuer Tab oder einer deiner offenen Tabs. Ausserdem: einen Link gedrückt halten ›
   **Im geteilten Bildschirm öffnen**; einen Tab in der Tab-Leiste gedrückt halten › **Mit diesem Tab teilen**; oder in
   der Tab-Übersicht zwei Tabs auswählen › **Teilen**.
 - **Benutzen**: Die Leisten gehören zur Hälfte, die du zuletzt berührt hast (eine dünne farbige Linie zeigt sie); tippe
   auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Der Scroll-Regler bleibt in dieser
   Hälfte. Beide Hälften laufen weiter, ein Video
   oder ein Chat geht also neben dem weiter, was du liest.
-- **Die Trennlinie**: Zieh sie, um die Größe zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
+- **Die Trennlinie**: Zieh sie, um die Grösse zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
   ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte als eigenen Tab
   herauszulösen (es wird nichts geschlossen). Einmal tippen öffnet ein kleines Menü: **Tabs trennen**, **Seiten
-  tauschen** und **Diese Seite schließen** (die Hälfte, die du zuletzt berührt hast). Mit TalkBack bietet die
-  Trennlinie dasselbe und Größe ändern als Aktionen an.
+  tauschen** und **Diese Seite schliessen** (die Hälfte, die du zuletzt berührt hast). Mit TalkBack bietet die
+  Trennlinie dasselbe und Grösse ändern als Aktionen an.
 - **Links auf der anderen Seite**: Mit **Einstellungen › Tabs › Tabs öffnen › Links auf der anderen Seite öffnen**
   öffnet sich ein angetippter Link in der anderen Hälfte, so bleibt eine Liste auf der einen Seite und ihre Seiten
   öffnen sich auf der anderen.
 - **Beenden**: Tippe auf die Trennlinie › **Tabs trennen**, oder in der Tab-Übersicht auf das Zeichen für den geteilten
   Bildschirm neben dem ✕ auf der Karte (**Rückgängig** holt ihn zurück; ist die Karte ausgewählt, wird aus **Teilen**
-  **Trennen**). **Geteilter Bildschirm** im Menü bietet dieselben drei Einträge wie die Trennlinie. Zurück auf der ersten Seite einer Hälfte schließt diese Hälfte. Schließt du den Tab, schließen sich beide
+  **Trennen**). **Geteilter Bildschirm** im Menü bietet dieselben drei Einträge wie die Trennlinie. Zurück auf der ersten Seite einer Hälfte schliesst diese Hälfte. Schliesst du den Tab, schliessen sich beide
   Hälften, und Rückgängig holt beide zurück.
 - Ein geteilter Bildschirm ist ein Tab: eine Karte in der Tab-Übersicht (beide Bilder, „Titel | Titel“), ein Eintrag
   in der Tab-Leiste. Er kann in einer Gruppe sein, wird als Ganzes archiviert und nach einem Neustart und aus einem
@@ -789,10 +793,10 @@ neben der Tab-Leiste (darunter, wenn die Tab-Leiste oben ist, darüber, wenn sie
   Schaltflächen-Wischen oder ein Wischen auf der Tab-Leiste unter **Einstellungen › Tabs › Tab-Leiste und
   Tab-Schaltfläche**). Ist keine Tab-Leiste zu sehen, öffnet sich stattdessen die Tab-Übersicht.
 - **Darin** geht alles wie auf der Tab-Leiste: Tippe auf einen Tab, um ihn zu öffnen, wische einen Tab nach oben oder
-  unten für das Tab-Wischen (Tab schließen, außer du hast eine andere Aktion gewählt), halte einen Tab gedrückt, um ihn
+  unten für das Tab-Wischen (Tab schliessen, ausser du hast eine andere Aktion gewählt), halte einen Tab gedrückt, um ihn
   an eine andere Stelle oder auf einen anderen Tab zu ziehen (das macht eine Gruppe), tippe auf eine Gruppe, um ihre
   Tabs zu sehen.
-- **Schließen**: Zwei Finger darauf zusammenziehen, Zurück, daneben tippen oder einen Tab öffnen.
+- **Schliessen**: Zwei Finger darauf zusammenziehen, Zurück, daneben tippen oder einen Tab öffnen.
 
 ### Wie hole ich Lesezeichen und Passwörter aus einem anderen Browser?
 
@@ -814,7 +818,7 @@ gleich sein, nimm den [Lesezeichen-Sync](#welchen-lesezeichen-sync-soll-ich-wäh
 Nein. Es gibt kein Konto, keine Analyse, keine Werbung und keine Absturzberichte, und OPUM Labs bekommt nichts von der
 App.
 
-Außer zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine Funktion nutzt, die das braucht:
+Ausser zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine Funktion nutzt, die das braucht:
 
 - deine Suchmaschine, für Suchen und Vorschläge;
 - die Anbieter der Filterlisten des Webfilters, um sie herunterzuladen;

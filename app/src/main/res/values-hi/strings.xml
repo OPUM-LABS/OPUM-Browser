@@ -2309,4 +2309,28 @@
     <string name="sec_plain">कनेक्शन सुरक्षित नहीं है</string>
     <string name="sec_plain_info">यह साइट एन्क्रिप्शन का उपयोग नहीं करती। नेटवर्क पर दूसरे लोग आपके देखे और भेजे गए डेटा को पढ़ या बदल सकते हैं।</string>
     <string name="search_none">कुछ नहीं मिला</string>
+    <string name="tile_convert_time">समय</string>
+    <string name="tile_unit_day">दिन</string>
+    <string name="tile_unit_week">सप्ताह</string>
+    <string name="tile_unit_month">महीना</string>
+    <string name="tile_unit_year">वर्ष</string>
+    <string name="text_editor">टेक्स्ट एडिटर</string>
+    <string name="text_new">नई टेक्स्ट फ़ाइल</string>
+    <string name="text_new_name">नया टेक्स्ट</string>
+    <string name="text_too_big">यह फ़ाइल संपादन के लिए बहुत बड़ी है (2 MB से अधिक)। टेक्स्ट व्यूअर इसे फिर भी दिखा सकता है।</string>
+    <string name="text_open_failed">फ़ाइल नहीं खुल सकी।</string>
+    <string name="text_server_gone">SSH सत्र समाप्त हो गया है। सर्वर से फिर से जुड़ें, फिर दोबारा कोशिश करें।</string>
+    <string name="text_read_only">यह फ़ाइल यहाँ बदली नहीं जा सकती। कॉपी के लिए कोई जगह चुनें।</string>
+    <string name="text_saved">सहेजा गया</string>
+    <string name="text_save_as">इस रूप में सहेजें…</string>
+    <string name="text_find_replace">ढूँढें और बदलें</string>
+    <string name="text_replace_with">इससे बदलें</string>
+    <string name="text_replace">बदलें</string>
+    <string name="text_replace_all">सभी</string>
+    <string name="text_line_numbers">पंक्ति संख्याएँ</string>
+    <string name="discover_editor">टेक्स्ट फ़ाइलें लिखें और बदलें, SSH से सीधे अपने सर्वर पर भी।</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d जगह बदली गई</item>
+        <item quantity="other">%d जगहें बदली गईं</item>
+    </plurals>
 </resources>

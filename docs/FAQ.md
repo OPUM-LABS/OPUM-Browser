@@ -553,7 +553,11 @@ Tap a file under **Downloads**, or choose OPUM Browser under "Open with" in anot
   you opened last, with the page you stopped at, and what you downloaded.
 - **Albums and ZIP files** you make from a page's pictures (**Save all images**) are in **Downloads** too, under
   **Album** and **ZIP**. A tap shows the pictures; **Extract** in an album's menu saves them one by one.
-- **Text**: search, select, share, read aloud, text size and line wrapping.
+- **Text**: search, select, share, read aloud, text size and line wrapping. The pencil opens it in the **text
+  editor**: undo and redo, **Find and replace** (in ⋮), line numbers and colours for code, **Save** and **Save as…**.
+  The file keeps its line ends and character set; one the app can't write is saved as a copy. **New text file** in the
+  text viewer's ⋮ starts an empty one, and "Edit with" in other apps opens a file in the editor too. Texts up to 2 MB
+  can be edited.
 - **Audio**: speed, 10 seconds back or forward and a sleep timer; it goes on in the background with controls in the
   notification.
 
@@ -625,7 +629,7 @@ Turn on **Settings › General › SSH client** (or the switch on the last page 
 - **Files** (SFTP) — in the SSH menu, or **Files** in a saved server's form (long press it; it connects first): the
   server's folders from your home folder, the path at the top to tap back to any step, folders first. Tap a folder
   to open it and a file to download it into the app's download folder (the browser's); long-press for Download,
-  Rename, Delete and Copy path (only empty folders can be deleted). **Upload** sends one or more files from your phone
+  Edit (text files: they open in the text editor, and Save writes them back to the server), Rename, Delete and Copy path (only empty folders can be deleted). **Upload** sends one or more files from your phone
   into the folder shown; a name that is there already asks Replace, Keep both or Skip. ⋮ has New folder, Show hidden
   files and Sort by. Progress shows at the bottom and in a notification, with Cancel, and **Open** (the file) and
   **Folder** (the download folder, in the Files app) for a downloaded file. It uses the session's connection (no

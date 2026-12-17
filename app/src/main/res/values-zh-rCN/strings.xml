@@ -2291,4 +2291,27 @@
     <string name="sec_plain">连接不安全</string>
     <string name="sec_plain_info">此网站未使用加密。网络中的其他人可能会读取或更改你看到和发送的内容。</string>
     <string name="search_none">未找到结果</string>
+    <string name="tile_convert_time">时间</string>
+    <string name="tile_unit_day">天</string>
+    <string name="tile_unit_week">周</string>
+    <string name="tile_unit_month">月</string>
+    <string name="tile_unit_year">年</string>
+    <string name="text_editor">文本编辑器</string>
+    <string name="text_new">新建文本文件</string>
+    <string name="text_new_name">新文本</string>
+    <string name="text_too_big">此文件太大，无法编辑（超过 2 MB）。文本查看器仍可显示它。</string>
+    <string name="text_open_failed">无法打开文件。</string>
+    <string name="text_server_gone">SSH 会话已结束。请重新连接服务器，然后再试一次。</string>
+    <string name="text_read_only">此文件无法在此更改。请选择一个位置保存副本。</string>
+    <string name="text_saved">已保存</string>
+    <string name="text_save_as">另存为…</string>
+    <string name="text_find_replace">查找和替换</string>
+    <string name="text_replace_with">替换为</string>
+    <string name="text_replace">替换</string>
+    <string name="text_replace_all">全部</string>
+    <string name="text_line_numbers">行号</string>
+    <string name="discover_editor">编写和修改文本文件，也可以通过 SSH 直接在你的服务器上修改。</string>
+    <plurals name="text_replaced">
+        <item quantity="other">已替换 %d 处</item>
+    </plurals>
 </resources>

@@ -2310,4 +2310,28 @@ Kérlek, próbáld újra később."</string>
     <string name="sec_plain">A kapcsolat nem biztonságos</string>
     <string name="sec_plain_info">Ez a webhely nem használ titkosítást. A hálózaton mások elolvashatják vagy módosíthatják, amit látsz és küldesz.</string>
     <string name="search_none">Nincs találat</string>
+    <string name="tile_convert_time">Idő</string>
+    <string name="tile_unit_day">nap</string>
+    <string name="tile_unit_week">hét</string>
+    <string name="tile_unit_month">hó</string>
+    <string name="tile_unit_year">év</string>
+    <string name="text_editor">Szövegszerkesztő</string>
+    <string name="text_new">Új szövegfájl</string>
+    <string name="text_new_name">Új szöveg</string>
+    <string name="text_too_big">Ez a fájl túl nagy a szerkesztéshez (több mint 2 MB). A szövegnézegető ettől még megjeleníti.</string>
+    <string name="text_open_failed">A fájlt nem sikerült megnyitni.</string>
+    <string name="text_server_gone">Az SSH-munkamenet véget ért. Csatlakozz újra a szerverhez, majd próbáld újra.</string>
+    <string name="text_read_only">Ez a fájl itt nem módosítható. Válassz helyet egy másolatnak.</string>
+    <string name="text_saved">Mentve</string>
+    <string name="text_save_as">Mentés másként…</string>
+    <string name="text_find_replace">Keresés és csere</string>
+    <string name="text_replace_with">Csere erre</string>
+    <string name="text_replace">Csere</string>
+    <string name="text_replace_all">Mind</string>
+    <string name="text_line_numbers">Sorszámok</string>
+    <string name="discover_editor">Írj és módosíts szövegfájlokat, akár közvetlenül a szervereiden SSH-n keresztül.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d előfordulás cserélve</item>
+        <item quantity="other">%d előfordulás cserélve</item>
+    </plurals>
 </resources>

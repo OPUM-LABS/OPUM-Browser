@@ -99,7 +99,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * web address, with `EXTRA_REFERER` / `EXTRA_NAME`) or the intent's data. The text is a [TextPane]: whole paragraphs
  * (they were cut into pieces before 2026-12-14), a long press selects, pinch changes the size (the stored text size
  * percent), find, line numbers for source files. A tap shows or hides the bars; while the text is read aloud it goes on
- * from the tapped paragraph. Where the text was left is remembered.
+ * from the tapped paragraph. Where the text was left is remembered. The pencil opens the text in [TextEditorActivity]
+ * (2026-12-17); once it saved there, the text is read again.
  */
 class TextViewerActivity : OpumComposeActivity() {
 
@@ -404,6 +405,19 @@ class TextViewerActivity : OpumComposeActivity() {
             }
         }
 
+        // the editor hands back RESULT_OK once it saved: the file is read again (2026-12-17)
+        val edit = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                stopSpeaking()
+                savePosition()
+                load()
+            }
+        }
+        fun startEditor() {
+            stopSpeaking()
+            edit.launch(TextEditorActivity.intent(context, this@TextViewerActivity.source, title, referer))
+        }
+
         // where the text was left, then keeping track of where it is
         LaunchedEffect(shown) {
             if (shown == null) return@LaunchedEffect
@@ -443,7 +457,12 @@ class TextViewerActivity : OpumComposeActivity() {
                     loading -> Spinner(Modifier.align(Alignment.Center))
                     this@TextViewerActivity.source == null -> EmptyState(
                         R.drawable.outline_sticky_note_black_24, stringResource(R.string.txt_viewer), modifier = Modifier.align(Alignment.Center),
-                        action = { Button(onClick = { pickFile(openDoc) }) { Text(stringResource(R.string.open_file)) } },
+                        action = {
+                            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                                androidx.compose.material3.OutlinedButton(onClick = { startActivity(TextEditorActivity.intent(context, null)) }) { Text(stringResource(R.string.text_new)) }
+                                Button(onClick = { pickFile(openDoc) }) { Text(stringResource(R.string.open_file)) }
+                            }
+                        },
                     )
                     else -> Text(stringResource(R.string.empty), Modifier.align(Alignment.Center), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -464,11 +483,13 @@ class TextViewerActivity : OpumComposeActivity() {
                                         style = MaterialTheme.typography.titleMedium,
                                     )
                                     IconButton(onClick = { finder.open = true }, enabled = shown != null) { Icon(Sym.Search, stringResource(R.string.find_word)) }
+                                    IconButton(onClick = { startEditor() }, enabled = shown != null) { Icon(Sym.Edit, stringResource(R.string.edit)) }
                                     Box {
                                         IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, contentDescription = stringResource(R.string.more_options)) }
                                         BubbleMenu(expanded = menu, onDismiss = { menu = false }) {
                                             val network = URLUtil.isNetworkUrl(this@TextViewerActivity.source)
                                             BubbleMenuItem(stringResource(R.string.open_file), { menu = false; pickFile(openDoc) }, R.drawable.outline_sticky_note_black_24)
+                                            BubbleMenuItem(stringResource(R.string.text_new), { menu = false; startActivity(TextEditorActivity.intent(context, null)) }, R.drawable.outline_description_black_24)
                                             BubbleMenuItem(stringResource(R.string.share), { menu = false; shareText() }, R.drawable.outline_share_black_24, enabled = shown != null)
                                             if (network) {
                                                 BubbleMenuItem(stringResource(R.string.save), { menu = false; saveText(snack) }, R.drawable.outline_download_black_24, enabled = shown != null)

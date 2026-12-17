@@ -32,7 +32,7 @@ $A logcat -d | grep -A10 'FATAL EXCEPTION' | head -16
 # exceptions the app caught and logged under its own tag, most frequent first
 $A logcat -d -s OpumSkipped:W | grep -E 'OpumSkipped: [A-Za-z]+[.:][A-Za-z.]+$' | grep -oE 'OpumSkipped: [A-Za-z.]+' | sort | uniq -c | sort -rn | head -8
 $A shell find /sdcard/Download | sort > $S/dl_after.txt; diff $S/dl_before.txt $S/dl_after.txt && echo DL_SAME
-zsh ${0:A:h}/restore.sh | tail -2
+zsh ${0:A:h}/restore.sh | grep -E '_SAME|_DIFF|^Only in|differ$'
 ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :app:compileUitestAndroidTestKotlin --rerun > $S/w.log 2>&1; echo wbuild=$?; grep -c '^w:' $S/w.log | sed 's/^/warnings=/'
 ./gradlew :app:assembleRelease --max-workers=1 -q > $S/r.log 2>&1; echo release=$?
 if command -v graphify > /dev/null; then graphify update . > /dev/null 2>&1; echo graph=$?; fi

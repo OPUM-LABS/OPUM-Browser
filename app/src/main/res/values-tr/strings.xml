@@ -2309,4 +2309,28 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="sec_plain">Bağlantı güvenli değil</string>
     <string name="sec_plain_info">Bu site şifreleme kullanmıyor. Ağdaki başkaları gördüklerinizi ve gönderdiklerinizi okuyabilir veya değiştirebilir.</string>
     <string name="search_none">Sonuç yok</string>
+    <string name="tile_convert_time">Zaman</string>
+    <string name="tile_unit_day">gün</string>
+    <string name="tile_unit_week">hf.</string>
+    <string name="tile_unit_month">ay</string>
+    <string name="tile_unit_year">yıl</string>
+    <string name="text_editor">Metin düzenleyici</string>
+    <string name="text_new">Yeni metin dosyası</string>
+    <string name="text_new_name">Yeni metin</string>
+    <string name="text_too_big">Bu dosya düzenlemek için çok büyük (2 MB\'tan fazla). Metin görüntüleyici yine de gösterebilir.</string>
+    <string name="text_open_failed">Dosya açılamadı.</string>
+    <string name="text_server_gone">SSH oturumu sona erdi. Sunucuya yeniden bağlanın, sonra tekrar deneyin.</string>
+    <string name="text_read_only">Bu dosya burada değiştirilemez. Bir kopya için yer seçin.</string>
+    <string name="text_saved">Kaydedildi</string>
+    <string name="text_save_as">Farklı kaydet…</string>
+    <string name="text_find_replace">Bul ve değiştir</string>
+    <string name="text_replace_with">Şununla değiştir</string>
+    <string name="text_replace">Değiştir</string>
+    <string name="text_replace_all">Tümü</string>
+    <string name="text_line_numbers">Satır numaraları</string>
+    <string name="discover_editor">Metin dosyaları yazın ve değiştirin, SSH ile doğrudan sunucularınızda da.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d yer değiştirildi</item>
+        <item quantity="other">%d yer değiştirildi</item>
+    </plurals>
 </resources>

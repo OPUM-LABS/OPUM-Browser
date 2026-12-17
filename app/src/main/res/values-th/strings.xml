@@ -2290,4 +2290,27 @@
     <string name="sec_plain">การเชื่อมต่อไม่ปลอดภัย</string>
     <string name="sec_plain_info">เว็บไซต์นี้ไม่ได้ใช้การเข้ารหัส ผู้อื่นในเครือข่ายอาจอ่านหรือเปลี่ยนแปลงสิ่งที่คุณเห็นและส่งได้</string>
     <string name="search_none">ไม่พบผลลัพธ์</string>
+    <string name="tile_convert_time">เวลา</string>
+    <string name="tile_unit_day">วัน</string>
+    <string name="tile_unit_week">สัปดาห์</string>
+    <string name="tile_unit_month">เดือน</string>
+    <string name="tile_unit_year">ปี</string>
+    <string name="text_editor">โปรแกรมแก้ไขข้อความ</string>
+    <string name="text_new">ไฟล์ข้อความใหม่</string>
+    <string name="text_new_name">ข้อความใหม่</string>
+    <string name="text_too_big">ไฟล์นี้ใหญ่เกินกว่าจะแก้ไขได้ (เกิน 2 MB) แต่ยังเปิดดูในโปรแกรมดูข้อความได้</string>
+    <string name="text_open_failed">เปิดไฟล์ไม่ได้</string>
+    <string name="text_server_gone">เซสชัน SSH สิ้นสุดแล้ว เชื่อมต่อเซิร์ฟเวอร์อีกครั้งแล้วลองใหม่</string>
+    <string name="text_read_only">แก้ไขไฟล์นี้ที่นี่ไม่ได้ เลือกที่เก็บสำเนา</string>
+    <string name="text_saved">บันทึกแล้ว</string>
+    <string name="text_save_as">บันทึกเป็น…</string>
+    <string name="text_find_replace">ค้นหาและแทนที่</string>
+    <string name="text_replace_with">แทนที่ด้วย</string>
+    <string name="text_replace">แทนที่</string>
+    <string name="text_replace_all">ทั้งหมด</string>
+    <string name="text_line_numbers">เลขบรรทัด</string>
+    <string name="discover_editor">เขียนและแก้ไขไฟล์ข้อความ รวมถึงบนเซิร์ฟเวอร์ของคุณผ่าน SSH ได้โดยตรง</string>
+    <plurals name="text_replaced">
+        <item quantity="other">แทนที่แล้ว %d แห่ง</item>
+    </plurals>
 </resources>

@@ -155,6 +155,29 @@
                 <data android:mimeType="application/xhtml+xml"/>
             </intent-filter>
         </activity-alias>
+        <!-- text editor (2026-12-17): from the viewer, SFTP Files, and other apps' "Edit with" through its alias -->
+        <activity
+            android:label="@string/text_editor"
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.TextEditorActivity"
+            android:exported="false"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity-alias
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.TextEditorOpen"
+            android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.TextEditorActivity"
+            android:label="@string/text_editor"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.EDIT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="file"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="text/*"/>
+                <data android:mimeType="application/json"/>
+                <data android:mimeType="application/xml"/>
+            </intent-filter>
+        </activity-alias>
         <!-- first-start setup wizard -->
         <activity
             android:name="ch.opumlabs.opumbrowser.ui.onboarding.OnboardingActivity"

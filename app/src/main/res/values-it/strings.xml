@@ -2328,4 +2328,29 @@ Riprova tra poco."</string>
     <string name="sec_plain">Connessione non sicura</string>
     <string name="sec_plain_info">Questo sito non usa la crittografia. Altri nella rete potrebbero leggere o modificare ciò che vedi e invii.</string>
     <string name="search_none">Nessun risultato</string>
+    <string name="tile_convert_time">Tempo</string>
+    <string name="tile_unit_day">g</string>
+    <string name="tile_unit_week">sett.</string>
+    <string name="tile_unit_month">mese</string>
+    <string name="tile_unit_year">anno</string>
+    <string name="text_editor">Editor di testo</string>
+    <string name="text_new">Nuovo file di testo</string>
+    <string name="text_new_name">Nuovo testo</string>
+    <string name="text_too_big">Questo file è troppo grande da modificare (oltre 2 MB). Il visualizzatore testo può comunque mostrarlo.</string>
+    <string name="text_open_failed">Impossibile aprire il file.</string>
+    <string name="text_server_gone">La sessione SSH è terminata. Ricollegati al server, poi riprova.</string>
+    <string name="text_read_only">Questo file non si può modificare qui. Scegli dove salvarne una copia.</string>
+    <string name="text_saved">Salvato</string>
+    <string name="text_save_as">Salva come…</string>
+    <string name="text_find_replace">Trova e sostituisci</string>
+    <string name="text_replace_with">Sostituisci con</string>
+    <string name="text_replace">Sostituisci</string>
+    <string name="text_replace_all">Tutto</string>
+    <string name="text_line_numbers">Numeri di riga</string>
+    <string name="discover_editor">Scrivi e modifica file di testo, anche direttamente sui tuoi server via SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d occorrenza sostituita</item>
+        <item quantity="many">%d occorrenze sostituite</item>
+        <item quantity="other">%d occorrenze sostituite</item>
+    </plurals>
 </resources>

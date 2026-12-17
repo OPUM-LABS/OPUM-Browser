@@ -687,4 +687,29 @@
     <string name="sec_plain">A ligação não é segura</string>
     <string name="sec_plain_info">Este site não usa encriptação. Outras pessoas na rede podem ler ou alterar o que vê e envia.</string>
     <string name="search_none">Nada encontrado</string>
+    <string name="tile_convert_time">Tempo</string>
+    <string name="tile_unit_day">d</string>
+    <string name="tile_unit_week">sem.</string>
+    <string name="tile_unit_month">mês</string>
+    <string name="tile_unit_year">ano</string>
+    <string name="text_editor">Editor de texto</string>
+    <string name="text_new">Novo ficheiro de texto</string>
+    <string name="text_new_name">Novo texto</string>
+    <string name="text_too_big">Este ficheiro é demasiado grande para editar (mais de 2 MB). O visualizador de texto ainda o pode mostrar.</string>
+    <string name="text_open_failed">Não foi possível abrir o ficheiro.</string>
+    <string name="text_server_gone">A sessão SSH terminou. Volte a ligar-se ao servidor e tente novamente.</string>
+    <string name="text_read_only">Este ficheiro não pode ser alterado aqui. Escolha um local para uma cópia.</string>
+    <string name="text_saved">Guardado</string>
+    <string name="text_save_as">Guardar como…</string>
+    <string name="text_find_replace">Localizar e substituir</string>
+    <string name="text_replace_with">Substituir por</string>
+    <string name="text_replace">Substituir</string>
+    <string name="text_replace_all">Tudo</string>
+    <string name="text_line_numbers">Números de linha</string>
+    <string name="discover_editor">Escreva e altere ficheiros de texto, também diretamente nos seus servidores via SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d ocorrência substituída</item>
+        <item quantity="many">%d ocorrências substituídas</item>
+        <item quantity="other">%d ocorrências substituídas</item>
+    </plurals>
 </resources>

@@ -2291,4 +2291,27 @@ Vui lòng thử lại sau."</string>
     <string name="sec_plain">Kết nối không an toàn</string>
     <string name="sec_plain_info">Trang này không dùng mã hóa. Người khác trong mạng có thể đọc hoặc thay đổi những gì bạn xem và gửi.</string>
     <string name="search_none">Không tìm thấy</string>
+    <string name="tile_convert_time">Thời gian</string>
+    <string name="tile_unit_day">ngày</string>
+    <string name="tile_unit_week">tuần</string>
+    <string name="tile_unit_month">tháng</string>
+    <string name="tile_unit_year">năm</string>
+    <string name="text_editor">Trình soạn thảo văn bản</string>
+    <string name="text_new">Tệp văn bản mới</string>
+    <string name="text_new_name">Văn bản mới</string>
+    <string name="text_too_big">Tệp này quá lớn để chỉnh sửa (trên 2 MB). Trình xem văn bản vẫn có thể hiển thị tệp.</string>
+    <string name="text_open_failed">Không mở được tệp.</string>
+    <string name="text_server_gone">Phiên SSH đã kết thúc. Hãy kết nối lại với máy chủ rồi thử lại.</string>
+    <string name="text_read_only">Không thể thay đổi tệp này tại đây. Hãy chọn nơi lưu một bản sao.</string>
+    <string name="text_saved">Đã lưu</string>
+    <string name="text_save_as">Lưu thành…</string>
+    <string name="text_find_replace">Tìm và thay thế</string>
+    <string name="text_replace_with">Thay bằng</string>
+    <string name="text_replace">Thay thế</string>
+    <string name="text_replace_all">Tất cả</string>
+    <string name="text_line_numbers">Số dòng</string>
+    <string name="discover_editor">Viết và sửa tệp văn bản, kể cả ngay trên máy chủ của bạn qua SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="other">Đã thay %d chỗ</item>
+    </plurals>
 </resources>

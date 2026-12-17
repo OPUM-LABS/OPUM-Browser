@@ -2291,4 +2291,27 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="sec_plain">接続は安全ではありません</string>
     <string name="sec_plain_info">このサイトは暗号化を使用していません。同じネットワーク上の他の人が、表示内容や送信内容を読み取ったり変更したりできる可能性があります。</string>
     <string name="search_none">見つかりませんでした</string>
+    <string name="tile_convert_time">時間</string>
+    <string name="tile_unit_day">日</string>
+    <string name="tile_unit_week">週</string>
+    <string name="tile_unit_month">か月</string>
+    <string name="tile_unit_year">年</string>
+    <string name="text_editor">テキストエディタ</string>
+    <string name="text_new">新しいテキストファイル</string>
+    <string name="text_new_name">新しいテキスト</string>
+    <string name="text_too_big">このファイルは大きすぎて編集できません（2 MB 超）。テキストビューアでは表示できます。</string>
+    <string name="text_open_failed">ファイルを開けませんでした。</string>
+    <string name="text_server_gone">SSH セッションが終了しました。サーバーに再接続してから、もう一度お試しください。</string>
+    <string name="text_read_only">このファイルはここでは変更できません。コピーの保存先を選んでください。</string>
+    <string name="text_saved">保存しました</string>
+    <string name="text_save_as">名前を付けて保存…</string>
+    <string name="text_find_replace">検索と置換</string>
+    <string name="text_replace_with">置換後の文字列</string>
+    <string name="text_replace">置換</string>
+    <string name="text_replace_all">すべて</string>
+    <string name="text_line_numbers">行番号</string>
+    <string name="discover_editor">テキストファイルを作成・編集できます。SSH でサーバー上のファイルも直接編集できます。</string>
+    <plurals name="text_replaced">
+        <item quantity="other">%d か所を置換しました</item>
+    </plurals>
 </resources>

@@ -94,6 +94,7 @@ archive themselves when you stop using them.
 **Handy tools**
 - Screenshots in one tap, also of whole pages
 - Image editor: crop and turn, arrows and highlighter, text, effects; hide names and faces before you share
+- Text editor: undo and redo, find and replace, line numbers and colours for code; edit files on your servers over SSH
 - QR code scanner in the address bar, also for codes in a picture; shows where a link leads before it opens
 - Search on the open site right from the address bar, or keep its search as a search engine
 - Desktop sites with one switch

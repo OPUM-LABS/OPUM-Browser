@@ -1996,4 +1996,29 @@ Por favor, tente novamente mais tarde."</string>
     <string name="sec_plain">A conexão não é segura</string>
     <string name="sec_plain_info">Este site não usa criptografia. Outras pessoas na rede podem ler ou alterar o que você vê e envia.</string>
     <string name="search_none">Nada encontrado</string>
+    <string name="tile_convert_time">Tempo</string>
+    <string name="tile_unit_day">d</string>
+    <string name="tile_unit_week">sem.</string>
+    <string name="tile_unit_month">mês</string>
+    <string name="tile_unit_year">ano</string>
+    <string name="text_editor">Editor de texto</string>
+    <string name="text_new">Novo arquivo de texto</string>
+    <string name="text_new_name">Novo texto</string>
+    <string name="text_too_big">Este arquivo é grande demais para editar (mais de 2 MB). O visualizador de texto ainda pode mostrá-lo.</string>
+    <string name="text_open_failed">Não foi possível abrir o arquivo.</string>
+    <string name="text_server_gone">A sessão SSH terminou. Conecte-se ao servidor novamente e tente outra vez.</string>
+    <string name="text_read_only">Este arquivo não pode ser alterado aqui. Escolha um lugar para uma cópia.</string>
+    <string name="text_saved">Salvo</string>
+    <string name="text_save_as">Salvar como…</string>
+    <string name="text_find_replace">Localizar e substituir</string>
+    <string name="text_replace_with">Substituir por</string>
+    <string name="text_replace">Substituir</string>
+    <string name="text_replace_all">Tudo</string>
+    <string name="text_line_numbers">Números de linha</string>
+    <string name="discover_editor">Escreva e altere arquivos de texto, também direto nos seus servidores via SSH.</string>
+    <plurals name="text_replaced">
+        <item quantity="one">%d ocorrência substituída</item>
+        <item quantity="many">%d ocorrências substituídas</item>
+        <item quantity="other">%d ocorrências substituídas</item>
+    </plurals>
 </resources>

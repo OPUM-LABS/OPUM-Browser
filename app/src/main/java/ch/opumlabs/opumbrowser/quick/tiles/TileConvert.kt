@@ -50,8 +50,19 @@ private fun Convert.Kind.title(): Int = when (this) {
     Convert.Kind.TEMPERATURE -> R.string.tile_convert_temperature
     Convert.Kind.VOLUME -> R.string.tile_convert_volume
     Convert.Kind.SPEED -> R.string.tile_convert_speed
+    Convert.Kind.TIME -> R.string.tile_convert_time
     Convert.Kind.DATA -> R.string.tile_convert_data
     Convert.Kind.CURRENCY -> R.string.tile_convert_currency
+}
+
+/** How a unit is shown: its symbol, but days, weeks, months and years in the user's language ("d" is "T" in German). */
+@Composable
+private fun unitLabel(unit: String): String = when (unit) {
+    "d" -> stringResource(R.string.tile_unit_day)
+    "wk" -> stringResource(R.string.tile_unit_week)
+    "mo" -> stringResource(R.string.tile_unit_month)
+    "yr" -> stringResource(R.string.tile_unit_year)
+    else -> unit
 }
 
 /** What the converter is set to: kind, units and the number typed. */
@@ -83,10 +94,11 @@ private fun rememberRates(needed: Boolean): Map<String, Double>? {
     return rates
 }
 
+@Composable
 private fun result(setting: Setting, rates: Map<String, Double>?): String? {
     val value = Convert.parse(setting.value) ?: return null
     val out = Convert.convert(setting.kind, value, setting.from, setting.to, rates) ?: return null
-    return Convert.format(out, money = setting.kind == Convert.Kind.CURRENCY) + " " + setting.to
+    return Convert.format(out, money = setting.kind == Convert.Kind.CURRENCY) + " " + unitLabel(setting.to)
 }
 
 @Composable
@@ -97,16 +109,15 @@ internal fun ConvertTile(tile: HomeTile, colors: TileColors) {
         Column(Modifier.weight(1f)) {
             Label(stringResource(setting.kind.title()), colors, TileType.CONVERT)
             Spacer(Modifier.height(4.dp))
-            Small(setting.value.replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) + " " + setting.from + " =", colors)
+            Small(setting.value.replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) + " " + unitLabel(setting.from) + " =", colors)
             Big(result(setting, rates) ?: stringResource(R.string.tile_offline), colors, 22.sp)
         }
         // a full tile also shows the number in other units of the kind (owner, 2026-12-04: use the room)
         if (tile.full) {
             val value = Convert.parse(setting.value)
             val others = if (value == null) emptyList() else Convert.others(setting.kind, value, setting.from, setting.to, rates)
-                .map { (unit, out) -> Convert.format(out, money = setting.kind == Convert.Kind.CURRENCY) + " " + unit }
             Column(Modifier.weight(1f).padding(start = 12.dp, top = 22.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                for (other in others) Small("= $other", colors)
+                for ((unit, out) in others) Small("= " + Convert.format(out, money = setting.kind == Convert.Kind.CURRENCY) + " " + unitLabel(unit), colors)
             }
         }
     }
@@ -143,7 +154,7 @@ internal fun ConvertSheet(config: Map<String, String>, onDismiss: () -> Unit, on
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             singleLine = true,
-            suffix = { Text(setting.from) },
+            suffix = { Text(unitLabel(setting.from)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         )
         UnitChips(setting.kind, setting.from) { set(Setting(setting.kind, it, setting.to, setting.value)) }
@@ -168,6 +179,6 @@ internal fun ConvertSheet(config: Map<String, String>, onDismiss: () -> Unit, on
 @Composable
 private fun UnitChips(kind: Convert.Kind, selected: String, onPick: (String) -> Unit) {
     FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (unit in Convert.units(kind)) FilterChip(selected = unit == selected, onClick = { onPick(unit) }, label = { Text(unit) })
+        for (unit in Convert.units(kind)) FilterChip(selected = unit == selected, onClick = { onPick(unit) }, label = { Text(unitLabel(unit)) })
     }
 }
