@@ -81,7 +81,7 @@ class PinActivity : LockComposeActivity() {
             if (!isSetting) {
                 message = null
                 if (value.length == 4) {
-                    if (value == expectedSecret()) {
+                    if (secretMatches(value)) {
                         LockTries.right(this@PinActivity)
                         unlocked()
                     } else {

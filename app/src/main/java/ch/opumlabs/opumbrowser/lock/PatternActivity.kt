@@ -85,7 +85,7 @@ class PatternActivity : LockComposeActivity() {
                 // after several wrong tries the next one waits a while ([LockTries])
                 reset()
                 tries++
-            } else if (pattern != expectedSecret()) {
+            } else if (!secretMatches(pattern)) {
                 LockTries.wrong(this@PatternActivity)
                 tries++
                 wrongShown = true

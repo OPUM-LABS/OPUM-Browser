@@ -66,7 +66,7 @@ class PassActivity : LockComposeActivity() {
             if (input.isEmpty()) return
             // after several wrong tries the next one waits a while ([LockTries])
             if (LockTries.waitMs(this@PassActivity) > 0) { tries++; return }
-            if (input != expectedSecret()) {
+            if (!secretMatches(input)) {
                 LockTries.wrong(this@PassActivity)
                 tries++
                 field = field.copy(selection = TextRange(0, input.length))

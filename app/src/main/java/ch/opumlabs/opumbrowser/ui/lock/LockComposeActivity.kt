@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.lock
 
+import ch.opumlabs.opumbrowser.lock.LockSecret
 import ch.opumlabs.opumbrowser.main.Extras
 import android.content.Intent
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -118,22 +119,44 @@ abstract class LockComposeActivity : OpumComposeActivity() {
         controller.hide(WindowInsetsCompat.Type.systemBars())
     }
 
-    /** The secret that unlocks this screen. */
-    protected fun expectedSecret(): String? = when (pass) {
+    /** The stored secret of this screen's lock: a hash ([LockSecret]), or as typed from before 2026-12-17. */
+    private fun storedSecret(): String? = when (pass) {
         1 -> SecretSettings.passLockCode.value
         2 -> SecretSettings.linkLockCode.value
         3 -> SecretSettings.touchLockCode.value
         else -> SecretSettings.lockCode.value
     }
 
-    /** Stores a new secret of [kind] (1 pattern, 2 PIN, 3 password) for this lock and closes with RESULT_OK. */
+    /**
+     * [input] is this lock's secret. A secret still stored as typed (set before 2026-12-17) is stored as a hash
+     * once it was entered right, so it leaves the settings file at the first unlock.
+     */
+    protected fun secretMatches(input: String?): Boolean {
+        val stored = storedSecret()
+        if (!LockSecret.matches(input, stored)) return false
+        if (!LockSecret.isHashed(stored)) writeCode(LockSecret.stored(input))
+        return true
+    }
+
+    /** Writes this lock's stored secret (with its kind, already set) to the settings file. */
+    private fun writeCode(code: String) {
+        when (pass) {
+            1 -> { SecretSettings.editLocal { set(SecretSettings.passLockCode, code) }; PrefSecret.savePassLock(applicationContext) }
+            2 -> { SecretSettings.editLocal { set(SecretSettings.linkLockCode, code) }; PrefSecret.saveLinkLock(applicationContext) }
+            3 -> { SecretSettings.editLocal { set(SecretSettings.touchLockCode, code) }; PrefSecret.saveTouchLock(applicationContext) }
+            else -> { SecretSettings.editLocal { set(SecretSettings.lockCode, code) }; PrefSecret.saveLock(applicationContext) }
+        }
+    }
+
+    /** Stores a new secret of [kind] (1 pattern, 2 PIN, 3 password) for this lock, as a hash, and closes with RESULT_OK. */
     protected fun storeSecret(lockKind: Int, secret: String?) {
         when (pass) {
-            1 -> { SecretSettings.editLocal { set(SecretSettings.passLockType, lockKind) }; SecretSettings.editLocal { set(SecretSettings.passLockCode, secret) }; PrefSecret.savePassLock(applicationContext) }
-            2 -> { SecretSettings.editLocal { set(SecretSettings.linkLockType, lockKind) }; SecretSettings.editLocal { set(SecretSettings.linkLockCode, secret) }; PrefSecret.saveLinkLock(applicationContext) }
-            3 -> { SecretSettings.editLocal { set(SecretSettings.touchLockType, lockKind) }; SecretSettings.editLocal { set(SecretSettings.touchLockCode, secret) }; PrefSecret.saveTouchLock(applicationContext) }
-            else -> { SecretSettings.editLocal { set(SecretSettings.lockType, lockKind) }; SecretSettings.editLocal { set(SecretSettings.lockCode, secret) }; PrefSecret.saveLock(applicationContext) }
+            1 -> SecretSettings.editLocal { set(SecretSettings.passLockType, lockKind) }
+            2 -> SecretSettings.editLocal { set(SecretSettings.linkLockType, lockKind) }
+            3 -> SecretSettings.editLocal { set(SecretSettings.touchLockType, lockKind) }
+            else -> SecretSettings.editLocal { set(SecretSettings.lockType, lockKind) }
         }
+        writeCode(LockSecret.stored(secret))
         setResult(RESULT_OK)
         finish()
     }
