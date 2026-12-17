@@ -965,6 +965,7 @@ fun WebViewActivity.addJsBridge(webNestView: WebNestView?) {
         return
     }
     webNestView.setJsAdded(true)
+    if (webNestView.bridgeToken == null) webNestView.bridgeToken = PageSecret.newToken()
     webNestView.addJavascriptInterface(BrowserJsInterface(this, webNestView), "android")
     webNestView.uboCosmetic = ch.opumlabs.opumbrowser.web.filter.UboCosmetic.attach(webNestView)
     // pages that claim a dark theme but stay light get the normal web dark mode (WebDarkFix)

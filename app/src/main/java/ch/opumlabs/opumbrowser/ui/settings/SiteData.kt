@@ -112,34 +112,98 @@ object SiteData {
         }
     }
 
-    /** Deletes the cookies and web storage of [host] (both schemes, also the host with / without "www."). */
-    fun clearData(host: String) {
+    /**
+     * Deletes the cookies and web storage of [host] (both schemes, also the host with / without "www."). Call on the
+     * main thread. There is no way to list a site's cookies by path, so the cookies of the start path go at once; with
+     * [context], the paths of the site's pages in the browsing history are read in the background afterwards and the
+     * cookies set for those paths (e.g. "Path=/account") are expired too, back on the main thread.
+     */
+    fun clearData(host: String, context: Context? = null) {
         val manager = ch.opumlabs.opumbrowser.web.WebProfiles.cookieManager() ?: return
-        for (h in listOf(host, if (host.startsWith("www.")) host.removePrefix("www.") else "www.$host")) {
-            for (scheme in listOf("https", "http")) {
-                val url = "$scheme://$h/"
-                val cookies = try { manager.getCookie(url) } catch (_: Exception) { null } ?: continue
-                val domains = ArrayList<String>()
-                var d = h
-                while (d.count { it == '.' } >= 1) { domains.add(d); d = d.substringAfter('.') }
-                for (part in cookies.split(';')) {
-                    val name = part.substringBefore('=').trim()
-                    if (name.isEmpty()) continue
-                    // WebView refuses "__Secure-" / "__Host-" names without Secure, and "__Host-" with a Domain
-                    val secure = if (scheme == "https") "; Secure" else ""
-                    manager.setCookie(url, "$name=; Max-Age=0; Path=/$secure")
-                    if (name.startsWith("__Host-")) continue
-                    for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=/; Domain=$dom$secure")
-                }
-            }
+        val hosts = listOf(host, if (host.startsWith("www.")) host.removePrefix("www.") else "www.$host")
+        for (h in hosts) {
+            expireCookies(manager, h, "/")
             for (scheme in listOf("https", "http")) {
                 try { ch.opumlabs.opumbrowser.web.WebProfiles.webStorage()?.deleteOrigin("$scheme://$h") } catch (e: Exception) { AppLog.skipped("SiteData.clearData", e) }
             }
         }
         manager.flush()
+        val appContext = context?.applicationContext ?: return
+        Thread {
+            val paths = knownPaths(appContext, hosts)
+            if (paths.isEmpty()) return@Thread
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                try {
+                    for (h in hosts) for (p in paths) expireCookies(manager, h, p)
+                    manager.flush()
+                } catch (e: Exception) {
+                    AppLog.skipped("SiteData.clearData paths", e)
+                }
+            }
+        }.start()
     }
 
-    /** "Clear and reset" (call [clearData] on the main thread first): permissions and the site's entries on the ad / pop-up / JavaScript lists. */
+    /**
+     * Expires every cookie [manager] gives for [path] on [h] (both schemes), with that path, also on the parent
+     * domains. WebView refuses "__Secure-" / "__Host-" names without Secure, and "__Host-" with a Domain.
+     */
+    private fun expireCookies(manager: android.webkit.CookieManager, h: String, path: String) {
+        val domains = ArrayList<String>()
+        var d = h
+        while (d.count { it == '.' } >= 1) { domains.add(d); d = d.substringAfter('.') }
+        for (scheme in listOf("https", "http")) {
+            val url = "$scheme://$h$path"
+            val cookies = try { manager.getCookie(url) } catch (_: Exception) { null } ?: continue
+            val secure = if (scheme == "https") "; Secure" else ""
+            for (part in cookies.split(';')) {
+                val name = part.substringBefore('=').trim()
+                if (name.isEmpty()) continue
+                manager.setCookie(url, "$name=; Max-Age=0; Path=$path$secure")
+                if (name.startsWith("__Host-")) continue
+                for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=$path; Domain=$dom$secure")
+            }
+        }
+    }
+
+    /**
+     * The cookie paths below "/" of the pages of [hosts] in the browsing history (newest 300 pages, at most 200 paths):
+     * every folder that leads to a page and the page itself, each with and without its last "/", as
+     * `deleteSiteCookies` in WebViewActivityPageChecks builds them. Blocks: call off the main thread.
+     */
+    private fun knownPaths(context: Context, hosts: List<String>): Set<String> {
+        val paths = LinkedHashSet<String>()
+        val patterns = hosts.flatMap { h -> listOf("https://$h/%", "http://$h/%") }
+        var cursor: Cursor? = null
+        try {
+            cursor = ch.opumlabs.opumbrowser.db.book.DbBookHistory.get(context).readableDatabase.query(
+                "DbBookHistory_table", arrayOf("_path"), patterns.joinToString(" OR ") { "_path LIKE ?" },
+                patterns.toTypedArray(), null, null, "_time DESC", "300",
+            )
+            while (cursor.moveToNext() && paths.size < 200) {
+                val url = cursor.getString(0) ?: continue
+                val uri = try { android.net.Uri.parse(url) } catch (_: Exception) { null } ?: continue
+                // LIKE also lets "_" in the host stand for any letter: only this site's pages
+                if (uri.host?.lowercase() !in hosts) continue
+                val path = uri.path ?: continue
+                var at = path.indexOf('/', 1)
+                while (at > 0) { addCookiePath(paths, path.substring(0, at)); at = path.indexOf('/', at + 1) }
+                if (path.length > 1) addCookiePath(paths, path)
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("SiteData.knownPaths", e)
+        }
+        cursor?.close()
+        paths.remove("/")
+        return paths
+    }
+
+    /** Adds [path] with and without its last "/" (a cookie's path may be stored either way). */
+    private fun addCookiePath(paths: MutableSet<String>, path: String) {
+        paths.add(path.trimEnd('/').ifEmpty { "/" })
+        paths.add(if (path.endsWith('/')) path else "$path/")
+    }
+
+    /** "Clear and reset" (call [clearData] on the main thread first, with a context for the cookies of sub-paths): permissions and the site's entries on the ad / pop-up / JavaScript lists. */
     fun clearAndReset(context: Context, host: String) {
         DbUtil.deleteWhere(DbBookPms.get(context).writableDatabase, "DbBookPms_table", "_path=?", arrayOf(host))
         for (code in intArrayOf(ADS, POPS, JS)) setListed(context, code, host, false)

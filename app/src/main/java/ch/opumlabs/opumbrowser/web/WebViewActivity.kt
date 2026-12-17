@@ -144,6 +144,11 @@ class WebViewActivity : MainActivity() {
     var hasWindowFocusNow: Boolean = false
     var focusPending: Boolean = false
     var currentPage: WebNestView? = null
+        set(value) {
+            // another page in front (tab switch, split half, next page): a fill bar made for the page before goes
+            if (field !== value) frontPageChanged()
+            field = value
+        }
     var secureFlagOn: Boolean = false
     var currentTabIndex: Int = 0
     /** The screenshot preview in the corner (takeScreenshot), while shown. */

@@ -2355,4 +2355,9 @@ Veuillez réessayer plus tard."</string>
     <string name="text_not_exact">Certains octets de ce fichier ne sont pas du texte dans son jeu de caractères. Pour protéger le fichier, les modifications sont enregistrées dans une copie.</string>
     <string name="text_saved_utf8">Enregistré en UTF-8 : %1$s ne peut pas contenir certains caractères.</string>
     <string name="lock_wait">Trop d\'essais incorrects. Réessaie dans %1$d s</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">%1$d fichier ignoré : son nom est inutilisable</item>
+        <item quantity="many">%1$d fichiers ignorés : leurs noms sont inutilisables</item>
+        <item quantity="other">%1$d fichiers ignorés : leurs noms sont inutilisables</item>
+    </plurals>
 </resources>

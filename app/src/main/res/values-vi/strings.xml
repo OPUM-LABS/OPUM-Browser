@@ -2317,4 +2317,7 @@ Vui lòng thử lại sau."</string>
     <string name="text_not_exact">Một số byte trong tệp này không phải là văn bản trong bộ ký tự của nó. Để giữ an toàn cho tệp, thay đổi được lưu thành bản sao.</string>
     <string name="text_saved_utf8">Đã lưu dạng UTF-8: %1$s không chứa được một số ký tự.</string>
     <string name="lock_wait">Quá nhiều lần thử sai. Thử lại sau %1$d giây</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="other">Đã bỏ qua %1$d tệp: không dùng được tên tệp</item>
+    </plurals>
 </resources>

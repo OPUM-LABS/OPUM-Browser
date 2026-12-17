@@ -345,6 +345,7 @@ internal fun jsBridgeAdd(webViewActivity: WebViewActivity) {
         return
     }
     jsBridgePage.setJsAdded(true)
+    if (jsBridgePage.bridgeToken == null) jsBridgePage.bridgeToken = PageSecret.newToken()
     jsBridgePage.addJavascriptInterface(BrowserJsInterface(webViewActivity, jsBridgePage), "android")
 }
 

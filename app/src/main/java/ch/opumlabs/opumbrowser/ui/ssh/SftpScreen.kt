@@ -191,6 +191,9 @@ fun SftpScreen(
             val name = SftpFiles.uploadName(doc.name) ?: return@mapNotNull null
             Pending(uri, name, doc.length())
         }
+        // a file without a usable name is left out: said once for the whole batch
+        val skipped = uris.size - picked.size
+        if (skipped > 0) say(context.resources.getQuantityString(R.plurals.sftp_upload_skipped, skipped, skipped))
         val (clash, free) = picked.partition { it.name in names }
         for (p in free) SftpTransfers.upload(context, connection, p.uri, folder, p.name, p.size)
         clashes = clash

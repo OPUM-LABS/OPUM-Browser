@@ -959,14 +959,6 @@ class WebBridgeState {
     var backPlayIsPaused: Boolean = false
     /** The page's long-press parse script ran for this touch (cleared when the next touch starts). */
     var longParseDone: Boolean = false
-    var faceJson: String? = null
-    var faceKind: Int = 0
-    var fansHtml: String? = null
-    var fansPoster: String? = null
-    var fansMode: Int = 0
-    var imageResults: ArrayList<ch.opumlabs.opumbrowser.main.MainDownAdapter.DownListItem?>? = null
-    var fansVideoUrl: String? = null
-    var speechText: String? = null
     var downloadFromBridge: Boolean = false
     var addedPlaySrc: String? = null
     var backPlayPaused: Boolean = false
@@ -977,9 +969,6 @@ class WebBridgeState {
     var pageBarColor: Int = 0
     var instaIdLoaded: Boolean = false
     var vidDetKind: Int = 0
-    var hamTagClass: String? = null
-    var comicMode: Int = 0
-    var loadHtml: String? = null
     var vidHasVideo: Boolean = false
     var snsFixUrl: String? = null
     var vidPaused: Boolean = false

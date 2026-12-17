@@ -2317,4 +2317,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="text_not_exact">このファイルの一部のバイトは、その文字コードのテキストではありません。ファイルを守るため、変更はコピーとして保存されます。</string>
     <string name="text_saved_utf8">UTF-8 で保存しました: %1$s では一部の文字を扱えません。</string>
     <string name="lock_wait">間違いが多すぎます。%1$d 秒後にもう一度お試しください</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="other">%1$d 個のファイルをスキップしました: 名前を使用できません</item>
+    </plurals>
 </resources>

@@ -92,16 +92,37 @@ import android.webkit.URLUtil
 import java.lang.Exception
 import java.lang.StringBuilder
 import ch.opumlabs.opumbrowser.main.PageScripts
+import ch.opumlabs.opumbrowser.main.UrlUtil
 import ch.opumlabs.opumbrowser.dialog.setReadHtml
 
-/** [page]: the page this bridge object was added to (userscript calls only work for scripts that run there). */
+/**
+ * [page]: the page this bridge object was added to. Userscript calls only work for scripts that run there, and the
+ * calls act on this page, not on whatever tab is in front (2026-12-17 review).
+ */
 class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView? = null) {
     var url: String? = null
 
-    private fun initTtsTask() {
+    /**
+     * The page this bridge belongs to is the one in front. The bridge is a property of its page's window, so a page
+     * can find it; calls that act on the tab in front (dialogs, bars, the focused page's state) are dropped when they
+     * come from a background tab or the other half of a split.
+     */
+    private fun inFront(): Boolean = page != null && page === wa.currentPage
+
+    /**
+     * The call carries this page's token ([WebNestView.bridgeToken]): [PageSecret.rewrite] puts it as the first value
+     * into the app's own calls of the methods in its token list. A page that only found the bridge does not know it.
+     * This raises the bar, it is not a wall: a page that wraps the bridge or addEventListener before our scripts run
+     * can still catch the token.
+     */
+    private fun tokenOk(token: String?): Boolean {
+        val own = page?.bridgeToken ?: return false
+        return token == own
+    }
+
+    private fun initTtsTask(text: String?) {
         val webViewActivity = wa
-        var speechText = webViewActivity.bridgeState.speechText
-        webViewActivity.bridgeState.speechText = null
+        var speechText = text
         if (!TtsSettings.ttsMode.value || webViewActivity.speechState.pageSpeechBlocked || webViewActivity.isPaused || webViewActivity.videoFrame != null || speechText.isNullOrEmpty()
         ) {
             return
@@ -222,19 +243,17 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         }
     }
 
-    inner class AddBlockCountTask : Runnable {
+    inner class AddBlockCountTask(private val cls: String?) : Runnable {
         /** Hides the elements of the class name the page reported ([class*="x"],[data-role*="x"]) on this page. */
         override fun run() {
             val activity = wa
-            val cls = activity.bridgeState.hamTagClass
-            activity.bridgeState.hamTagClass = null
             if (cls.isNullOrEmpty()) {
                 return
             }
             // hide the reported class on this page right away (the old engine also saved it per host in DbAdsCmd)
             val selector = "[class*=\"" + cls + "\"],[data-role*=\"" + cls + "\"]"
             evalJs(
-                activity.currentPage,
+                page,
                 "(function(){var s=document.createElement('style');s.textContent='" + selector.replace("'", "\\'") +
                     "{display:none !important;}';(document.head||document.documentElement).appendChild(s);})();",
                 true,
@@ -307,16 +326,13 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         }
     }
 
-    private fun openLoadDialog() {
+    private fun openLoadDialog(comicMode: Int) {
         val webViewActivity = wa
-        webViewActivity.openLoadDialog(webViewActivity.bridgeState.comicMode)
+        webViewActivity.openLoadDialog(comicMode)
     }
 
-    inner class ExtractImagesTask : Runnable {
+    inner class ExtractImagesTask(private val loadHtml: String?) : Runnable {
         override fun run() {
-            val webViewActivity = wa
-            val loadHtml = webViewActivity.bridgeState.loadHtml
-            webViewActivity.bridgeState.loadHtml = null
             WebLoadTask.instance().extractImages(loadHtml)
         }
     }
@@ -337,10 +353,8 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         webViewActivity.addTabPlain(null, url, true, null)
     }
 
-    private fun openFansDownload() {
+    private fun openFansDownload(fansVideoUrl: String?) {
         val webViewActivity = wa
-        val fansVideoUrl = webViewActivity.bridgeState.fansVideoUrl
-        webViewActivity.bridgeState.fansVideoUrl = null
         if (fansVideoUrl.isNullOrEmpty()) {
             showToast(webViewActivity, AppR.string.no_down_video)
             return
@@ -351,7 +365,9 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     }
 
     @JavascriptInterface
-    fun onBlobDown(url: String?, disposition: String?, mime: String?, length: Long) {
+    fun onBlobDown(token: String?, url: String?, disposition: String?, mime: String?, length: Long) {
+        // blob_download.js hands over the blob: link it made, or the network address when the fetch failed
+        if (!tokenOk(token) || !inFront() || url == null || !(url.startsWith("blob:") || URLUtil.isNetworkUrl(url))) return
         val webViewActivity = wa
         // the values go to the task itself: kept in shared fields, two calls close together overwrote each other
         // (2026-12-17 review), here and in the other bridge calls below
@@ -362,7 +378,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onBlobRead(dataText: String?, index: Int, total: Int, size: Int) {
         val webViewActivity = wa
-        if (webViewActivity.dialogsState.downBlobDialog != null) {
+        if (inFront() && webViewActivity.dialogsState.downBlobDialog != null) {
             if (!dataText.isNullOrEmpty()) {
                 webViewActivity.dialogsState.downBlobDialog?.onChunk(index, total, size, dataText)
                 return
@@ -374,6 +390,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onComicDet(navMode: Int) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.runInBackground { comicNavScript(webViewActivity, navMode = navMode) }
     }
@@ -381,32 +398,39 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onComicView(comicMode: Int) {
         val webViewActivity = wa
-        if (webViewActivity.currentPage != null) {
-            webViewActivity.bridgeState.comicMode = comicMode
+        if (inFront()) {
             val webBody = webViewActivity.pageState.webBody ?: return
-            webBody.post { openLoadDialog() }
+            webBody.post { openLoadDialog(comicMode) }
         }
     }
 
+    /**
+     * On the main thread: this bridge's page is in front and shows the site the browser has for the page in front
+     * (not a page that is just being left for another site).
+     */
+    private fun onOwnSite(): Boolean {
+        val own = page ?: return false
+        return own === wa.currentPage && UrlUtil.hostOfUrl(own.realUrl, true) == wa.pageState.pageHost
+    }
+
     @JavascriptInterface
-    fun onDocHtml(html: String?) {
-        if (html.isNullOrEmpty()) {
+    fun onDocHtml(token: String?, html: String?) {
+        if (html.isNullOrEmpty() || !tokenOk(token) || !inFront()) {
             return
         }
         val webViewActivity = wa
-        if (webViewActivity.currentPage == null) return
         val body = webViewActivity.pageState.webBody ?: return
-        body.post { applyPendingDocFind(webViewActivity, findText = html) }
+        // the html is shown under the page's address: only the page's own, while it still shows that site
+        body.post { if (onOwnSite()) applyPendingDocFind(webViewActivity, findText = html) }
     }
 
     @JavascriptInterface
-    fun onFaceDet(json: String?, faceKind: Int) {
+    fun onFaceDet(token: String?, json: String?, faceKind: Int) {
+        if (!tokenOk(token) || !inFront()) return
         val jsonEmpty = json.isNullOrEmpty()
         val webViewActivity = wa
         if (!jsonEmpty) {
-            webViewActivity.bridgeState.faceJson = json
-            webViewActivity.bridgeState.faceKind = faceKind
-            webViewActivity.runInBackground(Runnable { parseVideoJson() })
+            webViewActivity.runInBackground(Runnable { parseVideoJson(json, faceKind) })
         } else {
             val handler = webViewActivity.mainHandler ?: return
             handler.post { faceNoVideoToast() }
@@ -414,19 +438,18 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     }
 
     @JavascriptInterface
-    fun onFansDet(html: String?, poster: String?, mode: Int) {
+    fun onFansDet(token: String?, html: String?, poster: String?, mode: Int) {
+        if (!tokenOk(token) || !inFront()) return
         val isIframe = "iframe" == poster
         val webViewActivity = wa
         if (!isIframe) {
-            webViewActivity.bridgeState.fansHtml = html
-            webViewActivity.bridgeState.fansPoster = poster
-            webViewActivity.bridgeState.fansMode = mode
-            webViewActivity.runInBackground(JsDownloadDialogTask(this@BrowserJsInterface))
+            webViewActivity.runInBackground(JsDownloadDialogTask(this@BrowserJsInterface, html, poster, mode))
             return
         }
-        webViewActivity.bridgeState.fansVideoUrl = html
+        // a video address to download: network addresses only
+        if (!html.isNullOrEmpty() && !URLUtil.isNetworkUrl(html)) return
         val handler = webViewActivity.mainHandler ?: return
-        handler.post { openFansDownload() }
+        handler.post { openFansDownload(html) }
     }
 
     @JavascriptInterface
@@ -445,23 +468,23 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
             return
         }
         val webViewActivity = wa
-        if (lastHamTag == webViewActivity.bridgeState.lastHamTag) {
+        if (!inFront() || lastHamTag == webViewActivity.bridgeState.lastHamTag) {
             return
         }
         webViewActivity.bridgeState.lastHamTag = lastHamTag
-        webViewActivity.bridgeState.hamTagClass = lastHamTag
-        webViewActivity.runInBackground(AddBlockCountTask())
+        webViewActivity.runInBackground(AddBlockCountTask(lastHamTag))
     }
 
     /** A tap on a highlight's mark (HighlightJs); the browser checks it belongs to the open page. */
     @JavascriptInterface
     fun onHighlightTap(id: String?) {
+        if (!inFront()) return
         wa.mainHandler?.post { wa.highlightTapped(id) }
     }
 
     @JavascriptInterface
     fun onJsResult(callback: String?, result: String?) {
-        if (callback.isNullOrEmpty()) {
+        if (callback.isNullOrEmpty() || !inFront()) {
             return
         }
         val isRedditCheck = callback == "onCheckReddit"
@@ -564,16 +587,16 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onLoadHtml(loadHtml: String?) {
+        if (!inFront()) return
         val webViewActivity = wa
-        webViewActivity.bridgeState.loadHtml = loadHtml
         val webBody = webViewActivity.pageState.webBody ?: return
-        webBody.post(ExtractImagesTask())
+        webBody.post(ExtractImagesTask(loadHtml))
     }
 
     @JavascriptInterface
     fun onLongPars2(html: String?) {
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
+        if (inFront() && webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
         ) {
             webViewActivity.runInBackground(LongPressInspect(webViewActivity, html = html))
         }
@@ -582,7 +605,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onLongParse() {
         val webViewActivity = wa
-        if (webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && !webViewActivity.bridgeState.longParseDone && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
+        if (inFront() && webViewActivity.areaState.areaPicker == null && webViewActivity.videoFrame == null && !webViewActivity.bridgeState.longParseDone && webViewActivity.longPressState.longPressImage.isNullOrEmpty() && webViewActivity.videoFrame == null
         ) {
             webViewActivity.bridgeState.longParseDone = true
             webViewActivity.runInBackground(Runnable { clearLongPressScript(webViewActivity) })
@@ -590,7 +613,9 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     }
 
     @JavascriptInterface
-    fun onObserDet(transLangCode: String?, transReady: Int) {
+    fun onObserDet(token: String?, transLangCode: String?, transReady: Int) {
+        // it can set the translation language: only from our translate watcher in the page in front
+        if (!tokenOk(token) || !inFront()) return
         val webViewActivity = wa
         if (transReady == 0) {
             webViewActivity.translateState.detecting()
@@ -616,22 +641,24 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onPageState(pageState: Int) {
-        wa.currentPage?.setPageState(pageState)
+        page?.setPageState(pageState)
     }
 
     @JavascriptInterface
     fun onPassClick() {
         // a login is being sent: OPUM's manager offers to save it, Android's autofill must not as well
+        if (!inFront()) return
         val webViewActivity = wa
         if (PassManager.builtIn) webViewActivity.runOnUiThread { PassManager.cancelAutofill(webViewActivity) }
     }
 
     /** A form with an address was sent (AddressFill): offer to save it. */
     @JavascriptInterface
-    fun onAddrResult(json: String?) {
-        if (json == null || json.length > 4000) return
+    fun onAddrResult(token: String?, json: String?) {
+        if (json == null || json.length > 4000 || !tokenOk(token) || !inFront()) return
         val webViewActivity = wa
         webViewActivity.runOnUiThread {
+            if (!onOwnSite()) return@runOnUiThread
             if (PassManager.builtIn) PassManager.cancelAutofill(webViewActivity)
             webViewActivity.offerAddressSave(json)
         }
@@ -640,27 +667,33 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     /** The user tapped into a field of an address form (AddressFill): offer the fill bar. */
     @JavascriptInterface
     fun onAddrFocus() {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.runOnUiThread { webViewActivity.offerAddressFill() }
     }
 
     @JavascriptInterface
-    fun onPassResult(savePassUser: String?, savePassWord: String?) {
+    fun onPassResult(token: String?, savePassUser: String?, savePassWord: String?) {
         if (savePassUser == null || savePassUser.length < 3 || savePassWord == null || savePassWord.length < 8 || savePassUser == savePassWord) {
             return
         }
+        if (!tokenOk(token) || !inFront()) return
         val webViewActivity = wa
-        webViewActivity.securityState.loginFormChecked = true
-        webViewActivity.securityState.savePassHost = webViewActivity.pageState.pageHost
-        webViewActivity.securityState.savePassUser = savePassUser
-        webViewActivity.securityState.savePassWord = savePassWord
-        webViewActivity.securityState.savePassUrl = webViewActivity.pageState.pageUrl
+        // a login is offered for saving only for the site the calling page shows, while it is the page in front
+        webViewActivity.runOnUiThread {
+            if (!onOwnSite()) return@runOnUiThread
+            webViewActivity.securityState.loginFormChecked = true
+            webViewActivity.securityState.savePassHost = webViewActivity.pageState.pageHost
+            webViewActivity.securityState.savePassUser = savePassUser
+            webViewActivity.securityState.savePassWord = savePassWord
+            webViewActivity.securityState.savePassUrl = webViewActivity.pageState.pageUrl
+        }
     }
 
     @JavascriptInterface
     fun onPhPstDet(poster: String?, poster2Url: String?, match: String?) {
         val webViewActivity = wa
-        if (webViewActivity.currentPage == null) {
+        if (!inFront()) {
             return
         }
         webViewActivity.runInBackground { notePhVideoSourceTask(poster, poster2Url, match) }
@@ -669,14 +702,16 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onPstDet(match: String?, poster: String?, poster2Url: String?) {
         val webViewActivity = wa
-        if (webViewActivity.currentPage == null) {
+        if (!inFront()) {
             return
         }
         webViewActivity.runInBackground { noteVideoSourceTask(match, poster, poster2Url) }
     }
 
     @JavascriptInterface
-    fun onRateDet(playbackRate: kotlin.Float) {
+    fun onRateDet(token: String?, playbackRate: kotlin.Float) {
+        // it changes the saved video speed: only from our script in the page in front, and only a real speed
+        if (!tokenOk(token) || !inFront() || !(playbackRate >= 0.0625f && playbackRate <= 16f)) return
         val rateDiff = (ZtwoSettings.youSpeedRate.value).compareTo(playbackRate)
         val webViewActivity = wa
         if (rateDiff != 0) {
@@ -689,7 +724,8 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     }
 
     @JavascriptInterface
-    fun onRateGet(playbackRate: kotlin.Float) {
+    fun onRateGet(token: String?, playbackRate: kotlin.Float) {
+        if (!tokenOk(token) || !inFront() || !(playbackRate >= 0.0625f && playbackRate <= 16f)) return
         val webViewActivity = wa
         if (webViewActivity.dialogsState.setRateDialog != null) {
             if ((ZtwoSettings.youSpeedRate.value).compareTo(playbackRate) != 0) {
@@ -702,17 +738,22 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onReadHtml(innerHTML: String?) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.dialogsState.viewReadDialog?.setReadHtml(innerHTML)
     }
 
     @JavascriptInterface
     fun onSlideDet() {
+        if (!inFront()) return
         wa.barsState.resetIcons = true
     }
 
     @JavascriptInterface
-    fun onSnsDet(snsUrl: String?, snsType: Int) {
+    fun onSnsDet(token: String?, snsUrl: String?, snsType: Int) {
+        // types 1 and 2 open a download for the address: network (or the video's blob:) addresses only
+        if (!tokenOk(token) || !inFront()) return
+        if ((snsType == 1 || snsType == 2) && !snsUrl.isNullOrEmpty() && !URLUtil.isNetworkUrl(snsUrl) && !snsUrl.startsWith("blob:")) return
         val webViewActivity = wa
         if (snsType == 1) {
             webViewActivity.mainHandler?.let { handler ->
@@ -749,16 +790,15 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     }
 
     @JavascriptInterface
-    fun onTextDet(speechText: String?) {
-        if (TtsSettings.ttsMode.value) {
+    fun onTextDet(token: String?, speechText: String?) {
+        if (TtsSettings.ttsMode.value && tokenOk(token) && inFront()) {
             val webViewActivity = wa
             if (webViewActivity.speechState.pageSpeechBlocked || webViewActivity.isPaused || webViewActivity.videoFrame != null) {
                 return
             }
             val dialogViewRead = webViewActivity.dialogsState.viewReadDialog
             if ((dialogViewRead == null || !dialogViewRead.aloud.speaking) && !speechText.isNullOrEmpty()) {
-                webViewActivity.bridgeState.speechText = speechText
-                webViewActivity.runInBackground { initTtsTask() }
+                webViewActivity.runInBackground { initTtsTask(speechText) }
             }
         }
     }
@@ -768,12 +808,14 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         val partColor = parseColorSafe(part)
         if (partColor != -1) {
             val webViewActivity = wa
-            if (webViewActivity.tabsState.currentFrame == null || webViewActivity.currentPage == null) {
+            if (webViewActivity.tabsState.currentFrame == null || webViewActivity.currentPage == null || page == null) {
                 return
             }
+            // the tab number comes from the page: the colour goes only to this bridge's own page
             val tab = webViewActivity.tabItemAt(partColor)
             val webNestFrame: WebNestFrame? = if (tab != null) tab.webFrame else null
             if (tab != null && webNestFrame != null && webNestFrame == webViewActivity.tabsState.currentFrame) {
+                if (page !== webViewActivity.currentPage) return
                 val themeColor = parseColorText(color)
                 if (webViewActivity.pageBars.barColorsChanged(themeColor)) {
                     webViewActivity.bridgeState.pageBarColor = themeColor
@@ -794,13 +836,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
             val lightColor = lighterColor(parsedColor)
             val webFrame = tab.webFrame
             (webFrame?.pageItemAt(webFrame.currentPageIndex))?.let { pageItem ->
-                val page = pageItem.webNestView
-                if (page != null) {
-                    page.setBarColors(parsedColor, lightColor)
-                } else {
-                    pageItem.themeColor = parsedColor
-                    pageItem.themeLight = lightColor
-                }
+                if (pageItem.webNestView === page) page.setBarColors(parsedColor, lightColor)
             }
         }
     }
@@ -966,11 +1002,12 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     fun onUsXmlHttpRequest(scriptName: String?, scriptNamespace: String?, cacheUrl: String?, details: String?): String {
         val webViewActivity = wa
         try {
+            // the request answers on this page; the local-network rule needs its site, known for the page in front
             return if (scriptMay(scriptName, scriptNamespace, cacheUrl)) WebViewXmlHttpRequest(
                 webViewActivity.appContext,
-                webViewActivity.currentPage,
+                page,
                 details
-            ).also { it.pageHost = webViewActivity.pageState.pageHost }.send().toJson() else ""
+            ).also { it.pageHost = if (inFront()) webViewActivity.pageState.pageHost else null }.send().toJson() else ""
         } catch (_: Exception) {
             return ""
         }
@@ -978,12 +1015,14 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onVidDe2(url: String?, poster: String?) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.runInBackground(Runnable { findPageVideos(url, poster) })
     }
 
     @JavascriptInterface
     fun onVidDe3(text: String?, kind: Int) {
+        if (!inFront()) return
         val textEmpty = text.isNullOrEmpty()
         val webViewActivity = wa
         if (!textEmpty) {
@@ -997,7 +1036,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onVidDet(detKind: Int) {
         val webViewActivity = wa
-        if (sameObject(webViewActivity.bridgeState.snsFixUrl, webViewActivity.pageState.pageUrl)) {
+        if (inFront() && sameObject(webViewActivity.bridgeState.snsFixUrl, webViewActivity.pageState.pageUrl)) {
             webViewActivity.bridgeState.snsFixUrl = null
             if (detKind == 1 || detKind == 2) {
                 webViewActivity.bridgeState.videoQualitiesFound = true
@@ -1010,7 +1049,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onVidFound(hasVideo: Boolean, paused: Boolean, duration: String?) {
         val webViewActivity = wa
-        if (webViewActivity.videoFrame != null) {
+        if (inFront() && webViewActivity.videoFrame != null) {
             webViewActivity.bridgeState.vidHasVideo = hasVideo
             webViewActivity.bridgeState.vidPaused = paused
             webViewActivity.bridgeState.vidDuration = duration
@@ -1021,16 +1060,19 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onVidResult(event: String?, youConVal: String?) {
+        if (!inFront()) return
         wa.videoFrame?.onVideoEvent(event, youConVal)
     }
 
     @JavascriptInterface
     fun onVidTime(position: String?, duration: String?) {
+        if (!inFront()) return
         wa.videoFrame?.onSeekResult(position, duration)
     }
 
     @JavascriptInterface
     fun onVideoAddListener(playSrc: String?, paused: Boolean, audio: Boolean) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.bridgeState.addedPlaySrc = playSrc
         webViewActivity.bridgeState.backPlayPaused = paused
@@ -1041,6 +1083,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onVideoPaused(src: String?, flag: Boolean) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.bridgeState.pausedSrc = src
         webViewActivity.bridgeState.videoPaused = flag
@@ -1050,6 +1093,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onViewHtml(href: String?, innerHTML: String?) {
+        if (!inFront()) return
         val webViewActivity = wa
         webViewActivity.dialogsState.loadEmgDialog?.let { dialogLoadEmg ->
             val webNest = dialogLoadEmg.webNest

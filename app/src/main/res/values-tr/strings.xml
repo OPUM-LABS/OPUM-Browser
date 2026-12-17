@@ -2336,4 +2336,8 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="text_not_exact">Bu dosyadaki bazı baytlar, karakter kümesinde metin değil. Dosyayı korumak için değişiklikler kopya olarak kaydedilir.</string>
     <string name="text_saved_utf8">UTF-8 olarak kaydedildi: %1$s bazı karakterleri desteklemiyor.</string>
     <string name="lock_wait">Çok fazla hatalı deneme. %1$d sn sonra tekrar dene</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">%1$d dosya atlandı: adı kullanılamıyor</item>
+        <item quantity="other">%1$d dosya atlandı: adları kullanılamıyor</item>
+    </plurals>
 </resources>

@@ -155,6 +155,10 @@ class DialogDownBlob(
         }
         return Runnable {
             var target: UriItem?
+            // taken now: dismiss() clears appContext, and a file made here must still be deleted after it
+            val ctx = appContext
+            // the renamed file created below; deleted again when the dialog closed meanwhile
+            var madePath: String? = null
             val downItem = this.downItemRef
             val uriItem: UriItem? = if (downItem != null) downItem.uriItem else null
             if (downItem != null && uriItem != null && DbBookDown.hasPath(appContext, uriItem.uriString, SyncSettings.secretMode.value)) {
@@ -180,18 +184,40 @@ class DialogDownBlob(
                     handler.post(existFileToastTask())
                     return@Runnable
                 }
-                val downItemRef = this.downItemRef ?: return@Runnable
+                madePath = target.uriString
+                val downItemRef = this.downItemRef
+                if (downItemRef == null) {
+                    StreamUtil.deleteUri(ctx, madePath)
+                    return@Runnable
+                }
                 downItemRef.uriItem = target
                 val uriString = target.uriString
                 downItemRef.path = uriString
                 filePath = uriString
                 fileName = target.name
             }
+            if (stopped || this.downItemRef == null) {
+                // closed before the file was opened: nothing is written, the renamed file made above goes again
+                if (madePath != null) StreamUtil.deleteUri(ctx, madePath)
+                return@Runnable
+            }
             if (this.downItemRef != null) {
+                var opened: OutputStream? = null
                 try {
-                    outStream = StreamUtil.openOutput(appContext, filePath, false)
+                    opened = StreamUtil.openOutput(ctx, filePath, false)
                 } catch (e: Exception) {
                     AppLog.skipped("DialogDownBlob.existFileToastTask", e)
+                }
+                // the dialog may have closed while the file was opened; dismiss() checks under the same lock,
+                // so either it sees the stream and deletes the file, or this task does and the page is not asked
+                val closedMeanwhile = synchronized(writerLock) {
+                    if (!stopped) outStream = opened
+                    stopped
+                }
+                if (closedMeanwhile) {
+                    try { opened?.close() } catch (_: Exception) { }
+                    StreamUtil.deleteUri(ctx, filePath)
+                    return@Runnable
                 }
                 val webView = webViewRef
                 val url = this.downItemRef?.url
@@ -506,14 +532,16 @@ class DialogDownBlob(
     override fun canCancelFromScrim(): Boolean = false
 
     override fun dismiss() {
-        val out = outStream
-        outStream = null
-        try { out?.close() } catch (_: Exception) { }
-        // stops a running writer (it deletes the partial file); with no writer running, the file is deleted here
+        // stops a running writer (it deletes the partial file); with no writer running, the file is deleted here.
+        // The stream is taken under the lock, so a file the open task makes after this is deleted by that task.
+        var out: OutputStream?
         val writerRunning = synchronized(writerLock) {
             stopped = true
+            out = outStream
+            outStream = null
             finished
         }
+        try { out?.close() } catch (_: Exception) { }
         val ctx = appContext
         val path = filePath
         if (!saved && !writerRunning && out != null && ctx != null) {

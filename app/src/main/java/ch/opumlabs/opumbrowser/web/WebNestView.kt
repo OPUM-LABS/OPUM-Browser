@@ -215,6 +215,15 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     val scriptsRun = ch.opumlabs.opumbrowser.script.ScriptsRun()
     var jsAdded: Boolean = false
         private set
+
+    /**
+     * The token our scripts pass to the page bridge's sensitive calls ([PageSecret.newToken], 2026-12-17 review); made
+     * when a [BrowserJsInterface] first goes onto this page, null while none ever did (helper views keep their own
+     * bridges and get no token). Not new per page load: pages kept in the back/forward cache come back with the
+     * listeners our scripts added once per page, which hold the token they were given.
+     */
+    @Volatile
+    var bridgeToken: String? = null
     var lifeState: Int = 0
     var resumedFromPause: Boolean = false
     var windowClosed: Boolean = false
@@ -772,7 +781,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
     fun evalJsRaw(script: String?, valueCallback: ValueCallback<String>?) {
         if (alive) {
             webDestroy?.busyChecked = true
-            super.evaluateJavascript(PageSecret.rewrite(script ?: ""), valueCallback)
+            super.evaluateJavascript(PageSecret.rewrite(script ?: "", bridgeToken), valueCallback)
         }
     }
 
@@ -1183,7 +1192,7 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             val mainWebDestroy = webDestroy
             mainWebDestroy?.busyChecked = true
             if (!(if (mainWebDestroy == null) false else mainWebDestroy.jsBlocked)) {
-                super.evaluateJavascript(PageSecret.rewrite(script), resultCallback)
+                super.evaluateJavascript(PageSecret.rewrite(script, bridgeToken), resultCallback)
                 return
             }
             val handler = uiHandler ?: return

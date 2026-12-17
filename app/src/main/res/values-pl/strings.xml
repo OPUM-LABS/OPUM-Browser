@@ -2374,4 +2374,10 @@ Spróbuj ponownie później."</string>
     <string name="text_not_exact">Niektóre bajty tego pliku nie są tekstem w jego zestawie znaków. Aby chronić plik, zmiany są zapisywane jako kopia.</string>
     <string name="text_saved_utf8">Zapisano jako UTF-8: %1$s nie obsługuje niektórych znaków.</string>
     <string name="lock_wait">Zbyt wiele błędnych prób. Spróbuj ponownie za %1$d s</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">Pominięto %1$d plik: jego nazwy nie można użyć</item>
+        <item quantity="few">Pominięto %1$d pliki: ich nazw nie można użyć</item>
+        <item quantity="many">Pominięto %1$d plików: ich nazw nie można użyć</item>
+        <item quantity="other">Pominięto %1$d pliku: ich nazw nie można użyć</item>
+    </plurals>
 </resources>

@@ -73,6 +73,8 @@ class PageFlowTest {
         assertTrue("toolbar after rotation", has(Browser.tabButton, 10_000))
         assertTrue("both tabs after rotation", Browser.hasTabCount(2))
         Browser.device.setOrientationNatural()
+        // the screen is made again after the turn: on a busy emulator that takes longer than the count's own wait
+        assertTrue("toolbar after rotating back", has(Browser.tabButton, 10_000))
         assertTrue("both tabs after rotating back", Browser.hasTabCount(2))
     }
 

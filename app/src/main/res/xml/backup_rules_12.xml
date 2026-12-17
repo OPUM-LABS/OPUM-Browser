@@ -4,7 +4,9 @@
          copy would arrive unreadable. They move to a new phone with the app's own backup (Settings > Backup & restore).
          The "-wal" files hold rows not yet written into the database file itself. PrefSpace (the workspace list and its
          number counter) goes along with the rows: without it the restored rows of a workspace would belong to whatever
-         new workspace got its number next (2026-12-17). -->
+         new workspace got its number next (2026-12-17). PrefSecret (the app lock) stays out: it holds the lock's
+         PIN / pattern / password as typed. A locked workspace that arrives without a lock gets the fingerprint /
+         screen lock at the first start (SecretSettings.guardRestoredSpaces). -->
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include
             domain="database"

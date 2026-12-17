@@ -2339,4 +2339,8 @@
     <string name="text_not_exact">Some bytes in this file are no text in its character set. To keep the file safe, changes are saved as a copy.</string>
     <string name="text_saved_utf8">Saved as UTF-8: %1$s can\'t hold some of the characters.</string>
     <string name="lock_wait">Too many wrong tries. Try again in %1$d s</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">%1$d file skipped: its name can\'t be used</item>
+        <item quantity="other">%1$d files skipped: their names can\'t be used</item>
+    </plurals>
 </resources>

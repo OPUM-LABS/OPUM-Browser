@@ -75,6 +75,23 @@ object SecretSettings : SettingStore() {
     val secureGpc = int("mSecureGpc") { 0 }
     val secureKey = int("mSecureKey") { 2 }
 
+    /**
+     * Android's cloud backup and device transfer bring back the workspace list with its "locked" marks (`PrefSpace`),
+     * but not this file: the app lock's PIN, pattern or password is kept here as it was typed, so it must not leave
+     * the phone. Without a lock the marks count for nothing, and a locked workspace would open without asking. So
+     * when this file is new ([PrefSecret.load]) while a workspace is marked locked, the app lock becomes the
+     * fingerprint lock for locked workspaces only: it also takes the phone's own screen lock, and without either the
+     * lock screen offers the reset, which empties the locked workspaces as for a forgotten lock (2026-12-17 review).
+     */
+    fun guardRestoredSpaces(context: Context) {
+        if (lockType.value != 0 || Workspaces.all().none { it.locked }) return
+        edit(context) {
+            set(lockType, 4)
+            set(lockCode, "")
+            set(lockSecret, true)
+        }
+    }
+
     override fun afterLoad() {
         // PrefSecret.r reloads the file while this marker is empty
         PrefSecret.loadedTag = "PrefSecret"

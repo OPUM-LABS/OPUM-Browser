@@ -48,13 +48,16 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
 /**
  * Opens the download sheet for what a page's script found, for [BrowserJsInterface].
  */
-internal class JsDownloadDialogTask(private val js: BrowserJsInterface) : Runnable {
+internal class JsDownloadDialogTask(
+    private val js: BrowserJsInterface,
+    // the page's values come with the task, not through shared fields (two calls close together overwrote each other)
+    private val html: String?,
+    private val fansPoster: String?,
+    private val mode: Int,
+) : Runnable {
 
-    internal inner class ImageResultsStep : Runnable {
+    internal inner class ImageResultsStep(private val imageResults: ArrayList<DownListItem?>?) : Runnable {
         override fun run() {
-            val webViewActivity = js.wa
-            val imageResults = webViewActivity.bridgeState.imageResults
-            webViewActivity.bridgeState.imageResults = null
             if (imageResults.isNullOrEmpty()) {
                 showToast(js.wa, AppR.string.no_down_video)
                 return
@@ -80,11 +83,7 @@ internal class JsDownloadDialogTask(private val js: BrowserJsInterface) : Runnab
     </video> */
     override fun run() {
         val activity = js.wa
-        val html = activity.bridgeState.fansHtml
-        var poster = activity.bridgeState.fansPoster
-        val mode = activity.bridgeState.fansMode
-        activity.bridgeState.fansHtml = null
-        activity.bridgeState.fansPoster = null
+        var poster = fansPoster
         var result: ArrayList<DownListItem?>? = null
         var doc: Document?
         try {
@@ -166,10 +165,7 @@ internal class JsDownloadDialogTask(private val js: BrowserJsInterface) : Runnab
         if (mode == 0) {
             return
         }
-        activity.bridgeState.imageResults = result
-        if (activity.mainHandler != null) {
-            activity.mainHandler?.post(ImageResultsStep())
-        }
+        activity.mainHandler?.post(ImageResultsStep(result))
     }
 
     private fun addVideos(

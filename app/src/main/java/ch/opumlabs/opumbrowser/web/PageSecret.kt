@@ -35,6 +35,20 @@ object PageSecret {
     /** The page bridge's name in the scripts' source. */
     const val SOURCE_BRIDGE = "android"
 
+    /**
+     * The page bridge's calls that carry the page's token as their first value ([WebNestView.bridgeToken], 2026-12-17
+     * review): the ones that open download sheets, offer to save a login or address, change saved settings, speak, or
+     * put html into the page. [rewrite] adds the token to our scripts' calls of them; [BrowserJsInterface] drops calls
+     * without it. Only where a [BrowserJsInterface] is on the page (other views have their own bridges with these names).
+     */
+    private val TOKEN_CALL = Regex(
+        """\bandroid\.(onPassResult|onAddrResult|onBlobDown|onFansDet|onSnsDet|onFaceDet|onDocHtml|onRateDet|onRateGet|onObserDet|onTextDet)\("""
+    )
+
+    /** A new page token ([TOKEN_CALL]): letters only, so it goes into a script string as it is. */
+    @JvmStatic
+    fun newToken(): String = word(24)
+
     private val BRIDGE_USE = Regex("""\bandroid(?=\.on[A-Z])|(?<=typeof )android\b|\bandroid(?=\s*(?:&&|\|\|))""")
 
     /** `opum` as part of a flag (`__opumX`), an attribute or id (`data-opum-x`, `opum-x`); not "opumlabs" and the like. */
@@ -60,10 +74,14 @@ object PageSecret {
     @JvmStatic
     fun bridgeName(name: String): String = if (name == SOURCE_BRIDGE) BRIDGE else name
 
-    /** [script] with this run's names. */
+    /** [script] with this run's names; with [token], our calls in [TOKEN_CALL] also get the page's token. */
     @JvmStatic
-    fun rewrite(script: String): String {
+    @JvmOverloads
+    fun rewrite(script: String, token: String? = null): String {
         var js = script
+        if (token != null && js.contains("android.on")) {
+            js = TOKEN_CALL.replace(js) { "android." + it.groupValues[1] + "('" + token + "'," }
+        }
         if (js.contains("android")) js = BRIDGE_USE.replace(js, BRIDGE)
         if (js.contains("opum")) {
             js = js.replace("opumUbo", FILTER_BRIDGE)

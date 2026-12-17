@@ -7,6 +7,7 @@ import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import ch.opumlabs.opumbrowser.compress.Compress.Companion.isSubtitleExt
 import ch.opumlabs.opumbrowser.pref.PrefPath
@@ -52,6 +53,9 @@ object MainUri {
         var `in`: InputStream? = null
         var out: OutputStream? = null
         var ok = false
+        // the source's size when it can be learnt cheaply (-1 = unknown): a copy of another size is not complete
+        val expected = if (context == null) -1L else sourceSize(context, src, srcIsUri)
+        var written = 0L
         try {
             if (context == null) {
                 return false
@@ -68,6 +72,7 @@ object MainUri {
                     val read = `in`.read(buf, 0, buf.size)
                     if (read == -1) break
                     out.write(buf, 0, read)
+                    written += read
                 }
                 ok = true
             }
@@ -89,7 +94,40 @@ object MainUri {
             } catch (_: Exception) {
             }
         }
+        if (ok && expected >= 0 && written != expected) {
+            // a short (or longer) copy counts as failed, so a move keeps the source; the bad copy goes
+            AppLog.skipped("MainUri.copyUri size", IllegalStateException("wrote $written of $expected bytes"))
+            ok = false
+            StreamUtil.deleteUri(context, dest)
+        }
         return ok
+    }
+
+    /**
+     * Size of the copy source in bytes, or -1 when it is not known: a file's length, or a content uri's
+     * `OpenableColumns.SIZE` (providers that report no size or 0 count as unknown).
+     */
+    private fun sourceSize(context: Context, src: String, srcIsUri: Boolean): Long {
+        try {
+            if (!srcIsUri) {
+                // a file: address is a path too, as in StreamUtil.openFileInput
+                val path = if (src.startsWith("file:")) Uri.parse(src).path else src
+                val file = File(path ?: return -1L)
+                return if (file.isFile) file.length() else -1L
+            }
+            context.contentResolver.query(Uri.parse(src), arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val column = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (column >= 0 && !cursor.isNull(column)) {
+                        val size = cursor.getLong(column)
+                        if (size > 0) return size
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("MainUri.sourceSize", e)
+        }
+        return -1L
     }
 
     @JvmStatic

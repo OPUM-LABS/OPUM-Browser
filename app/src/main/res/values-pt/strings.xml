@@ -2355,4 +2355,9 @@ Por favor, tente novamente mais tarde."</string>
     <string name="text_not_exact">Alguns bytes deste arquivo não são texto no seu conjunto de caracteres. Para proteger o arquivo, as alterações são salvas como cópia.</string>
     <string name="text_saved_utf8">Salvo como UTF-8: %1$s não comporta alguns dos caracteres.</string>
     <string name="lock_wait">Tentativas erradas demais. Tente de novo em %1$d s</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">%1$d arquivo ignorado: o nome não pode ser usado</item>
+        <item quantity="many">%1$d arquivos ignorados: os nomes não podem ser usados</item>
+        <item quantity="other">%1$d arquivos ignorados: os nomes não podem ser usados</item>
+    </plurals>
 </resources>

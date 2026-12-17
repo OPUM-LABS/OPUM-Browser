@@ -16,14 +16,16 @@ import org.json.JSONObject
  * page gets the login in its name and password fields, nothing more (before, every saved login of the site was put
  * into the page as script variables on every load).
  *
+ * Visible means what the user can see ([SEEN_JS]: a real size, on the page, not see-through or hidden; before
+ * 2026-12-17 only `offsetParent`, which also let fields placed off screen count).
  * The password goes into the first visible password field; the name into the visible text, e-mail or phone field
  * just before it (or one marked as a user name), never a search or captcha field. A page that asks for the name
  * first (two-step logins) gets the name only. Values are set the way typing does, so pages built with frameworks see
  * them.
  */
 fun WebViewActivity.fillLogin(user: String?, pass: String?) {
-    val js = "(function(u,p){" +
-        "function shown(e){return !e.disabled&&!e.readOnly&&e.offsetParent!==null&&e.type!=='hidden';}" +
+    val js = "(function(u,p){" + SEEN_JS +
+        "function shown(e){return !e.disabled&&!e.readOnly&&e.type!=='hidden'&&seen(e);}" +
         "function put(e,v){if(!e||v==null)return;e.focus();" +
         "var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(e,v);" +
         "e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}" +
@@ -44,17 +46,17 @@ fun WebViewActivity.fillLogin(user: String?, pass: String?) {
  * two password fields), "login" (one password field), "none". Only fields the user can see and type in count.
  */
 private const val FORM_KIND_JS =
-    "(function(){var a=Array.prototype.slice.call(document.querySelectorAll(\"input[type='password']\"))" +
-        ".filter(function(e){return !e.disabled&&!e.readOnly&&e.offsetParent!==null;});" +
+    "(function(){" + SEEN_JS + "var a=Array.prototype.slice.call(document.querySelectorAll(\"input[type='password']\"))" +
+        ".filter(function(e){return !e.disabled&&!e.readOnly&&seen(e);});" +
         "if(!a.length)return 'none';" +
         "if(a.length>1||a.some(function(e){return (e.autocomplete||'').indexOf('new-password')>=0;}))return 'new';" +
         "return 'login';})()"
 
 /** Fills [password] into the page's new-password fields (the password and its repeat), the way typing does. */
 private fun WebViewActivity.fillNewPassword(password: String) {
-    val js = "(function(p){var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;" +
+    val js = "(function(p){" + SEEN_JS + "var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;" +
         "Array.prototype.slice.call(document.querySelectorAll(\"input[type='password']\"))" +
-        ".filter(function(e){return !e.disabled&&!e.readOnly&&e.offsetParent!==null&&(e.autocomplete||'').indexOf('current-password')<0;})" +
+        ".filter(function(e){return !e.disabled&&!e.readOnly&&seen(e)&&(e.autocomplete||'').indexOf('current-password')<0;})" +
         ".forEach(function(e){s.call(e,p);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));});" +
         "})(" + JSONObject.quote(password) + ");"
     evalJs(currentPage, js, true)
@@ -95,6 +97,21 @@ fun WebViewActivity.closeLoginFillBar(pageStart: Boolean = false) {
     if (pageStart && bar is AddressSaveBar && bar.survive-- > 0) return
     floatingState.loginFillBar = null
     try { floatingState.overlays?.removeView(bar) } catch (e: Exception) { AppLog.skipped("LoginFill.closeLoginFillBar", e) }
+}
+
+/**
+ * Another page came to the front ([WebViewActivity.currentPage]): a login or address fill bar made for the page
+ * before goes, it would stay up over another site until tapped (2026-12-17 review). An address save bar stays: it
+ * fills nothing and is answered on its own (AddressSaveBar).
+ */
+internal fun WebViewActivity.frontPageChanged() {
+    val bar = floatingState.loginFillBar ?: return
+    if (bar is AddressSaveBar) return
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+        closeLoginFillBar()
+    } else {
+        runOnUiThread { if (floatingState.loginFillBar === bar) closeLoginFillBar() }
+    }
 }
 
 /**

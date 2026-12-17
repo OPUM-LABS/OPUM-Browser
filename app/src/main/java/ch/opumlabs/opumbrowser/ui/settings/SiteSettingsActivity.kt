@@ -333,7 +333,7 @@ class SiteSettingsActivity : OpumComposeActivity() {
                 confirmButton = {
                     TextButton(onClick = {
                         confirm = false
-                        SiteData.clearData(host) // WebStorage / cookies: main thread
+                        SiteData.clearData(host, this@SiteSettingsActivity) // WebStorage / cookies: main thread (sub-path cookies follow)
                         background { SiteData.clearAndReset(it, host) }
                         ch.opumlabs.opumbrowser.main.MainUtil.showToast(this@SiteSettingsActivity, R.string.site_info_cleared)
                     }) { Text(stringResource(R.string.site_info_clear_ok)) }

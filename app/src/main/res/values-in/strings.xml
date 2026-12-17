@@ -2318,4 +2318,7 @@ Silakan coba lagi nanti."</string>
     <string name="text_not_exact">Beberapa byte dalam file ini bukan teks dalam set karakternya. Agar file tetap aman, perubahan disimpan sebagai salinan.</string>
     <string name="text_saved_utf8">Disimpan sebagai UTF-8: %1$s tidak dapat menampung beberapa karakter.</string>
     <string name="lock_wait">Terlalu banyak percobaan salah. Coba lagi dalam %1$d dtk</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="other">%1$d file dilewati: namanya tidak dapat digunakan</item>
+    </plurals>
 </resources>

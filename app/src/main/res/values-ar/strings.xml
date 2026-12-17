@@ -2412,4 +2412,12 @@
     <string name="text_not_exact">بعض بايتات هذا الملف ليست نصًا في مجموعة أحرفه. حفاظًا على الملف، تُحفظ التغييرات كنسخة.</string>
     <string name="text_saved_utf8">حُفظ بترميز UTF-8: لا يدعم %1$s بعض الأحرف.</string>
     <string name="lock_wait">محاولات خاطئة كثيرة. حاول مجددًا بعد %1$d ث</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="zero">تم تخطي %1$d ملف: لا يمكن استخدام الاسم</item>
+        <item quantity="one">تم تخطي %1$d ملف: لا يمكن استخدام اسمه</item>
+        <item quantity="two">تم تخطي %1$d ملفين: لا يمكن استخدام اسميهما</item>
+        <item quantity="few">تم تخطي %1$d ملفات: لا يمكن استخدام أسمائها</item>
+        <item quantity="many">تم تخطي %1$d ملفًا: لا يمكن استخدام أسمائها</item>
+        <item quantity="other">تم تخطي %1$d ملف: لا يمكن استخدام أسمائها</item>
+    </plurals>
 </resources>

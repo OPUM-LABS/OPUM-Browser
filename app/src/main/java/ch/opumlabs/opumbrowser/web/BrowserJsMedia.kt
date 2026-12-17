@@ -336,10 +336,7 @@ internal fun BrowserJsInterface.faceNoVideoToast() {
     showToast(wa, AppR.string.no_down_video)
 }
 
-internal fun BrowserJsInterface.parseVideoJson() {
+internal fun BrowserJsInterface.parseVideoJson(faceJson: String?, faceKind: Int) {
     val webViewActivity = wa
-    val faceJson = webViewActivity.bridgeState.faceJson
-    val faceKind = webViewActivity.bridgeState.faceKind
-    webViewActivity.bridgeState.faceJson = null
     webViewActivity.pageVideo.parseVideoJson(faceKind, faceJson)
 }

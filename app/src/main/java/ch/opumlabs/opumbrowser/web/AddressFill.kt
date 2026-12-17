@@ -51,6 +51,14 @@ object AddressManager {
 }
 
 /**
+ * `seen(e)`: the user can see the field: a real size, on the page, not see-through, not hidden (2026-12-17 review).
+ * Used by the address scripts below and by the login fill (LoginFill.kt).
+ */
+internal const val SEEN_JS =
+    "function seen(e){var r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.right+window.scrollX<=0||r.bottom+window.scrollY<=0)return false;" +
+        "for(var n=e;n&&n.nodeType===1;n=n.parentElement){var cs=getComputedStyle(n);if(parseFloat(cs.opacity)===0||(n===e&&(cs.visibility==='hidden'||cs.visibility==='collapse')))return false;}return true;}"
+
+/**
  * Field recognition shared by the scripts below: `kind(element)` and `scan()` (kind -> first such field). Text fields
  * count only when the user can see them (a real size, on the page, not see-through or hidden): fields placed off screen
  * got the whole saved address while only name and city showed (2026-12-17 review). Drop-down lists keep the plain check,
@@ -73,8 +81,7 @@ var OA_RULES=[
 ['given',/first.?name|given|fname|vorname|pr[eé]nom|\bnombre\b|\bnome\b|imi[eę]|имя/],
 ['family',/last.?name|family|surname|lname|nachname|\bnom\b|apellido|cognome|sobrenome|nazwisko|фамили/],
 ['name',/full.?name|your.?name|\bname\b|contact.?name|recipient|empf[aä]nger|destinataire/]];
-function seen(e){var r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.right+window.scrollX<=0||r.bottom+window.scrollY<=0)return false;
-for(var n=e;n&&n.nodeType===1;n=n.parentElement){var cs=getComputedStyle(n);if(parseFloat(cs.opacity)===0||(n===e&&(cs.visibility==='hidden'||cs.visibility==='collapse')))return false;}return true;}
+$SEEN_JS
 function kind(e){
 var t=(e&&e.tagName||'').toLowerCase();if(t!=='input'&&t!=='select'&&t!=='textarea')return null;
 var ty=(e.type||'').toLowerCase();if(t==='input'&&!/^(text|email|tel)?$/.test(ty))return null;

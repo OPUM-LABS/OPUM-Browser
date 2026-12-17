@@ -33,6 +33,16 @@ class PageSecretTest {
     }
 
     @Test
+    fun sensitiveCallsGetThePageToken() {
+        val js = PageSecret.rewrite("android.onPassResult(user,pass);android.onPassClick();if(android.onTextDet){}", "tok")
+        assertTrue(js, js.contains("${PageSecret.BRIDGE}.onPassResult('tok',user,pass)"))
+        assertTrue(js, js.contains("${PageSecret.BRIDGE}.onPassClick()"))
+        assertTrue(js, js.contains("${PageSecret.BRIDGE}.onTextDet)"))
+        // no token (views with other bridges): the calls stay as they are
+        assertTrue(PageSecret.rewrite("android.onObserDet(t,1);").contains("${PageSecret.BRIDGE}.onObserDet(t,1)"))
+    }
+
+    @Test
     fun otherTextStays() {
         val js = "location.href='https://opumlabs.ch';var p='android.permission.CAMERA';var x=androidVersion;"
         assertEquals(js, PageSecret.rewrite(js))

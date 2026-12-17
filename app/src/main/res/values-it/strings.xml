@@ -2356,4 +2356,9 @@ Riprova tra poco."</string>
     <string name="text_not_exact">Alcuni byte di questo file non sono testo nel suo set di caratteri. Per proteggere il file, le modifiche vengono salvate come copia.</string>
     <string name="text_saved_utf8">Salvato come UTF-8: %1$s non può contenere alcuni caratteri.</string>
     <string name="lock_wait">Troppi tentativi errati. Riprova tra %1$d s</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="one">%1$d file saltato: il nome non è utilizzabile</item>
+        <item quantity="many">%1$d file saltati: i nomi non sono utilizzabili</item>
+        <item quantity="other">%1$d file saltati: i nomi non sono utilizzabili</item>
+    </plurals>
 </resources>

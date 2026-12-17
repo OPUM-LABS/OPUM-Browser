@@ -2316,4 +2316,7 @@
     <string name="text_not_exact">บางไบต์ในไฟล์นี้ไม่ใช่ข้อความในชุดอักขระของไฟล์ เพื่อให้ไฟล์ปลอดภัย การเปลี่ยนแปลงจะบันทึกเป็นสำเนา</string>
     <string name="text_saved_utf8">บันทึกเป็น UTF-8 แล้ว: %1$s ไม่รองรับอักขระบางตัว</string>
     <string name="lock_wait">ลองผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d วินาที</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="other">ข้ามไฟล์ %1$d ไฟล์: ใช้ชื่อไฟล์ไม่ได้</item>
+    </plurals>
 </resources>

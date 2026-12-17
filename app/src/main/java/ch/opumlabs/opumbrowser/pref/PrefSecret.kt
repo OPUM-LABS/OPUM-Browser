@@ -40,8 +40,11 @@ class PrefSecret(context: Context?) : PrefCore(context, "PrefSecret") {
         @JvmStatic
         fun load(context: Context?, reload: Boolean) {
             if (context == null) return
+            // asked before the settings are read: reading them may write the file (pinned defaults)
+            val fresh = !java.io.File(java.io.File(context.filesDir, ".pref"), "PrefSecret").exists()
             if (reload) get(context, true)
             ch.opumlabs.opumbrowser.pref.store.SecretSettings.load(context)
+            if (fresh) ch.opumlabs.opumbrowser.pref.store.SecretSettings.guardRestoredSpaces(context)
         }
 
         @JvmStatic

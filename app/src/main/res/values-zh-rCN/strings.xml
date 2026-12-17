@@ -2317,4 +2317,7 @@
     <string name="text_not_exact">此文件中的部分字节不是其字符集中的文本。为保护文件，更改将另存为副本。</string>
     <string name="text_saved_utf8">已保存为 UTF-8：%1$s 无法表示部分字符。</string>
     <string name="lock_wait">错误尝试次数过多。请在 %1$d 秒后重试</string>
+    <plurals name="sftp_upload_skipped">
+        <item quantity="other">已跳过 %1$d 个文件：其名称无法使用</item>
+    </plurals>
 </resources>
