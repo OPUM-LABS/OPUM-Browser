@@ -299,22 +299,21 @@ class BrowserChromeClient(val wa: WebViewActivity) : WebChromeClient() {
             result.confirm()
             return true
         }
-        if (!message.isNullOrEmpty() && message.startsWith("sb:")) {
-            if (message == "sb:ads_preview") {
-                webViewActivity.showWebViewDialog(webViewActivity.pageState.pageUrl, 0, null, true)
-            } else if (message == "sb:ads_open") {
-                webViewActivity.pageState.adsDialogUrl = webViewActivity.pageState.pageUrl
-                webViewActivity.pageState.adsAllowed = true
-                webViewActivity.reloadPage()
-            } else if (message == "sb:go_back") {
-                webViewActivity.blockPageBack()
-            } else if (message == "sb:ads_allow") {
-                webViewActivity.allowBlockedSite()
-            } else if (message == "sb:filter_settings") {
-                ch.opumlabs.opumbrowser.ui.settings.settingsPageIntent(webViewActivity, ch.opumlabs.opumbrowser.ui.settings.SettingsPage.ADS, false, 0, null)?.let { webViewActivity.startActivity(it) }
-            } else if (message == "sb:link_setting") {
-                webViewActivity.onUrlLinkAction(11, webViewActivity.pageState.pageUrl, null)
-            } else if (message.startsWith("sb:lang=")) {
+        if (message.startsWith("sb:")) {
+            // block page buttons carry this run's token; a bare `sb:` from any page or frame is dropped quietly
+            when (BlockPage.command(message)) {
+                "ads_open" -> {
+                    webViewActivity.pageState.adsDialogUrl = webViewActivity.pageState.pageUrl
+                    webViewActivity.pageState.adsAllowed = true
+                    webViewActivity.reloadPage()
+                }
+                "go_back" -> webViewActivity.blockPageBack()
+                "ads_allow" -> webViewActivity.allowBlockedSite()
+                "filter_settings" -> ch.opumlabs.opumbrowser.ui.settings.settingsPageIntent(webViewActivity, ch.opumlabs.opumbrowser.ui.settings.SettingsPage.ADS, false, 0, null)?.let { webViewActivity.startActivity(it) }
+                "link_setting" -> webViewActivity.onUrlLinkAction(11, webViewActivity.pageState.pageUrl, null)
+            }
+            // the language check's fallback when the bridge is gone; only starts a check, so it stays without a token
+            if (message.startsWith("sb:lang=")) {
                 val alertText = if (message.length > 8) message.substring(8) else null
                 if ("0" == alertText) {
                     webViewActivity.translateState.langCheckRunning = false

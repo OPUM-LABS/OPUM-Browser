@@ -712,4 +712,6 @@
         <item quantity="many">%d ocorrências substituídas</item>
         <item quantity="other">%d ocorrências substituídas</item>
     </plurals>
+    <string name="text_not_exact">Alguns bytes deste ficheiro não são texto no seu conjunto de caracteres. Para proteger o ficheiro, as alterações são guardadas como cópia.</string>
+    <string name="text_saved_utf8">Guardado como UTF-8: %1$s não suporta alguns dos caracteres.</string>
 </resources>

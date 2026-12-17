@@ -98,7 +98,24 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
      * progress through onprogress, then onload; failures go to onerror / ontimeout (upload.onerror when sending
      * the body fails). Only status 200 bodies are read.
      */
-    fun sendNow(): WebViewXmlHttpResponse {
+    fun sendNow(): WebViewXmlHttpResponse = try {
+        sendOnce()
+    } finally {
+        forgetCallbacks()
+    }
+
+    /** Drops this call's numbered callbacks from the page once the request is over (see Script.buildScript). */
+    private fun forgetCallbacks() {
+        val names = listOf(onLoadFn, onErrorFn, onProgressFn, onStateFn, onTimeoutFn) +
+            listOf("onabort", "onerror", "onload", "onprogress").map { uploadJson?.optString(it) }
+        val js = names.filter { !it.isNullOrEmpty() && CALLBACK_NAME.matches(it) }
+            .joinToString("") { "delete unsafeWindow.$it;" }
+        if (js.isEmpty()) return
+        // queued behind the callbacks themselves, so they still find their functions
+        PageScripts.evalJs(targetWeb, "(function(){$js})();", true)
+    }
+
+    private fun sendOnce(): WebViewXmlHttpResponse {
         val mimeOverride = mimeTypeOverride
         val onState = onStateFn
         val resp = WebViewXmlHttpResponse(contextJson)
@@ -121,60 +138,93 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
         var reader: UnicodeReader? = null
         var uploading = false
         try {
-            conn = url.openConnection() as HttpURLConnection
-            resp.readyState = 1
-            callBack(resp, onState)
-            val body = bodyBytes()
-            if (body != null) {
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Length", body.size.toString())
+            // Redirects are followed here, not by HttpURLConnection, so every hop passes [reachable]: else a public
+            // address could send the request on to the local network.
+            var current: URL = url
+            var method: String = requestMethod ?: "GET"
+            var body = bodyBytes()
+            var hops = 0
+            while (true) {
+                val c = current.openConnection() as HttpURLConnection
+                conn = c
+                c.instanceFollowRedirects = false
+                if (hops == 0) {
+                    resp.readyState = 1
+                    callBack(resp, onState)
+                }
+                if (body != null) {
+                    c.doOutput = true
+                    c.setRequestProperty("Content-Length", body.size.toString())
+                }
+                c.requestMethod = method
+                if (headersJson != null) {
+                    applyHeaders(c)
+                }
+                // the password only goes to the host it was given for
+                if (!authUser.isNullOrEmpty() && !authPassword.isNullOrEmpty() && current.host.equals(url.host, true)) {
+                    applyAuth(c)
+                }
+                if (!mimeOverride.isNullOrEmpty()) {
+                    c.setRequestProperty("Content-Type", mimeOverride)
+                }
+                if (timeoutMs > 0) {
+                    c.connectTimeout = timeoutMs
+                    c.readTimeout = timeoutMs
+                }
+                c.connect()
+                if (body != null) {
+                    uploading = true
+                    val stream = c.outputStream
+                    out = stream
+                    stream.write(body)
+                    stream.flush()
+                    stream.close()
+                    out = null
+                    if (hops == 0) callUploadLoad(resp)
+                    uploading = false
+                }
+                val status = c.responseCode
+                val location = if (status in 300..399 && status != 304) c.getHeaderField("Location") else null
+                if (location.isNullOrEmpty()) break
+                val next = try { URL(current, location) } catch (_: Exception) { null }
+                c.disconnect()
+                conn = null
+                hops++
+                if (next == null || hops > MAX_REDIRECTS || !reachable(next)) {
+                    callBack(resp, onError)
+                    return resp
+                }
+                // as browsers do: only 307 and 308 repeat the method and body
+                if (status != 307 && status != 308) {
+                    if (method != "HEAD") method = "GET"
+                    body = null
+                }
+                current = next
             }
-            conn.requestMethod = requestMethod
-            if (headersJson != null) {
-                applyHeaders(conn)
-            }
-            if (!authUser.isNullOrEmpty() && !authPassword.isNullOrEmpty()) {
-                applyAuth(conn)
-            }
-            if (!mimeOverride.isNullOrEmpty()) {
-                conn.setRequestProperty("Content-Type", mimeOverride)
-            }
-            if (timeoutMs > 0) {
-                conn.connectTimeout = timeoutMs
-                conn.readTimeout = timeoutMs
-            }
-            conn.connect()
-            if (body != null) {
-                uploading = true
-                out = conn.outputStream
-                out.write(body)
-                out.flush()
-                out.close()
-                callUploadLoad(resp)
-                uploading = false
-            }
-            val status = conn.responseCode
+            val done = conn ?: return resp
+            // read once already: the connection keeps it
+            val status = done.responseCode
             resp.status = status
-            resp.statusText = conn.responseMessage
-            resp.finalUrl = conn.getURL().toString()
+            resp.statusText = done.responseMessage
+            resp.finalUrl = done.getURL().toString()
             resp.readyState = 2
             callBack(resp, onState)
             if (status != 200) {
-                conn.disconnect()
+                done.disconnect()
                 callBack(resp, onError)
                 return resp
             }
-            Companion.headerText(conn)?.let { headers ->
+            Companion.headerText(done)?.let { headers ->
                 resp.responseHeaders = headers
             }
-            val length = conn.contentLength
+            val length = done.contentLength
             if (length > 0) {
                 resp.lengthComputable = true
                 resp.total = length.toLong()
             }
             resp.readyState = 3
             callBack(resp, onState)
-            reader = UnicodeReader(conn.inputStream, conn.contentEncoding)
+            reader = UnicodeReader(done.inputStream, done.contentEncoding)
             val chars = CharArray(4096)
             var sb: StringBuilder? = null
             var loaded = 0
@@ -193,7 +243,7 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
             }
             reader.close()
             reader = null
-            conn.disconnect()
+            done.disconnect()
             if (sb != null) {
                 resp.responseText = sb.toString()
             }
@@ -302,6 +352,12 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
     }
 
     companion object {
+        /** Redirect hops a script request follows before it counts as failed (the usual browser limit). */
+        private const val MAX_REDIRECTS = 20
+
+        /** A callback name Script.buildScript hands out; anything else is not put into page code. */
+        private val CALLBACK_NAME = Regex("[A-Za-z0-9_]+")
+
         /** [reachable] for a request to [url] from a script on [pageHost]. */
         fun reachable(url: URL, pageHost: String?): Boolean {
             if (url.protocol != "http" && url.protocol != "https") return false

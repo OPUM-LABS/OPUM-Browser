@@ -8,12 +8,10 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.BufferedReader
-import java.io.BufferedWriter
 import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.InputStreamReader
-import java.io.OutputStream
-import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
 import ch.opumlabs.opumbrowser.main.StreamUtil
 
@@ -46,12 +44,14 @@ open class PrefCore(context: Context?, prefName: String?) {
     }
 
     fun writeFile() {
-        var bufferedWriter: BufferedWriter?
         val save: String?
-        if (json == null || filePath.isNullOrEmpty()) {
+        val path = filePath
+        if (json == null || path.isNullOrEmpty()) {
             return
         }
-        var outputStream: OutputStream? = null
+        // written to a side file and renamed over the old one, so a failed write (full storage, app killed)
+        // leaves the previous settings whole instead of an empty or cut file
+        val temp = File("$path.tmp")
         try {
             synchronized(dataLock) {
                 save = json.toString()
@@ -66,33 +66,17 @@ open class PrefCore(context: Context?, prefName: String?) {
                     file.mkdir()
                 }
             }
-            var fileOut = StreamUtil.openFileOutput(filePath, false)
-            try {
-                bufferedWriter =
-                    BufferedWriter(OutputStreamWriter(fileOut, StandardCharsets.UTF_8))
-                try {
-                    bufferedWriter.write(save)
-                } catch (_: Exception) {
-                    outputStream = fileOut
-                    fileOut = outputStream
-                }
-            } catch (_: Exception) {
-                bufferedWriter = null
+            FileOutputStream(temp).use { fileOut ->
+                fileOut.write(save.toByteArray(StandardCharsets.UTF_8))
+                fileOut.flush()
+                fileOut.fd.sync()
             }
-            if (bufferedWriter != null) {
-                try {
-                    bufferedWriter.close()
-                } catch (_: Exception) {
-                }
+            if (!temp.renameTo(File(path))) {
+                temp.delete()
             }
-            if (fileOut != null) {
-                try {
-                    fileOut.close()
-                } catch (_: Exception) {
-                }
-            }
-        } catch (_: Exception) {
-            bufferedWriter = null
+        } catch (e: Exception) {
+            AppLog.skipped("PrefCore.writeFile", e)
+            temp.delete()
         }
     }
 

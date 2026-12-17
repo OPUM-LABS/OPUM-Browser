@@ -98,6 +98,8 @@ class DialogDownBlob(
     var chunksWritten: Int = 0
     var finished: Boolean = false
     var stopped: Boolean = false
+    /** The file could not be opened or written (storage full, folder gone): the download stops as failed. */
+    private var writeFailed: Boolean = false
 
     val mainHandler: Handler = Handler(Looper.getMainLooper())
 
@@ -113,6 +115,17 @@ class DialogDownBlob(
             return
         }
         showToast(appContext, AppR.string.cancelled)
+        dismiss()
+    }
+
+    /** Write failure: aborts the page transfer, says "Fail" and closes. */
+    private fun failedToast() {
+        if (appContext == null) {
+            return
+        }
+        stopped = true
+        abortPage()
+        showToast(appContext, AppR.string.fail)
         dismiss()
     }
 
@@ -213,22 +226,30 @@ class DialogDownBlob(
                         val index = blobItem.index
                         blobItem.index = -1
                         blobItem.data = null
+                        // no stream (open failed) or a failed write: stop, or the loop would spin and the file be reported complete
+                        val out = dialogDownBlob.outStream
+                        if (out == null) {
+                            dialogDownBlob.writeFailed = true
+                            break
+                        }
                         try {
-                            dialogDownBlob.outStream?.write(bytes, 0, index)
+                            out.write(bytes, 0, index)
                             dialogDownBlob.chunksWritten++
                         } catch (e: Exception) {
                             AppLog.skipped("DialogDownBlob.deleteUriTask", e)
+                            dialogDownBlob.writeFailed = true
+                            break
                         }
                         val handler = dialogDownBlob.mainHandler
                         handler.post { dialogDownBlob.showProgressNow() }
                     }
                 }
             }
-            if (dialogDownBlob.stopped) {
+            if (dialogDownBlob.stopped || dialogDownBlob.writeFailed) {
                 break
             }
         }
-        if (dialogDownBlob.stopped) {
+        if (dialogDownBlob.stopped || dialogDownBlob.writeFailed) {
             dialogDownBlob.outStream?.let { outputStream ->
                 try {
                     outputStream.close()
@@ -241,7 +262,7 @@ class DialogDownBlob(
             if (downItem != null) {
                 StreamUtil.deleteUri(dialogDownBlob.appContext, dialogDownBlob.filePath)
                 val handler = dialogDownBlob.mainHandler
-                handler.post { dialogDownBlob.cancelledToast() }
+                if (dialogDownBlob.stopped) handler.post { dialogDownBlob.cancelledToast() } else handler.post { dialogDownBlob.failedToast() }
             }
         } else if (dialogDownBlob.chunksWritten >= dialogDownBlob.chunkCount) {
             dialogDownBlob.outStream?.let { outputStream ->
@@ -387,17 +408,22 @@ class DialogDownBlob(
     fun stopBlob() {
         if (!stopped) {
             stopped = true
-            evalJs(
-                webViewRef,
-                "var sbblb=document.getElementById('sb_down_blob');if(sbblb){document.body.removeChild(sbblb);}if(xhr){xhr.abort();xhr=null;}",
-                true
-            )
+            abortPage()
         }
         if (appContext == null || !finished) {
             dismiss()
             return
         }
         canceling = true
+    }
+
+    /** Stops the page's transfer of the blob. */
+    private fun abortPage() {
+        evalJs(
+            webViewRef,
+            "var sbblb=document.getElementById('sb_down_blob');if(sbblb){document.body.removeChild(sbblb);}if(xhr){xhr.abort();xhr=null;}",
+            true
+        )
     }
 
     fun onChunk(index: Int, dataLength: Int, chunkIndex: Int, chunkData: String?) {

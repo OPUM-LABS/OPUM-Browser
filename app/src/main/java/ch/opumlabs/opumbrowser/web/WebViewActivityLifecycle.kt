@@ -527,7 +527,8 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
             createFlag = true
         }
     } else {
-        val stringExtra = activity.intent.getStringExtra("EXTRA_PATH")
+        // the screen is exported: the same check as in onNewIntent, so another app cannot open a private file here
+        val stringExtra = activity.intent.getStringExtra("EXTRA_PATH")?.takeIf { !UrlUtil.refusedFromOutside(activity, it) }
         activity.pageState.pageUrl = stringExtra
         if ("web_restart_url" == stringExtra) {
             created = true

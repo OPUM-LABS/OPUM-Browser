@@ -186,8 +186,9 @@ fun SftpScreen(
         val folder = path ?: return
         val names = all.map { it.name }.toSet()
         val picked = uris.mapNotNull { uri ->
-            val doc = DocumentFile.fromSingleUri(context, uri)
-            val name = doc?.name ?: return@mapNotNull null
+            val doc = DocumentFile.fromSingleUri(context, uri) ?: return@mapNotNull null
+            // only the last part of another app's name: "../x" must not leave the folder shown
+            val name = SftpFiles.uploadName(doc.name) ?: return@mapNotNull null
             Pending(uri, name, doc.length())
         }
         val (clash, free) = picked.partition { it.name in names }

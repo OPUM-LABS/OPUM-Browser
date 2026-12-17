@@ -14,7 +14,6 @@ import java.io.EOFException
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.math.BigInteger
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -57,6 +56,13 @@ object DownSaveSplit {
             }
             countSegment(item, audio, done)
             return
+        }
+        val keyIndex = if (audio) index - item.audioStart else index
+        val keys = if (audio) item.audioKeys else item.videoKeys
+        val encrypted = !inline && encItemAt(keyIndex, keys) != null
+        if (encrypted) {
+            // a CBC stream cannot go on from decrypted bytes on disk: an encrypted segment always starts from zero
+            File(path).delete()
         }
         val have = FileNames.fileSizeOf(context, path)
         if (!resumed) {
@@ -124,10 +130,17 @@ object DownSaveSplit {
             }
             return
         }
-        val cipher = if (audio)
-            cipherFor(context, item, index - item.audioStart, item.audioKeys, item.audioSegments)
+        val cipher = if (encrypted)
+            cipherFor(context, item, keyIndex, keys, if (audio) item.audioSegments else item.videoSegments)
         else
-            cipherFor(context, item, index, item.videoKeys, item.videoSegments)
+            null
+        if (encrypted && cipher == null) {
+            // no key: never store the segment still encrypted; try again, the download fails after the retries
+            if (item.status == DownStatus.RUNNING) {
+                saveSegmentRetry(context, item, url, index, digits, audio, inline, 0, retries, null, false, listener)
+            }
+            return
+        }
         val conn = StreamUtil.openHttpConnection(DownSavePath.CONNECT_TIMEOUT, DownSavePath.READ_TIMEOUT, context, plainUrl, item.referer, false)
         if (conn == null) {
             if (item.status == DownStatus.RUNNING) {
@@ -157,6 +170,7 @@ object DownSaveSplit {
         var out: OutputStream? = null
         var permanent = false
         var retryAfter = 0L
+        var decryptFailed = false
         try {
             val ranged = rangeLength > 0
             if (ranged) {
@@ -193,9 +207,15 @@ object DownSaveSplit {
             } else {
                 `in` = conn.inputStream
                 if (item.httpStatus == 429) item.httpStatus = 0 // data flows again
-                out = StreamUtil.openOutput(context, path, have > 0)
+                var from = have
+                if (have > 0 && status == 200) {
+                    // the server ignored the Range header and sends the whole segment: write it from the start
+                    item.totalSize -= have
+                    from = 0
+                }
+                out = StreamUtil.openOutput(context, path, from > 0)
                 val buf = ByteArray(DownSavePath.BUFFER_SIZE) // 64 KB (was 1 KB)
-                var segmentBytes = have
+                var segmentBytes = from
                 try {
                     while (true) {
                         if (item.status != DownStatus.RUNNING) break
@@ -207,16 +227,10 @@ object DownSaveSplit {
                             item.readSize = item.totalSize
                         }
                         if (cipher != null) {
-                            var plain: ByteArray?
-                            try {
-                                plain = cipher.update(buf, 0, read)
-                            } catch (_: Exception) {
-                                plain = null
-                            }
+                            // null while less than a block has come; a failure ends this attempt (never ciphertext)
+                            val plain: ByteArray? = cipher.update(buf, 0, read)
                             if (plain != null) {
                                 (out ?: throw java.io.IOException("no output stream")).write(plain, 0, plain.size)
-                            } else {
-                                (out ?: throw java.io.IOException("no output stream")).write(buf, 0, read)
                             }
                         } else {
                             (out ?: throw java.io.IOException("no output stream")).write(buf, 0, read)
@@ -232,16 +246,19 @@ object DownSaveSplit {
                     }
                 } catch (_: EOFException) {
                 }
-                if (cipher != null) {
+                if (cipher != null && item.status == DownStatus.RUNNING) {
                     try {
                         val tail = cipher.doFinal()
                         (out ?: throw java.io.IOException("no output stream")).write(tail, 0, tail.size)
                     } catch (e: Exception) {
+                        // cut-off data or a wrong key: try again, and fetch the key again in case it was bad
                         AppLog.skipped("DownSaveSplit.saveSegment", e)
+                        decryptFailed = true
+                        encItemAt(keyIndex, keys)?.fetched = null
                     }
                 }
-                retry = false
-                if (item.status == DownStatus.RUNNING) {
+                retry = decryptFailed
+                if (item.status == DownStatus.RUNNING && !decryptFailed) {
                     countSegment(item, audio, segmentBytes)
                     finished = true
                 }
@@ -269,6 +286,8 @@ object DownSaveSplit {
             listener.onStarted(item)
             return
         }
+        // an encrypted segment keeps nothing of a failed attempt, so its progress does not reset the retries
+        val kept = progressed && cipher == null
         if (retry && item.status == DownStatus.RUNNING) {
             saveSegmentRetry(
                 context,
@@ -279,7 +298,7 @@ object DownSaveSplit {
                 audio,
                 inline,
                 nextWait,
-                if (progressed) 0 else retries,
+                if (kept) 0 else retries,
                 location,
                 progressed,
                 listener,
@@ -300,7 +319,7 @@ object DownSaveSplit {
         item.readSize = totalSize(item)
     }
 
-    /** AES cipher for segment `index`, fetching (and caching) its key; null if unencrypted.  */
+    /** AES cipher for segment `index`, fetching (and caching) its key; null if unencrypted or no key.  */
     private fun cipherFor(
         context: Context?,
         item: DownItem,
@@ -321,7 +340,12 @@ object DownSaveSplit {
             }
             keyBytes = key.fetched
         }
-        return makeCipher(keyBytes, ivFor(index, ivs))
+        val cipher = makeCipher(keyBytes, ivFor(index, ivs))
+        if (cipher == null) {
+            // an unusable key is not kept, the next attempt fetches it again
+            key?.fetched = null
+        }
+        return cipher
     }
 
     @JvmStatic
@@ -410,37 +434,9 @@ object DownSaveSplit {
         return padded
     }
 
-    /** IV bytes of segment `index` parsed from its hex IV attribute (cached in the item).  */
+    /** IV bytes of segment `index`, set per segment by [HlsMedia.parse].  */
     @JvmStatic
-    fun ivFor(index: Int, ivs: ArrayList<MainDownSvc.EncItem?>?): ByteArray? {
-        val item = encItemAt(index, ivs) ?: return null
-        if (item.fetched != null) {
-            return item.fetched
-        }
-        var hex = item.keyUri
-        if (!hex.isNullOrEmpty()) {
-            if (hex.startsWith("0x") || hex.startsWith("0X")) {
-                hex = hex.substring(2)
-            }
-            if (!hex.isNullOrEmpty()) {
-                try {
-                    var bytes = BigInteger(hex, 16).toByteArray()
-                    if (bytes.size >= 2 && bytes[0].toInt() == 0) {
-                        // Drop BigInteger's sign byte.
-                        val trimmed = ByteArray(bytes.size - 1)
-                        System.arraycopy(bytes, 1, trimmed, 0, trimmed.size)
-                        bytes = trimmed
-                    }
-                    pad16(bytes)?.let { padded ->
-                        item.fetched = padded
-                    }
-                } catch (e: Exception) {
-                    AppLog.skipped("DownSaveSplit.ivFor", e)
-                }
-            }
-        }
-        return item.fetched
-    }
+    fun ivFor(index: Int, ivs: ArrayList<MainDownSvc.EncItem?>?): ByteArray? = ivs?.getOrNull(index)?.fetched
 
     @JvmStatic
     fun totalSize(downItem: DownItem): Long {

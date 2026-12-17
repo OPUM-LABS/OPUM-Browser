@@ -2314,4 +2314,6 @@
     <plurals name="text_replaced">
         <item quantity="other">已替换 %d 处</item>
     </plurals>
+    <string name="text_not_exact">此文件中的部分字节不是其字符集中的文本。为保护文件，更改将另存为副本。</string>
+    <string name="text_saved_utf8">已保存为 UTF-8：%1$s 无法表示部分字符。</string>
 </resources>

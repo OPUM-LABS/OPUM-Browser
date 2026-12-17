@@ -40,6 +40,7 @@ class BlockedSettingsActivity : WebFilterActivity() {
         // the blocked links are guarded by the app lock or a lock of their own (SecretSettings.guardType, 2026-11-27)
         var ownLock by remember { mutableStateOf(SecretSettings.ownLock(2)) }
         var launchPurpose by remember { mutableIntStateOf(0) } // 1 open blocked links, 2 set lock, 3 clear lock
+        var pendingType by remember { mutableIntStateOf(0) } // the type picked while the current lock is confirmed
         var choosing by remember { mutableStateOf(false) }
         var lockGuide by remember { mutableStateOf(false) }
 
@@ -58,6 +59,27 @@ class BlockedSettingsActivity : WebFilterActivity() {
             }
             launchPurpose = 0
             linkLock = SecretSettings.linkLockType.value
+        }
+
+        // sets [type]; the current lock, if any, was given before
+        fun applyType(type: Int) {
+            if (type == 4) {
+                if (SecretSettings.linkLockType.value != type && MainUtil.canUseBiometric(context, true)) {
+                    SecretSettings.editLocal { set(SecretSettings.linkLockType, type) }
+                    SecretSettings.editLocal { set(SecretSettings.linkLockCode, "") }
+                    PrefSecret.saveLinkLock(context)
+                    linkLock = type
+                }
+            } else {
+                launchPurpose = 2
+                lockResult.launch(AppIntents.lockIntent(context, type).putExtra("EXTRA_PASS", 2).putExtra(Extras.KIND, LockComposeActivity.SET_CODE))
+            }
+        }
+
+        // the current lock was given for a change of type: now set the new one
+        val confirmResult = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (it.resultCode == RESULT_OK && pendingType != 0) applyType(pendingType)
+            pendingType = 0
         }
 
         SettingsScaffold(
@@ -103,16 +125,15 @@ class BlockedSettingsActivity : WebFilterActivity() {
                 selectedIndex = MainConst.lockValues.indexOf(linkLock),
                 onSelect = { index ->
                     val type = MainConst.lockValues[index]
-                    if (type == 4) {
-                        if (SecretSettings.linkLockType.value != type && MainUtil.canUseBiometric(context, true)) {
-                            SecretSettings.editLocal { set(SecretSettings.linkLockType, type) }
-                            SecretSettings.editLocal { set(SecretSettings.linkLockCode, "") }
-                            PrefSecret.saveLinkLock(context)
-                            linkLock = type
-                        }
+                    val current = SecretSettings.linkLockType.value
+                    if (type != 0 && current != 0 && !(type == 4 && current == 4)) {
+                        // changing a set lock asks for it first, else anyone could replace it (2026-12-17)
+                        pendingType = type
+                        confirmResult.launch(
+                            AppIntents.lockIntent(context, current).putExtra("EXTRA_PASS", 2).putExtra(Extras.KIND, LockComposeActivity.VERIFY)
+                        )
                     } else if (type != 0) {
-                        launchPurpose = 2
-                        lockResult.launch(AppIntents.lockIntent(context, type).putExtra("EXTRA_PASS", 2).putExtra(Extras.KIND, LockComposeActivity.SET_CODE))
+                        applyType(type)
                     } else if (SecretSettings.linkLockType.value != type) {
                         launchPurpose = 3 // the current lock must be confirmed before it is removed
                         lockResult.launch(

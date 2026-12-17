@@ -2314,4 +2314,6 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <plurals name="text_replaced">
         <item quantity="other">%d か所を置換しました</item>
     </plurals>
+    <string name="text_not_exact">このファイルの一部のバイトは、その文字コードのテキストではありません。ファイルを守るため、変更はコピーとして保存されます。</string>
+    <string name="text_saved_utf8">UTF-8 で保存しました: %1$s では一部の文字を扱えません。</string>
 </resources>

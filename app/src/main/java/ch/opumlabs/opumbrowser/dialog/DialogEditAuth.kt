@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.opumlabs.opumbrowser.R
 import ch.opumlabs.opumbrowser.main.MainUtil
@@ -33,15 +34,22 @@ import ch.opumlabs.opumbrowser.ui.browser.ComposeBottomDialog
 /**
  * The HTTP authentication prompt of a page: name and password (with "show password"); Apply checks both are filled and
  * hands them to the WebView's [HttpAuthHandler]; closing the dialog any other way cancels the request. Compose now (on
- * [ComposeBottomDialog]); same constructor, it shows itself.
+ * [ComposeBottomDialog]); it shows itself. [siteHost] and [realm] (as WebView reports them) are shown on top, so the user
+ * sees which server gets the sign-in.
  */
-class DialogEditAuth(host: Activity?, httpAuthHandler: HttpAuthHandler?) : ComposeBottomDialog(host) {
+class DialogEditAuth(
+    host: Activity?,
+    httpAuthHandler: HttpAuthHandler?,
+    siteHost: String? = null,
+    realm: String? = null,
+) : ComposeBottomDialog(host) {
     private var handler: HttpAuthHandler? = httpAuthHandler
     private var applying = false
 
     private fun apply(name: String, password: String): Boolean {
         val user = name.trim()
-        val pass = password.trim()
+        // a password may start or end with a space: send it as typed
+        val pass = password
         if (user.isEmpty()) { MainUtil.showToast(context, R.string.input_name); return false }
         if (pass.isEmpty()) { MainUtil.showToast(context, R.string.input_password); return false }
         handler?.proceed(user, pass)
@@ -61,12 +69,26 @@ class DialogEditAuth(host: Activity?, httpAuthHandler: HttpAuthHandler?) : Compo
             LaunchedEffect(Unit) {
                 try { nameFocus.requestFocus(); keyboard?.show() } catch (e: Exception) { AppLog.skipped("DialogEditAuth.apply", e) }
             }
+            // who asks: the host first (the realm is the server's own words, so it only follows in quotes)
+            if (!siteHost.isNullOrBlank()) {
+                Text(
+                    siteHost, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                )
+                if (!realm.isNullOrBlank()) {
+                    Text(
+                        "\u201C" + realm.trim() + "\u201D", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp),
+                    )
+                }
+            }
             OutlinedTextField(
                 value = name, onValueChange = { name = it }, singleLine = true,
                 label = { Text(stringResource(R.string.name)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp).focusRequester(nameFocus),
+                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = if (siteHost.isNullOrBlank()) 24.dp else 16.dp).focusRequester(nameFocus),
             )
             AppPasswordField(
                 value = password, onValueChange = { password = it }, visible = visible,

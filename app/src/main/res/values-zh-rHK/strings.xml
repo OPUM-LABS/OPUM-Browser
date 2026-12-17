@@ -696,4 +696,6 @@
     <plurals name="text_replaced">
         <item quantity="other">已取代 %d 處</item>
     </plurals>
+    <string name="text_not_exact">此檔案中的部分位元組不是其字元集中的文字。為保護檔案，變更會另存為副本。</string>
+    <string name="text_saved_utf8">已儲存為 UTF-8：%1$s 無法表示部分字元。</string>
 </resources>

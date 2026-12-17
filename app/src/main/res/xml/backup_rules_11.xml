@@ -1,23 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <!-- No DbBookPass.db (2026-11-27): saved passwords are sealed with a keystore key that stays on the phone, so a
-         copy would arrive unreadable. They move to a new phone with the app's own backup (Settings > Backup & restore). -->
-    <include
-        domain="database"
-        path="DbBookPay.db"/>
+         copy would arrive unreadable. They move to a new phone with the app's own backup (Settings > Backup & restore).
+         The "-wal" files hold rows not yet written into the database file itself. PrefSpace (the workspace list and its
+         number counter) goes along with the rows: without it the restored rows of a workspace would belong to whatever
+         new workspace got its number next (2026-12-17). -->
     <include
         domain="database"
         path="DbBookQuick.db"/>
     <include
         domain="database"
+        path="DbBookQuick.db-wal"/>
+    <include
+        domain="database"
         path="DbBookWeb.db"/>
+    <include
+        domain="database"
+        path="DbBookWeb.db-wal"/>
     <include
         domain="database"
         path="DbBookTab3.db"/>
     <include
         domain="database"
+        path="DbBookTab3.db-wal"/>
+    <include
+        domain="database"
         path="DbBookHistory.db"/>
     <include
         domain="database"
+        path="DbBookHistory.db-wal"/>
+    <include
+        domain="database"
         path="DbBookIcon.db"/>
+    <include
+        domain="database"
+        path="DbBookIcon.db-wal"/>
+    <include
+        domain="file"
+        path=".pref/PrefSpace"/>
 </full-backup-content>

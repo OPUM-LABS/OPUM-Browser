@@ -9,7 +9,6 @@ import android.webkit.URLUtil
 import ch.opumlabs.opumbrowser.main.MainConst
 import ch.opumlabs.opumbrowser.main.MainDownSvc.EncItem
 import ch.opumlabs.opumbrowser.main.MainDownSvc.M3u8Item
-import ch.opumlabs.opumbrowser.main.MainUtil
 import java.io.BufferedReader
 import java.io.Closeable
 import java.io.InputStream
@@ -222,107 +221,12 @@ class DownParseM3u8(var context: Context?) {
         liveList = !endList
         var segments: ArrayList<String?>? = null
         try {
-            var keys: ArrayList<EncItem?>? = null
-            var ivs: ArrayList<EncItem?>? = null
-            var keyUri: String? = null
-            var iv: String? = null
-            var lastKey: String? = null
-            var lastIv: String? = null
-            var lastKeyIndex = 0
-            var lastIvIndex = 0
-            var firstKey = true
-            // 2026-11-20: a set for the duplicate check (was a list scan per segment), and #EXT-X-BYTERANGE support:
-            // a ranged segment carries its range on the URL (DownHls.withRange), so pieces of one file stay apart
-            val seen = HashSet<String>()
-            var pendingRange: Pair<Long, Long>? = null
-            val nextOffset = HashMap<String, Long>()
-            fun ranged(uri: String, range: Pair<Long, Long>?): String {
-                if (range == null) return uri
-                val offset = if (range.second >= 0) range.second else nextOffset[uri] ?: 0L
-                nextOffset[uri] = offset + range.first
-                return DownHls.withRange(uri, offset, range.first)
-            }
-            for (line in lines) {
-                if (line.isNullOrEmpty()) {
-                    continue
-                }
-                if (line.startsWith("#")) {
-                    if (line.startsWith("#EXT-X-BYTERANGE:")) {
-                        pendingRange = DownHls.parseByteRange(line.substringAfter(':'))
-                        continue
-                    }
-                    val isKey = line.startsWith("#EXT-X-KEY")
-                    if (!isKey && !line.startsWith("#EXT-X-MAP")) {
-                        continue
-                    }
-                    val uri: String? = stripSlash(DownParseList.attrValue(line, "URI="))
-                    if (uri.isNullOrEmpty()) {
-                        continue
-                    }
-                    if (isKey) {
-                        keyUri = uri
-                        iv = DownParseList.attrValue(line, "IV=")
-                    } else {
-                        // Init segment of fragmented mp4 streams goes first in the segment list.
-                        if (segments == null) {
-                            segments = ArrayList()
-                        }
-                        val init = ranged(uri, DownHls.parseByteRange(DownParseList.attrValue(line, "BYTERANGE=")))
-                        if (seen.add(init)) {
-                            segments.add(init)
-                        }
-                    }
-                    continue
-                }
-                val segment0: String? = stripSlash(line)
-                if (segment0.isNullOrEmpty()) {
-                    continue
-                }
-                val segment = ranged(segment0, pendingRange)
-                pendingRange = null
-                if (segments == null) {
-                    segments = ArrayList()
-                }
-                if (seen.add(segment)) {
-                    segments.add(segment)
-                }
-                if (keyUri.isNullOrEmpty()) {
-                    continue
-                }
-                // One EncItem per segment; repeats point (a) at the index of the item holding the value.
-                if (keys == null) {
-                    keys = ArrayList()
-                }
-                val key = EncItem()
-                if (MainUtil.sameObject(lastKey, keyUri)) {
-                    key.lastKeyIndex = lastKeyIndex
-                } else {
-                    key.lastKeyIndex = -1
-                    key.keyUri = keyUri
-                    lastKeyIndex = keys.size
-                    if (firstKey) {
-                        keyAbsolute = keyUri.startsWith("http")
-                        firstKey = false
-                    }
-                    lastKey = keyUri
-                }
-                keys.add(key)
-                if (ivs == null) {
-                    ivs = ArrayList()
-                }
-                val ivItem = EncItem()
-                if (MainUtil.sameObject(lastIv, iv)) {
-                    ivItem.lastKeyIndex = lastIvIndex
-                } else {
-                    ivItem.lastKeyIndex = -1
-                    ivItem.keyUri = iv
-                    lastIvIndex = ivs.size
-                    lastIv = iv
-                }
-                ivs.add(ivItem)
-            }
-            encKeys = keys
-            segmentList = ivs
+            // segments with one key / IV entry each (RFC 8216 key rules), see HlsMedia
+            val media = HlsMedia.parse(lines)
+            segments = media.segments
+            encKeys = media.keys
+            segmentList = media.ivs
+            keyAbsolute = media.keyAbsolute
         } catch (_: Exception) {
             segments = null
         }
@@ -423,8 +327,9 @@ class DownParseM3u8(var context: Context?) {
         if (keyAbsolute || keys.isNullOrEmpty()) {
             return keys
         }
-        val first = keys[0]
-        if (first == null || first.keyUri.isNullOrEmpty()) {
+        // clear segments before the first key have null entries
+        val first = keys.firstOrNull { !it?.keyUri.isNullOrEmpty() }
+        if (first == null) {
             return keys
         }
         try {

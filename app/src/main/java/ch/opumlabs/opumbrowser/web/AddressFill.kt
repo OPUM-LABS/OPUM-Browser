@@ -269,8 +269,12 @@ class AddressFillBar(private val host: WebViewActivity, private val saved: List<
         setPage({ ch.opumlabs.opumbrowser.ui.state.AppState.darkUi }) { Bar() }
     }
 
+    /** The page the bar was made for; after a tab switch the bar must not fill the other tab's site. */
+    private val page = host.currentPage
+
     private fun fill(address: SavedAddress) {
         host.closeLoginFillBar()
+        if (page == null || host.currentPage !== page) return
         host.fillAddress(address)
     }
 

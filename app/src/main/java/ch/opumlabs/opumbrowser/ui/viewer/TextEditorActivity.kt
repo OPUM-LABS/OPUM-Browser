@@ -319,7 +319,7 @@ class TextEditorActivity : OpumComposeActivity() {
                     is Place.Web -> StreamUtil.download(context, at.address, at.referer, LIMIT + 1)
                     is Place.Server -> readServer(at)
                     Place.New -> ByteArray(0)
-                } ?: ByteArray(0)
+                } ?: throw java.io.IOException("nothing read") // a failed download is no empty text
                 if (bytes.size > LIMIT) Loaded(null, null, shown, true, null)
                 else TextEdits.open(bytes, StreamUtil::guessCharset).let { (text, f) -> Loaded(text, f, shown, false, null) }
             } catch (e: Exception) {
@@ -339,6 +339,8 @@ class TextEditorActivity : OpumComposeActivity() {
                     format = result.format ?: format
                     savedText = result.text
                     doc = TextFieldState(result.text)
+                    // bytes that are no text in its character set would change on saving: the file stays as it is
+                    if (!format.exact) OpumMessage.show(this, getString(R.string.text_not_exact))
                 }
             }
         }
@@ -367,9 +369,9 @@ class TextEditorActivity : OpumComposeActivity() {
     private fun save(andLeave: Boolean = false) {
         val state = doc ?: return
         val at = place
-        if (at is Place.New || at is Place.Web) { saveAs(andLeave); return }
+        if (at is Place.New || at is Place.Web || !format.exact) { saveAs(andLeave); return }
         val text = state.text.toString()
-        val bytes = TextEdits.save(text, format)
+        val bytes = encode(text)
         val context = applicationContext
         lifecycleScope.launchWork(context, "TextEditor.save", {
             try {
@@ -393,6 +395,18 @@ class TextEditorActivity : OpumComposeActivity() {
                 else -> OpumMessage.show(this, if (failure is ServerGone) getString(R.string.text_server_gone) else getString(R.string.save_fail))
             }
         }
+    }
+
+    /**
+     * [text] as the file stores it. Characters its character set can't hold (an emoji in a windows-1252 file) would be
+     * saved as "?": then the file becomes UTF-8, and the user is told.
+     */
+    private fun encode(text: String): ByteArray {
+        if (!format.charset.newEncoder().canEncode(text)) {
+            OpumMessage.show(this, getString(R.string.text_saved_utf8, format.charset.displayName()))
+            format = TextEdits.Format(format.crlf, Charsets.UTF_8, false)
+        }
+        return TextEdits.save(text, format)
     }
 
     private fun saved(text: String, andLeave: Boolean) {
@@ -429,11 +443,41 @@ class TextEditorActivity : OpumComposeActivity() {
         }
     }
 
+    /**
+     * Written beside the file first and then renamed over it, so a dropped connection can't leave half a file on the
+     * server. Written in place when that would change the file: a link, a file owned by someone else, a folder that
+     * can't be written.
+     */
     private fun writeServer(at: Place.Server, bytes: ByteArray) {
         val connection = SshSessions.get(at.session) ?: throw ServerGone()
         val channel = connection.openSftp() ?: throw ServerGone()
+        val overwrite = com.jcraft.jsch.ChannelSftp.OVERWRITE
+        fun inPlace() = channel.put(java.io.ByteArrayInputStream(bytes), at.path, overwrite)
         try {
-            channel.put(java.io.ByteArrayInputStream(bytes), at.path, com.jcraft.jsch.ChannelSftp.OVERWRITE)
+            val old = try { channel.lstat(at.path) } catch (_: com.jcraft.jsch.SftpException) { null }
+            if (old == null || old.isLink) { inPlace(); return }
+            val slash = at.path.lastIndexOf('/')
+            val temp = at.path.substring(0, slash + 1) + "." + at.path.substring(slash + 1) + ".opum-saving"
+            try {
+                channel.put(java.io.ByteArrayInputStream(bytes), temp, overwrite)
+            } catch (_: com.jcraft.jsch.SftpException) {
+                try { channel.rm(temp) } catch (_: com.jcraft.jsch.SftpException) {}
+                inPlace()
+                return
+            }
+            if (channel.lstat(temp).uId != old.uId) {
+                channel.rm(temp)
+                inPlace()
+                return
+            }
+            try { channel.chmod(old.permissions and 0xFFF, temp) } catch (_: com.jcraft.jsch.SftpException) {}
+            try {
+                channel.rename(temp, at.path) // posix-rename where the server has it: replaces the file at once
+            } catch (_: com.jcraft.jsch.SftpException) {
+                // older servers refuse to rename over a file; the new text is safe in the temp file meanwhile
+                channel.rm(at.path)
+                channel.rename(temp, at.path)
+            }
         } finally {
             Thread { try { channel.disconnect() } catch (_: Exception) {} }.start()
         }
@@ -457,7 +501,7 @@ class TextEditorActivity : OpumComposeActivity() {
         if (uri == null) { finishAfterSave = false; return }
         AppIntents.keepUriPermission(applicationContext, uri)
         val text = state.text.toString()
-        val bytes = TextEdits.save(text, format)
+        val bytes = encode(text)
         val context = applicationContext
         val leave = finishAfterSave
         finishAfterSave = false

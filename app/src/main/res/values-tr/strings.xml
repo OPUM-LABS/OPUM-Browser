@@ -2333,4 +2333,6 @@ Lütfen daha sonra tekrar deneyiniz."</string>
         <item quantity="one">%d yer değiştirildi</item>
         <item quantity="other">%d yer değiştirildi</item>
     </plurals>
+    <string name="text_not_exact">Bu dosyadaki bazı baytlar, karakter kümesinde metin değil. Dosyayı korumak için değişiklikler kopya olarak kaydedilir.</string>
+    <string name="text_saved_utf8">UTF-8 olarak kaydedildi: %1$s bazı karakterleri desteklemiyor.</string>
 </resources>

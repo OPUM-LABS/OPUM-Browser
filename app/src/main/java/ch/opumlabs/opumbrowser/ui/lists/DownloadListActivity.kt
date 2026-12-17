@@ -343,6 +343,11 @@ class DownloadListActivity : OpumComposeActivity() {
         }
 
         val shown = if (query.isBlank()) items else items.filter { it.name?.lowercase()?.contains(query.trim().lowercase()) == true }
+        // rows the search hides are never chosen: Delete works only on what is on screen
+        LaunchedEffect(shown) {
+            val keys = shown.mapTo(HashSet()) { keyOf(it) }
+            selected.retainAll(keys)
+        }
 
         /** Delete records / files; the "all" shortcut only when the whole list (no filter) is chosen. */
         fun recordsOf(list: List<ChildItem>) = deleteRecords(list, filter == 0 && list.size == items.size)
@@ -357,7 +362,7 @@ class DownloadListActivity : OpumComposeActivity() {
                         title = "${selected.size}",
                         onBack = { selected.clear() },
                         actions = {
-                            IconButton(onClick = { selected.clear(); selected.addAll(items.map { keyOf(it) }) }) {
+                            IconButton(onClick = { selected.clear(); selected.addAll(shown.map { keyOf(it) }) }) {
                                 Icon(Sym.Check, contentDescription = stringResource(R.string.all))
                             }
                             Box {

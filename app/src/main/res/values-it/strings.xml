@@ -2353,4 +2353,6 @@ Riprova tra poco."</string>
         <item quantity="many">%d occorrenze sostituite</item>
         <item quantity="other">%d occorrenze sostituite</item>
     </plurals>
+    <string name="text_not_exact">Alcuni byte di questo file non sono testo nel suo set di caratteri. Per proteggere il file, le modifiche vengono salvate come copia.</string>
+    <string name="text_saved_utf8">Salvato come UTF-8: %1$s non può contenere alcuni caratteri.</string>
 </resources>

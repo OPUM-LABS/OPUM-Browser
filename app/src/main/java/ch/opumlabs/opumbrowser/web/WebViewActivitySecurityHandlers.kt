@@ -192,7 +192,9 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
     override fun run() {
         val activity = this.activity
         val context = activity.appContext
-        val url = activity.pageState.pageHost
+        // the site that asked (in a split it may be the other half, or a frame), not the focused page
+        val askedBy = request?.origin?.toString() ?: origin
+        val url = ch.opumlabs.opumbrowser.main.UrlUtil.hostOfUrl(askedBy, true)?.takeIf { it.isNotEmpty() } ?: activity.pageState.pageHost
         var allow = 0
         var block = 0
         if (context != null && !url.isNullOrEmpty()) {
@@ -279,7 +281,8 @@ class ShowPermissionDialog(val wa: WebViewActivity, val permissionPageTitle: Str
                 (if (webViewActivity.permissionState.requestsProtectedMedia) DialogPermission.PROTECTED else 0) or
                 (if (webViewActivity.permissionState.requestsLocation) DialogPermission.LOCATION else 0)
         }
-        val host = webViewActivity.pageState.pageHost ?: ch.opumlabs.opumbrowser.main.UrlUtil.hostOfUrl(permissionPageUrl, true)
+        // the host the answer is saved for (the asking site), so the dialog names that site
+        val host = webViewActivity.permissionState.askingHost ?: webViewActivity.pageState.pageHost ?: ch.opumlabs.opumbrowser.main.UrlUtil.hostOfUrl(permissionPageUrl, true)
         val dialogPermission = DialogPermission(
             webViewActivity,
             host,

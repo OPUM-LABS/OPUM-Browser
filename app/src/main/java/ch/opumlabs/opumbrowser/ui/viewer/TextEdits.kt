@@ -178,8 +178,11 @@ object TextEdits {
 
     // ---- what the file was like ----
 
-    /** How a file was stored: its line ends and character set; saved the same way. */
-    data class Format(val crlf: Boolean, val charset: java.nio.charset.Charset, val bom: Boolean)
+    /**
+     * How a file was stored: its line ends and character set; saved the same way. [exact] is false when the bytes did not
+     * all turn into text (not valid in that character set): saving would change them.
+     */
+    data class Format(val crlf: Boolean, val charset: java.nio.charset.Charset, val bom: Boolean, val exact: Boolean = true)
 
     /** [bytes] as text with "\n" line ends, and how they were stored. */
     fun open(bytes: ByteArray, guess: (ByteArray) -> String?): Pair<String, Format> {
@@ -193,7 +196,9 @@ object TextEdits {
         }
         val text = TextRows.decode(bytes, { charset.name() })
         val crlf = text.contains("\r\n")
-        return text.replace("\r\n", "\n") to Format(crlf, charset, bom || charset != utf8 && charset.name().startsWith("UTF-16"))
+        val format = Format(crlf, charset, bom || charset != utf8 && charset.name().startsWith("UTF-16"))
+        val exact = save(text, format.copy(crlf = false)).contentEquals(bytes)
+        return text.replace("\r\n", "\n") to format.copy(exact = exact)
     }
 
     /** [text] as the file stores it. */

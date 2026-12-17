@@ -451,7 +451,8 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
 
     @JavascriptInterface
     fun onHamTag(lastHamTag: String?) {
-        if (lastHamTag.isNullOrEmpty()) {
+        // a class name only: it goes into a script string and a CSS selector (AddBlockCountTask), and the page chooses it
+        if (lastHamTag.isNullOrEmpty() || lastHamTag.length > 100 || !lastHamTag.all { (it.isLetterOrDigit() && it.code < 128) || it == '-' || it == '_' }) {
             return
         }
         val webViewActivity = wa

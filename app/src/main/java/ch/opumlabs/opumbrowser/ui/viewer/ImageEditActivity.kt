@@ -430,6 +430,15 @@ class ImageEditActivity : OpumComposeActivity() {
         })
     }
 
+    /** Runs [go] (another picture replaces this one), after asking about unsaved changes as [leave] does. */
+    private fun replaceAfterAsking(go: () -> Unit) {
+        if (busy) return
+        if (history?.unsaved != true) { go(); return }
+        DialogSaveConfirm(this, object : DialogSeekListener {
+            override fun onValue(newValue: Int) { if (newValue == 0) capture(share = false, thenReturn = false) else go() }
+        })
+    }
+
     // ---- screen ----
 
     @Composable
@@ -528,12 +537,12 @@ class ImageEditActivity : OpumComposeActivity() {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.image)) },
                         leadingIcon = { Icon(painterResource(R.drawable.outline_image_black_24), null) },
-                        onClick = { menu = false; openFile() },
+                        onClick = { menu = false; replaceAfterAsking(openFile) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.camera)) },
                         leadingIcon = { Icon(painterResource(R.drawable.outline_photo_camera_black_24), null) },
-                        onClick = { menu = false; openCamera() },
+                        onClick = { menu = false; replaceAfterAsking(openCamera) },
                     )
                 }
             }

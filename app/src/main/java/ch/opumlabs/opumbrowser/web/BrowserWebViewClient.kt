@@ -437,7 +437,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
             dialogEditAuth.dismiss()
             webViewActivity.dialogsState.editAuthDialog = null
         }
-        val editAuthDialog = DialogEditAuth(webViewActivity, httpAuthHandler)
+        val editAuthDialog = DialogEditAuth(webViewActivity, httpAuthHandler, host, realm)
         webViewActivity.dialogsState.editAuthDialog = editAuthDialog
         editAuthDialog.setOnDismissListener(editAuthDialogDismissed(webViewActivity))
     }

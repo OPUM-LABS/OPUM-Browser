@@ -146,6 +146,10 @@ class PageBars(val wa: WebViewActivity) {
             editAuto.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_ACTION_SEARCH
             editAuto.setSelectAllOnFocus(true)
             editAuto.setBackground(null)
+            // filling its place in the bar, not WRAP_CONTENT (what Compose's AndroidView gives a view without params):
+            // with WRAP_CONTENT every typed letter asked for a new layout, TextView put off scrolling the cursor into
+            // view until then, and a long address drew the cursor one letter before the end (owner, 2026-12-17)
+            editAuto.layoutParams = android.view.ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
             editorBar.setEdit(editAuto)
             barsState.editorBar = editorBar
             barsState.engineIcon = editorBar.engineIcon

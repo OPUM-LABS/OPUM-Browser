@@ -44,4 +44,18 @@ class SftpFilesTest {
         assertFalse(SftpFiles.validName("a/b"))
         assertFalse(SftpFiles.validName(".."))
     }
+
+    @Test
+    fun uploadNames() {
+        // another app's name keeps only its last part
+        assertEquals("authorized_keys", SftpFiles.uploadName("../.ssh/authorized_keys"))
+        assertEquals("x.txt", SftpFiles.uploadName("..\\x.txt"))
+        assertEquals("photo.jpg", SftpFiles.uploadName("photo.jpg"))
+        assertNull(SftpFiles.uploadName(null))
+        assertNull(SftpFiles.uploadName(""))
+        assertNull(SftpFiles.uploadName("a/.."))
+        assertNull(SftpFiles.uploadName("a/."))
+        assertNull(SftpFiles.uploadName("dir/"))
+        assertEquals(".a.txt.7.part", SftpFiles.partName("a.txt", 7))
+    }
 }

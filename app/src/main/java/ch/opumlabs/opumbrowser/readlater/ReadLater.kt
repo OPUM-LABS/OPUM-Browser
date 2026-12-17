@@ -40,11 +40,12 @@ object ReadLater {
 
     /**
      * Saves [url] with its [article] (null: the address alone, fetched when opened). An address already on the list
-     * keeps its place and read state, and gets the article when it had none. The entry's id, or -1.
+     * keeps its place and read state, and gets the article when it had none. [space]: the workspace whose list gets it
+     * (a fetch that ends after a workspace switch still files it where it was saved). The entry's id, or -1.
      */
-    fun add(context: Context, url: String, title: String?, article: ReaderExtract.Result? = null): Long = try {
+    fun add(context: Context, url: String, title: String?, article: ReaderExtract.Result? = null, space: Int = Workspaces.sharedNumber()): Long = try {
         val key = ReadLaterText.key(url)
-        val secret = Workspaces.sharedKey()
+        val secret = space.toString()
         val db = db(context)
         val old = db.rawQuery("SELECT _id FROM $T WHERE _secret=? AND _key=?", arrayOf(secret, key)).use { if (it.moveToFirst()) it.getLong(0) else -1L }
         val values = ContentValues()
@@ -76,10 +77,10 @@ object ReadLater {
         -1L
     }
 
-    /** The entry for [url] in this workspace, or null. */
-    fun find(context: Context, url: String?): ReadLaterItem? {
+    /** The entry for [url] in workspace [space] (default: the one in use), or null. */
+    fun find(context: Context, url: String?, space: Int = Workspaces.sharedNumber()): ReadLaterItem? {
         if (url.isNullOrEmpty()) return null
-        return query(context, "_secret=? AND _key=?", arrayOf(Workspaces.sharedKey(), ReadLaterText.key(url))).firstOrNull()
+        return query(context, "_secret=? AND _key=?", arrayOf(space.toString(), ReadLaterText.key(url))).firstOrNull()
     }
 
     fun item(context: Context, id: Long): ReadLaterItem? = query(context, "_id=?", arrayOf(id.toString())).firstOrNull()

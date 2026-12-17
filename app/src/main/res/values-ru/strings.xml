@@ -2371,4 +2371,6 @@
         <item quantity="many">Заменено: %d</item>
         <item quantity="other">Заменено: %d</item>
     </plurals>
+    <string name="text_not_exact">Некоторые байты этого файла не являются текстом в его кодировке. Чтобы не повредить файл, изменения сохраняются как копия.</string>
+    <string name="text_saved_utf8">Сохранено в UTF-8: %1$s не поддерживает некоторые символы.</string>
 </resources>

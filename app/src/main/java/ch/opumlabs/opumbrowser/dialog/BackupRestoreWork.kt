@@ -52,6 +52,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
 internal class RestoreWork(private val dialog: DialogBackupLoad, val path: String?, val secret: CharArray?) {
     var isValid: Boolean = false
     var done: Boolean = false
+    /** A database of a format 2 backup could not be copied (its old data stays). */
+    private var copyFailed: Boolean = false
     /** 1 = the backup needs a password, 2 = the password is wrong. */
     var passIssue: Int = 0
 
@@ -156,6 +158,7 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
             done = restoreLegacy(dialog)
         } else if (mode == 2) {
             done = restoreFiles(dialog, files, names)
+            copyFailed = !done
         } else {
             for (file in files) {
                 val db: String? = dbName(names, file.name)
@@ -203,9 +206,13 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
             set(ch.opumlabs.opumbrowser.pref.store.WorkspaceSettings.restored, true)
         }
         dialogBackupLoad.showMessage(AppR.string.app_restart)
-        if (dialogBackupLoad.lockTurnedOff) {
-            val ctx = dialogBackupLoad.appContext
-            if (ctx != null) dialogBackupLoad.messageText = ctx.getString(AppR.string.app_restart) + "\n\n" + ctx.getString(AppR.string.lock_finger_off)
+        val ctx = dialogBackupLoad.appContext
+        if (ctx != null && (dialogBackupLoad.lockTurnedOff || copyFailed)) {
+            val sb = StringBuilder(ctx.getString(AppR.string.app_restart))
+            if (dialogBackupLoad.lockTurnedOff) sb.append("\n\n").append(ctx.getString(AppR.string.lock_finger_off))
+            // some parts were restored, others not: say so instead of a plain success
+            if (copyFailed) sb.append("\n\n").append(ctx.getString(AppR.string.fail))
+            dialogBackupLoad.messageText = sb.toString()
         }
         dialogBackupLoad.applyListener?.onApply()
         dialogBackupLoad.applyBusy(false)
@@ -397,13 +404,14 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
             return ok
         }
 
-        /** Format 2: copies each database file over the app's database.  */
+        /** Format 2: copies each database file over the app's database; false when a copy failed.  */
         private fun restoreFiles(
             dialog: DialogBackupLoad,
             files: Array<File>,
             names: ArrayList<PrefName>?
         ): Boolean {
             val context = dialog.appContext ?: return false
+            var allCopied = true
             for (file in files) {
                 val db: String? = dbName(names, file.name)
                 if (db.isNullOrEmpty()) {
@@ -417,13 +425,22 @@ internal class RestoreWork(private val dialog: DialogBackupLoad, val path: Strin
                 if (target == null) {
                     continue
                 }
-                if (target.exists()) {
-                    target.delete()
+                // copy beside the target first: a failed copy (storage full) keeps the old database
+                val temp = File(target.path + ".restore")
+                if (!FileNames.copyFile(file.path, temp.path) || !temp.renameTo(target)) {
+                    temp.delete()
+                    allCopied = false
+                    continue
                 }
-                FileNames.copyFile(file.path, target.path)
+                // side files of the replaced database would be replayed into the new one at the next start
+                for (suffix in arrayOf("-journal", "-wal", "-shm")) {
+                    File(target.path + suffix).delete()
+                }
+                // restored bookmarks are new rows: the bookmark sync starts afresh and joins both sides
+                if ("DbBookWeb.db" == db) ch.opumlabs.opumbrowser.sync.BookmarkSyncStore.forgetStates(context)
                 dialog.dataChanged = true
             }
-            return true
+            return allCopied
         }
 
         /**

@@ -18,7 +18,7 @@ object PageSecret {
     private val random = SecureRandom()
 
     /** [length] lowercase letters, the first never a digit (a valid name anywhere). */
-    private fun word(length: Int): String = buildString { repeat(length) { append('a' + random.nextInt(26)) } }
+    internal fun word(length: Int): String = buildString { repeat(length) { append('a' + random.nextInt(26)) } }
 
     /** This run's name of the page bridge (`android` in the scripts' source). */
     @JvmField

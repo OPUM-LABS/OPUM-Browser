@@ -2334,4 +2334,6 @@ Kérlek, próbáld újra később."</string>
         <item quantity="one">%d előfordulás cserélve</item>
         <item quantity="other">%d előfordulás cserélve</item>
     </plurals>
+    <string name="text_not_exact">A fájl néhány bájtja nem szöveg a karakterkészletében. A fájl védelme érdekében a módosítások másolatként mentődnek.</string>
+    <string name="text_saved_utf8">UTF-8-ként mentve: a(z) %1$s nem tud megjeleníteni néhány karaktert.</string>
 </resources>

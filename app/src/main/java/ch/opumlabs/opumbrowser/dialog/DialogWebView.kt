@@ -1208,21 +1208,15 @@ class DialogWebView(
                 result.cancel()
                 return true
             }
-            if (message.isNullOrEmpty() || !message.startsWith("sb:")) {
-                return false
-            }
-            if (message == "sb:ads_preview") {
-                val page = dialogWebView.page ?: return false
-                dialogWebView.prevUrl = dialogWebView.pageUrl
-                dialogWebView.urlBlocked = true
-                page.prepareReload()
-            } else if (message == "sb:ads_open") {
+            // the block page's buttons carry this run's token: a plain "sb:..." from a page does nothing
+            val command = ch.opumlabs.opumbrowser.web.BlockPage.command(message) ?: return false
+            if (command == "ads_open") {
                 val page = dialogWebView.page ?: return false
                 dialogWebView.prevUrl = dialogWebView.pageUrl
                 dialogWebView.urlBlocked = true
                 page.prepareReload()
             } else {
-                if (message != "sb:link_setting") return false
+                if (command != "link_setting") return false
                 val dialogWebListener = dialogWebView.webListener ?: return false
                 dialogWebListener.onAction(11, dialogWebView.pageUrl, null)
             }

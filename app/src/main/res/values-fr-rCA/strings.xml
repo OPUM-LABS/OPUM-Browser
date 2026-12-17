@@ -712,4 +712,6 @@
         <item quantity="many">%d occurrences remplacées</item>
         <item quantity="other">%d occurrences remplacées</item>
     </plurals>
+    <string name="text_not_exact">Certains octets de ce fichier ne sont pas du texte dans son jeu de caractères. Pour protéger le fichier, les modifications sont enregistrées dans une copie.</string>
+    <string name="text_saved_utf8">Enregistré en UTF-8 : %1$s ne peut pas contenir certains caractères.</string>
 </resources>

@@ -2329,4 +2329,6 @@ Bitte versuche es später noch einmal."</string>
         <item quantity="one">%d Stelle ersetzt</item>
         <item quantity="other">%d Stellen ersetzt</item>
     </plurals>
+    <string name="text_not_exact">Einige Bytes dieser Datei sind kein Text in ihrem Zeichensatz. Damit die Datei heil bleibt, werden Änderungen als Kopie gespeichert.</string>
+    <string name="text_saved_utf8">Als UTF-8 gespeichert: %1$s kann einige der Zeichen nicht darstellen.</string>
 </resources>

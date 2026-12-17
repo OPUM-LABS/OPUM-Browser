@@ -4,7 +4,7 @@ import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.subtitle.Subtitle.nextTrimmed
 import java.io.InputStream
 
-/** WebVTT: a `WEBVTT` header, then blocks of an optional cue number, `start --> end` and text lines. */
+/** WebVTT: a `WEBVTT` header, then blocks of an optional cue identifier, `start --> end [settings]` and text lines. */
 internal object FormatVTT {
     @JvmStatic
     fun parse(input: InputStream, charset: String, listener: Subtitle.SubtitleListener): CueLists? {
@@ -22,12 +22,9 @@ internal object FormatVTT {
                         // The original skips the line after the one checked here as well.
                         line = reader.readLine()
                     } else {
-                        if (lineText.toIntOrNull() != null) lineText = reader.nextTrimmed()
-                        val caption = try {
-                            Caption(Time.millis(lineText.substring(0, 12), '.'), Time.millis(lineText.substring(lineText.length - 12), '.'))
-                        } catch (_: Exception) {
-                            null
-                        }
+                        // a cue may start with an identifier line (a number or any name) before its timing line
+                        if (!lineText.contains("-->")) lineText = reader.nextTrimmed()
+                        val caption = timing(lineText)
                         if (caption != null) {
                             lineText = reader.nextTrimmed()
                             val body = StringBuilder()
@@ -50,5 +47,30 @@ internal object FormatVTT {
         }
         Subtitle.close(reader)
         return result
+    }
+
+    /**
+     * A timing line `start --> end [settings]`, or null. Split at the arrow, not by fixed widths: cue settings may
+     * follow the end time and times may leave out the hours.
+     */
+    internal fun timing(line: String): Caption? {
+        val arrow = line.indexOf("-->")
+        if (arrow < 0) return null
+        val start = time(line.substring(0, arrow).trim()) ?: return null
+        val end = time(line.substring(arrow + 3).trim().split(' ', '\t').first()) ?: return null
+        return Caption(start, end)
+    }
+
+    /** `hh:mm:ss.ttt` or `mm:ss.ttt` (the hours may have more digits), or null. */
+    internal fun time(text: String): Time? {
+        val dot = text.lastIndexOf('.')
+        if (dot <= 0 || dot + 1 >= text.length) return null
+        val ms = text.substring(dot + 1).toIntOrNull() ?: return null
+        val p = text.substring(0, dot).split(':').map { it.toIntOrNull() ?: return null }
+        return when (p.size) {
+            3 -> Time(p[0] * 3600000 + p[1] * 60000 + p[2] * 1000 + ms)
+            2 -> Time(p[0] * 60000 + p[1] * 1000 + ms)
+            else -> null
+        }
     }
 }

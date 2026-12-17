@@ -43,7 +43,7 @@ import ch.opumlabs.opumbrowser.main.AppIntents
  * Shared behaviour of the lock screens (password, PIN, pattern). They are started with these extras:
  * `EXTRA_PASS` which lock (0 secret mode / app, 1, 2, 3 the other locks) and `EXTRA_TYPE` what to do (the purposes in
  * the companion object). A verified unlock closes with RESULT_OK or opens the
- * browser; leaving the screen closes it again (so it never stays in the background unlocked).
+ * browser; leaving the screen (stop, not pause) closes it again (so it never stays in the background unlocked).
  */
 abstract class LockComposeActivity : OpumComposeActivity() {
 
@@ -74,8 +74,10 @@ abstract class LockComposeActivity : OpumComposeActivity() {
         generation++
     }
 
-    override fun onPause() {
-        super.onPause()
+    // Closed when it leaves the screen (Home, recents, screen off, another full screen), not on a mere pause: a
+    // see-through window of another app pauses it without hiding the app, and the lock must still be there after it.
+    override fun onStop() {
+        super.onStop()
         resetDialog?.dismiss()
         resetDialog = null
         finish()

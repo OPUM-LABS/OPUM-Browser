@@ -200,9 +200,10 @@ class AlbumListActivity : OpumComposeActivity() {
         val shown = if (query.isBlank()) items else items.filter { it.name?.lowercase()?.contains(query.trim().lowercase()) == true }
         fun keyOf(item: ChildItem) = item.path ?: ""
         fun chosen() = items.filter { keyOf(it) in selected }
-        // the selection survives a reload: rows still there stay chosen, rows that are gone drop out
-        LaunchedEffect(items) {
-            val keys = items.mapTo(HashSet()) { keyOf(it) }
+        // the selection survives a reload: rows still there stay chosen, rows that are gone or hidden by the search drop
+        // out, so Delete works only on what is on screen
+        LaunchedEffect(shown) {
+            val keys = shown.mapTo(HashSet()) { keyOf(it) }
             selected.retainAll(keys)
         }
 
@@ -301,7 +302,7 @@ class AlbumListActivity : OpumComposeActivity() {
                         title = "${selected.size}",
                         onBack = { selected.clear() },
                         actions = {
-                            IconButton(onClick = { selected.clear(); selected.addAll(items.map { keyOf(it) }) }) {
+                            IconButton(onClick = { selected.clear(); selected.addAll(shown.map { keyOf(it) }) }) {
                                 Icon(Sym.Check, contentDescription = stringResource(R.string.all))
                             }
                             IconButton(onClick = { val list = chosen(); selected.clear(); deleteFiles(list) }) {

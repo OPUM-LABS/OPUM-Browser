@@ -112,15 +112,10 @@ class MainApp : Application() {
     var prefImage: PrefImage? = null
     var prefList: PrefList? = null
     var prefMain: PrefMain? = null
-    var nextDownUrl: String? = null
     var prefPath: PrefPath? = null
-    var nextDownName: String? = null
     var prefPdf: PrefPdf? = null
-    var nextDownItem: UriItem? = null
     var prefRead: PrefRead? = null
-    var nextDownMulti: Int = 0
     var prefSecret: PrefSecret? = null
-    var nextDownList: ArrayList<ch.opumlabs.opumbrowser.main.MainDownSvc.ImageItem?>? = null
     var prefSub: PrefSub? = null
     var prefSync: PrefSync? = null
     var prefTts: PrefTts? = null
@@ -168,6 +163,7 @@ class MainApp : Application() {
     var pendingActionId: Long = 0
     var pendingAction: Int = 0
     var bookPop: DataBookPop? = null
+    // the four pendingDown* fields below are only still cleared by MainDownSvc.startSetup; waiting downloads are in pendingDowns
     var pendingDownUrl: String? = null
     var bookRecent: DataBookRecent? = null
     var pendingDownName: String? = null
@@ -175,6 +171,8 @@ class MainApp : Application() {
     var pendingDownItem: UriItem? = null
     var bookScript: DataBookScript? = null
     var pendingDownMulti: Int = 0
+    /** Downloads asked for while the engine is still starting, in order; sent by [loadSaved]. Guarded by itself. */
+    private val pendingDowns = ArrayList<PendingDown>()
     var bookTmem: DataBookTmem? = null
     var pendingRefresh: Boolean = false
     var bookTrans: DataBookTrans? = null
@@ -229,6 +227,11 @@ class MainApp : Application() {
             mainApp.downBinding = false
             mainApp.downService = null
             mainApp.downStarting = false
+            // the waiting downloads failed with the start (the toast says so); do not start them by surprise later
+            synchronized(mainApp.pendingDowns) {
+                mainApp.pendingDowns.clear()
+                mainApp.pendingDownList = null
+            }
             mainApp.downListListener?.onDisconnected()
             Handler(Looper.getMainLooper()).post { mainApp.downFailToast() }
         }
@@ -257,18 +260,10 @@ class MainApp : Application() {
                 this.pendingActionId = 0L
                 this.pendingAction = 0
             }
-            val uriItem: UriItem? = if (!pendingDownUrl.isNullOrEmpty()) pendingDownItem else null
-            if (!pendingDownUrl.isNullOrEmpty() && uriItem != null) {
-                sendDownload(pendingDownUrl, pendingDownName, uriItem, pendingDownMulti)
-                pendingDownUrl = null
-                pendingDownName = null
-                pendingDownItem = null
-                pendingDownMulti = 0
-            }
-            this.pendingDownList?.let { pendingDownList ->
-                sendDownloads(pendingDownList)
-                this.pendingDownList = null
-            }
+            val waiting = synchronized(pendingDowns) { ArrayList(pendingDowns).also { pendingDowns.clear() } }
+            waiting.forEach { sendDownload(it.url, it.name, it.item, it.multi) }
+            val pendingDownList = synchronized(pendingDowns) { this.pendingDownList.also { this.pendingDownList = null } }
+            if (pendingDownList != null) sendDownloads(pendingDownList)
             downStarting = false
             downListListener?.onConnected()
             val downService = this.downService ?: return
@@ -296,22 +291,7 @@ class MainApp : Application() {
         MainUtil.cancelNotifications(getApplicationContext(), SyncSettings.secretMode.value, false)
     }
 
-    private fun sendDownloadNow() {
-        val nextDownUrl = this.nextDownUrl
-        val nextDownName = this.nextDownName
-        val uriItem = nextDownItem
-        val nextDownMulti = this.nextDownMulti
-        this.nextDownUrl = null
-        this.nextDownName = null
-        nextDownItem = null
-        sendDownload(nextDownUrl, nextDownName, uriItem, nextDownMulti)
-    }
-
-    private fun sendDownloadsNow() {
-        val nextDownList = this.nextDownList
-        this.nextDownList = null
-        sendDownloads(nextDownList)
-    }
+    private class PendingDown(val url: String?, val name: String?, val item: UriItem?, val multi: Int)
 
     inner class MyLifeCycle : ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
@@ -368,37 +348,33 @@ class MainApp : Application() {
 
     fun startDownloads(nextDownList: ArrayList<ch.opumlabs.opumbrowser.main.MainDownSvc.ImageItem?>?) {
         if (downService != null) {
-            this.nextDownList = nextDownList
-            execute(Runnable { sendDownloadsNow() })
-        } else {
-            if (downStarting) {
-                return
-            }
-            downStarting = true
-            pendingDownList = nextDownList
-            bindDownService()
+            // the list goes with the task, so a second quick call cannot overwrite it
+            execute(Runnable { sendDownloads(nextDownList) })
+            return
         }
+        if (nextDownList.isNullOrEmpty()) return
+        // while the engine starts, later lists are added to the waiting one instead of being dropped
+        synchronized(pendingDowns) {
+            val waiting = pendingDownList
+            if (waiting == null) pendingDownList = ArrayList(nextDownList) else waiting.addAll(nextDownList)
+        }
+        if (downStarting) return
+        downStarting = true
+        bindDownService()
     }
 
     fun startDownload(nextDownUrl: String?, nextDownName: String?, uriItem: UriItem?, isAudio: Boolean) {
         // isAudio is the "split this download" flag: the connections come from the Speed setting (Auto by default)
         val nextDownMulti = if (isAudio) ch.opumlabs.opumbrowser.down.DownSpeed.connections(this) else 0
         if (downService != null) {
-            this.nextDownUrl = nextDownUrl
-            this.nextDownName = nextDownName
-            nextDownItem = uriItem
-            this.nextDownMulti = nextDownMulti
-            execute(Runnable { sendDownloadNow() })
+            // the values go with the task, so a second quick call cannot overwrite them
+            execute(Runnable { sendDownload(nextDownUrl, nextDownName, uriItem, nextDownMulti) })
             return
         }
-        if (downStarting) {
-            return
-        }
+        // while the engine starts, every request waits in order (before, only the first one was kept)
+        synchronized(pendingDowns) { pendingDowns.add(PendingDown(nextDownUrl, nextDownName, uriItem, nextDownMulti)) }
+        if (downStarting) return
         downStarting = true
-        pendingDownUrl = nextDownUrl
-        pendingDownName = nextDownName
-        pendingDownItem = uriItem
-        pendingDownMulti = nextDownMulti
         bindDownService()
     }
 

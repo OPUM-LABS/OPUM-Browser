@@ -111,9 +111,15 @@ class LoginFillBar(
         setPage({ ch.opumlabs.opumbrowser.ui.state.AppState.darkUi }) { Bar() }
     }
 
+    /** The page the bar was made for; the bar can outlive it (tab switch), and must not fill another site then. */
+    private val page = host.currentPage
+
+    private fun stillOnPage(): Boolean = page != null && host.currentPage === page && host.pageState.pageHost == site
+
     private fun useStrong() {
         val password = strong ?: return
         host.closeLoginFillBar()
+        if (!stillOnPage()) return
         host.fillNewPassword(password)
         // also on the clipboard (marked sensitive, cleared after a minute) for a repeat field the page builds later;
         // it is offered for saving when the form is sent, like a typed one
@@ -122,6 +128,7 @@ class LoginFillBar(
 
     private fun fill(login: Pair<String, String>) {
         host.closeLoginFillBar()
+        if (!stillOnPage()) return
         host.fillLogin(login.first, login.second)
     }
 

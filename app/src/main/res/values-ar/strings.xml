@@ -2409,4 +2409,6 @@
         <item quantity="many">عدد المواضع المستبدلة: %d</item>
         <item quantity="other">عدد المواضع المستبدلة: %d</item>
     </plurals>
+    <string name="text_not_exact">بعض بايتات هذا الملف ليست نصًا في مجموعة أحرفه. حفاظًا على الملف، تُحفظ التغييرات كنسخة.</string>
+    <string name="text_saved_utf8">حُفظ بترميز UTF-8: لا يدعم %1$s بعض الأحرف.</string>
 </resources>

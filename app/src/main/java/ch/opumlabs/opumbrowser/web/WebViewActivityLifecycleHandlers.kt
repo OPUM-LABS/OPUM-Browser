@@ -615,8 +615,9 @@ internal fun onNewIntentTask(wa: WebViewActivity, intentUrl: String? = null): Ru
     }
     return Runnable {
         val webViewActivity = wa
-        // filter engine: the lists' $popup rules, blocked addresses, ad-like third-party targets
-        val popupBlocked = ch.opumlabs.opumbrowser.web.filter.UboFilter.checkPopup(intentUrl, webViewActivity.pageState.pageUrl) == true
+        // filter engine: the lists' $popup rules and blocked addresses. The link comes from another app, not from the
+        // open page, so no opener: the ad-like third-party guess would judge it against whatever page happens to be open
+        val popupBlocked = ch.opumlabs.opumbrowser.web.filter.UboFilter.checkPopup(intentUrl, null) == true
         val handler = webViewActivity.mainHandler
         if (handler == null) {
             return@Runnable

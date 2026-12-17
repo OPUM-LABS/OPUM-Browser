@@ -125,8 +125,11 @@ object SiteData {
                 for (part in cookies.split(';')) {
                     val name = part.substringBefore('=').trim()
                     if (name.isEmpty()) continue
-                    manager.setCookie(url, "$name=; Max-Age=0; Path=/")
-                    for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=/; Domain=$dom")
+                    // WebView refuses "__Secure-" / "__Host-" names without Secure, and "__Host-" with a Domain
+                    val secure = if (scheme == "https") "; Secure" else ""
+                    manager.setCookie(url, "$name=; Max-Age=0; Path=/$secure")
+                    if (name.startsWith("__Host-")) continue
+                    for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=/; Domain=$dom$secure")
                 }
             }
             for (scheme in listOf("https", "http")) {

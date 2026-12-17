@@ -86,5 +86,15 @@ class TextEditsTest {
         val (t4, f4) = TextEdits.open(utf16, none)
         assertEquals("a\nb", t4)
         assertArrayEquals(utf16, TextEdits.save(t4, f4))
+        assertTrue(format.exact && f2.exact && f3.exact && f4.exact)
+    }
+
+    @Test
+    fun bytesThatAreNoTextAreNoticed() {
+        // 0x81 has no character in windows-1252, a lone 0xFF is no UTF-8: saving would change them
+        val odd = byteArrayOf('a'.code.toByte(), 0x81.toByte(), 0xFF.toByte(), 'b'.code.toByte())
+        assertFalse(TextEdits.open(odd) { "windows-1252" }.second.exact)
+        val brokenAfterMark = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte(), 'a'.code.toByte(), 0xC3.toByte())
+        assertFalse(TextEdits.open(brokenAfterMark, none).second.exact)
     }
 }

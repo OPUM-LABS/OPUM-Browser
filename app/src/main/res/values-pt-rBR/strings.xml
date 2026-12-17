@@ -2021,4 +2021,6 @@ Por favor, tente novamente mais tarde."</string>
         <item quantity="many">%d ocorrências substituídas</item>
         <item quantity="other">%d ocorrências substituídas</item>
     </plurals>
+    <string name="text_not_exact">Alguns bytes deste arquivo não são texto no seu conjunto de caracteres. Para proteger o arquivo, as alterações são salvas como cópia.</string>
+    <string name="text_saved_utf8">Salvo como UTF-8: %1$s não comporta alguns dos caracteres.</string>
 </resources>

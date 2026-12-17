@@ -73,13 +73,14 @@ class MainFilterDown(loopCancelListener: LoopCancelListener?) {
             return false
         }
         StreamUtil.deleteUri(context, temp)
-        var ok = fetch(connection, temp, false)
+        var ok = fetch(connection, temp, false) && looksLikeList(temp)
         hooks?.onStreamsDone(false)
         if (ok) {
             val dest = FileNames.filterFilePath(context, key)
             val base = DialogSetFilter.adguardIdOf(key)
             if (base.isNullOrEmpty()) {
-                ok = assembleGeneric(context, temp, dest, url) || StreamUtil.copyFileOrUri(context, temp, dest)
+                // a cancel during the includes must not fall through to installing the list as downloaded
+                ok = assembleGeneric(context, temp, dest, url) || (!cancelled() && StreamUtil.copyFileOrUri(context, temp, dest))
             } else {
                 ok = !cancelled() && assemble(
                     context,
@@ -105,6 +106,7 @@ class MainFilterDown(loopCancelListener: LoopCancelListener?) {
         try {
             connection.doInput = true
             connection.connect()
+            if (connection.responseCode !in 200..299) throw java.io.IOException("HTTP " + connection.responseCode)
             val total = max(0L, connection.contentLengthLong)
             `in` = connection.inputStream
             if (append) {
@@ -125,7 +127,8 @@ class MainFilterDown(loopCancelListener: LoopCancelListener?) {
                 done += read.toLong()
                 hooks?.onProgress(done, total)
             }
-            ok = true
+            // a cancelled read is a cut file: it must not be installed
+            ok = !cancelled()
         } catch (_: Exception) {
             ok = false
         }
@@ -143,6 +146,25 @@ class MainFilterDown(loopCancelListener: LoopCancelListener?) {
         }
         connection.disconnect()
         return ok
+    }
+
+    /**
+     * False for an empty body or one that starts with "<": a Wi-Fi login or error page, not a filter list
+     * (lists start with "[Adblock", "!", "#" or rules).
+     */
+    private fun looksLikeList(path: String?): Boolean {
+        if (path.isNullOrEmpty()) return false
+        return try {
+            val head = StreamUtil.openFileInput(path)?.use { input ->
+                val buffer = ByteArray(512)
+                val read = input.read(buffer)
+                if (read <= 0) "" else String(buffer, 0, read, StandardCharsets.UTF_8)
+            } ?: return false
+            val start = head.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+            start.isNotEmpty() && !start.startsWith("<")
+        } catch (_: Exception) {
+            false
+        }
     }
 
     /**

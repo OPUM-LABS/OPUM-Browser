@@ -730,4 +730,6 @@
         <item quantity="many">%d coincidencias reemplazadas</item>
         <item quantity="other">%d coincidencias reemplazadas</item>
     </plurals>
+    <string name="text_not_exact">Algunos bytes de este archivo no son texto en su juego de caracteres. Para proteger el archivo, los cambios se guardan como copia.</string>
+    <string name="text_saved_utf8">Guardado como UTF-8: %1$s no admite algunos de los caracteres.</string>
 </resources>

@@ -13,9 +13,23 @@ import ch.opumlabs.opumbrowser.ui.theme.AppColor
  * page in English): the shield, why it is blocked, and what can be done, in the app's language and colours (light or
  * dark like the pages). The buttons send `sb:` messages through `alert()`, handled by the page's chrome client:
  * `sb:go_back`, `sb:ads_open` (this once), `sb:ads_allow` (add the site to the allowed sites), `sb:filter_settings`,
- * `sb:link_setting` (the blocked links).
+ * `sb:link_setting` (the blocked links). Each message carries this run's [TOKEN] (`sb:<token>:go_back`), so a page or ad
+ * frame that calls `alert('sb:ads_allow')` itself is not taken for a button; read them with [command].
  */
 object BlockPage {
+    /** Random per app start; only the block page's own HTML knows it. */
+    private val TOKEN: String = PageSecret.word(16)
+
+    /**
+     * The command (`sb:` and the token taken off, e.g. `ads_allow`) when [message] came from a block page button,
+     * else null.
+     */
+    @JvmStatic
+    fun command(message: String?): String? {
+        val prefix = "sb:$TOKEN:"
+        return if (message != null && message.startsWith(prefix)) message.substring(prefix.length) else null
+    }
+
     /** Blocked by a filter list (ads and trackers). */
     const val LIST = 0
 
@@ -68,7 +82,7 @@ $buttons
     }
 
     private fun button(message: String, label: String, style: String) =
-        "<button class=\"$style\" onclick=\"alert('$message')\">${esc(label)}</button>\n"
+        "<button class=\"$style\" onclick=\"alert('sb:$TOKEN:${message.removePrefix("sb:")}')\">${esc(label)}</button>\n"
 
     private fun esc(text: String): String = text.htmlEncode()
 

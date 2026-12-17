@@ -69,6 +69,18 @@ object SftpFiles {
         return "$base ($n)$ext"
     }
 
+    /**
+     * The name to upload a picked or shared file as: another app's name may hold a path ("../x"), so only its last
+     * part is kept (a Windows server may also split at a backslash); null when nothing usable is left.
+     */
+    fun uploadName(name: String?): String? {
+        val last = name?.substringAfterLast('/')?.substringAfterLast('\\')?.trim() ?: return null
+        return last.takeIf { validName(it) }
+    }
+
+    /** The hidden name an upload is written to before it takes [name] ([id] keeps two uploads apart). */
+    fun partName(name: String, id: Long): String = ".$name.$id.part"
+
     /** A name the user typed for a file or folder: not empty, no "/", not "." or "..". */
     fun validName(name: String): Boolean {
         val n = name.trim()

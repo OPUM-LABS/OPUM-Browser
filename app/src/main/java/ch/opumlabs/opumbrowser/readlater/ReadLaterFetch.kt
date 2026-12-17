@@ -11,7 +11,9 @@ import android.webkit.WebViewClient
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.Background
 import ch.opumlabs.opumbrowser.main.WebData
+import ch.opumlabs.opumbrowser.pref.store.Workspaces
 import ch.opumlabs.opumbrowser.web.ReaderExtract
+import ch.opumlabs.opumbrowser.web.WebProfiles
 import ch.opumlabs.opumbrowser.web.filter.UboFilter
 
 /**
@@ -30,20 +32,26 @@ object ReadLaterFetch {
     /** Saves [url]; [done] (main thread) gets whether the article's text was stored (false: the address only). */
     fun save(context: Context, url: String, title: String?, done: ((Boolean) -> Unit)? = null) {
         val app = context.applicationContext
+        // taken now: the list and the logins are those of the space the link was saved in, even after a switch
+        val space = Workspaces.sharedNumber()
+        val profile = if (WebProfiles.incognitoProcess) Workspaces.MAIN else Workspaces.dataNumber()
         Background.run(app) {
-            val old = ReadLater.find(app, url)
+            val old = ReadLater.find(app, url, space)
             if (old?.stored == true) {
                 main.post { done?.invoke(true) }
                 return@run
             }
-            if (old == null) ReadLater.add(app, url, title, null)
-            main.post { fetch(app, url, title, done) }
+            if (old == null) ReadLater.add(app, url, title, null, space)
+            main.post { fetch(app, url, title, space, profile, done) }
         }
     }
 
-    /** Loads [url] in a hidden page and stores its article. Main thread. */
+    /**
+     * Loads [url] in a hidden page with the WebView profile of rows [profile] (its cookies and storage) and stores its
+     * article in workspace [space]'s list. Main thread.
+     */
     @SuppressLint("SetJavaScriptEnabled")
-    private fun fetch(app: Context, url: String, title: String?, done: ((Boolean) -> Unit)?) {
+    private fun fetch(app: Context, url: String, title: String?, space: Int, profile: Int, done: ((Boolean) -> Unit)?) {
         val web = try {
             WebView(app)
         } catch (e: Exception) {
@@ -63,11 +71,12 @@ object ReadLaterFetch {
                 return
             }
             Background.run(app) {
-                ReadLater.add(app, url, title, article)
+                ReadLater.add(app, url, title, article, space)
                 main.post { done?.invoke(true) }
             }
         }
         WebData.useChromeAgent(web)
+        WebProfiles.applyFor(web, profile)
         UboFilter.ensure(app)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true

@@ -2315,4 +2315,6 @@ Silakan coba lagi nanti."</string>
     <plurals name="text_replaced">
         <item quantity="other">%d tempat diganti</item>
     </plurals>
+    <string name="text_not_exact">Beberapa byte dalam file ini bukan teks dalam set karakternya. Agar file tetap aman, perubahan disimpan sebagai salinan.</string>
+    <string name="text_saved_utf8">Disimpan sebagai UTF-8: %1$s tidak dapat menampung beberapa karakter.</string>
 </resources>

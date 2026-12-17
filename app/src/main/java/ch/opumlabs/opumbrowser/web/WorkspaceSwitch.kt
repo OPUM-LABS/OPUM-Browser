@@ -77,7 +77,8 @@ object WorkspaceSwitch {
      */
     fun openFromIntent(wa: WebViewActivity, intent: android.content.Intent): Boolean {
         val number = intent.getIntExtra(EXTRA_SPACE, -1)
-        val url = intent.getStringExtra("EXTRA_PATH")
+        // checked like any address from outside (the browser screen is exported): a refused one stays out
+        val url = intent.getStringExtra("EXTRA_PATH")?.takeIf { !ch.opumlabs.opumbrowser.main.UrlUtil.refusedFromOutside(wa, it) }
         if (url.isNullOrEmpty() || !otherSpace(number)) return false
         pendingUrl = url
         open(wa, number)

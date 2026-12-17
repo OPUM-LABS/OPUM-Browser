@@ -2371,4 +2371,6 @@ Spróbuj ponownie później."</string>
         <item quantity="many">Zamieniono %d miejsc</item>
         <item quantity="other">Zamieniono %d miejsca</item>
     </plurals>
+    <string name="text_not_exact">Niektóre bajty tego pliku nie są tekstem w jego zestawie znaków. Aby chronić plik, zmiany są zapisywane jako kopia.</string>
+    <string name="text_saved_utf8">Zapisano jako UTF-8: %1$s nie obsługuje niektórych znaków.</string>
 </resources>

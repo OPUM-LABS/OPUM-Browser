@@ -2313,4 +2313,6 @@
     <plurals name="text_replaced">
         <item quantity="other">แทนที่แล้ว %d แห่ง</item>
     </plurals>
+    <string name="text_not_exact">บางไบต์ในไฟล์นี้ไม่ใช่ข้อความในชุดอักขระของไฟล์ เพื่อให้ไฟล์ปลอดภัย การเปลี่ยนแปลงจะบันทึกเป็นสำเนา</string>
+    <string name="text_saved_utf8">บันทึกเป็น UTF-8 แล้ว: %1$s ไม่รองรับอักขระบางตัว</string>
 </resources>

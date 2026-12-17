@@ -89,22 +89,58 @@ object SftpTransfers {
         }
     }
 
-    /** Uploads the picked [uri] into the server folder [folder] as [name] (the name is free or meant to replace). */
+    /**
+     * Uploads the picked [uri] into the server folder [folder] as [name] (the name is free or meant to replace).
+     * The data goes to a hidden part file first and takes the name only when complete, so a failed or cancelled
+     * Replace leaves the file that was there.
+     */
     fun upload(context: Context, c: SshConnection, uri: Uri, folder: String, name: String, size: Long) {
         val t = Transfer(c, true, name, folder).also { it.total = size }
         start(context, t) { ch, monitor ->
+            // a name from another app must not climb out of the folder (callers clean it, this is the last guard)
+            if (!SftpFiles.validName(name)) throw java.io.IOException(context.getString(R.string.sftp_no_file))
             val target = SftpFiles.join(folder, name)
+            val part = SftpFiles.join(folder, SftpFiles.partName(name, t.id))
             val input: InputStream = context.contentResolver.openInputStream(uri)
                 ?: throw java.io.IOException(context.getString(R.string.sftp_no_file))
             var ok = false
             try {
-                input.use { ch.put(it, target, monitor, ChannelSftp.OVERWRITE) }
-                ok = !t.cancelled
+                input.use { ch.put(it, part, monitor, ChannelSftp.OVERWRITE) }
+                if (!t.cancelled) {
+                    // a replaced file keeps its permissions
+                    try { ch.chmod(ch.stat(target).permissions and 0xfff, part) } catch (_: Exception) {}
+                    moveOver(ch, part, target)
+                    ok = true
+                }
             } finally {
-                // a cut-off upload is not left behind as a broken file
-                if (!ok) try { ch.rm(target) } catch (_: Exception) {}
+                // a cut-off upload is not left behind; only the part file is ever removed
+                if (!ok) try { ch.rm(part) } catch (_: Exception) {}
             }
         }
+    }
+
+    /**
+     * Renames [from] to [to], replacing [to]. JSch uses the atomic posix-rename when the server has it; a plain
+     * SFTP rename refuses an existing name, so then the old file steps aside first and comes back if the move fails.
+     */
+    private fun moveOver(ch: ChannelSftp, from: String, to: String) {
+        try {
+            ch.rename(from, to)
+            return
+        } catch (e: SftpException) {
+            // only an existing file steps aside, never a folder
+            val old = try { ch.stat(to) } catch (_: Exception) { null }
+            if (old == null || old.isDir) throw e
+        }
+        val aside = "$from.old"
+        ch.rename(to, aside)
+        try {
+            ch.rename(from, to)
+        } catch (e: Exception) {
+            try { ch.rename(aside, to) } catch (_: Exception) {}
+            throw e
+        }
+        try { ch.rm(aside) } catch (_: Exception) {}
     }
 
     private fun start(context: Context, t: Transfer, work: (ChannelSftp, SftpProgressMonitor) -> Unit) {
