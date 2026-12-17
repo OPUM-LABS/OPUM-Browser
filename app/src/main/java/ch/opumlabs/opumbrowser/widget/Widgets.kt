@@ -33,6 +33,24 @@ object Widgets {
     /** What the lists show ends here: a widget is a shortcut, and its rows travel to the launcher in one message. */
     const val MAX_ROWS = 200
 
+    /**
+     * Bytes of row pictures one list widget sends. Small pictures travel inside the launcher message (1 MB at most, for
+     * everything); past this the rows show their glyph, so a long list still draws.
+     */
+    private const val PICTURE_BYTES = 400 * 1024
+
+    /** Counts the row pictures of one widget against [PICTURE_BYTES]; [take] gives null (the glyph) once used up. */
+    class PictureBudget {
+        private var left = PICTURE_BYTES
+
+        fun take(make: () -> android.graphics.Bitmap?): android.graphics.Bitmap? {
+            if (left <= 0) return null
+            val picture = make() ?: return null
+            left -= picture.allocationByteCount
+            return picture
+        }
+    }
+
     /** Redraws the placed widgets of [kinds] in the background. */
     fun refresh(context: Context?, vararg kinds: WidgetKind) {
         val app = context?.applicationContext ?: return

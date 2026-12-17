@@ -33,8 +33,11 @@ public final class TerminalSession extends TerminalOutput {
     final ByteQueue mRemoteToTerminalQueue = new ByteQueue(64 * 1024);
     /** Whether a {@link #MSG_NEW_INPUT} is already on its way to the main thread: one is enough to empty the queue. */
     private final AtomicBoolean mNewInputMessagePending = new AtomicBoolean();
-    /** Written on the main thread (typing), read by the connection's writer thread. */
-    final ByteQueue mTerminalToRemoteQueue = new ByteQueue(4096);
+    /**
+     * Written on the main thread (typing), read by the connection's writer thread. Grows instead of waiting: the writer
+     * thread may sit on a slow network or not have started yet (still connecting), and the main thread must not wait.
+     */
+    final ByteQueue mTerminalToRemoteQueue = new ByteQueue(4096, 1024 * 1024);
     private final byte[] mUtf8InputBuffer = new byte[5];
 
     TerminalSessionClient mClient;
@@ -116,10 +119,10 @@ public final class TerminalSession extends TerminalOutput {
         return mRunning;
     }
 
-    /** Typing: to the server while connected. */
+    /** Typing: to the server while connected (never waits; dropped when far more is waiting than a network takes). */
     @Override
     public void write(byte[] data, int offset, int count) {
-        if (mRunning) mTerminalToRemoteQueue.write(data, offset, count);
+        if (mRunning && count > 0) mTerminalToRemoteQueue.offer(data, offset, count);
     }
 
     /** The Unicode code point typed, as UTF-8. */

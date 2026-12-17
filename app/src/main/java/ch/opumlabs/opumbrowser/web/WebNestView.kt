@@ -502,6 +502,11 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
             // "Go back": to the page before, or to the start page when the tab has none (a new tab)
             removeSslView()
             val activity = context as? WebViewActivity ?: return
+            // the warning can be on the other half of a split now: that half goes back, not the focused one
+            if (activity.currentPage !== this@WebNestView) {
+                if (canGoBack()) goBack()
+                return
+            }
             if (canGoBack()) activity.goBackFromBackKey(null) else activity.runMenuItem(null, 28)
         }
     }

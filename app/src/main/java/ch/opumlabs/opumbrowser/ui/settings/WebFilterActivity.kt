@@ -113,6 +113,8 @@ abstract class WebFilterActivity : OpumComposeActivity() {
             if (PdfSettings.filterInit.value) return@launchWork
             val keep = ArrayList<String>()
             var cursor: Cursor? = null
+            // only a fully read list of rows may decide what is deleted
+            var listRead = false
             try {
                 cursor = DbUtil.query(
                     DbBookFilter.get(context).writableDatabase, "DbBookFilter_table",
@@ -125,10 +127,14 @@ abstract class WebFilterActivity : OpumComposeActivity() {
                         if (!path.isNullOrEmpty()) keep.add(path)
                     } while (cursor.moveToNext())
                 }
+                // a null cursor means the query failed (DbUtil.query swallows the error)
+                listRead = cursor != null
             } catch (e: Exception) {
                 AppLog.skipped("WebFilterActivity.onFilterListClosed", e)
             }
             cursor?.close()
+            // the database could not be read: keep every downloaded list rather than delete them all
+            if (!listRead) return@launchWork
             val dir = FileNames.filesSubdir(context, ".filter")
             if (dir.isNullOrEmpty()) return@launchWork
             deleteUnused(File(dir), true, keep)

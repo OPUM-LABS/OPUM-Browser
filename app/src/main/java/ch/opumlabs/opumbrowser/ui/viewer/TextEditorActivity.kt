@@ -366,13 +366,18 @@ class TextEditorActivity : OpumComposeActivity() {
     }
 
     /** Saves to where the text came from; a new text, a page or a file that can't be written is saved as a copy. */
+    /** A save is running: another one waits for it (two could write the same temp file, the older text last). */
+    private var saving = false
+
     private fun save(andLeave: Boolean = false) {
         val state = doc ?: return
+        if (saving) return
         val at = place
         if (at is Place.New || at is Place.Web || !format.exact) { saveAs(andLeave); return }
         val text = state.text.toString()
         val bytes = encode(text)
         val context = applicationContext
+        saving = true
         lifecycleScope.launchWork(context, "TextEditor.save", {
             try {
                 when (at) {
@@ -386,6 +391,7 @@ class TextEditorActivity : OpumComposeActivity() {
                 e
             }
         }) { failure ->
+            saving = false
             when {
                 failure == null -> saved(text, andLeave)
                 failure is ReadOnly || failure is SecurityException -> {
@@ -421,21 +427,41 @@ class TextEditorActivity : OpumComposeActivity() {
             val out = try {
                 context.contentResolver.openOutputStream(uri, "wt")
             } catch (_: IllegalArgumentException) {
-                context.contentResolver.openOutputStream(uri, "w")
+                null
             } catch (_: UnsupportedOperationException) {
-                context.contentResolver.openOutputStream(uri, "w")
+                null
+            } catch (_: java.io.FileNotFoundException) {
+                throw ReadOnly()
+            }
+            if (out != null) { out.use { it.write(bytes) }; return }
+            // no "wt" here: "w" need not cut the file, so a shorter text could keep the old end; cut it after writing
+            val descriptor = try {
+                context.contentResolver.openFileDescriptor(uri, "w")
             } catch (_: java.io.FileNotFoundException) {
                 throw ReadOnly()
             } ?: throw ReadOnly()
-            out.use { it.write(bytes) }
+            descriptor.use {
+                java.io.FileOutputStream(it.fileDescriptor).use { stream ->
+                    stream.write(bytes)
+                    try { stream.channel.truncate(bytes.size.toLong()) } catch (e: java.io.IOException) { AppLog.skipped("TextEditorActivity.truncate", e) }
+                }
+            }
             return
         }
         val file = File(if (address.startsWith("file:")) Uri.parse(address).path.orEmpty() else address)
         if (!file.canWrite()) throw ReadOnly()
         // written beside it first, so a full disk can't leave half a file
+        // a folder that can't take a new file (but the file can be written): in place then
+        if (file.parentFile?.canWrite() == false) { file.writeBytes(bytes); return }
         val temp = File(file.parentFile, ".${file.name}.saving")
         try {
             temp.writeBytes(bytes)
+            // the file's own permissions, not the new file's defaults
+            try {
+                java.nio.file.Files.setPosixFilePermissions(temp.toPath(), java.nio.file.Files.getPosixFilePermissions(file.toPath()))
+            } catch (e: Exception) {
+                AppLog.skipped("TextEditorActivity.permissions", e)
+            }
             if (!temp.renameTo(file)) { file.writeBytes(bytes); temp.delete() }
         } catch (e: java.io.IOException) {
             temp.delete()
@@ -498,16 +524,18 @@ class TextEditorActivity : OpumComposeActivity() {
 
     private fun savedAs(uri: Uri?) {
         val state = doc ?: return
-        if (uri == null) { finishAfterSave = false; return }
+        if (uri == null || saving) { finishAfterSave = false; return }
         AppIntents.keepUriPermission(applicationContext, uri)
         val text = state.text.toString()
         val bytes = encode(text)
         val context = applicationContext
         val leave = finishAfterSave
         finishAfterSave = false
+        saving = true
         lifecycleScope.launchWork(context, "TextEditor.saveAs", {
             try { writeLocal(context, uri.toString(), bytes); true } catch (e: Exception) { AppLog.skipped("TextEditorActivity.savedAs", e); false }
         }) { ok ->
+            saving = false
             if (!ok) { OpumMessage.show(this, getString(R.string.save_fail)); return@launchWork }
             place = Place.Local(uri.toString())
             name = FileNames.shownName(applicationContext, uri.toString()) ?: name
@@ -581,7 +609,8 @@ class TextEditorActivity : OpumComposeActivity() {
                     return@collectLatest
                 }
                 delay(150)
-                val found = TextRows.find(text.toString(), query)
+                // up to 2 MB: not on the main thread
+                val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { TextRows.find(text.toString(), query) }
                 val before = if (finder.at >= 0) finder.at else findFrom
                 finder.places = found
                 finder.current = if (found.isEmpty()) -1 else found.indexOfFirst { it >= before }.let { if (it < 0) 0 else it }
@@ -828,7 +857,8 @@ class TextEditorActivity : OpumComposeActivity() {
     }
 
     private fun replaceAll(finder: TextFinder, with: String, state: TextFieldState) {
-        val places = finder.places
+        // found again in the text as it is now (the list can be from before the last edit, and stops at 10,000)
+        val places = TextRows.find(state.text.toString(), finder.query, Int.MAX_VALUE)
         val length = finder.query.length
         if (places.isEmpty()) return
         state.edit {

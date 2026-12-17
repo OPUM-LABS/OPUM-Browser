@@ -2336,4 +2336,5 @@ Kérlek, próbáld újra később."</string>
     </plurals>
     <string name="text_not_exact">A fájl néhány bájtja nem szöveg a karakterkészletében. A fájl védelme érdekében a módosítások másolatként mentődnek.</string>
     <string name="text_saved_utf8">UTF-8-ként mentve: a(z) %1$s nem tud megjeleníteni néhány karaktert.</string>
+    <string name="lock_wait">Túl sok hibás próbálkozás. Próbáld újra %1$d mp múlva</string>
 </resources>

@@ -102,6 +102,16 @@ object ReadLaterFetch {
                 return true
             }
 
+            // an error page (offline, 404, 503, a "checking your browser" page) is no article: the address stays saved
+            // without text and is fetched again when it is opened (as the page watcher does)
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
+                if (request?.isForMainFrame == true) main.post { finish(null) }
+            }
+
+            override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
+                if (request?.isForMainFrame == true) main.post { finish(null) }
+            }
+
             override fun onPageFinished(view: WebView?, address: String?) {
                 if (finished || view == null || view.progress < 100) return
                 main.postAtTime({

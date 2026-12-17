@@ -39,6 +39,7 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil.setOverlayDark
 import ch.opumlabs.opumbrowser.main.UrlExtract.urlFromText
 import ch.opumlabs.opumbrowser.main.UrlExtract.firstUrlIn
 import ch.opumlabs.opumbrowser.main.MainUtil.faceUrl
+import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.main.TextFormat.sizeLabel
 import ch.opumlabs.opumbrowser.main.FileNames.stripExtension
 import ch.opumlabs.opumbrowser.main.UrlUtil.isFakeStream
@@ -926,12 +927,16 @@ class DialogDownUrl(
                 if (checkName && !this@DialogDownUrl.nameEdited && !name.isNullOrEmpty()) {
                     name = "$name.torrent"
                 }
-                (MainUri.createUri(appCtx, MainUri.storageVolume(), null, name))?.let { uriItem ->
-                    targetUri = uriItem
-                    if (!nodesBuilt) return
-                    val nameField = this@DialogDownUrl.nameField
-                    nameField.post { startDownload() }
+                val uriItem = MainUri.createUri(appCtx, MainUri.storageVolume(), null, name)
+                if (uriItem == null) {
+                    // no file could be made (folder gone or its permission withdrawn): say so instead of doing nothing
+                    if (nodesBuilt) nameField.post { showToast(appCtx, AppR.string.fail) }
+                    return
                 }
+                targetUri = uriItem
+                if (!nodesBuilt) return
+                val nameField = this@DialogDownUrl.nameField
+                nameField.post { startDownload() }
             }
         }
     }

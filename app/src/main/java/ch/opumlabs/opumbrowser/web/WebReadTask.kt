@@ -321,8 +321,10 @@ class WebReadTask(
                 settings.databaseEnabled = true
                 settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 settings.allowFileAccess = true
-                MainApp.setAcceptCookies(context, true)
-                MainApp.setThirdPartyCookies(context, readWeb, true)
+                // the user's cookie settings, as in a normal tab: all cookies were switched on here, third-party ones
+                // too, and for every page loading meanwhile (2026-12-17 review)
+                MainApp.applyCookieSetting(context)
+                MainApp.setThirdPartyCookies(context, readWeb, MainApp.cookiesAllowed(true))
                 readWeb.overScrollMode = 2
                 val viewGroup = container
                 if (viewGroup == null) {

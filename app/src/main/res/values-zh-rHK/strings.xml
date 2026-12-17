@@ -698,4 +698,5 @@
     </plurals>
     <string name="text_not_exact">此檔案中的部分位元組不是其字元集中的文字。為保護檔案，變更會另存為副本。</string>
     <string name="text_saved_utf8">已儲存為 UTF-8：%1$s 無法表示部分字元。</string>
+    <string name="lock_wait">錯誤嘗試次數過多。請在 %1$d 秒後再試</string>
 </resources>

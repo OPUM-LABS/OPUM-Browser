@@ -181,15 +181,8 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         }
     }
 
-    private fun openBlobDialog() {
+    private fun openBlobDialog(blobUrl: String?, blobDisposition: String?, blobMime: String?, blobLength: Long) {
         val webViewActivity = wa
-        val blobUrl = webViewActivity.bridgeState.blobUrl
-        val blobDisposition = webViewActivity.bridgeState.blobDisposition
-        val blobMime = webViewActivity.bridgeState.blobMime
-        val blobLength = webViewActivity.downloadsState.blobLength
-        webViewActivity.bridgeState.blobUrl = null
-        webViewActivity.bridgeState.blobDisposition = null
-        webViewActivity.bridgeState.blobMime = null
         webViewActivity.pageState.downloadFromBlob = true
         webViewActivity.openDownloadDialog(blobUrl, blobDisposition, blobMime, blobLength, 38, null)
     }
@@ -218,10 +211,8 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         }
     }
 
-    private fun nextPageUrl() {
+    private fun openNextPageUrl(snsUrl: String?) {
         val webViewActivity = wa
-        val snsUrl = webViewActivity.bridgeState.snsUrl
-        webViewActivity.bridgeState.snsUrl = null
         val nextUrl = nextPageUrl(snsUrl)
         if (nextUrl.isNullOrEmpty()) {
             showToast(webViewActivity, AppR.string.no_down_video)
@@ -362,12 +353,10 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onBlobDown(url: String?, disposition: String?, mime: String?, length: Long) {
         val webViewActivity = wa
-        webViewActivity.bridgeState.blobUrl = url
-        webViewActivity.bridgeState.blobDisposition = disposition
-        webViewActivity.bridgeState.blobMime = mime
-        webViewActivity.downloadsState.blobLength = length
+        // the values go to the task itself: kept in shared fields, two calls close together overwrote each other
+        // (2026-12-17 review), here and in the other bridge calls below
         val webCoord = webViewActivity.webCoord ?: return
-        webCoord.post { openBlobDialog() }
+        webCoord.post { openBlobDialog(url, disposition, mime, length) }
     }
 
     @JavascriptInterface
@@ -671,25 +660,19 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onPhPstDet(poster: String?, poster2Url: String?, match: String?) {
         val webViewActivity = wa
-        webViewActivity.bridgeState.phPstPoster = poster
-        webViewActivity.bridgeState.phPstPoster2 = poster2Url
-        webViewActivity.bridgeState.phPstMatch = match
         if (webViewActivity.currentPage == null) {
             return
         }
-        webViewActivity.runInBackground { notePhVideoSourceTask() }
+        webViewActivity.runInBackground { notePhVideoSourceTask(poster, poster2Url, match) }
     }
 
     @JavascriptInterface
     fun onPstDet(match: String?, poster: String?, poster2Url: String?) {
         val webViewActivity = wa
-        webViewActivity.bridgeState.pstMatch = match
-        webViewActivity.bridgeState.pstPoster = poster
-        webViewActivity.bridgeState.pstPoster2 = poster2Url
         if (webViewActivity.currentPage == null) {
             return
         }
-        webViewActivity.runInBackground { noteVideoSourceTask() }
+        webViewActivity.runInBackground { noteVideoSourceTask(match, poster, poster2Url) }
     }
 
     @JavascriptInterface
@@ -732,24 +715,21 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     fun onSnsDet(snsUrl: String?, snsType: Int) {
         val webViewActivity = wa
         if (snsType == 1) {
-            webViewActivity.bridgeState.snsUrl = snsUrl
             webViewActivity.mainHandler?.let { handler ->
-                handler.post { snsUrl() }
+                handler.post { openSnsUrl(snsUrl) }
                 return
             }
             return
         }
         if (snsType == 2) {
-            webViewActivity.bridgeState.snsUrl = snsUrl
             webViewActivity.mainHandler?.let { handler ->
-                handler.post { nextPageUrl() }
+                handler.post { openNextPageUrl(snsUrl) }
                 return
             }
             return
         }
         if (snsType == 3) {
-            webViewActivity.bridgeState.snsUrl = snsUrl
-            webViewActivity.runInBackground(youTubeImageTask())
+            webViewActivity.runInBackground(youTubeImageTask(snsUrl))
             return
         }
         if (snsType == 4) {
@@ -757,13 +737,11 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
                 return
             }
             webViewActivity.bridgeState.lastSnsUrl = snsUrl
-            webViewActivity.bridgeState.snsUrl = snsUrl
-            webViewActivity.runInBackground(Runnable { findSnsVideos() })
+            webViewActivity.runInBackground(Runnable { findSnsVideos(snsUrl) })
             return
         }
         if (!snsUrl.isNullOrEmpty()) {
-            webViewActivity.bridgeState.snsUrl = snsUrl
-            webViewActivity.runInBackground(Runnable { parseSnsVideoJson() })
+            webViewActivity.runInBackground(Runnable { parseSnsVideoJson(snsUrl) })
         } else {
             val handler = webViewActivity.mainHandler ?: return
             handler.post { snsNoVideoToast() }
@@ -1001,9 +979,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
     @JavascriptInterface
     fun onVidDe2(url: String?, poster: String?) {
         val webViewActivity = wa
-        webViewActivity.bridgeState.vidDe2Url = url
-        webViewActivity.bridgeState.vidDe2Poster = poster
-        webViewActivity.runInBackground(Runnable { findPageVideos() })
+        webViewActivity.runInBackground(Runnable { findPageVideos(url, poster) })
     }
 
     @JavascriptInterface
@@ -1011,9 +987,7 @@ class BrowserJsInterface(val wa: WebViewActivity, private val page: WebNestView?
         val textEmpty = text.isNullOrEmpty()
         val webViewActivity = wa
         if (!textEmpty) {
-            webViewActivity.bridgeState.vidDe3Text = text
-            webViewActivity.bridgeState.vidDe3Kind = kind
-            webViewActivity.runInBackground(Runnable { parseMediaDefinitions() })
+            webViewActivity.runInBackground(Runnable { parseMediaDefinitions(text, kind) })
         } else {
             val handler = webViewActivity.mainHandler ?: return
             handler.post { showEmptyVideoList() }

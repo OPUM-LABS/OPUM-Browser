@@ -73,6 +73,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import ch.opumlabs.opumbrowser.data.book.DataBookLink
 import ch.opumlabs.opumbrowser.main.MainFilterDown
+import ch.opumlabs.opumbrowser.main.UrlHeaders
 import org.jsoup.Jsoup
 import ch.opumlabs.opumbrowser.db.DbUtil
 import ch.opumlabs.opumbrowser.db.book.DbBookFilter
@@ -754,14 +755,27 @@ class WebClean {
             if (!webResourceRequest.isForMainFrame() || url.isNullOrEmpty()) {
                 return null
             }
+            // Only plain page loads: a form POST fetched here went out again as a GET (2026-12-17 review).
+            if (!"GET".equals(webResourceRequest.method, ignoreCase = true)) {
+                return null
+            }
             if (siteFixModeNow == 1) {
                 var connection: HttpURLConnection? = null
                 var `in`: InputStream? = null
                 var out: ByteArrayOutputStream? = null
                 var page: ByteArray? = null
+                var charset = "UTF-8"
                 try {
                     connection = openHeadConnection(context, url, null, -1, -1, false, userAgentPref(), false)
-                    `in` = (connection ?: return null).inputStream
+                    // A redirect is left to the WebView: followed here, another host's page was shown under the
+                    // asked address and its scripts ran as that site (2026-12-17 review).
+                    (connection ?: return null).instanceFollowRedirects = false
+                    if (connection.responseCode !in 200..299) {
+                        connection.disconnect()
+                        return null
+                    }
+                    connection.contentType?.substringAfter("charset=", "")?.substringBefore(";")?.trim()?.trim('"')?.takeIf { it.isNotEmpty() }?.let { charset = it }
+                    `in` = connection.inputStream
                     out = ByteArrayOutputStream()
                     val buffer = ByteArray(1024)
                     while (true) {
@@ -787,7 +801,7 @@ class WebClean {
                     return null
                 }
                 try {
-                    return WebResourceResponse("text/html", "UTF-8", ByteArrayInputStream(page))
+                    return WebResourceResponse("text/html", charset, ByteArrayInputStream(page))
                 } catch (_: Exception) {
                     return null
                 } catch (_: OutOfMemoryError) {
@@ -796,7 +810,14 @@ class WebClean {
             }
             if (siteFixModeNow == 2) {
                 try {
-                    val document = Jsoup.connect(url).referrer(url).userAgent(userAgentPref()).get()
+                    // No redirects (as above), and with the site's cookies: without them the page came back logged out.
+                    val connection = Jsoup.connect(url).referrer(url).userAgent(userAgentPref()).followRedirects(false)
+                    UrlHeaders.cookieFor(context, url)?.takeIf { it.isNotEmpty() }?.let { connection.header("Cookie", it) }
+                    val response = connection.execute()
+                    if (response.statusCode() !in 200..299) {
+                        return null
+                    }
+                    val document = response.parse()
                     val selector = PageScripts.CSP_META
                     if (!selector.isNullOrEmpty()) {
                         val element = document.selectFirst(selector)

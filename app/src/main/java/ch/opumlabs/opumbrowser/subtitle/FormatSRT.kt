@@ -1,7 +1,7 @@
 package ch.opumlabs.opumbrowser.subtitle
 
 import ch.opumlabs.opumbrowser.main.AppLog
-import ch.opumlabs.opumbrowser.subtitle.Subtitle.nextTrimmed
+import ch.opumlabs.opumbrowser.subtitle.FormatVTT.restTrimmed
 import java.io.InputStream
 
 /** SubRip SRT: numbered blocks of `start --> end` and text lines. */
@@ -12,34 +12,26 @@ internal object FormatSRT {
         val result = Subtitle.newResult()
         val starts = HashSet<Int>()
         try {
-            var expected = 1
-            var line = reader.readLine()?.replace("﻿", "")
+            var line = reader.readLine()?.replace("\uFEFF", "")
             while (line != null && !listener.isCancelled()) {
                 var lineText = line.trim()
                 if (lineText.isNotEmpty()) {
-                    var caption: Caption? = null
-                    if (lineText.toIntOrNull() == expected) {
-                        expected++
-                        caption = try {
-                            lineText = reader.nextTrimmed()
-                            Caption(Time.millis(lineText.substring(0, 12), ','), Time.millis(lineText.substring(lineText.length - 12), ','))
-                        } catch (_: Exception) {
-                            null
-                        }
-                    }
+                    // any number (files skip or repeat numbers), then the timing line; a missing number is tolerated
+                    if (lineText.toIntOrNull() != null) lineText = reader.restTrimmed()
+                    val caption = FormatVTT.timing(lineText.replace(',', '.'))
                     if (caption != null) {
-                        lineText = reader.nextTrimmed()
+                        lineText = reader.restTrimmed()
                         val body = StringBuilder()
                         while (lineText.isNotEmpty()) {
                             if (body.isNotEmpty()) body.append("<br />")
                             body.append(lineText)
-                            lineText = reader.nextTrimmed()
+                            lineText = reader.restTrimmed()
                         }
                         caption.text = body.toString()
                         Subtitle.uniqueStart(caption, starts)
                         Subtitle.addCue(caption, result)
                     }
-                    while (lineText.isNotEmpty()) lineText = reader.nextTrimmed()
+                    while (lineText.isNotEmpty()) lineText = reader.restTrimmed()
                 }
                 line = reader.readLine()
             }

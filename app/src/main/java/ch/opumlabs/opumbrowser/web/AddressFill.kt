@@ -50,7 +50,12 @@ object AddressManager {
     val on: Boolean get() = PassManager.builtIn && ZtriSettings.addrSave.value
 }
 
-/** Field recognition shared by the scripts below: `kind(element)` and `scan()` (kind -> first such field). */
+/**
+ * Field recognition shared by the scripts below: `kind(element)` and `scan()` (kind -> first such field). Text fields
+ * count only when the user can see them (a real size, on the page, not see-through or hidden): fields placed off screen
+ * got the whole saved address while only name and city showed (2026-12-17 review). Drop-down lists keep the plain check,
+ * as many shops hide the real list under a drawn one.
+ */
 private const val ADDR_LIB = """
 var OA_SKIP=/user.?name|login|passw|search|captcha|coupon|promo|voucher|gift|card.?(num|holder|code)|cc-?(num|csc|exp|name)|cvv|cvc|iban|otp|verif/;
 var OA_AUTO={'name':'name','given-name':'given','family-name':'family','organization':'org','street-address':'street','address-line1':'street','address-line2':'line2','address-line3':'line2','postal-code':'postcode','address-level2':'city','address-level1':'region','country':'cc','country-name':'country','tel':'tel','tel-national':'tel','email':'email'};
@@ -68,10 +73,13 @@ var OA_RULES=[
 ['given',/first.?name|given|fname|vorname|pr[eé]nom|\bnombre\b|\bnome\b|imi[eę]|имя/],
 ['family',/last.?name|family|surname|lname|nachname|\bnom\b|apellido|cognome|sobrenome|nazwisko|фамили/],
 ['name',/full.?name|your.?name|\bname\b|contact.?name|recipient|empf[aä]nger|destinataire/]];
+function seen(e){var r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.right+window.scrollX<=0||r.bottom+window.scrollY<=0)return false;
+for(var n=e;n&&n.nodeType===1;n=n.parentElement){var cs=getComputedStyle(n);if(parseFloat(cs.opacity)===0||(n===e&&(cs.visibility==='hidden'||cs.visibility==='collapse')))return false;}return true;}
 function kind(e){
 var t=(e&&e.tagName||'').toLowerCase();if(t!=='input'&&t!=='select'&&t!=='textarea')return null;
 var ty=(e.type||'').toLowerCase();if(t==='input'&&!/^(text|email|tel)?$/.test(ty))return null;
 if(e.disabled||e.readOnly||e.offsetParent===null)return null;
+if(t!=='select'&&!seen(e))return null;
 var ac=(e.getAttribute('autocomplete')||'').toLowerCase().split(/\s+/).filter(function(w){return w&&!/^(section-|shipping|billing|home|work|mobile|fax|pager|on$|off$)/.test(w);}).pop()||'';
 if(OA_AUTO[ac])return OA_AUTO[ac];
 if(/^cc-|username|password|one-time|webauthn/.test(ac))return null;

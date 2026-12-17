@@ -131,6 +131,11 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
                                      val origin: String?
 ) : Runnable {
 
+    /** Answers a request that is dropped with "no": left unanswered, the page's call never ended (2026-12-17 review). */
+    private fun denyRequest(permissionRequest: PermissionRequest?, callback: GeolocationPermissions.Callback?, permissionOrigin: String?) {
+        activity.runOnUiThread { answerPermissionNo(permissionRequest, callback, permissionOrigin) }
+    }
+
     private fun permissionRequestStep(pending: Boolean, busy: Boolean, permissionRequest: PermissionRequest?, allow: Boolean, callback: GeolocationPermissions.Callback?, origin: String?, allowed: Boolean): Runnable {
         return Runnable {
             val webViewActivity = activity
@@ -173,6 +178,8 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
                 }
             }
             if (webViewActivity.currentPage == null || webViewActivity.dialogsState.permissionDialog != null || webViewActivity.isShowingStartPage()) {
+                // the dialog can't show now: the page gets a "no" instead of waiting for ever
+                denyRequest(permissionRequest, callback, permissionOrigin)
                 return@Runnable
             }
             webViewActivity.closePermissionDialog()
@@ -244,6 +251,7 @@ class HandlePermissionRequestTask(val activity: WebViewActivity,
         activity.permissionState.offerMidi = activity.permissionState.requestsProtectedMedia && !savedMidi
         activity.permissionState.offerLocation = activity.permissionState.grantLocation || (activity.permissionState.requestsLocation && !savedLocation)
         if (activity.currentPage == null || activity.pageState.webBody == null) {
+            denyRequest(request, geoCallback, origin)
             return
         }
         activity.pageState.webBody?.post(
@@ -678,6 +686,9 @@ internal fun pauseSecureFlag(webViewActivity: WebViewActivity) {
 
 internal fun permissionRequestDismissed(webViewActivity: WebViewActivity): DialogInterface.OnDismissListener {
     return DialogInterface.OnDismissListener { dialogInterface ->
+        // closed without a button (Back, a tap beside it): the buttons clear the request first, so one still here
+        // was never answered and the page would wait for ever
+        answerPermissionNo(webViewActivity.pageState.permissionRequest, webViewActivity.pageState.dialogGeoCallback, webViewActivity.pageState.permissionOrigin)
         webViewActivity.closePermissionDialog()
         webViewActivity.pageState.permissionRequest = null
         webViewActivity.pageState.permissionOrigin = null
@@ -779,6 +790,22 @@ fun WebViewActivity.switchSecretMode(secret: kotlin.Boolean) {
     pageState.browserRestartRequested = false
     SyncSettings.editLocal { set(SyncSettings.secretMode, (secret) == true) }
     runInBackground(switchSecretModeTask(this))
+}
+
+/** Says "no" to a page's camera, microphone or location request that is dropped without an answer. */
+internal fun answerPermissionNo(permissionRequest: PermissionRequest?, callback: GeolocationPermissions.Callback?, origin: String?) {
+    try {
+        permissionRequest?.deny()
+    } catch (e: IllegalStateException) {
+        // answered already
+        AppLog.skipped("answerPermissionNo", e)
+    }
+    if (callback != null && !origin.isNullOrEmpty()) callback.invoke(origin, false, false)
+}
+
+/** The system permission prompt was refused: the waiting page request gets its "no". */
+fun WebViewActivity.denyPermissionRequest() {
+    answerPermissionNo(permissionState.permissionRequest2, permissionState.promptGeoCallback, permissionState.geoOrigin)
 }
 
 fun WebViewActivity.clearPermissionRequest() {

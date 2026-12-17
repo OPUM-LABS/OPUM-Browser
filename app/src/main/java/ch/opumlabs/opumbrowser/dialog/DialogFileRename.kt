@@ -10,7 +10,10 @@ import ch.opumlabs.opumbrowser.list.FileType
 import ch.opumlabs.opumbrowser.async.running
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.main.MainUri
 import ch.opumlabs.opumbrowser.R as AppR
@@ -219,9 +222,16 @@ class DialogFileRename(
         applyBusy(true)
         renameJob = taskScope.launch {
             try {
-                val done = offMain(appContext, "DialogFileRename.rename") { renameFile(target, safeName) }
+                // a rename cannot be stopped half way (file and rows change together): it runs to its end, and a
+                // Cancel meanwhile still reports the real result, so the list shows the new name
+                val done = withContext(NonCancellable) { offMain(appContext, "DialogFileRename.rename") { renameFile(target, safeName) } }
                 if (done == null) {
                     showToast(appContext, AppR.string.fail)
+                    // cancelled meanwhile: close as asked
+                    if (!isActive) {
+                        if (isShowing) dismiss()
+                        return@launch
+                    }
                     applyBusy(false)
                     return@launch
                 }
@@ -230,7 +240,7 @@ class DialogFileRename(
                 // the Compose list screens do not close it themselves (the old list did)
                 dismiss()
             } catch (e: CancellationException) {
-                // Cancel (or a failure) while renaming closes the sheet
+                // a failure while renaming closes the sheet
                 if (isShowing) dismiss()
                 throw e
             }
@@ -354,7 +364,7 @@ class DialogFileRename(
         renaming = false
     }
 
-    /** Cancel: stops a running rename ("Canceling"), or closes. */
+    /** Cancel: a running rename is finished first ("Canceling") and its result reported, otherwise closes. */
     fun cancelRename() {
         if (!renameJob.running) {
             dismiss()

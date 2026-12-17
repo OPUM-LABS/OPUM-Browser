@@ -2373,4 +2373,5 @@ Spróbuj ponownie później."</string>
     </plurals>
     <string name="text_not_exact">Niektóre bajty tego pliku nie są tekstem w jego zestawie znaków. Aby chronić plik, zmiany są zapisywane jako kopia.</string>
     <string name="text_saved_utf8">Zapisano jako UTF-8: %1$s nie obsługuje niektórych znaków.</string>
+    <string name="lock_wait">Zbyt wiele błędnych prób. Spróbuj ponownie za %1$d s</string>
 </resources>

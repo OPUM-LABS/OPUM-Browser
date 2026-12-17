@@ -64,6 +64,13 @@ class PageBlocking(private val view: WebNestView) {
      */
     @Volatile
     var ownUrl: String? = null
+
+    /**
+     * The last address this page asked for as a page (a tap, a typed address or a redirect's target), before it commits.
+     * A certificate error of another host is a picture or script of the page, not the page itself (2026-12-17 review).
+     */
+    @Volatile
+    var mainRequestUrl: String? = null
     var adsRunning: Boolean = false
         private set
     internal var adsChanged: Boolean = false

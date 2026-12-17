@@ -102,6 +102,11 @@ class ImageEditActivity : OpumComposeActivity() {
     private var referer: String? = null
     private var cameraUri: Uri? = null
 
+    private companion object {
+        /** The camera's photo address in the saved state. */
+        const val KEY_CAMERA = "camera_uri"
+    }
+
     private var picture by mutableStateOf<Bitmap?>(null)
     private var history: PhotoHistory? = null
     private var state by mutableStateOf<PhotoState?>(null)
@@ -132,7 +137,15 @@ class ImageEditActivity : OpumComposeActivity() {
         // from another app: only its file, never one of the app's own (OutsideIntents)
         val allowed = ch.opumlabs.opumbrowser.main.OutsideIntents.screen(this)
         super.onCreate(savedInstanceState)
-        if (allowed) open() else finish()
+        // Android may close the app while the camera is open: the photo's address must survive that
+        cameraUri = savedInstanceState?.getString(KEY_CAMERA)?.let { Uri.parse(it) }
+        // the photo replaces the picture anyway, so it is not loaded first (the two loads would race)
+        if (!allowed) finish() else if (cameraUri == null) open()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        cameraUri?.let { outState.putString(KEY_CAMERA, it.toString()) }
     }
 
     /** Another picture while the editor is open: it replaces the one here, unless that has changes nobody saved. */
@@ -453,7 +466,7 @@ class ImageEditActivity : OpumComposeActivity() {
         val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
             val uri = cameraUri
             cameraUri = null
-            if (ok && uri != null) loadPicture(null, uri, null)
+            if (ok && uri != null) loadPicture(null, uri, null) else if (picture == null && !loading) open()
         }
         fun takePhoto() {
             val name = FileNames.newCacheFilePath(applicationContext)

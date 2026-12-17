@@ -18,18 +18,22 @@ internal object FavouritesWidget {
         views.setPendingIntentTemplate(R.id.grid_view, Widgets.rowTemplate(context, WidgetKind.FAVOURITES, id))
         val tiles = RemoteViews.RemoteCollectionItems.Builder()
         if (inside.isNotEmpty()) tiles.addItem(0, back(context))
-        (inside.ifEmpty { store.load() }).take(Widgets.MAX_ROWS).forEachIndexed { index, favourite -> tiles.addItem(index + 1L, tile(context, favourite)) }
+        // up to 200 pictures could pass the size a widget may send: past the budget, tiles show the glyph
+        val budget = Widgets.PictureBudget()
+        (inside.ifEmpty { store.load() }).take(Widgets.MAX_ROWS).forEachIndexed { index, favourite -> tiles.addItem(index + 1L, tile(context, favourite, budget)) }
         views.setRemoteAdapter(R.id.grid_view, tiles.build())
         views.emptyText(context, R.id.grid_view, R.string.widget_fav_empty)
         return views
     }
 
-    private fun tile(context: Context, favourite: Favourite): RemoteViews {
+    private fun tile(context: Context, favourite: Favourite, budget: Widgets.PictureBudget): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_tile)
+        val picture = budget.take { WidgetIcons.favourite(context, favourite) }
         // both every time: the launcher reuses a tile's view for another one
-        views.setViewVisibility(R.id.glyph_view, View.GONE)
-        views.setViewVisibility(R.id.icon_view, View.VISIBLE)
-        views.setImageViewBitmap(R.id.icon_view, WidgetIcons.favourite(context, favourite))
+        views.setViewVisibility(R.id.glyph_view, if (picture == null) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.icon_view, if (picture == null) View.GONE else View.VISIBLE)
+        if (picture != null) views.setImageViewBitmap(R.id.icon_view, picture)
+        else views.setImageViewResource(R.id.glyph_view, if (favourite.folder) R.drawable.outline_folder_black_24 else R.drawable.outline_public_black_24)
         views.setTextViewText(R.id.name_view, favourite.label.ifEmpty { context.getString(R.string.group_title) })
         views.setOnClickFillInIntent(
             R.id.item_view, if (favourite.folder) Widgets.row(folder = favourite.path) else Widgets.row(address = favourite.path),
@@ -41,6 +45,7 @@ internal object FavouritesWidget {
         val views = RemoteViews(context.packageName, R.layout.widget_tile)
         views.setViewVisibility(R.id.glyph_view, View.VISIBLE)
         views.setViewVisibility(R.id.icon_view, View.GONE)
+        views.setImageViewResource(R.id.glyph_view, R.drawable.widget_up_24)
         views.setTextViewText(R.id.name_view, context.getString(R.string.ob_back))
         views.setOnClickFillInIntent(R.id.item_view, Widgets.row(folder = ""))
         return views

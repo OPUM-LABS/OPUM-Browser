@@ -30,6 +30,21 @@ class FileNameSafetyTest {
     }
 
     @Test
+    fun dispositionNameKeepsServerName() {
+        // An unquoted name ends at the next parameter
+        assertEquals("report.pdf", FileNames.dispositionFileName("attachment; filename=report.pdf; size=1234"))
+        assertEquals("report.pdf", FileNames.dispositionFileName("attachment; FILENAME=report.pdf"))
+        // A quote in a later parameter is not the name
+        assertEquals("a.pdf", FileNames.dispositionFileName("attachment; filename=a.pdf; title=\"b\""))
+        // A plus stays a plus, a quoted ";" stays in the name
+        assertEquals("C++ Primer.pdf", FileNames.dispositionFileName("attachment; filename=\"C++ Primer.pdf\""))
+        assertEquals("a; b.txt", FileNames.dispositionFileName("attachment; filename=\"a; b.txt\""))
+        assertEquals("Hello World.txt", FileNames.dispositionFileName("attachment; filename=Hello%20World.txt"))
+        assertNull(FileNames.dispositionFileName("attachment; filename=\"\""))
+        assertEquals("C++ Primer", FileNames.safeFileName("C++ Primer"))
+    }
+
+    @Test
     fun insideFolderCheck() {
         val dir = Files.createTempDirectory("unpack").toFile()
         assertTrue(FileNames.isInside(dir, File(dir, "a/b.db")))

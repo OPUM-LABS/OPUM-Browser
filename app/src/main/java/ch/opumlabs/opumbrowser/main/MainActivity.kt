@@ -290,8 +290,10 @@ open class MainActivity : AppCompatActivity(), ActivityHost {
             var heightNow: Int = screenHeight
             if (widthNow != 0 && heightNow != 0) {
                 if (widthNow < heightNow) {
-                    heightNow = widthNow
+                    // The cached sizes can still be the portrait ones right after turning
+                    val swap = widthNow
                     widthNow = heightNow
+                    heightNow = swap
                 }
                 val index = TtsSettings.webLand.value + TtsSettings.webLand2.value
                 if (index <= widthNow / 3 && widthNow - index > heightNow) {

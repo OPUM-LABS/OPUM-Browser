@@ -2354,4 +2354,5 @@ Por favor, inténtelo de nuevo más tarde."</string>
     </plurals>
     <string name="text_not_exact">Algunos bytes de este archivo no son texto en su juego de caracteres. Para proteger el archivo, los cambios se guardan como copia.</string>
     <string name="text_saved_utf8">Guardado como UTF-8: %1$s no admite algunos de los caracteres.</string>
+    <string name="lock_wait">Demasiados intentos fallidos. Vuelve a intentarlo en %1$d s</string>
 </resources>

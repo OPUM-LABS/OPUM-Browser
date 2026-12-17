@@ -97,6 +97,12 @@ class BackgroundImageActivity : OpumComposeActivity() {
     private var editing by mutableStateOf<Pair<Boolean, Bitmap>?>(null) // (landscape, source)
     private var cameraUri: Uri? = null
     private var cameraTarget = false
+
+    private companion object {
+        /** The camera's photo address (and target) in the saved state. */
+        const val KEY_CAMERA = "camera_uri"
+        const val KEY_CAMERA_LAND = "camera_land"
+    }
     private var pendingPickTarget = false
 
     private var startPath: String? = null
@@ -109,6 +115,10 @@ class BackgroundImageActivity : OpumComposeActivity() {
         startPath = intent.getStringExtra("EXTRA_PATH")
         startReferer = intent.getStringExtra("EXTRA_REFERER")
         super.onCreate(savedInstanceState)
+        // Android may close the app while the camera is open: the photo's address must survive that
+        cameraUri = savedInstanceState?.getString(KEY_CAMERA)?.let { Uri.parse(it) }
+        cameraTarget = savedInstanceState?.getBoolean(KEY_CAMERA_LAND) ?: false
+        val photoPending = cameraUri != null
         ScreenUtil.applyScreenOrientation(this)
         lifecycleScope.launchWork(applicationContext, "BackgroundImage.loadStored", {
             val context = applicationContext
@@ -122,8 +132,15 @@ class BackgroundImageActivity : OpumComposeActivity() {
             portrait = portraitImage
             landscape = landscapeImage
             loadingStored = false
-            if (!startPath.isNullOrEmpty()) loadSource(startPath, null, startReferer, resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels)
+            // a photo taken before Android closed the app is opened instead (the camera's answer brings it)
+            if (!photoPending && !startPath.isNullOrEmpty()) loadSource(startPath, null, startReferer, resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels)
         }
+    }
+
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        super.onSaveInstanceState(outState)
+        cameraUri?.let { outState.putString(KEY_CAMERA, it.toString()) }
+        outState.putBoolean(KEY_CAMERA_LAND, cameraTarget)
     }
 
     override fun onResume() {

@@ -182,6 +182,8 @@ object DownSavePath {
                 }
             } else {
                 `in` = conn.inputStream
+                // a file the server says is empty: kept as an empty download, not retried over https
+                item.emptyAnswer = status == 200 && conn.getHeaderField("Content-Length") == "0"
                 if (item.httpStatus == 429) item.httpStatus = 0 // data flows again
                 out = StreamUtil.openOutput(context, path, doneBytes > 0)
                 // 64 KB reads (was 1 KB: many more system calls at high speed)

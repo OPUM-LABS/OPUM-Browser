@@ -655,6 +655,8 @@ class MainDownSvc : Service() {
         var isLiveStream: Boolean = false
         /** The server's answer when it refused the download for good (403 …), 0 = none. */
         var httpStatus: Int = 0
+        /** The server answered 200 with "Content-Length: 0": the file really is empty, which is no failure. */
+        var emptyAnswer: Boolean = false
         var hasSub: Boolean = false
         var noteFlag: Boolean = false
         var isMerging: Boolean = false
@@ -1839,7 +1841,9 @@ class MainDownSvc : Service() {
                 val fileSize = FileNames.fileSizeOf(context, downItem.path)
                 downItem.readSize = fileSize
                 downItem.totalSize = fileSize
-                if (fileSize == 0L) {
+                if (fileSize == 0L && downItem.emptyAnswer && downItem.status == DownStatus.DONE) {
+                    // a really empty file (".gitkeep", an empty export): kept as it is, not retried over https
+                } else if (fileSize == 0L) {
                     val plainUrl = downItem.url
                     if (downItem.urlType == 0 && plainUrl != null && plainUrl.startsWith("http://") && plainUrl.length > 7) {
                         downItem.url = "https://" + plainUrl.substring(7)

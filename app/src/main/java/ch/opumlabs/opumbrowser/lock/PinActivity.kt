@@ -59,6 +59,8 @@ class PinActivity : LockComposeActivity() {
         var first by remember { mutableStateOf<String?>(null) }
         var showLast by remember { mutableIntStateOf(0) }     // counts key presses, drives the "show last digit" timer
         var wrong by remember { mutableStateOf(false) }       // wrong PIN entered, clears after a short moment
+        var tries by remember { mutableIntStateOf(0) }        // wrong unlock tries here, restarts the wait countdown
+        val waitSeconds = if (isSetting) 0 else lockWaitSeconds(tries)
 
         LaunchedEffect(showLast) {
             if (showLast > 0) { delay(200); showLast = 0 }
@@ -79,7 +81,14 @@ class PinActivity : LockComposeActivity() {
             if (!isSetting) {
                 message = null
                 if (value.length == 4) {
-                    if (value == expectedSecret()) unlocked() else wrong = true
+                    if (value == expectedSecret()) {
+                        LockTries.right(this@PinActivity)
+                        unlocked()
+                    } else {
+                        LockTries.wrong(this@PinActivity)
+                        tries++
+                        wrong = true
+                    }
                 }
                 return
             }
@@ -91,6 +100,8 @@ class PinActivity : LockComposeActivity() {
         }
 
         fun digit(digitValue: Int) {
+            // after several wrong tries the keypad waits a while ([LockTries])
+            if (!isSetting && LockTries.waitMs(this@PinActivity) > 0) { tries++; return }
             if (pin.length < 4) onPin(pin + digitValue)
         }
 
@@ -114,7 +125,7 @@ class PinActivity : LockComposeActivity() {
             }
         }
 
-        LockLayout(message?.let { stringResource(it) }) {
+        LockLayout(if (waitSeconds > 0) stringResource(R.string.lock_wait, waitSeconds) else message?.let { stringResource(it) }) {
             // the four digit boxes
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 24.dp)) {
                 repeat(4) { index ->

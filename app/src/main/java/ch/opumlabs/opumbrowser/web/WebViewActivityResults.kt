@@ -656,6 +656,7 @@ fun WebViewActivity.lifecycleOnRequestPermissionsResult(requestCode: Int, permis
                     21 -> {
                         if (grantResults.size <= 1 || grantResults[0] != PackageManager.PERMISSION_GRANTED || grantResults[1] != PackageManager.PERMISSION_GRANTED) {
                             showToast(this, AppR.string.permission_denied)
+                            denyPermissionRequest()
                         } else {
                             grantSitePermission(requestCode)
                             showToast(this, AppR.string.permission_granted)
@@ -666,6 +667,7 @@ fun WebViewActivity.lifecycleOnRequestPermissionsResult(requestCode: Int, permis
                     22, 23, 24 -> {
                         if (grantResults.isEmpty() || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
                             showToast(this, AppR.string.permission_denied)
+                            denyPermissionRequest()
                         } else {
                             grantSitePermission(requestCode)
                             showToast(this, AppR.string.permission_granted)

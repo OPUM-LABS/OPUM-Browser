@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,8 @@ class PatternActivity : LockComposeActivity() {
         var drawn by remember { mutableStateOf(false) }        // a pattern was drawn in the current step
         var first by remember { mutableStateOf<String?>(null) }
         var message by remember { mutableStateOf<Int?>(if (isSetting) R.string.input else null) }
+        var tries by remember { mutableIntStateOf(0) }        // wrong unlock tries here, restarts the wait countdown
+        val waitSeconds = if (isSetting) 0 else lockWaitSeconds(tries)
 
         fun reset() { path.clear() }
 
@@ -78,10 +81,17 @@ class PatternActivity : LockComposeActivity() {
                     first = pattern
                     message = R.string.input
                 }
+            } else if (LockTries.waitMs(this@PatternActivity) > 0) {
+                // after several wrong tries the next one waits a while ([LockTries])
+                reset()
+                tries++
             } else if (pattern != expectedSecret()) {
+                LockTries.wrong(this@PatternActivity)
+                tries++
                 wrongShown = true
                 message = R.string.wrong_input
             } else {
+                LockTries.right(this@PatternActivity)
                 unlocked()
             }
         }
@@ -100,7 +110,7 @@ class PatternActivity : LockComposeActivity() {
             }
         }
 
-        LockLayout(message?.let { stringResource(it) }) {
+        LockLayout(if (waitSeconds > 0) stringResource(R.string.lock_wait, waitSeconds) else message?.let { stringResource(it) }) {
             PatternGrid(
                 path = path,
                 drawing = drawing,

@@ -82,6 +82,8 @@ class DialogExtract(
     var totalFiles: Int = 0
     var doneFiles: Int = 0
     var archiveIndex: Int = 0
+    /** True once any archive of this run failed (archiveIndex only counts the current one). */
+    var anyFailed: Boolean = false
     var progressRow: Int = 0
     var progressBase: Int = 0
     var startTime: Long = 0
@@ -405,6 +407,7 @@ class DialogExtract(
         applyListener?.onApply()
         running = true
         rowIndex = 0
+        anyFailed = false
         val child = itemAt(0) ?: return
         extractJob?.cancel()
         ui.post { start(child.path, child.name) }
@@ -600,6 +603,7 @@ class DialogExtract(
             if (archiveIndex > total) archiveIndex = total
             result(index, title, total, archiveIndex, total - archiveIndex)
         }
+        if (total == 0 || archiveIndex > 0) anyFailed = true
         val next = index + 1
         rowIndex = next
         val child = itemAt(next)
@@ -607,7 +611,7 @@ class DialogExtract(
             ui.post { start(child.path, child.name) }
             return
         }
-        if (archiveIndex == 0) {
+        if (!anyFailed) {
             showToast(appContext, AppR.string.success)
             dismiss()
             return

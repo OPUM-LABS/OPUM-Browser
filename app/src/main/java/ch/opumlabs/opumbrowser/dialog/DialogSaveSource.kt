@@ -30,6 +30,7 @@ import ch.opumlabs.opumbrowser.R as AppR
 import ch.opumlabs.opumbrowser.db.book.DbBookDown
 import ch.opumlabs.opumbrowser.dialog.DialogDownPage.DownPageListener
 import ch.opumlabs.opumbrowser.main.MainUri
+import ch.opumlabs.opumbrowser.main.StreamUtil
 import ch.opumlabs.opumbrowser.main.MainUtil.showToast
 import ch.opumlabs.opumbrowser.subtitle.Subtitle
 import java.io.BufferedWriter
@@ -154,8 +155,12 @@ class DialogSaveSource(
             AppLog.skipped("DialogSaveSource.writeSource", e)
             complete = false
         }
-        if (!complete) return null
         val uriString = uriItem.uriString
+        if (!complete) {
+            // no empty or cut-off file stays behind after a failure or cancel
+            StreamUtil.deleteUri(ctx, uriString)
+            return null
+        }
         MainUri.createIn(ctx, uriString, MainUri.storageVolume())?.let { item ->
             DbBookDown.addFile(ctx, uriString, null, item)
         }

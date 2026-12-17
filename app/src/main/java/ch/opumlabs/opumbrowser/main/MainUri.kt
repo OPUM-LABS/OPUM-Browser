@@ -61,11 +61,13 @@ object MainUri {
             out = if (destIsUri) context.contentResolver
                 .openOutputStream(Uri.parse(dest)) else StreamUtil.openFileOutput(dest, false)
             val buf = if (!srcIsUri && destIsUri) bufferFor(File(src).length()) else ByteArray(8192)
-            if (`in` != null) {
+            // Without an output nothing is written, so it must not count as copied
+            // (a move would delete the source)
+            if (`in` != null && out != null) {
                 while (true) {
                     val read = `in`.read(buf, 0, buf.size)
                     if (read == -1) break
-                    out?.write(buf, 0, read)
+                    out.write(buf, 0, read)
                 }
                 ok = true
             }
@@ -75,7 +77,10 @@ object MainUri {
         if (out != null) {
             try {
                 out.close()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // Providers may write the data only on close: a failure there means a lost copy
+                AppLog.skipped("MainUri.copyUri close", e)
+                ok = false
             }
         }
         if (`in` != null) {
@@ -500,15 +505,15 @@ object MainUri {
     }
 
     @JvmStatic
-    fun moveUri(context: Context?, src: String?, dest: String?, overwrite: Boolean, keepSource: Boolean): Boolean {
+    fun moveUri(context: Context?, src: String?, dest: String?, srcIsUri: Boolean, destIsUri: Boolean): Boolean {
         if (isMediaUri(src)) {
-            val copiedMedia = copyUri(context, src, dest, overwrite, keepSource)
+            val copiedMedia = copyUri(context, src, dest, srcIsUri, destIsUri)
             if (copiedMedia) {
                 StreamUtil.deleteUri(context, src)
             }
             return copiedMedia
         }
-        val copied = copyUri(context, src, dest, overwrite, keepSource)
+        val copied = copyUri(context, src, dest, srcIsUri, destIsUri)
         if (copied) {
             StreamUtil.deleteUri(context, src)
         }

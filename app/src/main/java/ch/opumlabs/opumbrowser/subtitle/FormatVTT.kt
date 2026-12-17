@@ -1,7 +1,7 @@
 package ch.opumlabs.opumbrowser.subtitle
 
 import ch.opumlabs.opumbrowser.main.AppLog
-import ch.opumlabs.opumbrowser.subtitle.Subtitle.nextTrimmed
+import java.io.BufferedReader
 import java.io.InputStream
 
 /** WebVTT: a `WEBVTT` header, then blocks of an optional cue identifier, `start --> end [settings]` and text lines. */
@@ -23,21 +23,21 @@ internal object FormatVTT {
                         line = reader.readLine()
                     } else {
                         // a cue may start with an identifier line (a number or any name) before its timing line
-                        if (!lineText.contains("-->")) lineText = reader.nextTrimmed()
+                        if (!lineText.contains("-->")) lineText = reader.restTrimmed()
                         val caption = timing(lineText)
                         if (caption != null) {
-                            lineText = reader.nextTrimmed()
+                            lineText = reader.restTrimmed()
                             val body = StringBuilder()
                             while (lineText.isNotEmpty()) {
                                 if (body.isNotEmpty()) body.append("<br />")
                                 body.append(lineText)
-                                lineText = reader.nextTrimmed()
+                                lineText = reader.restTrimmed()
                             }
                             caption.text = body.toString()
                             Subtitle.uniqueStart(caption, starts)
                             Subtitle.addCue(caption, result)
                         }
-                        while (lineText.isNotEmpty()) lineText = reader.nextTrimmed()
+                        while (lineText.isNotEmpty()) lineText = reader.restTrimmed()
                     }
                 }
                 line = reader.readLine()
@@ -48,6 +48,9 @@ internal object FormatVTT {
         Subtitle.close(reader)
         return result
     }
+
+    /** Next line, trimmed; at the end of the file an empty line, so the last cue is kept without a closing empty line. */
+    internal fun BufferedReader.restTrimmed(): String = readLine()?.trim().orEmpty()
 
     /**
      * A timing line `start --> end [settings]`, or null. Split at the arrow, not by fixed widths: cue settings may

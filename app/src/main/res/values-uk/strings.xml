@@ -2373,4 +2373,5 @@
     </plurals>
     <string name="text_not_exact">Деякі байти цього файлу не є текстом у його кодуванні. Щоб не пошкодити файл, зміни зберігаються як копія.</string>
     <string name="text_saved_utf8">Збережено в UTF-8: %1$s не підтримує деякі символи.</string>
+    <string name="lock_wait">Забагато невдалих спроб. Повторіть через %1$d с</string>
 </resources>

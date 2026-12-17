@@ -619,6 +619,8 @@ object FileNames {
             }
         }
         var name = dispositionFileName(disposition)
+        // The server's name is decoded already: decoding it again would turn "%25xx" text into other letters
+        val fromDisposition = !name.isNullOrEmpty()
         if (name.isNullOrEmpty()) {
             if (mime.isNullOrEmpty()) {
                 mime = mimeForPath(url)
@@ -644,7 +646,7 @@ object FileNames {
             }
         }
         if (clean) {
-            name = safeFileName(name)
+            name = if (fromDisposition && name != null) cleanName(name) else safeFileName(name)
         }
         if (name.isNullOrEmpty() || mime.isNullOrEmpty()) {
             return timestampName(null, null)
@@ -1238,9 +1240,15 @@ object FileNames {
         if (full.isNullOrEmpty()) {
             return full
         }
-        val decoded = try { URLDecoder.decode(full, "UTF-8") } catch (_: Exception) { full }
-        return plainName(trimSpaceDash(decoded.replace(NAME_FORBIDDEN, "-")))
+        return cleanName(percentDecode(full))
     }
+
+    /** [name] made safe for a file without decoding it (for names that were decoded already). */
+    private fun cleanName(name: String): String? = plainName(trimSpaceDash(name.replace(NAME_FORBIDDEN, "-")))
+
+    /** Only "%xx" sequences decoded: a "+" stays a plus ("C++ Primer.pdf"), it is no space in names. */
+    private fun percentDecode(text: String): String =
+        try { URLDecoder.decode(text.replace("+", "%2B"), "UTF-8") } catch (_: Exception) { text }
 
     /** Whether [target] lies inside [dir] (after resolving "..", links and the like). */
     @JvmStatic
@@ -1515,24 +1523,22 @@ object FileNames {
 
     @JvmStatic
     fun dispositionFileName(disposition: String?): String? {
-        var decodedName: String? = null
-        val length = if (disposition == null) 0 else disposition.length
-        val filenameIndex = if (disposition == null || length < 10) 0 else disposition.lowercase()
-                .indexOf("filename=")
-        val nameStart = if (disposition == null || length < 10 || filenameIndex == -1) 0 else (filenameIndex + 9)
-        if (disposition == null || length < 10 || filenameIndex == -1 || nameStart >= length) {
+        val length = disposition?.length ?: 0
+        val filenameIndex = if (disposition == null || length < 10) -1 else
+                disposition.indexOf("filename=", ignoreCase = true)
+        if (disposition == null || filenameIndex == -1 || filenameIndex + 9 >= length) {
             return null
         }
-        val quoteStart = disposition.indexOf('"', nameStart)
-        val index = if (quoteStart >= nameStart) (quoteStart + 1) else 0
-        val quoteEnd = if (quoteStart >= nameStart && index < length) disposition.indexOf('"', index) else 0
-        if (quoteStart >= nameStart && index < length && quoteEnd > index && quoteEnd < length) {
-            decodedName = disposition.substring(index, quoteEnd)
+        var nameStart = filenameIndex + 9
+        while (nameStart < length && disposition[nameStart] == ' ') nameStart++
+        val quoteEnd = if (nameStart < length && disposition[nameStart] == '"') disposition.indexOf('"', nameStart + 1) else -1
+        val rawName = if (quoteEnd > nameStart + 1) {
+            disposition.substring(nameStart + 1, quoteEnd)
+        } else {
+            // An unquoted value ends at the next parameter ("filename=a.pdf; size=1234")
+            disposition.substring(nameStart).substringBefore(';').trim('"', ' ')
         }
-        if (decodedName.isNullOrEmpty()) {
-            decodedName = disposition.substring(nameStart)
-        }
-        decodedName = try { URLDecoder.decode(decodedName, "UTF-8") } catch (_: Exception) { decodedName }
+        val decodedName = percentDecode(rawName)
         // only the name: any folder part the server sent is dropped (RFC 6266), so a download stays in its folder
         val name = decodedName.substringAfterLast('/').substringAfterLast('\\').trim { it <= ' ' }
         return if (name.isEmpty()) null else plainName(name)

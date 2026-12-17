@@ -297,7 +297,9 @@ object StreamUtil {
     @Throws(IOException::class)
     @JvmStatic
     fun openFileInput(src: String?): InputStream? {
-        return Files.newInputStream(Paths.get(src))
+        // a file: address is a path too (Paths.get would read "file:///..." as a relative path)
+        val path = if (src != null && src.startsWith("file:")) android.net.Uri.parse(src).path else src
+        return Files.newInputStream(Paths.get(path))
     }
 
     @JvmStatic

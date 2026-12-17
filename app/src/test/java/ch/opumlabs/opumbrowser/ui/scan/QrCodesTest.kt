@@ -32,6 +32,9 @@ class QrCodesTest {
         assertEquals("other.site", QrCodes.host("https://bank.example@other.site/login"))
         assertEquals("example.org", QrCodes.host("Example.org/a@b"))
         assertNull(QrCodes.host("hello"))
+        // a backslash ends the site for the web engine: no title that could name the wrong one
+        assertNull(QrCodes.host("https://evil.example\\@bank.example"))
+        assertEquals("example.org", QrCodes.host("https://example.org/a\\b"))
         assertEquals("other.site", UrlUtil.hostOfUrl("https://bank.example:x@other.site/login", true))
         assertEquals("other.site", UrlUtil.hostOfUrl("https://other.site?a=b@bank.example", true))
         assertEquals("example.org:8080", UrlUtil.hostOfUrl("http://example.org:8080/a@b", true))

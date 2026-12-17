@@ -96,7 +96,8 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
     /**
      * Performs the GM_xmlhttpRequest synchronously, reporting readyState 1-4 through onreadystatechange, download
      * progress through onprogress, then onload; failures go to onerror / ontimeout (upload.onerror when sending
-     * the body fails). Only status 200 bodies are read.
+     * the body fails). Any answered request ends in onload with its status and body (404 too, as in browsers); only
+     * a request that got no answer goes to onerror.
      */
     fun sendNow(): WebViewXmlHttpResponse = try {
         sendOnce()
@@ -209,11 +210,6 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
             resp.finalUrl = done.getURL().toString()
             resp.readyState = 2
             callBack(resp, onState)
-            if (status != 200) {
-                done.disconnect()
-                callBack(resp, onError)
-                return resp
-            }
             Companion.headerText(done)?.let { headers ->
                 resp.responseHeaders = headers
             }
@@ -224,12 +220,14 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
             }
             resp.readyState = 3
             callBack(resp, onState)
-            reader = UnicodeReader(done.inputStream, done.contentEncoding)
+            // an error answer's body is in the error stream (none at all for some, such as 204)
+            val stream = if (status >= 400) done.errorStream else done.inputStream
             val chars = CharArray(4096)
             var sb: StringBuilder? = null
             var loaded = 0
-            while (true) {
-                val read = reader.reader.read(chars, 0, 4096)
+            while (stream != null) {
+                val r = reader ?: UnicodeReader(stream, Companion.charsetOf(done.contentType)).also { reader = it }
+                val read = r.reader.read(chars, 0, 4096)
                 if (read <= 0) break
                 if (loaded > 0 && length > 0) {
                     resp.loaded = loaded.toLong()
@@ -241,7 +239,7 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
                 sb.append(chars, 0, read)
                 loaded += read
             }
-            reader.close()
+            reader?.close()
             reader = null
             done.disconnect()
             if (sb != null) {
@@ -369,6 +367,14 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
             return addresses.none { it.isLoopbackAddress || it.isAnyLocalAddress || it.isMulticastAddress || LocalNet.isLocalAddress(it) }
         }
 
+        /** The character set named in a `Content-Type` header, or null (UTF-8 then) when none or an unknown one. */
+        fun charsetOf(contentType: String?): String? {
+            val name = contentType?.split(';')?.drop(1)?.map { it.trim() }
+                ?.firstOrNull { it.startsWith("charset=", true) }?.substring(8)?.trim('"', '\'', ' ')
+                ?.takeIf { it.isNotEmpty() } ?: return null
+            return try { name.takeIf { java.nio.charset.Charset.isSupported(it) } } catch (_: Exception) { null }
+        }
+
         @JvmStatic
         fun headerText(httpURLConnection: HttpURLConnection): String? {
             try {
@@ -381,6 +387,7 @@ class WebViewXmlHttpRequest(context: Context?, webView: WebView?, detailsJson: S
                         if (sb == null) {
                             sb = StringBuilder()
                         }
+                        if (sb.isNotEmpty()) sb.append("\r\n")
                         sb.append(key.lowercase())
                         sb.append(": ")
                         val size = value.size

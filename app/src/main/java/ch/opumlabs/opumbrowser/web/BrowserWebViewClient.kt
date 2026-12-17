@@ -163,6 +163,17 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         return Runnable {
             val webViewActivity = wa
             var sslErrorHandler = sslErrorHandler
+            // The page that hit the error (the other half of a split too), not whichever page has the focus
+            // (2026-12-17 review: the warning covered the focused half and its Continue let the other half's load through).
+            val page = view as? WebNestView ?: webViewActivity.currentPage
+            // a picture or script of another host: it just fails, no full warning over the page (only the page itself,
+            // or where it is going, may ask for Continue)
+            val errorHost = hostOf(sslError?.url, false)
+            val pageHosts = listOf(view?.url, page?.blocking?.mainRequestUrl, page?.blocking?.ownUrl).map { hostOf(it, false) }
+            if (!errorHost.isNullOrEmpty() && pageHosts.none { it == errorHost }) {
+                sslErrorHandler?.cancel()
+                return@Runnable
+            }
             // "Block sites with certificate errors": the site is not opened, but the warning still says why (no Continue)
             if (sslErrorHandler != null && PdfSettings.blockSsl.value) {
                 sslErrorHandler.cancel()
@@ -178,18 +189,16 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
                     if (!url.isNullOrEmpty() && url.startsWith("https://")) {
                         sslErrorHandler.cancel()
                         // the page itself: the warning says why, without Continue (a blank page with a lock before,
-                        // 2026-12-10); a picture or script of another site just fails
-                        if (hostOf(sslError?.url, false) != hostOf(url, false)) return@Runnable
+                        // 2026-12-10); a picture or script of another site already failed above
                         sslErrorHandler = null
                     }
                 }
             }
-            if (webViewActivity.currentPage == null) {
-                return@Runnable
+            val currentPage = page ?: return@Runnable
+            if (currentPage === webViewActivity.currentPage) {
+                webViewActivity.finishProgress()
+                webViewActivity.barsState.barScroll?.setExpanded(true)
             }
-            webViewActivity.finishProgress()
-            webViewActivity.barsState.barScroll?.setExpanded(true)
-            val currentPage = webViewActivity.currentPage ?: return@Runnable
             currentPage.removeCrashView(null)
             currentPage.errors.sslShown = true
             if (currentPage.errors.sslView != null) {
@@ -494,6 +503,7 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
             ch.opumlabs.opumbrowser.web.filter.UboFilter.notePage(if (side != null) side.blocking.ownUrl else activity.pageState.pageUrl)
             if (request.isForMainFrame() && view is WebNestView) {
                 view.uboCosmetic?.topUrl = requestUrl
+                view.blocking.mainRequestUrl = requestUrl
             }
             // the bridge follows the page itself, not each picture or script it loads (an http:// picture on an
             // https:// page took the bridge away until the next request put it back, all off the main thread)
@@ -936,6 +946,9 @@ class BrowserWebViewClient(val wa: WebViewActivity) : WebViewClient() {
         webResourceRequest: WebResourceRequest?
     ): kotlin.Boolean {
         val webViewActivity = wa
+        if (webResourceRequest != null && webResourceRequest.isForMainFrame) {
+            (webView as? WebNestView)?.blocking?.mainRequestUrl = webResourceRequest.url?.toString()
+        }
         // link clicks / redirects: load the address without tracking parameters ($removeparam rules) instead
         if (webView != null && webViewActivity.currentPage != null) {
             ch.opumlabs.opumbrowser.web.filter.UboFilter.cleanNavigation(webViewActivity.appContext, webResourceRequest)?.let { clean ->

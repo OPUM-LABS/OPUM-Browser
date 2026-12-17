@@ -97,4 +97,17 @@ class TextEditsTest {
         val brokenAfterMark = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte(), 'a'.code.toByte(), 0xC3.toByte())
         assertFalse(TextEdits.open(brokenAfterMark, none).second.exact)
     }
+
+    @Test
+    fun lineEndsFollowMostLines() {
+        val mostlyUnix = "a\nb\nc\r\nd\n".toByteArray()
+        val (text, format) = TextEdits.open(mostlyUnix, none)
+        assertFalse(format.crlf)
+        assertTrue(format.exact)
+        assertEquals("a\nb\nc\nd\n", String(TextEdits.save(text, format)))
+        // a Windows line pasted into a Windows file: one line end, not "\r\r\n"
+        val (t2, f2) = TextEdits.open("x\r\ny\r\n".toByteArray(), none)
+        assertTrue(f2.crlf)
+        assertEquals("x\r\ny\r\nz\r\n", String(TextEdits.save(t2 + "z\r\n", f2)))
+    }
 }

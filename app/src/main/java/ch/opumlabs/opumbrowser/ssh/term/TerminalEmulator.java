@@ -1,12 +1,9 @@
 /*
  * From Termux's terminal-emulator (https://github.com/termux/termux-app), Apache License 2.0, see LICENSE-APACHE-2.0.txt in
- * ssh/term. Changed for OPUM Browser: package name.
+ * ssh/term. Changed for OPUM Browser: package name; OSC 52 (server sets the clipboard) ignored.
  */
 package ch.opumlabs.opumbrowser.ssh.term;
 
-import android.util.Base64;
-
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
@@ -2853,14 +2850,8 @@ public final class TerminalEmulator {
                     }
                 }
                 break;
-            case 52: // Manipulate Selection Data. Skip the optional first selection parameter(s).
-                int startIndex = textParameter.indexOf(";") + 1;
-                try {
-                    String clipboardText = new String(Base64.decode(textParameter.substring(startIndex), Base64.DEFAULT), StandardCharsets.UTF_8);
-                    mSession.onCopyTextToClipboard(clipboardText);
-                } catch (Exception e) {
-                    Logger.logError(mClient, LOG_TAG, "OSC Manipulate selection, invalid string '" + textParameter + "'");
-                }
+            case 52: // Manipulate Selection Data: ignored (OPUM Browser), a server must not replace the phone's
+                // clipboard without asking; copying stays the user's own act (text selection).
                 break;
             case 104:
                 // "104;$c" → Reset Color Number $c. It is reset to the color specified by the corresponding X

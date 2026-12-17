@@ -195,15 +195,30 @@ object TextEdits {
             else -> guess(bytes)?.let { runCatching { java.nio.charset.Charset.forName(it) }.getOrNull() } ?: java.nio.charset.Charset.forName("windows-1252")
         }
         val text = TextRows.decode(bytes, { charset.name() })
-        val crlf = text.contains("\r\n")
+        // the line end most lines have (a mostly-LF file with one CRLF stays LF)
+        val crlfs = count(text, "\r\n")
+        val crlf = crlfs > 0 && crlfs * 2 >= count(text, "\n")
         val format = Format(crlf, charset, bom || charset != utf8 && charset.name().startsWith("UTF-16"))
-        val exact = save(text, format.copy(crlf = false)).contentEquals(bytes)
+        val exact = bytes(text, format).contentEquals(bytes)
         return text.replace("\r\n", "\n") to format.copy(exact = exact)
     }
 
     /** [text] as the file stores it. */
     fun save(text: String, format: Format): ByteArray {
-        val body = if (format.crlf) text.replace("\n", "\r\n") else text
+        // "\r\n" pasted into the text becomes one line end, not "\r\r\n"
+        val lines = text.replace("\r\n", "\n")
+        return bytes(if (format.crlf) lines.replace("\n", "\r\n") else lines, format)
+    }
+
+    private fun count(text: String, part: String): Int {
+        var n = 0
+        var at = text.indexOf(part)
+        while (at >= 0) { n++; at = text.indexOf(part, at + part.length) }
+        return n
+    }
+
+    /** [body] as it is, in the file's character set with its mark. */
+    private fun bytes(body: String, format: Format): ByteArray {
         val bytes = body.toByteArray(format.charset)
         val mark = when {
             !format.bom -> ByteArray(0)

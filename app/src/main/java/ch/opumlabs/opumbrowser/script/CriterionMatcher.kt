@@ -15,9 +15,10 @@ object CriterionMatcher {
             return globMatch(lowerCase, 0, 0, lowerText)
         }
         var pattern: String? = null
-        if (lowerCase.length >= 3) {
-            val regexBody = lowerCase.let { s -> s.substring(1, s.length - 1) }
-            if (!regexBody.isNullOrEmpty()) {
+        if (criterion.length >= 3) {
+            // the pattern as written: lower-casing would turn `\D`, `\W`, `\S`, `\B` into their opposites
+            val regexBody = criterion.substring(1, criterion.length - 1)
+            if (regexBody.isNotEmpty()) {
                 val sb = StringBuilder()
                 if (!regexBody.startsWith("^")) {
                     sb.append("^.*")
@@ -32,7 +33,9 @@ object CriterionMatcher {
         if (pattern.isNullOrEmpty()) {
             return false
         }
-        return lowerText.matches(pattern.toRegex())
+        // a broken pattern matches nothing, and the page's other scripts still run
+        val regex = try { Regex(pattern, RegexOption.IGNORE_CASE) } catch (_: Exception) { return false }
+        return regex.matches(text)
     }
 
     /**

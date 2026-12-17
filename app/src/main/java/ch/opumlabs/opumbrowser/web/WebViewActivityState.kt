@@ -362,7 +362,6 @@ class WebQuickState {
 class WebDownloadsState {
     /** The video menu's close animation runs. */
     var videoMenuClosing: Boolean = false
-    var blobLength: Long = 0
     var eventReceiverItem: Intent? = null
     var eventReceiverText: String? = null
     var pendingDownloadUrl: String? = null
@@ -958,11 +957,8 @@ class WebBridgeState {
     var instaAppId: String? = null
     var backPlaySrc: String? = null
     var backPlayIsPaused: Boolean = false
-    var snsUrl: String? = null
-    var youTubeUrl: String? = null
     /** The page's long-press parse script ran for this touch (cleared when the next touch starts). */
     var longParseDone: Boolean = false
-    var imageUrl: String? = null
     var faceJson: String? = null
     var faceKind: Int = 0
     var fansHtml: String? = null
@@ -979,22 +975,9 @@ class WebBridgeState {
     var pausedSrc: String? = null
     var videoPaused: Boolean = false
     var pageBarColor: Int = 0
-    var blobUrl: String? = null
-    var blobDisposition: String? = null
-    var blobMime: String? = null
     var instaIdLoaded: Boolean = false
     var vidDetKind: Int = 0
-    var vidDe2Url: String? = null
-    var vidDe2Poster: String? = null
-    var vidDe3Text: String? = null
-    var vidDe3Kind: Int = 0
     var hamTagClass: String? = null
-    var pstMatch: String? = null
-    var pstPoster: String? = null
-    var pstPoster2: String? = null
-    var phPstPoster: String? = null
-    var phPstPoster2: String? = null
-    var phPstMatch: String? = null
     var comicMode: Int = 0
     var loadHtml: String? = null
     var vidHasVideo: Boolean = false

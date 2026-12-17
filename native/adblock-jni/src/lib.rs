@@ -336,12 +336,13 @@ pub extern "system" fn Java_ch_opumlabs_opumbrowser_web_filter_UboEngine_nativeF
     }
 }
 
-/// Lets Kotlin check that the library is the expected build.
+/// Lets Kotlin check that the library is the expected build. Also part of the key of the stored compiled engine
+/// (UboFilter.key): the adblock version here must follow the one pinned in Cargo.toml.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_ch_opumlabs_opumbrowser_web_filter_UboEngine_nativeVersion(
     mut env: JNIEnv, _c: JClass,
 ) -> jstring {
-    new_jstring(&mut env, concat!("opumadblock ", env!("CARGO_PKG_VERSION"), " / adblock 0.13.6"))
+    new_jstring(&mut env, concat!("opumadblock ", env!("CARGO_PKG_VERSION"), " / adblock 0.13.7"))
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -46,6 +46,10 @@ object PageWatchCheck {
             .build()
     }
 
+    /** [client] that hands redirects back: with cookies on, each hop gets only its own site's cookies ([fetch]). */
+    private val manualClient: OkHttpClient by lazy { client.newBuilder().followRedirects(false).followSslRedirects(false).build() }
+    private const val MAX_REDIRECTS = 10
+
     /** Whether the phone is on a metered network now (mobile data), for the Wi-Fi-only pages. */
     fun metered(context: Context): Boolean = try {
         (context.getSystemService(ConnectivityManager::class.java))?.isActiveNetworkMetered ?: false
@@ -109,17 +113,29 @@ object PageWatchCheck {
 
     /** The page straight from the server, asking for "not modified" when it has not changed since. */
     private fun fetch(app: Context, item: PageWatchItem, state: PageWatch.State, number: Int): Page {
-        val builder = Request.Builder().url(item.url)
-            .header("User-Agent", userAgent(app))
-            .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
-        java.util.Locale.getDefault().toLanguageTag().takeIf { it.isNotEmpty() }?.let { builder.header("Accept-Language", "$it,en;q=0.5") }
-        if (state.hash != null) {
-            state.etag?.let { builder.header("If-None-Match", it) }
-            state.modified?.let { builder.header("If-Modified-Since", it) }
+        fun request(address: String): Request {
+            val builder = Request.Builder().url(address)
+                .header("User-Agent", userAgent(app))
+                .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+            java.util.Locale.getDefault().toLanguageTag().takeIf { it.isNotEmpty() }?.let { builder.header("Accept-Language", "$it,en;q=0.5") }
+            if (state.hash != null) {
+                state.etag?.let { builder.header("If-None-Match", it) }
+                state.modified?.let { builder.header("If-Modified-Since", it) }
+            }
+            // read again for each address: a fixed Cookie header would go on with a redirect to any other site
+            if (item.cookies) onMain { WebProfiles.cookiesFor(number, address) }?.takeIf { it.isNotEmpty() }?.let { builder.header("Cookie", it) }
+            return builder.build()
         }
-        if (item.cookies) onMain { WebProfiles.cookiesFor(number, item.url) }?.takeIf { it.isNotEmpty() }?.let { builder.header("Cookie", it) }
         return try {
-            client.newCall(builder.build()).execute().use { response ->
+            var reply = (if (item.cookies) manualClient else client).newCall(request(item.url)).execute()
+            var hops = 0
+            while (item.cookies && reply.isRedirect && hops < MAX_REDIRECTS) {
+                val next = reply.header("Location")?.let { reply.request.url.resolve(it) } ?: break
+                reply.close()
+                hops++
+                reply = manualClient.newCall(request(next.toString())).execute()
+            }
+            reply.use { response ->
                 if (response.code == 304) return Page(notModified = true)
                 if (!response.isSuccessful) return Page(error = PageWatchText.ERROR_HTTP)
                 val body = response.body

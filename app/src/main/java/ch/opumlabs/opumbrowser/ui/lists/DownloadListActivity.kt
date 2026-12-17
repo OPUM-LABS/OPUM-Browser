@@ -337,12 +337,31 @@ class DownloadListActivity : OpumComposeActivity() {
             val keys = items.mapTo(HashSet()) { keyOf(it) }
             selected.retainAll(keys)
         }
-        LaunchedEffect(items, focusId, focusPath) {
-            val target = items.indexOfFirst { if (focusId != -1L) it.listType != FileType.SAVED_PAGE && it.id == focusId else focusPath != null && MainUtil.sameObject(focusPath, it.path) }
-            if (target >= 0) listState.animateScrollToItem(target)
-        }
-
         val shown = if (query.isBlank()) items else items.filter { it.name?.lowercase()?.contains(query.trim().lowercase()) == true }
+        // The download the screen was opened for is scrolled to once, not again on every reload. The row's place
+        // counts the group headers in front of it, as the list below draws them.
+        LaunchedEffect(shown, focusId, focusPath, group) {
+            if (focusId == -1L && focusPath == null) return@LaunchedEffect
+            var row = 0
+            var lastKey: String? = null
+            var target = -1
+            for (item in shown) {
+                if (group != 0 && query.isBlank() && item.groupKey != lastKey) {
+                    lastKey = item.groupKey
+                    row++
+                }
+                if (if (focusId != -1L) item.listType != FileType.SAVED_PAGE && item.id == focusId else MainUtil.sameObject(focusPath, item.path)) {
+                    target = row
+                    break
+                }
+                row++
+            }
+            if (target >= 0) {
+                listState.animateScrollToItem(target)
+                focusId = -1L
+                focusPath = null
+            }
+        }
         // rows the search hides are never chosen: Delete works only on what is on screen
         LaunchedEffect(shown) {
             val keys = shown.mapTo(HashSet()) { keyOf(it) }

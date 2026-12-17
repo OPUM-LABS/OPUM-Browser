@@ -43,10 +43,9 @@ import ch.opumlabs.opumbrowser.main.UrlUtil
 
 // Video and media finding helpers of [BrowserJsInterface] (the JavaScript bridge methods stay in the class).
 
-internal fun BrowserJsInterface.snsUrl() {
+internal fun BrowserJsInterface.openSnsUrl(snsUrl: String?) {
     val webViewActivity = wa
-    var snsLink = webViewActivity.bridgeState.snsUrl
-    webViewActivity.bridgeState.snsUrl = null
+    var snsLink = snsUrl
     if (snsLink.isNullOrEmpty()) {
         showToast(webViewActivity, AppR.string.no_down_video)
         return
@@ -98,13 +97,10 @@ internal fun BrowserJsInterface.snsUrl() {
     webViewActivity.openDownloadDialog(snsLink, null, "video/*", 0L, 5, null)
 }
 
-internal fun BrowserJsInterface.findPageVideos() {
+internal fun BrowserJsInterface.findPageVideos(vidDe2Url: String?, poster: String?) {
     val pageHost: String?
     val webViewActivity = wa
-    val vidDe2Url = webViewActivity.bridgeState.vidDe2Url
-    var vidDe2Poster = webViewActivity.bridgeState.vidDe2Poster
-    webViewActivity.bridgeState.vidDe2Url = null
-    webViewActivity.bridgeState.vidDe2Poster = null
+    var vidDe2Poster = poster
     val currentPage = webViewActivity.currentPage ?: return
     if (currentPage.media.hasDummyVideo) {
         try {
@@ -146,14 +142,11 @@ internal fun BrowserJsInterface.showEmptyVideoList() {
     dialogVideoList.showEmpty()
 }
 
-internal fun BrowserJsInterface.parseMediaDefinitions() {
+internal fun BrowserJsInterface.parseMediaDefinitions(vidDe3Text: String?, vidDe3Kind: Int) {
     var found: ArrayList<String?>?
     var poster: String?
     var posterText: String?
     val webViewActivity = wa
-    val vidDe3Text = webViewActivity.bridgeState.vidDe3Text
-    val vidDe3Kind = webViewActivity.bridgeState.vidDe3Kind
-    webViewActivity.bridgeState.vidDe3Text = null
     if (webViewActivity.currentPage != null) {
         if (vidDe3Kind == 1) {
             try {
@@ -214,26 +207,14 @@ internal fun BrowserJsInterface.parseMediaDefinitions() {
     }
 }
 
-internal fun BrowserJsInterface.noteVideoSourceTask() {
+internal fun BrowserJsInterface.noteVideoSourceTask(pstMatch: String?, pstPoster: String?, pstPosterUrl: String?) {
     val webViewActivity = wa
-    val pstMatch = webViewActivity.bridgeState.pstMatch
-    val pstPoster = webViewActivity.bridgeState.pstPoster
-    val pstPosterUrl = webViewActivity.bridgeState.pstPoster2
-    webViewActivity.bridgeState.pstMatch = null
-    webViewActivity.bridgeState.pstPoster = null
-    webViewActivity.bridgeState.pstPoster2 = null
     webViewActivity.currentPage?.noteVideoSource(pstMatch, pstPoster, pstPosterUrl)
 }
 
-internal fun BrowserJsInterface.notePhVideoSourceTask() {
+internal fun BrowserJsInterface.notePhVideoSourceTask(phPstPoster: String?, phPosterUrl: String?, phPstMatch: String?) {
     var index: Int = 0
     val webViewActivity = wa
-    val phPstPoster = webViewActivity.bridgeState.phPstPoster
-    val phPosterUrl = webViewActivity.bridgeState.phPstPoster2
-    val phPstMatch = webViewActivity.bridgeState.phPstMatch
-    webViewActivity.bridgeState.phPstPoster = null
-    webViewActivity.bridgeState.phPstPoster2 = null
-    webViewActivity.bridgeState.phPstMatch = null
     if (webViewActivity.currentPage != null) {
         if (URLUtil.isNetworkUrl(phPosterUrl)) {
             webViewActivity.currentPage?.noteVideoSource(phPstPoster, phPosterUrl, null)
@@ -252,13 +233,8 @@ internal fun BrowserJsInterface.notePhVideoSourceTask() {
     }
 }
 
-internal fun BrowserJsInterface.youTubeImageTask(): Runnable {
-    fun youTubeImage() {
-        val webViewActivity = wa
-        val youTubeUrl = webViewActivity.bridgeState.youTubeUrl
-        val imageUrl = webViewActivity.bridgeState.imageUrl
-        webViewActivity.bridgeState.youTubeUrl = null
-        webViewActivity.bridgeState.imageUrl = null
+internal fun BrowserJsInterface.youTubeImageTask(foundUrl: String?): Runnable {
+    fun youTubeImage(youTubeUrl: String?, imageUrl: String?) {
         if (youTubeUrl.isNullOrEmpty()) {
             showToast(wa, AppR.string.no_down_video)
             return
@@ -284,9 +260,8 @@ internal fun BrowserJsInterface.youTubeImageTask(): Runnable {
     return Runnable {
         var videoUrl: String?
         val webViewActivity = wa
-        var snsUrl = webViewActivity.bridgeState.snsUrl
+        var snsUrl = foundUrl
         var imageUrl: String? = null
-        webViewActivity.bridgeState.snsUrl = null
         if (snsUrl.isNullOrEmpty()) {
             videoUrl = null
         } else {
@@ -335,20 +310,16 @@ internal fun BrowserJsInterface.youTubeImageTask(): Runnable {
                 AppLog.skipped("BrowserJsInterface.youTubeImage", e)
             }
         }
-        webViewActivity.bridgeState.youTubeUrl = videoUrl
-        webViewActivity.bridgeState.imageUrl = imageUrl
         val handler = webViewActivity.mainHandler
         if (handler == null) {
             return@Runnable
         }
-        handler.post { youTubeImage() }
+        handler.post { youTubeImage(videoUrl, imageUrl) }
     }
 }
 
-internal fun BrowserJsInterface.findSnsVideos() {
+internal fun BrowserJsInterface.findSnsVideos(snsUrl: String?) {
     val webViewActivity = wa
-    val snsUrl = webViewActivity.bridgeState.snsUrl
-    webViewActivity.bridgeState.snsUrl = null
     webViewActivity.pageVideo.findPageVideos(snsUrl, null, null, null)
 }
 
@@ -356,10 +327,8 @@ internal fun BrowserJsInterface.snsNoVideoToast() {
     showToast(wa, AppR.string.no_down_video)
 }
 
-internal fun BrowserJsInterface.parseSnsVideoJson() {
+internal fun BrowserJsInterface.parseSnsVideoJson(snsUrl: String?) {
     val webViewActivity = wa
-    val snsUrl = webViewActivity.bridgeState.snsUrl
-    webViewActivity.bridgeState.snsUrl = null
     webViewActivity.pageVideo.parseVideoJson(0, snsUrl)
 }
 

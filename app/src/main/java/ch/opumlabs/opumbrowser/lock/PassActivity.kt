@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +52,8 @@ class PassActivity : LockComposeActivity() {
         var message by remember { mutableStateOf<Int?>(null) }
         var confirming by remember { mutableStateOf(false) }   // second entry of a new password
         var first by remember { mutableStateOf<String?>(null) }
+        var tries by remember { mutableIntStateOf(0) }        // wrong unlock tries here, restarts the wait countdown
+        val waitSeconds = if (isSetting) 0 else lockWaitSeconds(tries)
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { focus.requestFocus() }
 
@@ -61,10 +64,15 @@ class PassActivity : LockComposeActivity() {
         fun submitVerify() {
             val input = field.text
             if (input.isEmpty()) return
+            // after several wrong tries the next one waits a while ([LockTries])
+            if (LockTries.waitMs(this@PassActivity) > 0) { tries++; return }
             if (input != expectedSecret()) {
+                LockTries.wrong(this@PassActivity)
+                tries++
                 field = field.copy(selection = TextRange(0, input.length))
                 message = R.string.wrong_input
             } else {
+                LockTries.right(this@PassActivity)
                 unlocked()
             }
         }
@@ -87,7 +95,7 @@ class PassActivity : LockComposeActivity() {
             storeSecret(3, first)
         }
 
-        LockLayout(message?.let { stringResource(it) }) {
+        LockLayout(if (waitSeconds > 0) stringResource(R.string.lock_wait, waitSeconds) else message?.let { stringResource(it) }) {
             AppPasswordField(
                 value = field,
                 onValueChange = {

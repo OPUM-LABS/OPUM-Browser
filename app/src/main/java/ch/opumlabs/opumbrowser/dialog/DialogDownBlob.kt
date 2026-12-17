@@ -91,15 +91,19 @@ class DialogDownBlob(
     var downId: Long = 0
     var outStream: OutputStream? = null
     var blobChunks: Array<BlobItem?>? = null
-    var chunksReceived: Int = 0
+    @Volatile var chunksReceived: Int = 0
     var chunkSize: Int = 0
     var totalSize: Long = 0
     var chunkCount: Int = 0
     var chunksWritten: Int = 0
-    var finished: Boolean = false
-    var stopped: Boolean = false
+    /** A writer is running; set by [onChunk] and cleared by the writer, both under [writerLock], so no chunk is left behind. */
+    @Volatile var finished: Boolean = false
+    @Volatile var stopped: Boolean = false
     /** The file could not be opened or written (storage full, folder gone): the download stops as failed. */
-    private var writeFailed: Boolean = false
+    @Volatile private var writeFailed: Boolean = false
+    /** The file is complete and registered: closing the dialog must not delete it. */
+    @Volatile private var saved: Boolean = false
+    private val writerLock = Any()
 
     val mainHandler: Handler = Handler(Looper.getMainLooper())
 
@@ -202,151 +206,165 @@ class DialogDownBlob(
         var downType: Int = 0
         var bytes: ByteArray?
         val dialogDownBlob = this
-        if (dialogDownBlob.finished) {
-            return
-        }
-        dialogDownBlob.finished = true
-        while (dialogDownBlob.chunksWritten < dialogDownBlob.chunksReceived) {
-            val chunks: Array<BlobItem?>? = if (!dialogDownBlob.stopped) dialogDownBlob.blobChunks else null
-            if (!dialogDownBlob.stopped && chunks != null) {
-                for (blobItem in chunks) {
-                    if (blobItem != null && blobItem.index != -1) {
-                        val dataNow = blobItem.data
-                        if (dataNow.isNullOrEmpty()) {
-                            break
+        // taken now: dismiss() clears appContext, and the partial file must still be deleted after it
+        val ctx = dialogDownBlob.appContext
+        while (true) {
+            // this pass closed the file (cancelled, failed or complete): the writer ends
+            var handled = false
+            while (dialogDownBlob.chunksWritten < dialogDownBlob.chunksReceived) {
+                val chunks: Array<BlobItem?>? = if (!dialogDownBlob.stopped) dialogDownBlob.blobChunks else null
+                if (!dialogDownBlob.stopped && chunks != null) {
+                    for (blobItem in chunks) {
+                        if (blobItem != null && blobItem.index != -1) {
+                            val dataNow = blobItem.data
+                            if (dataNow.isNullOrEmpty()) {
+                                break
+                            }
+                            try {
+                                bytes = dataNow.toByteArray(charset("windows-1252"))
+                            } catch (_: Exception) {
+                                bytes = null
+                            }
+                            if (bytes == null) {
+                                break
+                            }
+                            val index = blobItem.index
+                            blobItem.index = -1
+                            blobItem.data = null
+                            // no stream (open failed) or a failed write: stop, or the loop would spin and the file be reported complete
+                            val out = dialogDownBlob.outStream
+                            if (out == null) {
+                                dialogDownBlob.writeFailed = true
+                                break
+                            }
+                            try {
+                                out.write(bytes, 0, index)
+                                dialogDownBlob.chunksWritten++
+                            } catch (e: Exception) {
+                                AppLog.skipped("DialogDownBlob.deleteUriTask", e)
+                                dialogDownBlob.writeFailed = true
+                                break
+                            }
+                            val handler = dialogDownBlob.mainHandler
+                            handler.post { dialogDownBlob.showProgressNow() }
                         }
-                        try {
-                            bytes = dataNow.toByteArray(charset("windows-1252"))
-                        } catch (_: Exception) {
-                            bytes = null
-                        }
-                        if (bytes == null) {
-                            break
-                        }
-                        val index = blobItem.index
-                        blobItem.index = -1
-                        blobItem.data = null
-                        // no stream (open failed) or a failed write: stop, or the loop would spin and the file be reported complete
-                        val out = dialogDownBlob.outStream
-                        if (out == null) {
-                            dialogDownBlob.writeFailed = true
-                            break
-                        }
-                        try {
-                            out.write(bytes, 0, index)
-                            dialogDownBlob.chunksWritten++
-                        } catch (e: Exception) {
-                            AppLog.skipped("DialogDownBlob.deleteUriTask", e)
-                            dialogDownBlob.writeFailed = true
-                            break
-                        }
-                        val handler = dialogDownBlob.mainHandler
-                        handler.post { dialogDownBlob.showProgressNow() }
                     }
+                }
+                if (dialogDownBlob.stopped || dialogDownBlob.writeFailed) {
+                    break
                 }
             }
             if (dialogDownBlob.stopped || dialogDownBlob.writeFailed) {
-                break
+                dialogDownBlob.outStream?.let { outputStream ->
+                    try {
+                        outputStream.close()
+                    } catch (_: Exception) {
+                    }
+                    dialogDownBlob.outStream = null
+                }
+                val downItem = dialogDownBlob.downItemRef
+                dialogDownBlob.downItemRef = null
+                handled = true
+                // also when the dialog was closed meanwhile (downItemRef already cleared): no partial file is left
+                StreamUtil.deleteUri(ctx, dialogDownBlob.filePath)
+                if (downItem != null) {
+                    val handler = dialogDownBlob.mainHandler
+                    if (dialogDownBlob.stopped) handler.post { dialogDownBlob.cancelledToast() } else handler.post { dialogDownBlob.failedToast() }
+                }
+            } else if (dialogDownBlob.chunksWritten >= dialogDownBlob.chunkCount) {
+                dialogDownBlob.outStream?.let { outputStream ->
+                    try {
+                        outputStream.close()
+                    } catch (_: Exception) {
+                    }
+                    dialogDownBlob.outStream = null
+                }
+                val downItem = dialogDownBlob.downItemRef
+                dialogDownBlob.downItemRef = null
+                dialogDownBlob.saved = true
+                handled = true
+                if (downItem != null) {
+                    val uriItem = ImageUtil.gifUriFor(dialogDownBlob.appContext, downItem)
+                    if (uriItem != null) {
+                        downItem.uriItem = uriItem
+                        val uriString = uriItem.uriString
+                        downItem.path = uriString
+                        dialogDownBlob.filePath = uriString
+                        dialogDownBlob.fileName = uriItem.name
+                    }
+                    downItem.status = DownStatus.DONE
+                    val archiveIcon = archiveIconFor(dialogDownBlob.fileName)
+                    downItem.fileType = archiveIcon
+                    val totalSize = dialogDownBlob.totalSize
+                    downItem.totalSize = totalSize
+                    downItem.readSize = totalSize
+                    dialogDownBlob.downId = DbBookDown.insertItem(
+                        dialogDownBlob.appContext,
+                        downItem.status,
+                        archiveIcon,
+                        downItem.url,
+                        downItem.referer,
+                        downItem.uriItem,
+                        totalSize,
+                        totalSize,
+                        false,
+                        SyncSettings.secretMode.value,
+                        SecretSettings.secretDown.value,
+                        false
+                    )
+                    val fileType = downItem.fileType
+                    downType = DataUtil.fileKind(dialogDownBlob.fileName)
+                    if (fileType != 4 && fileType != 5 && fileType != 6 && (downType == 1 || downType == 2 || downType == 3)) {
+                        addUri(dialogDownBlob.appContext, downType, downItem.uriItem)
+                    }
+                    val mime = UrlUtil.mimeForUrl(dialogDownBlob.fileName)
+                    dialogDownBlob.appContext?.let { context ->
+                        val sb = StringBuilder()
+                        MainDownSvc.appendSize(sb, dialogDownBlob.totalSize)
+                        sb.append("  ")
+                        sb.append(dialogDownBlob.fileName)
+                        val title = sb.toString()
+                        val intent = Intent(context, MainLauncher::class.java)
+                        intent.putExtra("EXTRA_NOTI", dialogDownBlob.filePath)
+                        if (!mime.isNullOrEmpty()) {
+                            intent.putExtra(Extras.MIME, mime)
+                        }
+                        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        val activity =
+                            PendingIntent.getActivity(context, MainDownSvc.nextNotiId(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                        val builder = NotificationCompat.Builder(context, "Download")
+                        builder.setSmallIcon(AppR.drawable.outline_download_done_white_24)
+                        builder.setContentTitle(title)
+                        builder.setContentText(
+                            context.getString(AppR.string.down_complete))
+                        builder.setProgress(0, 0, false)
+                        builder.setContentIntent(activity)
+                        builder.priority = NotificationCompat.PRIORITY_HIGH
+                        builder.setGroup("ch.opumlabs.opumbrowser.NOTI_GROUP_DOWN")
+                        val bitmap = ImageUtil.resourceBitmap(context, AppR.drawable.baseline_offline_pin_gray_20)
+                        if (ImageUtil.isBitmapOk(bitmap)) {
+                            builder.setLargeIcon(bitmap)
+                        }
+                        val notifyId = ((dialogDownBlob.downId % 2147483635).toInt()) + 1
+                        val notification = builder.build()
+                        notification.flags = (notification.flags and (-33)) or 16
+                        val notifications = MainApp.notifications(context)
+                        notifications?.notify(notifyId, notification)
+                    }
+                    val handler = dialogDownBlob.mainHandler
+                    handler.post { showProgressTask(dialogDownBlob, mime) }
+                }
+            }
+            // a chunk that came in after the inner loop ended, or a cancel, is still handled by this writer, not lost
+            synchronized(dialogDownBlob.writerLock) {
+                if (handled || (!dialogDownBlob.stopped && !dialogDownBlob.writeFailed &&
+                        dialogDownBlob.chunksWritten >= dialogDownBlob.chunksReceived)
+                ) {
+                    dialogDownBlob.finished = false
+                    return
+                }
             }
         }
-        if (dialogDownBlob.stopped || dialogDownBlob.writeFailed) {
-            dialogDownBlob.outStream?.let { outputStream ->
-                try {
-                    outputStream.close()
-                } catch (_: Exception) {
-                }
-                dialogDownBlob.outStream = null
-            }
-            val downItem = dialogDownBlob.downItemRef
-            dialogDownBlob.downItemRef = null
-            if (downItem != null) {
-                StreamUtil.deleteUri(dialogDownBlob.appContext, dialogDownBlob.filePath)
-                val handler = dialogDownBlob.mainHandler
-                if (dialogDownBlob.stopped) handler.post { dialogDownBlob.cancelledToast() } else handler.post { dialogDownBlob.failedToast() }
-            }
-        } else if (dialogDownBlob.chunksWritten >= dialogDownBlob.chunkCount) {
-            dialogDownBlob.outStream?.let { outputStream ->
-                try {
-                    outputStream.close()
-                } catch (_: Exception) {
-                }
-                dialogDownBlob.outStream = null
-            }
-            val downItem = dialogDownBlob.downItemRef
-            dialogDownBlob.downItemRef = null
-            if (downItem != null) {
-                val uriItem = ImageUtil.gifUriFor(dialogDownBlob.appContext, downItem)
-                if (uriItem != null) {
-                    downItem.uriItem = uriItem
-                    val uriString = uriItem.uriString
-                    downItem.path = uriString
-                    dialogDownBlob.filePath = uriString
-                    dialogDownBlob.fileName = uriItem.name
-                }
-                downItem.status = DownStatus.DONE
-                val archiveIcon = archiveIconFor(dialogDownBlob.fileName)
-                downItem.fileType = archiveIcon
-                val totalSize = dialogDownBlob.totalSize
-                downItem.totalSize = totalSize
-                downItem.readSize = totalSize
-                dialogDownBlob.downId = DbBookDown.insertItem(
-                    dialogDownBlob.appContext,
-                    downItem.status,
-                    archiveIcon,
-                    downItem.url,
-                    downItem.referer,
-                    downItem.uriItem,
-                    totalSize,
-                    totalSize,
-                    false,
-                    SyncSettings.secretMode.value,
-                    SecretSettings.secretDown.value,
-                    false
-                )
-                val fileType = downItem.fileType
-                downType = DataUtil.fileKind(dialogDownBlob.fileName)
-                if (fileType != 4 && fileType != 5 && fileType != 6 && (downType == 1 || downType == 2 || downType == 3)) {
-                    addUri(dialogDownBlob.appContext, downType, downItem.uriItem)
-                }
-                val mime = UrlUtil.mimeForUrl(dialogDownBlob.fileName)
-                dialogDownBlob.appContext?.let { context ->
-                    val sb = StringBuilder()
-                    MainDownSvc.appendSize(sb, dialogDownBlob.totalSize)
-                    sb.append("  ")
-                    sb.append(dialogDownBlob.fileName)
-                    val title = sb.toString()
-                    val intent = Intent(context, MainLauncher::class.java)
-                    intent.putExtra("EXTRA_NOTI", dialogDownBlob.filePath)
-                    if (!mime.isNullOrEmpty()) {
-                        intent.putExtra(Extras.MIME, mime)
-                    }
-                    intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    val activity =
-                        PendingIntent.getActivity(context, MainDownSvc.nextNotiId(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                    val builder = NotificationCompat.Builder(context, "Download")
-                    builder.setSmallIcon(AppR.drawable.outline_download_done_white_24)
-                    builder.setContentTitle(title)
-                    builder.setContentText(
-                        context.getString(AppR.string.down_complete))
-                    builder.setProgress(0, 0, false)
-                    builder.setContentIntent(activity)
-                    builder.priority = NotificationCompat.PRIORITY_HIGH
-                    builder.setGroup("ch.opumlabs.opumbrowser.NOTI_GROUP_DOWN")
-                    val bitmap = ImageUtil.resourceBitmap(context, AppR.drawable.baseline_offline_pin_gray_20)
-                    if (ImageUtil.isBitmapOk(bitmap)) {
-                        builder.setLargeIcon(bitmap)
-                    }
-                    val notifyId = ((dialogDownBlob.downId % 2147483635).toInt()) + 1
-                    val notification = builder.build()
-                    notification.flags = (notification.flags and (-33)) or 16
-                    val notifications = MainApp.notifications(context)
-                    notifications?.notify(notifyId, notification)
-                }
-                val handler = dialogDownBlob.mainHandler
-                handler.post { showProgressTask(dialogDownBlob, mime) }
-            }
-        }
-        dialogDownBlob.finished = false
     }
 
     private fun showProgressNow() {
@@ -428,7 +446,6 @@ class DialogDownBlob(
 
     fun onChunk(index: Int, dataLength: Int, chunkIndex: Int, chunkData: String?) {
         if (appContext != null) {
-            chunksReceived++
             if (blobChunks == null) {
                 val chunkSize = if (2097152 > dataLength) dataLength else 2097152
                 var newChunkCount = dataLength / chunkSize
@@ -450,10 +467,15 @@ class DialogDownBlob(
                 }
             }
             val blobItem = blobChunks?.get(chunkIndex) ?: return
-            blobItem.data = chunkData
-            blobItem.index = index
-            if (finished) {
-                return
+            synchronized(writerLock) {
+                blobItem.data = chunkData
+                blobItem.index = index
+                // counted once the data is in place, so the writer never waits on an empty chunk
+                chunksReceived++
+                if (finished || stopped) {
+                    return
+                }
+                finished = true
             }
             runInBackground { deleteUriTask() }
         }
@@ -487,6 +509,16 @@ class DialogDownBlob(
         val out = outStream
         outStream = null
         try { out?.close() } catch (_: Exception) { }
+        // stops a running writer (it deletes the partial file); with no writer running, the file is deleted here
+        val writerRunning = synchronized(writerLock) {
+            stopped = true
+            finished
+        }
+        val ctx = appContext
+        val path = filePath
+        if (!saved && !writerRunning && out != null && ctx != null) {
+            runInBackground { StreamUtil.deleteUri(ctx, path) }
+        }
         appContext = null
         blobListener = null
         webViewRef = null

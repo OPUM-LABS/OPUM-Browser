@@ -237,8 +237,11 @@ class SshConnection(private val context: Context, val host: SshHost) {
     /** Puts the key type already trusted for this server first, so the server shows that one (as `ssh` does). */
     private fun preferHostKeyType(s: Session, type: String) {
         val list = (JSch.getConfig("server_host_key") ?: return).split(',')
-        if (type !in list) return
-        s.setConfig("server_host_key", (listOf(type) + (list - type)).joinToString(","))
+        // an RSA key names itself `ssh-rsa`, but is asked for by its signature names (JSch has no plain `ssh-rsa`)
+        val wanted = (if (type == "ssh-rsa") listOf("rsa-sha2-512", "rsa-sha2-256", "ssh-rsa") else listOf(type))
+            .filter { it in list }
+        if (wanted.isEmpty()) return
+        s.setConfig("server_host_key", (wanted + (list - wanted.toSet())).joinToString(","))
     }
 
     @Volatile private var rejectedKey = false

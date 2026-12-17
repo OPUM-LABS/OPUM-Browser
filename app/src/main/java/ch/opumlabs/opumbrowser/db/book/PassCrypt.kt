@@ -61,6 +61,13 @@ object PassCrypt {
         cachedKey?.let { return it }
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val key = (store.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.secretKey ?: run {
+            // A key that is there but cannot be read right now (some keystores answer null once, after an
+            // OS update or under load) must never be replaced: a new key under the same alias would make
+            // every value sealed with the old one unreadable for good. Fail this time and try again later.
+            if (store.containsAlias(ALIAS)) {
+                return (store.getKey(ALIAS, null) as? SecretKey)?.also { cachedKey = it }
+                    ?: throw IllegalStateException("Password key there but not readable now")
+            }
             val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
             generator.init(
                 KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)

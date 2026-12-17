@@ -41,13 +41,14 @@ internal object BookmarksWidget {
         views.setOnClickPendingIntent(R.id.open_button, WidgetOpenActivity.pending(context, TryIt.BOOKMARKS))
         views.setPendingIntentTemplate(R.id.list_view, Widgets.rowTemplate(context, WidgetKind.BOOKMARKS, id))
         val rows = RemoteViews.RemoteCollectionItems.Builder()
-        items(context, folder).take(Widgets.MAX_ROWS).forEachIndexed { index, item -> rows.addItem(index.toLong(), row(context, item)) }
+        val budget = Widgets.PictureBudget()
+        items(context, folder).take(Widgets.MAX_ROWS).forEachIndexed { index, item -> rows.addItem(index.toLong(), row(context, item, budget)) }
         views.setRemoteAdapter(R.id.list_view, rows.build())
         views.emptyText(context, R.id.list_view, R.string.no_bookmark)
         return views
     }
 
-    private fun row(context: Context, item: ChildItem): RemoteViews {
+    private fun row(context: Context, item: ChildItem, budget: Widgets.PictureBudget): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_row)
         val path = item.path.orEmpty()
         val glyph = when {
@@ -56,7 +57,7 @@ internal object BookmarksWidget {
             path.startsWith("file:///") -> R.drawable.outline_offline_pin_black_24
             else -> R.drawable.outline_public_black_24
         }
-        val picture = if (item.isDir || path.startsWith("file:///")) null else WidgetIcons.bookmark(context, item.id, path)
+        val picture = if (item.isDir || path.startsWith("file:///")) null else budget.take { WidgetIcons.bookmark(context, item.id, path) }
         views.rowIcon(glyph, picture)
         views.setTextViewText(R.id.name_view, item.name)
         views.setOnClickFillInIntent(R.id.item_view, if (item.isDir) Widgets.row(folder = path) else Widgets.row(address = path))

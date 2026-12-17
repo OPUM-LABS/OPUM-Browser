@@ -2335,4 +2335,5 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     </plurals>
     <string name="text_not_exact">Bu dosyadaki bazı baytlar, karakter kümesinde metin değil. Dosyayı korumak için değişiklikler kopya olarak kaydedilir.</string>
     <string name="text_saved_utf8">UTF-8 olarak kaydedildi: %1$s bazı karakterleri desteklemiyor.</string>
+    <string name="lock_wait">Çok fazla hatalı deneme. %1$d sn sonra tekrar dene</string>
 </resources>

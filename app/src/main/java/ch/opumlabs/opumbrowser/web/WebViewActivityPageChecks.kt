@@ -625,20 +625,39 @@ fun WebViewActivity.addBlockCount(popsBlocked: Int, show: kotlin.Boolean) {
     }
 }
 
-/** Expires every cookie the cookie manager has for [url] (on [host] and its parent domains). */
+/**
+ * Expires every cookie the cookie manager has for [url] (on [host] and its parent domains, and on every path that
+ * leads to the page). As in SiteData.clearData: WebView refuses "__Secure-" / "__Host-" names without Secure, and
+ * "__Host-" with a Domain; a cookie set for "/account" was not met by "Path=/" alone (2026-12-17 review).
+ */
 fun WebViewActivity.deleteSiteCookies(url: String, host: String) {
     val manager = WebProfiles.cookieManager() ?: return
     val cookies = manager.getCookie(url) ?: return
     val domains = ArrayList<String>()
     var d = host
     while (d.count { it == '.' } >= 1) { domains.add(d); d = d.substringAfter('.') }
+    val paths = LinkedHashSet<String>().apply { add("/") }
+    val path = try { android.net.Uri.parse(url).path } catch (_: Exception) { null } ?: ""
+    var at = path.indexOf('/', 1)
+    while (at > 0) { addCookiePath(paths, path.substring(0, at)); at = path.indexOf('/', at + 1) }
+    if (path.length > 1) addCookiePath(paths, path)
+    val secure = if (url.startsWith("https://", ignoreCase = true)) "; Secure" else ""
     for (part in cookies.split(';')) {
         val name = part.substringBefore('=').trim()
         if (name.isEmpty()) continue
-        manager.setCookie(url, "$name=; Max-Age=0; Path=/")
-        for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=/; Domain=$dom")
+        for (p in paths) {
+            manager.setCookie(url, "$name=; Max-Age=0; Path=$p$secure")
+            if (name.startsWith("__Host-")) continue
+            for (dom in domains) manager.setCookie(url, "$name=; Max-Age=0; Path=$p; Domain=$dom$secure")
+        }
     }
     manager.flush()
+}
+
+/** Adds [path] with and without its last "/" (a cookie's path may be stored either way). */
+private fun addCookiePath(paths: MutableSet<String>, path: String) {
+    paths.add(path.trimEnd('/').ifEmpty { "/" })
+    paths.add(if (path.endsWith('/')) path else "$path/")
 }
 
 /**

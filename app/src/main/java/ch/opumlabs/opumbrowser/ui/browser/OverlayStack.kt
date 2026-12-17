@@ -4,8 +4,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -407,7 +407,8 @@ class OverlayStack(private val body: View) {
             )
         } else {
             val inset = with(density) {
-                Modifier.padding(start = padLeft.toDp(), top = padTop.toDp(), end = padRight.toDp(), bottom = padBottom.toDp())
+                // window insets are left/right, not start/end: absolute, so right-to-left languages keep them on their side
+                Modifier.absolutePadding(left = padLeft.toDp(), top = padTop.toDp(), right = padRight.toDp(), bottom = padBottom.toDp())
             }
             val sized = if (slot.width > 0 && slot.height > 0) {
                 with(density) { Modifier.size(slot.width.toDp(), slot.height.toDp()) }

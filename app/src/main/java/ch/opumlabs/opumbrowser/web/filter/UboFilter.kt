@@ -620,7 +620,7 @@ object UboFilter {
         } else {
             val local = (if (URLUtil.isNetworkUrl(path)) FileNames.filterFilePath(context, path) else path) ?: return null
             val file = File(local)
-            stamp = if (file.isFile) "${file.length()}@${file.lastModified()}" else local
+            stamp = if (file.isFile) "${file.length()}@${file.lastModified()}" else contentStamp(context, local) ?: local
             listInfos[path]?.let { if (it.first == stamp) return it.second }
             text = readText(context, local) ?: return null
         }
@@ -644,6 +644,26 @@ object UboFilter {
         null
     }
 
+    /**
+     * The version of a list picked as a document (content://): its size and date, or a hash of its text when the app
+     * holding it tells neither. With no stamp the saved engine was kept after the file changed (2026-12-17 review).
+     */
+    private fun contentStamp(context: Context, path: String): String? {
+        if (!path.startsWith("content://")) return null
+        try {
+            context.contentResolver.query(
+                android.net.Uri.parse(path),
+                arrayOf(android.provider.OpenableColumns.SIZE, android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED),
+                null, null, null,
+            )?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0) && !c.isNull(1)) return "${c.getLong(0)}@${c.getLong(1)}"
+            }
+        } catch (e: Exception) {
+            AppLog.skipped("UboFilter.contentStamp", e)
+        }
+        return readText(context, path)?.let { "text:" + it.length + ":" + it.hashCode() }
+    }
+
     /** Enabled lists in the order `WebClean.load()` reads them. */
     private fun sources(context: Context): List<Source> {
         val out = ArrayList<Source>()
@@ -659,7 +679,7 @@ object UboFilter {
                 val local = if (URLUtil.isNetworkUrl(path)) FileNames.filterFilePath(context, path) else path
                 if (local.isNullOrEmpty()) continue
                 val file = File(local)
-                val stamp = if (file.isFile) "${file.length()}@${file.lastModified()}" else if (file.isAbsolute) continue else ""
+                val stamp = if (file.isFile) "${file.length()}@${file.lastModified()}" else if (file.isAbsolute) continue else contentStamp(context, local) ?: ""
                 out.add(Source(local, stamp, isTrustedListUrl(path)))
             } while (cursor.moveToNext())
         } catch (e: Exception) {

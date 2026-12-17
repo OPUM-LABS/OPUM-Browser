@@ -49,6 +49,8 @@ object QrCodes {
     fun host(link: String): String? {
         if (!isLink(link)) return null
         val rest = link.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+        // the web engine reads "\" like "/", other address readers do not: which site opens is unclear, so no title
+        if (rest.contains('\\')) return null
         // what stands before an @ only looks like the site
         return rest.substringAfterLast('@').lowercase().ifEmpty { null }
     }
