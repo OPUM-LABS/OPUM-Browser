@@ -180,7 +180,7 @@ class UboEngine private constructor(handle: Long) : AutoCloseable {
             return ListStats(fields[0]?.toIntOrNull() ?: 0, fields[1]?.toIntOrNull() ?: 0, fields.drop(2).filterNotNull())
         }
 
-        /** Library build, e.g. "opumadblock 0.1.0 / adblock 0.13.6"; null when it is not loaded. */
+        /** Library build, e.g. "opumadblock 0.1.0 / adblock 0.13.7"; null when it is not loaded. */
         @JvmStatic
         fun version(): String? = if (loadLibrary()) try { nativeVersion() } catch (_: Throwable) { null } else null
 
