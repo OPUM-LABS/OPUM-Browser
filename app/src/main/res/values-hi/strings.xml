@@ -637,7 +637,7 @@
     <string name="open_copied_url">कॉपी किया गया URL खोलें</string>
     <string name="open_limit">खुली सीमा</string>
     <string name="open_new_tab">नये टैब में खोलें</string>
-    <string name="open_url">खुला हुआ</string>
+    <string name="open_url">खोलें</string>
     <string name="open_with">के साथ खोलें</string>
     <string name="order_ascend">चढ़ा</string>
     <string name="order_by">आदेश</string>
@@ -2340,4 +2340,7 @@
         <item quantity="one">%1$d फ़ाइल छोड़ी गई: उसका नाम इस्तेमाल नहीं हो सकता</item>
         <item quantity="other">%1$d फ़ाइलें छोड़ी गईं: उनके नाम इस्तेमाल नहीं हो सकते</item>
     </plurals>
+    <string name="pdf_open">PDF तुरंत खोलें</string>
+    <string name="pdf_open_info">PDF लिंक पर टैप करने से वह डाउनलोड विंडो के बिना OPUM Browser में दिखता है</string>
+    <string name="pdf_load_fail">PDF लोड नहीं हो सका</string>
 </resources>

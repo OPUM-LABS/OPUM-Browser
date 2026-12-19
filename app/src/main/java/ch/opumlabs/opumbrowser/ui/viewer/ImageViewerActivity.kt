@@ -140,6 +140,10 @@ import ch.opumlabs.opumbrowser.main.ScreenUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.ImageUtil
 import ch.opumlabs.opumbrowser.main.FileNames
+import ch.opumlabs.opumbrowser.main.MainUri
+import ch.opumlabs.opumbrowser.main.StreamUtil
+import ch.opumlabs.opumbrowser.db.book.DbBookDown
+import ch.opumlabs.opumbrowser.web.WebPdf
 
 /**
  * Reader for picture books: image albums (`EXTRA_TYPE` 1), PDF files (2), ZIP / TAR archives (3) and the pictures of a
@@ -155,6 +159,16 @@ open class ImageViewerActivity : OpumComposeActivity() {
 
     /** True for the PDF entry point. */
     protected open val pdfEntry: Boolean = false
+
+    /** True for a PDF of a web page ([WebPdf]). */
+    protected open val webPdf: Boolean = false
+    private var webUrl: String? = null
+    /** The loaded file; deleted with the viewer, unless it was shared; a copy still being saved deletes it at its end. */
+    @Volatile private var webFile: File? = null
+    @Volatile private var webFileShared = false
+    @Volatile private var webFileSaving = false
+    @Volatile private var closed = false
+    private var loadedText by mutableStateOf("")
 
     /** The book kind (`EXTRA_TYPE`: [ListKind.ALBUM], [ListKind.PDF], [ListKind.ARCHIVE]) or [WEB_IMAGES]. */
     private var type = 0
@@ -208,6 +222,8 @@ open class ImageViewerActivity : OpumComposeActivity() {
     }
 
     override fun onDestroy() {
+        closed = true
+        if (!webFileShared && !webFileSaving) webFile?.let { WebPdf.delete(it) }
         try { compress?.release() } catch (_: Throwable) {}
         compress = null
         try { zip?.close() } catch (_: Throwable) {}
@@ -232,6 +248,13 @@ open class ImageViewerActivity : OpumComposeActivity() {
     // ---- book ----
 
     private fun parseIntent() {
+        if (webPdf) {
+            type = ListKind.PDF
+            webUrl = intent.getStringExtra(WebPdf.EXTRA_URL)
+            referer = intent.getStringExtra(WebPdf.EXTRA_REFERER)
+            title = intent.getStringExtra(WebPdf.EXTRA_NAME)
+            return
+        }
         intent.data?.let { data ->
             type = if (pdfEntry) ListKind.PDF else ListKind.ARCHIVE
             path = data.toString()
@@ -284,6 +307,7 @@ open class ImageViewerActivity : OpumComposeActivity() {
             if (intent.data != null && ListSettings.albumContinue.value) {
                 startPage = RecentFiles.opened(context, FileKind.of(type), 200).firstOrNull { it.path == path }?.page ?: 0
             }
+            if (webPdf && !loadWebFile(context)) return@launchWork null
             try {
                 book = Compress.create(context, type, path, referer)
                 if (book.javaClass == Compress::class.java && (type == ListKind.ALBUM || type == ListKind.ARCHIVE) && CompressUtilZip.canOpen(context, path)) {
@@ -301,6 +325,78 @@ open class ImageViewerActivity : OpumComposeActivity() {
             if (noPages && (type == ListKind.ALBUM || type == ListKind.ARCHIVE) && !path.isNullOrEmpty()) openWithPlatformZip(context)
             book
         }) { book -> bookOpened(book) }
+    }
+
+    /** Loads the page's PDF into the cache (background); false when that failed or the viewer was closed. */
+    private fun loadWebFile(context: Context): Boolean {
+        val url = webUrl ?: return false
+        var shownAt = 0L
+        val loaded = WebPdf.load(context, url, referer, title, { closed }) { done, total ->
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - shownAt > 200) {
+                shownAt = now
+                val size = android.text.format.Formatter.formatShortFileSize(context, done)
+                loadedText = if (total > 0) size + " / " + android.text.format.Formatter.formatShortFileSize(context, total) else size
+            }
+        }
+        if (loaded.page && callingActivity != null && !closed) {
+            // a login or another page at the address: the browser shows it
+            runOnUiThread {
+                setResult(RESULT_OK, Intent().putExtra(WebPdf.EXTRA_URL, webUrl).putExtra(WebPdf.EXTRA_PAGE, true))
+                finish()
+            }
+        }
+        val file = loaded.file ?: return false
+        webFile = file
+        path = file.path
+        if (closed) { WebPdf.delete(file); return false }
+        return true
+    }
+
+    /** The loading is tried again. */
+    private fun retryWebFile() {
+        webFile?.let { WebPdf.delete(it) }
+        webFile = null
+        loadedText = ""
+        failed = false
+        openBook()
+    }
+
+    /** Back to the browser, which opens its download window for the address. */
+    private fun downloadInstead() {
+        setResult(RESULT_OK, Intent().putExtra(WebPdf.EXTRA_URL, webUrl))
+        finish()
+    }
+
+    /** Copies the loaded PDF to the download folder and lists it there like any download. */
+    private fun saveWebFile() {
+        val file = webFile ?: return
+        if (webFileSaving) return
+        webFileSaving = true
+        val context = applicationContext
+        val from = referer
+        val url = webUrl
+        lifecycleScope.launchWork(context, "ImageViewer.savePdf", {
+            val target = MainUri.createUri(context, MainUri.storageVolume(), null, file.name)
+            val ok = target != null && StreamUtil.copyFileOrUri(context, file.path, target.uriString)
+            if (target != null && ok) {
+                target.size = file.length()
+                DbBookDown.addFile(context, url, from, target)
+            } else if (target != null) {
+                StreamUtil.deleteUri(context, target.uriString)
+            }
+            webFileSaving = false
+            // the viewer was closed meanwhile
+            if (closed && !webFileShared) WebPdf.delete(file)
+            ok
+        }) { ok -> MainUtil.showToast(this, if (ok) R.string.down_complete else R.string.down_fail) }
+    }
+
+    private fun shareWebFile() {
+        val file = webFile ?: return
+        // the other app may read it after the viewer closed
+        webFileShared = true
+        if (!AppIntents.shareFile(0, this, file.path, file.name, "application/pdf")) MainUtil.showToast(this, R.string.image_fail)
     }
 
     /** Reads the picture entries with the platform ZIP support when the bundled ZIP library cannot open the file. */
@@ -587,16 +683,24 @@ open class ImageViewerActivity : OpumComposeActivity() {
                             snapshotFlow { currentPage }.collect { c -> for (index in intArrayOf(c + 1, c - 1)) if (index in 0 until count) page(index) }
                         }
 
-                        Overlay(bars, current, count, ::goTo, { sharePage(current) }, onPageNumber = { goToPage = true }, onMenu = { menu = true }, menuOpen = menu,
+                        Overlay(bars, current, count, ::goTo, { if (webPdf) shareWebFile() else sharePage(current) }, onPageNumber = { goToPage = true }, onMenu = { menu = true }, menuOpen = menu,
                             onMenuDismiss = { menu = false }, onBrightness = { brightnessSheet = true })
                         if (goToPage) PageDialog(count, onGo = { goToPage = false; goTo(it - 1) }, onCancel = { goToPage = false })
                     }
                     needPassword -> PasswordDialog(onOk = { tryPassword(it) }, onCancel = { finish() })
                     failed -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.image_fail), color = Color.White)
+                        Text(stringResource(if (webPdf) R.string.pdf_load_fail else R.string.image_fail), color = Color.White)
+                        if (webPdf) {
+                            TextButton(onClick = { retryWebFile() }) { Text(stringResource(R.string.retry), color = Color.White) }
+                            // only the browser has the download window
+                            if (callingActivity != null) TextButton(onClick = { downloadInstead() }) { Text(stringResource(R.string.download), color = Color.White) }
+                        }
                         TextButton(onClick = { finish() }) { Text(stringResource(R.string.cancel), color = Color.White) }
                     }
-                    else -> Spinner(Modifier.align(Alignment.Center))
+                    else -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spinner()
+                        if (webPdf) Text(loadedText, color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
+                    }
                 }
             }
         }
@@ -625,6 +729,9 @@ open class ImageViewerActivity : OpumComposeActivity() {
                     ch.opumlabs.opumbrowser.ui.components.BubbleMenu(expanded = menuOpen, onDismiss = onMenuDismiss) {
                         if (total > 1) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.go_to_page)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_find_in_page_black_24) }, onClick = { onMenuDismiss(); onPageNumber() })
+                        }
+                        if (webPdf) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.download)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_download_black_24) }, onClick = { onMenuDismiss(); saveWebFile() })
                         }
                         DropdownMenuItem(text = { Text(stringResource(R.string.brightness)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_brightness_6_black_24) }, onClick = { onMenuDismiss(); onBrightness() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { ch.opumlabs.opumbrowser.ui.components.MenuIcon(R.drawable.outline_share_black_24) }, onClick = { onMenuDismiss(); onShare() })

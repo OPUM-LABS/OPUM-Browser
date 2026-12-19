@@ -2321,4 +2321,7 @@ Silakan coba lagi nanti."</string>
     <plurals name="sftp_upload_skipped">
         <item quantity="other">%1$d file dilewati: namanya tidak dapat digunakan</item>
     </plurals>
+    <string name="pdf_open">Langsung buka PDF</string>
+    <string name="pdf_open_info">Mengetuk tautan PDF menampilkannya di OPUM Browser, tanpa jendela unduhan</string>
+    <string name="pdf_load_fail">PDF tidak dapat dimuat</string>
 </resources>

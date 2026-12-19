@@ -690,6 +690,13 @@
             android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
             android:windowSoftInputMode="adjustNothing">
         </activity>
+        <activity
+            android:label="@string/pdf"
+            android:name="ch.opumlabs.opumbrowser.ui.viewer.WebPdfActivity"
+            android:exported="false"
+            android:configChanges="fontScale|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|mnc|mcc"
+            android:windowSoftInputMode="adjustNothing">
+        </activity>
         <activity-alias
             android:name="ch.opumlabs.opumbrowser.ui.viewer.PdfViewerOpen"
             android:targetActivity="ch.opumlabs.opumbrowser.ui.viewer.PdfViewerActivity"

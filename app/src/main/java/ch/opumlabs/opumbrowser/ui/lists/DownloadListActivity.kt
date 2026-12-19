@@ -764,7 +764,9 @@ class DownloadListActivity : OpumComposeActivity() {
                     override fun openInApp(appCode: Int, url: String?) {}
                     override fun preview(url: String?, name: String?, dirName: String?, isImage: Boolean) {
                         if (isImage) {
-                            if (AppIntents.quickViewPdf(this@DownloadListActivity, url)) dialog?.dismiss()
+                            if (url.isNullOrEmpty()) return
+                            dialog?.dismiss()
+                            startActivity(ch.opumlabs.opumbrowser.web.WebPdf.intent(this@DownloadListActivity, url, referer, name))
                             return
                         }
                         if (!dirName.isNullOrEmpty() && dirName.startsWith("text")) {

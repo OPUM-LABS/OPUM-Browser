@@ -2340,4 +2340,7 @@ Lütfen daha sonra tekrar deneyiniz."</string>
         <item quantity="one">%1$d dosya atlandı: adı kullanılamıyor</item>
         <item quantity="other">%1$d dosya atlandı: adları kullanılamıyor</item>
     </plurals>
+    <string name="pdf_open">PDF\'leri hemen aç</string>
+    <string name="pdf_open_info">Bir PDF bağlantısına dokununca dosya, indirme penceresi olmadan OPUM Browser\'da gösterilir</string>
+    <string name="pdf_load_fail">PDF yüklenemedi</string>
 </resources>

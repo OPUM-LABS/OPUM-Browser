@@ -2380,4 +2380,7 @@ Spróbuj ponownie później."</string>
         <item quantity="many">Pominięto %1$d plików: ich nazw nie można użyć</item>
         <item quantity="other">Pominięto %1$d pliku: ich nazw nie można użyć</item>
     </plurals>
+    <string name="pdf_open">Otwieraj pliki PDF od razu</string>
+    <string name="pdf_open_info">Dotknięcie linku do pliku PDF pokazuje go w OPUM Browser, bez okna pobierania</string>
+    <string name="pdf_load_fail">Nie udało się wczytać pliku PDF</string>
 </resources>

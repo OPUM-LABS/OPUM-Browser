@@ -100,6 +100,7 @@ archive themselves when you stop using them.
 - Desktop sites with one switch
 - Download manager with pause, resume and notifications; share a file link to "Download with OPUM Browser"
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
+- Tap a PDF link and read it right in the app, with your login on that site; download it only if you want to
 - Save pages, print to PDF
 - Viewers for images, PDF, comic books and text: sharp zoom, go to page, search in texts, read aloud, and they remember
   the place

@@ -2320,4 +2320,7 @@ Vui lòng thử lại sau."</string>
     <plurals name="sftp_upload_skipped">
         <item quantity="other">Đã bỏ qua %1$d tệp: không dùng được tên tệp</item>
     </plurals>
+    <string name="pdf_open">Mở PDF ngay</string>
+    <string name="pdf_open_info">Chạm vào liên kết PDF sẽ hiển thị tệp trong OPUM Browser, không qua cửa sổ tải xuống</string>
+    <string name="pdf_load_fail">Không thể tải tệp PDF</string>
 </resources>

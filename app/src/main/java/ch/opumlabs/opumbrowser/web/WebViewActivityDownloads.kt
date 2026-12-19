@@ -213,7 +213,7 @@ fun WebViewActivity.onPageDownload(url: String?, disposition: String?, mime: Str
     val page: WebNestView? = currentPage
     pageState = if (!useCurrent || page == null || page.canGoBack()) 0 else page.pageState
     if (!useCurrent || page == null || page.canGoBack() || !(url == this.pageState.pageUrl || pageState == 0 || pageState == 1)) {
-        startUrlDownload(url, disposition, mime, length)
+        openPageFile(url, disposition, mime, length)
         return
     }
     downloadsState.pendingDownloadUrl = url

@@ -634,7 +634,7 @@
     <string name="open_copied_url">打开复制的网址</string>
     <string name="open_limit">标签限量</string>
     <string name="open_new_tab">在新标签页中打开</string>
-    <string name="open_url">打开链接</string>
+    <string name="open_url">打开</string>
     <string name="open_with">打开通过</string>
     <string name="order_ascend">升序</string>
     <string name="order_by">顺序</string>
@@ -2320,4 +2320,7 @@
     <plurals name="sftp_upload_skipped">
         <item quantity="other">已跳过 %1$d 个文件：其名称无法使用</item>
     </plurals>
+    <string name="pdf_open">直接打开 PDF</string>
+    <string name="pdf_open_info">点按 PDF 链接后直接在 OPUM Browser 中显示，不再弹出下载窗口</string>
+    <string name="pdf_load_fail">无法加载 PDF</string>
 </resources>

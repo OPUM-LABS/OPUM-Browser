@@ -702,4 +702,7 @@
     <plurals name="sftp_upload_skipped">
         <item quantity="other">已略過 %1$d 個檔案：其名稱無法使用</item>
     </plurals>
+    <string name="pdf_open">直接開啟 PDF</string>
+    <string name="pdf_open_info">輕觸 PDF 連結後直接在 OPUM Browser 中顯示，不再彈出下載視窗</string>
+    <string name="pdf_load_fail">無法載入 PDF</string>
 </resources>

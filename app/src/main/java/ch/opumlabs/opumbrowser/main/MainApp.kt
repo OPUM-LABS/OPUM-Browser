@@ -197,6 +197,7 @@ class MainApp : Application() {
             if (cacheDir == null || !cacheDir.exists() || cacheDir.length() == 0L) {
                 ch.opumlabs.opumbrowser.glide.ImageCache.clearMemory()
             }
+            ch.opumlabs.opumbrowser.web.WebPdf.sweep(applicationContext)
             loadMediaSettings(applicationContext)
             if (ColorUtil.isDarkMode()) {
                 FileNames.backupDirPath(applicationContext, SyncSettings.secretMode.value, false)

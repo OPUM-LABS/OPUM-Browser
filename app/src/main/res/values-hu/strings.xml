@@ -2341,4 +2341,7 @@ Kérlek, próbáld újra később."</string>
         <item quantity="one">%1$d fájl kihagyva: a neve nem használható</item>
         <item quantity="other">%1$d fájl kihagyva: a nevük nem használható</item>
     </plurals>
+    <string name="pdf_open">PDF-ek azonnali megnyitása</string>
+    <string name="pdf_open_info">Egy PDF-hivatkozásra koppintva a fájl az OPUM Browserben jelenik meg, a letöltési ablak nélkül</string>
+    <string name="pdf_load_fail">A PDF nem tölthető be</string>
 </resources>

@@ -2319,4 +2319,7 @@
     <plurals name="sftp_upload_skipped">
         <item quantity="other">ข้ามไฟล์ %1$d ไฟล์: ใช้ชื่อไฟล์ไม่ได้</item>
     </plurals>
+    <string name="pdf_open">เปิด PDF ทันที</string>
+    <string name="pdf_open_info">แตะลิงก์ PDF เพื่อแสดงไฟล์ใน OPUM Browser โดยไม่ผ่านหน้าต่างดาวน์โหลด</string>
+    <string name="pdf_load_fail">โหลด PDF ไม่ได้</string>
 </resources>

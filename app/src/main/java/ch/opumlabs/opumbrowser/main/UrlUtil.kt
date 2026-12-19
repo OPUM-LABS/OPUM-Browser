@@ -634,19 +634,11 @@ object UrlUtil {
         return found
     }
 
+    /** A web address whose path ends in ".pdf"; what follows "?" does not count ("viewer.html?file=a.pdf" is a page). */
     @JvmStatic
-    fun isPdfUrl(url: String): Boolean {
-        if (!URLUtil.isNetworkUrl(url)) {
-            return false
-        }
-        if (url.endsWith(".pdf")) {
-            return true
-        }
-        if (fileExtOf(url, false).isNullOrEmpty()) {
-            return false
-        }
-        return "pdf" == url
-    }
+    fun isPdfUrl(url: String): Boolean =
+        (url.startsWith("https://", true) || url.startsWith("http://", true)) &&
+            url.substringBefore('#').substringBefore('?').endsWith(".pdf", ignoreCase = true)
 
     @JvmStatic
     fun schemeKind(path: String?): Int {

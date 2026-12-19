@@ -30,7 +30,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import ch.opumlabs.opumbrowser.ui.components.Spinner
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -191,7 +190,8 @@ internal fun DialogDownUrl.Form() {
             Action(shareAction, AppR.drawable.outline_share_black_24, AppR.string.share)
             val media = contentType.orEmpty().let { it.startsWith("video") || it.startsWith("audio") || it.contains("mpegurl", ignoreCase = true) }
             if (media) Action(playAction, AppR.drawable.baseline_play_arrow_black_24, AppR.string.play)
-            else Action(playAction, AppR.drawable.outline_visibility_black_24, AppR.string.preview)
+            // a PDF opens in the app's own viewer
+            else Action(playAction, AppR.drawable.outline_visibility_black_24, if (sizeLoaded) AppR.string.open_url else AppR.string.preview)
         }
     }
 }
@@ -199,9 +199,14 @@ internal fun DialogDownUrl.Form() {
 @Composable
 internal fun DialogDownUrl.Action(node: Node?, icon: Int, label: Int) {
     if (node == null || !on(node)) return
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 64.dp)) {
-        FilledTonalIconButton(onClick = { node.click?.onClick(null) }) {
-            Icon(painterResource(icon), null)
+    // the label is part of the button: a tap on the word counts too
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { node.click?.onClick(null) }
+            .widthIn(min = 64.dp).padding(4.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }

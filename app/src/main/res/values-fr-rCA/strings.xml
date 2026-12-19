@@ -720,4 +720,7 @@
         <item quantity="many">%1$d fichiers ignorés : leurs noms sont inutilisables</item>
         <item quantity="other">%1$d fichiers ignorés : leurs noms sont inutilisables</item>
     </plurals>
+    <string name="pdf_open">Ouvrir directement les PDF</string>
+    <string name="pdf_open_info">Toucher un lien PDF l\'affiche dans OPUM Browser, sans la fenêtre de téléchargement</string>
+    <string name="pdf_load_fail">Impossible de charger le PDF</string>
 </resources>

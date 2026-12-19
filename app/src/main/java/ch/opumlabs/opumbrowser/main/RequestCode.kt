@@ -66,6 +66,9 @@ object RequestCode {
     /** Lock screen before a locked workspace opens ([ch.opumlabs.opumbrowser.web.WorkspaceSwitch]). */
     const val UNLOCK_SPACE = 38
 
+    /** [ch.opumlabs.opumbrowser.web.WebPdf]: the viewer of a page's PDF; OK = open the download window instead. */
+    const val WEB_PDF = 39
+
     /** Highest code with a launcher; launchForResult starts anything above it as a plain activity. */
-    const val LAST_LAUNCHER = 38
+    const val LAST_LAUNCHER = 39
 }

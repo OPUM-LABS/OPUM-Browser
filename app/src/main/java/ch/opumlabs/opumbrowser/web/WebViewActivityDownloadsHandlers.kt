@@ -551,7 +551,7 @@ internal fun onPageDownloadListener(webViewActivity: WebViewActivity): WebViewAc
             webViewActivity.downloadsState.pendingDownloadMime = pendingDownloadMime
             webViewActivity.downloadsState.pendingDownloadLength = pendingDownloadLength
             webViewActivity.downloadsState.pendingDownloadUseCurrent = pendingDownloadUseCurrent
-            webViewActivity.startUrlDownload(pendingDownloadUrl, pendingDownloadDisposition, pendingDownloadMime, pendingDownloadLength)
+            webViewActivity.openPageFile(pendingDownloadUrl, pendingDownloadDisposition, pendingDownloadMime, pendingDownloadLength)
         }
     }
 }

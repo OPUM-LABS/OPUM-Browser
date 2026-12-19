@@ -21,6 +21,8 @@ object ZoneSettings : SettingStore() {
     val fontBold = bool("mFontBold") { false }
     /** Download button position. */
     val downPos = int("mDownPos") { 3 }
+    /** A tapped link to a PDF shows it in the app's viewer; off: the download window ([ch.opumlabs.opumbrowser.web.WebPdf], 2026-12-19). */
+    val pdfOpen = bool("mPdfOpen") { true }
     val showPip = bool("mShowPip") { true }
     val showFull = bool("mShowFull") { true }
     val showDown = bool("mShowDown") { true }

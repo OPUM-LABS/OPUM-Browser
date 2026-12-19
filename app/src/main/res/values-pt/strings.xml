@@ -640,7 +640,7 @@ Os sites que não oferecem suporte a HTTPS podem não conseguir se conectar."</s
     <string name="open_copied_url">Abrir URL copiado</string>
     <string name="open_limit">Limite de abertura</string>
     <string name="open_new_tab">Abra em uma nova guia</string>
-    <string name="open_url">Aberto</string>
+    <string name="open_url">Abrir</string>
     <string name="open_with">Abrir com</string>
     <string name="order_ascend">Subir</string>
     <string name="order_by">Ordem</string>
@@ -2360,4 +2360,7 @@ Por favor, tente novamente mais tarde."</string>
         <item quantity="many">%1$d arquivos ignorados: os nomes não podem ser usados</item>
         <item quantity="other">%1$d arquivos ignorados: os nomes não podem ser usados</item>
     </plurals>
+    <string name="pdf_open">Abrir PDFs diretamente</string>
+    <string name="pdf_open_info">Tocar em um link de PDF mostra o arquivo no OPUM Browser, sem a janela de download</string>
+    <string name="pdf_load_fail">Não foi possível carregar o PDF</string>
 </resources>

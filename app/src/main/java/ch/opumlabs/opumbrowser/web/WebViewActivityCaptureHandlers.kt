@@ -28,7 +28,6 @@ import ch.opumlabs.opumbrowser.db.book.DbBookIcon.Companion.get
 import ch.opumlabs.opumbrowser.db.book.DbBookHistory.Companion.get
 import ch.opumlabs.opumbrowser.main.UrlSites.isGoogleUserContent
 import ch.opumlabs.opumbrowser.main.AppIntents.openWithChooser
-import ch.opumlabs.opumbrowser.main.AppIntents.quickViewPdf
 import ch.opumlabs.opumbrowser.main.ImageUtil.saveBitmapPng
 import ch.opumlabs.opumbrowser.main.MainUri.createIn
 import ch.opumlabs.opumbrowser.main.MainUri.storageVolume
@@ -231,11 +230,11 @@ internal fun showDownBlobDialog(wa: WebViewActivity): DownUrlListener {
         override fun preview(url: String?, name: String?, dirName: String?, isImage: Boolean) {
             val webViewActivity = wa
             if (isImage) {
-                val opened = quickViewPdf(webViewActivity, url)
-                if (opened) {
-                    webViewActivity.closeDownUrlDialog()
-                    return
-                }
+                // a PDF
+                if (url.isNullOrEmpty()) return
+                val page = webViewActivity.dialogsState.downloadPageUrl?.takeIf { it.isNotEmpty() } ?: webViewActivity.resolvePageLink(url)
+                webViewActivity.closeDownUrlDialog()
+                webViewActivity.openWebPdf(url, page, name)
                 return
             }
             if (dirName.isNullOrEmpty() || !dirName.startsWith("text")) {

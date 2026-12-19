@@ -386,6 +386,7 @@ fun WebViewActivity.lifecycleOnCreate(bundle: Bundle?, superOnCreate: (Bundle?) 
     activity.launchForResult(null, RequestCode.UNLOCK_SITE)
     activity.launchForResult(null, RequestCode.UNLOCK_LAUNCH)
     activity.launchForResult(null, RequestCode.UNLOCK_SPACE)
+    activity.launchForResult(null, RequestCode.WEB_PDF)
     val webTopView = AppR.id.web_top_view
     val webBotView = AppR.id.web_bot_view
     val webCastCtrl = AppR.id.web_cast_ctrl

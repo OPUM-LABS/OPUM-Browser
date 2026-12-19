@@ -105,6 +105,11 @@ fun WebViewActivity.handleActivityResult(requestCode: Int, resultCode: Int, inte
         WorkspaceSwitch.onUnlockResult(this, resultCode)
         return
     }
+    if (requestCode == RequestCode.WEB_PDF) {
+        WebPdf.shown = null
+        if (resultCode == Activity.RESULT_OK) pdfViewerResult(intent)
+        return
+    }
     val uri: Uri?
     val uriArr: Array<Uri>?
     val dialogQuickEdit = dialogsState.quickEditDialog

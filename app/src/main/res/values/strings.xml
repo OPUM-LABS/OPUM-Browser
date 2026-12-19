@@ -2343,4 +2343,7 @@
         <item quantity="one">%1$d file skipped: its name can\'t be used</item>
         <item quantity="other">%1$d files skipped: their names can\'t be used</item>
     </plurals>
+    <string name="pdf_open">Open PDFs right away</string>
+    <string name="pdf_open_info">A tap on a PDF link shows it in OPUM Browser, without the download window</string>
+    <string name="pdf_load_fail">The PDF could not be loaded</string>
 </resources>

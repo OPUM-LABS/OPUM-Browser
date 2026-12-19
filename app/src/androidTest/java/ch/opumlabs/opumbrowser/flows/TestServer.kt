@@ -9,9 +9,10 @@ import kotlin.concurrent.thread
 
 /**
  * A tiny HTTP server inside the test process, so the flow tests load real pages without a network or a computer.
- * [pages] maps a path ("/article.html") to its HTML; anything else is a 404. Call [stop] in the test's @After.
+ * [pages] maps a path ("/article.html") to its HTML, [pdfs] a path to a PDF file; anything else is a 404. Every page sets
+ * the cookie "seen=1"; a PDF is only given to who sends it back. Call [stop] in the test's @After.
  */
-class TestServer(private val pages: Map<String, String>) {
+class TestServer(private val pages: Map<String, String>, private val pdfs: Map<String, ByteArray> = emptyMap()) {
     private val socket = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
     @Volatile private var running = true
 
@@ -40,14 +41,18 @@ class TestServer(private val pages: Map<String, String>) {
             val reader = BufferedReader(InputStreamReader(it.getInputStream()))
             val path = reader.readLine()?.split(" ")?.getOrNull(1)?.substringBefore('?') ?: return
             requests.add(path)
+            var seen = false
             while (true) {
                 val header = reader.readLine() ?: break
                 if (header.isEmpty()) break
+                if (header.startsWith("cookie:", ignoreCase = true) && header.contains("seen=1")) seen = true
             }
             val body = pages[path]
-            val bytes = (body ?: "not found").toByteArray()
-            val status = if (body == null) "404 Not Found" else "200 OK"
-            val head = "HTTP/1.1 $status\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+            val pdf = pdfs[path].takeIf { seen }
+            val bytes = pdf ?: (body ?: "not found").toByteArray()
+            val status = if (body == null && pdf == null) "404 Not Found" else "200 OK"
+            val type = if (pdf != null) "application/pdf" else "text/html; charset=utf-8"
+            val head = "HTTP/1.1 $status\r\nContent-Type: $type\r\nSet-Cookie: seen=1; Path=/\r\nCache-Control: no-store\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
             it.getOutputStream().apply {
                 write(head.toByteArray())
                 write(bytes)

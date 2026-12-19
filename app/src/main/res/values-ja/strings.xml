@@ -634,7 +634,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <string name="open_copied_url">コピーしたURLを開く</string>
     <string name="open_limit">オープン制限</string>
     <string name="open_new_tab">新しいタブで開く</string>
-    <string name="open_url">オープン</string>
+    <string name="open_url">開く</string>
     <string name="open_with">次で開く</string>
     <string name="order_ascend">昇順</string>
     <string name="order_by">順</string>
@@ -2320,4 +2320,7 @@ HTTPSをサポートしていないサイトは、リンクにならないこと
     <plurals name="sftp_upload_skipped">
         <item quantity="other">%1$d 個のファイルをスキップしました: 名前を使用できません</item>
     </plurals>
+    <string name="pdf_open">PDF をすぐに開く</string>
+    <string name="pdf_open_info">PDF のリンクをタップすると、ダウンロード画面を出さずに OPUM Browser で表示します</string>
+    <string name="pdf_load_fail">PDF を読み込めませんでした</string>
 </resources>

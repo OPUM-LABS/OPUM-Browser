@@ -507,7 +507,7 @@ class DialogDownUrl(
             val sizeLoaded = this@DialogDownUrl.sizeLoaded
             val downUrl = this@DialogDownUrl.downUrl
             if (sizeLoaded) {
-                downUrlListener.preview(downUrl, null, contentType, true)
+                downUrlListener.preview(downUrl, nameField.str(), contentType, true)
             } else {
                 urlListener?.preview(
                     firstUrlIn(downUrl),

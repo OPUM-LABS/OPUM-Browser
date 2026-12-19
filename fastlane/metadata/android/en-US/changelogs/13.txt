@@ -1,9 +1,10 @@
 OPUM Browser v1.1.1
+• PDF links open right in the app
 • Text editor: edit and save text files, also on SFTP servers
-• Unit converter now converts time too
-• Address bar: the cursor no longer jumps at the end of a long address
-• App lock: PIN, pattern and password are stored as salted hashes
-• Pages can no longer reach the browser's own page tools
-• Web Filter engine updated
-• Many smaller fixes for downloads, files, widgets and SSH
-Found a problem or have an idea? Tell us in Settings › About › Send feedback
+• Unit converter: time too
+• Address bar: the cursor no longer jumps in long addresses
+• Tips no longer cover the screen after turning the phone
+• App lock: PIN, pattern and password are stored as hashes
+• Better protection against pages
+• Many fixes: downloads, files, widgets, SSH
+Problem or idea? Settings › About › Send feedback

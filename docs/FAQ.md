@@ -551,6 +551,10 @@ Tap a file under **Downloads**, or choose OPUM Browser under "Open with" in anot
 - **PDF and comic books** (ZIP, CBZ): a double tap or two fingers zoom in, and the page stays sharp. The menu has
   **Go to page** and **Page view**, to turn pages or to scroll. **PDF** in the menu (under **All actions**) lists what
   you opened last, with the page you stopped at, and what you downloaded.
+- **PDF links on web pages** open in the same viewer right away. The app loads the file with your login on that site and
+  deletes it when you close the viewer; **Download** in ⋮ keeps it. A file the site offers as a download still opens the
+  download window, where **Open** shows it. You would rather choose each time? Turn off **Open PDFs right away** in
+  **Settings › Downloads**.
 - **Albums and ZIP files** you make from a page's pictures (**Save all images**) are in **Downloads** too, under
   **Album** and **ZIP**. A tap shows the pictures; **Extract** in an album's menu saves them one by one.
 - **Text**: search, select, share, read aloud, text size and line wrapping. The pencil opens it in the **text

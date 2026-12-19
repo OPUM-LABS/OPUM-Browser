@@ -597,6 +597,10 @@ Tippe unter **Downloads** auf eine Datei oder wähle OPUM Browser in einer ander
 - **PDF und Comics** (ZIP, CBZ): Ein Doppeltipp oder zwei Finger vergrössern, und die Seite bleibt scharf. Im Menü
   springst du zu einer Seite und wählst, ob du blätterst oder scrollst. **PDF** im Menü (unter **Alle Aktionen**)
   zeigt, was du zuletzt geöffnet hast, mit der Seite, bei der du aufgehört hast, und was du heruntergeladen hast.
+- **PDF-Links auf Webseiten** öffnen sich direkt im selben Betrachter. Die App lädt die Datei mit deiner Anmeldung auf der
+  Website und löscht sie, wenn du den Betrachter schliesst; **Herunterladen** im ⋮ behält sie. Eine Datei, die die Website
+  als Download anbietet, öffnet weiterhin das Download-Fenster; dort zeigt **Öffnen** sie an. Du willst lieber jedes Mal
+  wählen? Schalte **PDFs direkt öffnen** in den **Einstellungen › Downloads** aus.
 - **Alben und ZIP-Dateien**, die du aus den Bildern einer Seite machst (**Alle Bilder speichern**), sind auch in den **Downloads**,
   unter **Album** und **ZIP**. Ein Tipp zeigt die Bilder; **Extrahieren** im Menü eines Albums speichert sie einzeln.
 - **Text**: suchen, markieren, teilen, vorlesen, Schriftgrösse und Zeilenumbruch. Der Stift öffnet ihn im

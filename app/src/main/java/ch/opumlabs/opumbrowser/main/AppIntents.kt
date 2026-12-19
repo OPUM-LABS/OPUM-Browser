@@ -361,22 +361,6 @@ object AppIntents {
     }
 
     @JvmStatic
-    fun quickViewPdf(activity: Activity?, input: String?): Boolean {
-        try {
-            val intent = Intent(Intent.ACTION_QUICK_VIEW)
-            intent.setDataAndType(Uri.parse(input), "application/pdf")
-            if (activity == null) {
-                return false
-            }
-            activity.startActivity(intent)
-            return true
-        } catch (_: Exception) {
-            showToast(activity, R.string.not_support_device)
-            return false
-        }
-    }
-
-    @JvmStatic
     fun openPermissionScreen(activity: Activity?, permission: AppPermission): Boolean {
         if (activity == null) {
             return false

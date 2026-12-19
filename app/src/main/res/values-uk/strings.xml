@@ -2380,4 +2380,7 @@
         <item quantity="many">Пропущено %1$d файлів: їхні назви не можна використати</item>
         <item quantity="other">Пропущено %1$d файлу: їхні назви не можна використати</item>
     </plurals>
+    <string name="pdf_open">Одразу відкривати PDF</string>
+    <string name="pdf_open_info">Натискання на посилання на PDF показує файл в OPUM Browser без вікна завантаження</string>
+    <string name="pdf_load_fail">Не вдалося завантажити PDF</string>
 </resources>

@@ -2336,4 +2336,7 @@ Bitte versuche es später noch einmal."</string>
         <item quantity="one">%1$d Datei übersprungen: ihr Name ist nicht verwendbar</item>
         <item quantity="other">%1$d Dateien übersprungen: ihre Namen sind nicht verwendbar</item>
     </plurals>
+    <string name="pdf_open">PDFs direkt öffnen</string>
+    <string name="pdf_open_info">Ein Tipp auf einen PDF-Link zeigt die Datei in OPUM Browser, ohne das Download-Fenster</string>
+    <string name="pdf_load_fail">Das PDF konnte nicht geladen werden</string>
 </resources>

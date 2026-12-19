@@ -2361,4 +2361,7 @@ Riprova tra poco."</string>
         <item quantity="many">%1$d file saltati: i nomi non sono utilizzabili</item>
         <item quantity="other">%1$d file saltati: i nomi non sono utilizzabili</item>
     </plurals>
+    <string name="pdf_open">Apri subito i PDF</string>
+    <string name="pdf_open_info">Toccando un link a un PDF, il file si apre in OPUM Browser senza la finestra di download</string>
+    <string name="pdf_load_fail">Impossibile caricare il PDF</string>
 </resources>

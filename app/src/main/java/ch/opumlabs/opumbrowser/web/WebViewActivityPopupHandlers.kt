@@ -481,7 +481,7 @@ class PopupUrlTask(val wa: WebViewActivity, val url: String? = null, val referer
         }
         if (type == 6) {
             webViewActivity.pageState.popupTitle = referer
-            webViewActivity.openDownloadDialog(offlineUrl, null, "application/pdf", 0L, 2, null)
+            webViewActivity.openPdfLink(offlineUrl, referer)
             return
         }
         if (type == 8) {

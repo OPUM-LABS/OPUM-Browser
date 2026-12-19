@@ -573,7 +573,7 @@ internal fun runStartActionTask(webViewActivity: WebViewActivity, action: Int, u
         }
         if (action == 6) {
             webViewActivity.finishProgress()
-            webViewActivity.openDownloadDialog(url, null, "application/pdf", 0L, 2, null)
+            webViewActivity.openPdfLink(url, null)
             return
         }
         if (action == 7) {

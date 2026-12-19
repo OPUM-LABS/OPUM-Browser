@@ -60,6 +60,7 @@ class DownSettingsActivity : OpumComposeActivity() {
         val limit = rememberPref({ BrowserSettings.downLimit.value }) { BrowserSettings.edit(context) { set(BrowserSettings.downLimit, it) } }
         val backTime = rememberPref({ BrowserSettings.downBack.value }) { BrowserSettings.edit(context) { set(BrowserSettings.downBack, it) } }
         val noti = rememberPref({ ZoneSettings.notiDown.value }) { ZoneSettings.edit(context) { set(ZoneSettings.notiDown, it) } }
+        val pdfOpen = rememberPref({ ZoneSettings.pdfOpen.value }) { ZoneSettings.edit(context) { set(ZoneSettings.pdfOpen, it) } }
         var tick by remember { mutableIntStateOf(0) }
         var folderName by remember { mutableStateOf<String?>(null) }
         var volumes by remember { mutableStateOf<List<String?>>(emptyList()) }
@@ -165,6 +166,12 @@ class DownSettingsActivity : OpumComposeActivity() {
                     onClick = { if (volumes.isEmpty()) pickFolder() else choosing = 2 },
                 )
             }
+            item {
+                SettingSwitchRow(
+                    title = stringResource(R.string.pdf_open), summary = stringResource(R.string.pdf_open_info),
+                    checked = pdfOpen.value, onCheckedChange = pdfOpen::set,
+                )
+            }
             settingsHeader(getString(R.string.hd_while_down))
             item {
                 SettingSwitchRow(title = stringResource(R.string.down_noti_done), checked = noti.value, onCheckedChange = noti::set)
@@ -265,6 +272,7 @@ class DownSettingsActivity : OpumComposeActivity() {
                     resetToDefaults(context)
                     fastDown.reload(ZoneSettings.multiDown.value); retry.reload(ZoneSettings.retryDown.value)
                     limit.reload(BrowserSettings.downLimit.value); backTime.reload(BrowserSettings.downBack.value); noti.reload(ZoneSettings.notiDown.value)
+                    pdfOpen.reload(ZoneSettings.pdfOpen.value)
                     tick++
                 },
                 onDismiss = { resetting = false },
@@ -286,6 +294,7 @@ class DownSettingsActivity : OpumComposeActivity() {
             if (BrowserSettings.downLimit.value != 2) BrowserSettings.reset(context, listOf(BrowserSettings.downLimit))
             if (BrowserSettings.downBack.value != 2) BrowserSettings.reset(context, listOf(BrowserSettings.downBack))
             if (!ZoneSettings.notiDown.value) ZoneSettings.reset(context, listOf(ZoneSettings.notiDown))
+            if (!ZoneSettings.pdfOpen.value) ZoneSettings.reset(context, listOf(ZoneSettings.pdfOpen))
         }
     }
 }

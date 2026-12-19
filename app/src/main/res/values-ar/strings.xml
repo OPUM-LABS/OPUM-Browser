@@ -2420,4 +2420,7 @@
         <item quantity="many">تم تخطي %1$d ملفًا: لا يمكن استخدام أسمائها</item>
         <item quantity="other">تم تخطي %1$d ملف: لا يمكن استخدام أسمائها</item>
     </plurals>
+    <string name="pdf_open">فتح ملفات PDF مباشرةً</string>
+    <string name="pdf_open_info">النقر على رابط PDF يعرضه في OPUM Browser دون نافذة التنزيل</string>
+    <string name="pdf_load_fail">تعذّر تحميل ملف PDF</string>
 </resources>
