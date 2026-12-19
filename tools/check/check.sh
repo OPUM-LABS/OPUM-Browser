@@ -15,6 +15,7 @@ for p in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
 print("tests", t, "failures", f)
 PY
 ./gradlew :app:assembleDebug -q > $S/d.log 2>&1 || { echo DEBUG_FAILED; exit 1; }; echo debug=0
+python3 ${0:A:h}/missing_members.py app/build/outputs/apk/debug/*.apk
 zsh ${0:A:h}/backup.sh | tail -1; $A install -r app/build/outputs/apk/debug/*.apk | tail -1
 $A shell find /sdcard/Download | sort > $S/dl_before.txt
 ./gradlew :app:connectedUitestAndroidTest --max-workers=2 > $S/ui.log 2>&1; echo ui=$?
@@ -35,5 +36,7 @@ $A shell find /sdcard/Download | sort > $S/dl_after.txt; diff $S/dl_before.txt $
 zsh ${0:A:h}/restore.sh | grep -E '_SAME|_DIFF|^Only in|differ$'
 ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :app:compileUitestAndroidTestKotlin --rerun > $S/w.log 2>&1; echo wbuild=$?; grep -c '^w:' $S/w.log | sed 's/^/warnings=/'
 ./gradlew :app:assembleRelease --max-workers=1 -q > $S/r.log 2>&1; echo release=$?
+# gaps of an incomplete build (NoSuchFieldError / NoSuchMethodError), in the APKs that ship and that the UI tests ran on
+python3 ${0:A:h}/missing_members.py app/build/outputs/apk/release/*.apk app/build/outputs/apk/uitest/*.apk
 if command -v graphify > /dev/null; then graphify update . > /dev/null 2>&1; echo graph=$?; fi
 echo "logs in $S"

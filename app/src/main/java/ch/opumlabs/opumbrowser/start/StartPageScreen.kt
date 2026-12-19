@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.start
 
+import ch.opumlabs.opumbrowser.ui.components.centredAtMost
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -283,7 +284,7 @@ private fun Home(
     // the bars over the page when they are not fixed: the favourites at the bottom sit above them
     val topBars = with(density) { (if (BrowserSettings.fixTop.value) 0 else ScreenUtil.topBarHeight()).toDp() }
     val bottomBars = with(density) { (if (BrowserSettings.fixBot.value) 0 else ScreenUtil.bottomInsetTotal()).toDp() }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).padding(horizontal = 8.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(FavouriteLook.contentDp(columns).dp))) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).centredAtMost(FavouriteLook.contentDp(columns).dp).padding(horizontal = 8.dp)) {
         val head: Dp = if (atBottom) {
             // the free space above the favourites holds the tiles and the strip at its bottom; when they need more,
             // the page scrolls

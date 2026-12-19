@@ -16,6 +16,16 @@ androidComponents {
     }
 }
 
+// Every build but debug compiles the Kotlin code in full, never incrementally and never from the build cache
+// (2026-12-19): an incremental release build left out a field another class still read, and the download window crashed
+// with NoSuchFieldError. tools/check/missing_members.py looks for such gaps in the finished APK.
+tasks.configureEach { task ->
+    if (task.name in ['compileReleaseKotlin', 'compileQaKotlin', 'compileUitestKotlin']) {
+        task.incremental = false
+        task.outputs.cacheIf('always compiled in full') { false }
+    }
+}
+
 // APK file name from the app version (2026-11-20, owner's request): opum_browser-v1.0.0.apk for release builds,
 // opum_browser-v1.0.0-debug.apk for debug builds (AGP 9 variant API; the old applicationVariants rename is gone).
 androidComponents {

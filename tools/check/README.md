@@ -4,7 +4,7 @@ One run before every commit. It takes 25–40 minutes on the emulator.
 
 ```bash
 SEEDS="881 882" zsh tools/check/check.sh > check.log 2>&1
-grep -E "tests |uitests|FAIL|monkey=|crashes|SAME|DIFF|warnings=|release=|graph=" check.log
+grep -E "tests |uitests|FAIL|monkey=|crashes|SAME|DIFF|warnings=|release=|missing|graph=" check.log
 ```
 
 What a clean run shows:
@@ -18,6 +18,7 @@ What a clean run shows:
 | `LIST_SAME`, `CONTENT_SAME` | the debug app's data is back exactly as it was |
 | `warnings=0` | no compiler warnings |
 | `release=0` | the release build works |
+| `missing_members=0` (twice) | no field or method the code uses is missing from the finished APKs ([missing_members.py](missing_members.py)): first the debug build, then release and uitest |
 | `graph=0` | code graph updated (only when graphify is installed) |
 
 ## How it works
@@ -29,7 +30,7 @@ What a clean run shows:
    under its own log tag.
 4. `restore.sh` removes the files the check added, puts the saved data back and compares both the file list and the
    contents with the backup.
-5. Warnings (a forced Kotlin compile), the release build, the graph.
+5. Warnings (a forced Kotlin compile), the release build, the scan for missing fields and methods, the graph.
 
 **Do not stop it midway.** Between steps 2 and 4 the debug app holds test data. If a run dies anyway, run
 `zsh tools/check/restore.sh` by hand.

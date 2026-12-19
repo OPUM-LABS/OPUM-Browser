@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.browser
 
+import ch.opumlabs.opumbrowser.ui.components.centredAtMost
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,7 +53,7 @@ class TipOverlay(
             ) {
                 ch.opumlabs.opumbrowser.ui.tips.TipCard(
                     tip, onDismiss = { close() }, onAction = onAction,
-                    modifier = Modifier.padding(horizontal = 16.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(600.dp), vertical = 8.dp), onAction2 = onAction2,
+                    modifier = Modifier.centredAtMost(600.dp).padding(horizontal = 16.dp, vertical = 8.dp), onAction2 = onAction2,
                 )
             }
         }

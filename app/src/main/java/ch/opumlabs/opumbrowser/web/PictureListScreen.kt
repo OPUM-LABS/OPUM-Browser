@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.web
 
+import ch.opumlabs.opumbrowser.ui.components.centredAtMost
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -152,7 +153,7 @@ internal fun PictureListScreen(host: PictureHost) {
                 )
             }
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(600.dp), vertical = 8.dp),
+                Modifier.fillMaxWidth().navigationBarsPadding().centredAtMost(600.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 val count = if (select) adapter.checkedCount else total

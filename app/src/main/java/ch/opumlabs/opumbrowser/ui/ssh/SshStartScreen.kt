@@ -1,5 +1,6 @@
 package ch.opumlabs.opumbrowser.ui.ssh
 
+import ch.opumlabs.opumbrowser.ui.components.centredAtMost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -152,7 +153,7 @@ fun SshStartScreen(
     val ground = if (!style.picture) Color(style.background) else if (style.dark) Color.Black else Color.White
     StartPictureBox(shown = style.picture, fallback = ground) {
         Box(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).padding(horizontal = 8.dp + ch.opumlabs.opumbrowser.ui.components.sideFor(FavouriteLook.contentDp(columns).dp))) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(top = 40.dp).centredAtMost(FavouriteLook.contentDp(columns).dp).padding(horizontal = 8.dp)) {
                 var headPx by remember { mutableIntStateOf(0) }
                 // at the bottom the free space above the servers holds the field at its bottom; when more is needed,
                 // the page scrolls
