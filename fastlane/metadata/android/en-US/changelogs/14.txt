@@ -3,4 +3,6 @@ OPUM Browser v1.1.2
 • Location requests from websites work more reliably on Android 12
 • The location question no longer comes up twice
 • Dark pages: faint loading circles are visible
+• Better translations in all languages
+• Fewer permissions
 Problem or idea? Settings › About › Send feedback

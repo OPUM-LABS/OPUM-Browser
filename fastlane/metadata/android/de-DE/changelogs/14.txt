@@ -3,4 +3,6 @@ OPUM Browser v1.1.2
 • Standortanfragen von Websites klappen unter Android 12 zuverlässiger
 • Die Frage nach dem Standort erscheint nicht mehr doppelt
 • Dunkle Seiten: blasse Ladekreise sind sichtbar
+• Bessere Übersetzungen in allen Sprachen
+• Weniger Berechtigungen
 Idee/ Problem? Einstellungen › Über die App › Feedback senden

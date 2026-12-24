@@ -65,8 +65,8 @@ import ch.opumlabs.opumbrowser.main.FileNames
  * Home-screen shortcut for the current page (URL [pageUrl], name [shortName]): the icon (page
  * favicon, cached site icon or a letter; tap for Default image / Image / Camera, picked images go through the crop
  * screen, [onPickResult]) with the old "new" dot, the Name field and Apply. The icon is still drawn by an off-screen
- * [MyRoundImage] ([iconImage]) so the launcher gets the same picture; the pin request (`ShortcutManager`, or the old install
- * broadcast) is the old code. [EditShortListener] gives the page icon and hears a pinned shortcut. Compose now (on
+ * [MyRoundImage] ([iconImage]) so the launcher gets the same picture; the pin request goes to `ShortcutManager`, which
+ * needs no permission. [EditShortListener] gives the page icon and hears a pinned shortcut. Compose now (on
  * [ComposeBottomDialog]); same constructor, shows itself.
  */
 class DialogEditShort(
