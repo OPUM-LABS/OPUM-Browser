@@ -1098,6 +1098,9 @@ class WebNewsState {
     var newsMenuOpen: Boolean = false
 }
 
+/** How long the answer in Android's location dialog also covers the page asking again. */
+private const val GEO_ONCE_MS = 5_000L
+
 /** A site's permission request (camera, microphone, location, protected media) and the answer to it. */
 class WebPermissionState {
     var requestsCamera: Boolean = false
@@ -1118,6 +1121,28 @@ class WebPermissionState {
     var geoOrigin: String? = null
     /** Location request waiting for the system permission prompt (with [geoOrigin]). */
     var promptGeoCallback: GeolocationPermissions.Callback? = null
+    /** The site whose location request Android's dialog just settled, the answer, and until when it counts. */
+    private var geoOnceOrigin: String? = null
+    private var geoOnceAllowed: Boolean = false
+    private var geoOnceUntil: Long = 0L
+
+    /**
+     * After Android's dialog closes, the page asks for its location again. "Allow this time" and a "no" in that dialog
+     * are not saved for the site, so without this the same question would come up twice.
+     */
+    fun rememberGeoOnce(origin: String?, allowed: Boolean, now: Long) {
+        geoOnceOrigin = origin
+        geoOnceAllowed = allowed
+        geoOnceUntil = now + GEO_ONCE_MS
+    }
+
+    /** The answer when [origin] asks again right after [rememberGeoOnce], else null; counts for one request only. */
+    fun takeGeoOnce(origin: String?, now: Long): Boolean? {
+        val again = !origin.isNullOrEmpty() && origin == geoOnceOrigin && now < geoOnceUntil
+        geoOnceOrigin = null
+        return if (again) geoOnceAllowed else null
+    }
+
     /** The block mask to save once the system permission prompt is answered. */
     var promptBlockMask: Int = 0
     /** Kinds blocked for the asking site (saved or switched off for all sites; DbBookPms bits): never granted. */

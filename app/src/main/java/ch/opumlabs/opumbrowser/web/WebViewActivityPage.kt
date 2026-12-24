@@ -2,6 +2,7 @@ package ch.opumlabs.opumbrowser.web
 
 import android.graphics.Bitmap
 import android.os.Handler
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -578,6 +579,7 @@ fun WebViewActivity.grantSitePermission(requestCode: Int) {
     if (requestCode != 24) {
         permissionState.grantAllowed(permissionState.permissionRequest2)
     } else if (permissionState.promptGeoCallback != null && !permissionState.geoOrigin.isNullOrEmpty()) {
+        if (pageState.permissionOnce) permissionState.rememberGeoOnce(permissionState.geoOrigin, true, SystemClock.elapsedRealtime())
         permissionState.promptGeoCallback?.invoke(permissionState.geoOrigin, true, false)
     }
     val pageHost = permissionState.askingHost

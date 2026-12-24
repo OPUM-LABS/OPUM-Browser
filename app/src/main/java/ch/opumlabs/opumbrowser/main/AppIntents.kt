@@ -498,7 +498,8 @@ object AppIntents {
         return when (permission) {
             AppPermission.CAMERA -> denied("android.permission.CAMERA")
             AppPermission.MICROPHONE -> denied("android.permission.RECORD_AUDIO")
-            AppPermission.LOCATION -> denied("android.permission.ACCESS_FINE_LOCATION")
+            // "Approximate" in Android's dialog is a yes too
+            AppPermission.LOCATION -> denied("android.permission.ACCESS_FINE_LOCATION") && denied("android.permission.ACCESS_COARSE_LOCATION")
             AppPermission.NOTIFICATIONS -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && denied("android.permission.POST_NOTIFICATIONS")
             AppPermission.APP_INSTALLS -> !context.packageManager.canRequestPackageInstalls()
             AppPermission.PICTURE_IN_PICTURE -> {

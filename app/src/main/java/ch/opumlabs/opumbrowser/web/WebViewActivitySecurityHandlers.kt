@@ -805,6 +805,9 @@ internal fun answerPermissionNo(permissionRequest: PermissionRequest?, callback:
 
 /** The system permission prompt was refused: the waiting page request gets its "no". */
 fun WebViewActivity.denyPermissionRequest() {
+    if (permissionState.promptGeoCallback != null) {
+        permissionState.rememberGeoOnce(permissionState.geoOrigin, false, android.os.SystemClock.elapsedRealtime())
+    }
     answerPermissionNo(permissionState.permissionRequest2, permissionState.promptGeoCallback, permissionState.geoOrigin)
 }
 
@@ -855,6 +858,11 @@ fun WebViewActivity.requestSitePermission(permission: Int): kotlin.Boolean {
     if (permission != 4) {
         return false
     }
-    ActivityCompat.requestPermissions(this, arrayOf<String?>("android.permission.ACCESS_FINE_LOCATION"), 24)
+    // both together: some Android 12 versions ignore a request for the precise location alone
+    ActivityCompat.requestPermissions(
+        this,
+        arrayOf<String?>("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
+        24
+    )
     return true
 }

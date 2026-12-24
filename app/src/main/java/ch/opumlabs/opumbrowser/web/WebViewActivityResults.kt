@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.SystemClock
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import ch.opumlabs.opumbrowser.R as AppR
@@ -57,6 +58,11 @@ import java.util.ArrayList
 /* Results the browser gets back: other screens it opened (activity results), runtime permission answers and pages asking for camera, microphone or other permissions. */
 
 fun WebViewActivity.handlePermissionRequest(permissionRequest: PermissionRequest?, origin: String?, callback: GeolocationPermissions.Callback?): kotlin.Boolean {
+    val settled = if (callback == null) null else permissionState.takeGeoOnce(origin, SystemClock.elapsedRealtime())
+    if (callback != null && settled != null) {
+        callback.invoke(origin, settled, false)
+        return true
+    }
     if (currentPage != null && dialogsState.permissionDialog == null && !isShowingStartPage()) {
         closePermissionDialog()
         clearPermissionRequest()
@@ -670,7 +676,8 @@ fun WebViewActivity.lifecycleOnRequestPermissionsResult(requestCode: Int, permis
                     }
 
                     22, 23, 24 -> {
-                        if (grantResults.isEmpty() || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                        // location (24) asks for precise and approximate: either one is enough
+                        if (grantResults.none { it == PackageManager.PERMISSION_GRANTED }) {
                             showToast(this, AppR.string.permission_denied)
                             denyPermissionRequest()
                         } else {
