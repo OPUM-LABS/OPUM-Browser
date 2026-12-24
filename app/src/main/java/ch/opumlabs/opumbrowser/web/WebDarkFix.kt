@@ -39,6 +39,11 @@ object WebDarkFix {
      * `::before` / `::after`. Pixels are read through a 40x40 canvas;
      * cross-site pictures only when their server allows it (CORS), otherwise they are left alone.
      *
+     * Small pictures the WebView skips: it judges a picture by its pixels that are at least half opaque, so a dark one
+     * that is faint everywhere (a loading circle at 30 % opacity) keeps its colour and vanishes on the darkened page
+     * (owner's report on hostpoint.ch, domain search). `faintImg` inverts those, also when the page adds them later;
+     * only the site's own pictures and embedded ones, so no extra requests go to other servers.
+     *
      * Part 3 (charts): the WebView keeps the colours of larger drawings, so the black labels of a chart stood on the
      * darkened page (owner's report on digitec.ch, price history). `charts` gives dark `<text>` and dark thin lines the
      * opposite lightness, but only where the page shows behind them: labels on a shape of the drawing (a white plot
@@ -77,15 +82,17 @@ if(verdict[url]!==undefined){if(verdict[url]!==null)done(verdict[url]);else (ver
 verdict[url]=null;var waiting=verdict[url+'#w']=[done];
 function finish(v){verdict[url]=v;for(var i=0;i<waiting.length;i++){try{waiting[i](v);}catch(e){}}}
 var img=new Image();
-try{if(new URL(url,location.href).origin!==location.origin)img.crossOrigin='anonymous';}catch(e){finish(false);return;}
+try{if(new URL(url,location.href).origin!==location.origin)img.crossOrigin='anonymous';}catch(e){finish(0);return;}
 img.onload=function(){try{
 var n=40,cv=document.createElement('canvas');cv.width=n;cv.height=n;var x=cv.getContext('2d');
 x.drawImage(img,0,0,n,n);var px=x.getImageData(0,0,n,n).data;
-var opaque=0,dark=0,total=n*n;
-for(var i=0;i<px.length;i+=4){if(px[i+3]>=128){opaque++;if(lum([px[i],px[i+1],px[i+2]])<0.18)dark++;}}
-finish(opaque>0&&opaque<=total*0.8&&dark>=opaque*0.6);
-}catch(e){finish(false);}};
-img.onerror=function(){finish(false);};
+var opaque=0,dark=0,faint=0,faintDark=0,total=n*n;
+for(var i=0;i<px.length;i+=4){var al=px[i+3];if(al<20)continue;var dk=lum([px[i],px[i+1],px[i+2]])<0.18;
+if(al>=128){opaque++;if(dk)dark++;}else{faint++;if(dk)faintDark++;}}
+if(!opaque)finish(faint>0&&faint<=total*0.8&&faintDark>=faint*0.6?2:0);
+else finish(opaque<=total*0.8&&dark>=opaque*0.6?1:0);
+}catch(e){finish(0);}};
+img.onerror=function(){finish(0);};
 img.src=url;}
 var sheet=null,rules={};
 function invertPseudo(el,pseudo){
@@ -96,6 +103,13 @@ sheet.textContent+='[data-opum-dk="'+id+'"]'+pseudo+'{filter:invert(1) hue-rotat
 function urlOf(bi){if(!bi||bi==='none'||bi.indexOf('gradient')>=0)return null;var m=/url\(["']?([^"')]+)["']?\)/.exec(bi);return m?m[1]:null;}
 function small(w,h){return w>=8&&h>=8&&w<=600&&h<=250;}
 function webViewInverts(w,h,svg){var m=Math.max(w,h);return svg?m<=64:m<64;}
+function faintImg(el){try{
+if(el.__opumDkF||!mq.matches||claimsDark())return;var src=el.currentSrc||el.src;if(!src)return;
+if(!el.complete){el.addEventListener('load',function(){faintImg(el);},{once:true});return;}
+var w=el.offsetWidth,h=el.offsetHeight;if(!small(w,h)||!webViewInverts(w,h,false))return;el.__opumDkF=1;
+if(src.indexOf('data:')===0?src.length>20000:!/\.(svg|png|gif|webp)([?#]|$)/i.test(src)||new URL(src,location.href).origin!==location.origin)return;
+analyse(src,function(v){if(v===2)put(el,'filter','invert(1) hue-rotate(180deg)');});
+}catch(e){}}
 function logos(){try{
 if(!mq.matches||claimsDark())return;
 var all=document.body?document.body.getElementsByTagName('*'):[];var max=Math.min(all.length,4000);
@@ -108,7 +122,7 @@ var paints=0,ok=true;
 for(var k=0;k<shapes.length&&ok;k++){var sc=getComputedStyle(shapes[k]);[sc.fill,sc.stroke].forEach(function(v){
 if(!ok||!v||v==='none')return;if(v.indexOf('url(')>=0){ok=false;return;}var pc=parse(v);if(!pc)return;paints++;if(lum(pc)>=0.18)ok=false;});}
 if(ok&&paints>0)put(el,'filter','invert(1) hue-rotate(180deg)');return;}
-if(el.tagName==='IMG'){
+if(el.tagName==='IMG'){faintImg(el);
 if(el.__opumDk||!el.complete||!small(r.width,r.height)||webViewInverts(r.width,r.height,false))return;el.__opumDk=1;
 var src=el.currentSrc||el.src;if(!src||src.indexOf('data:')===0&&src.length>20000)return;
 analyse(src,function(v){if(v)put(el,'filter','invert(1) hue-rotate(180deg)');});return;}
@@ -156,9 +170,13 @@ for(var i=0;i<max;i++){if(!(all[i].parentElement&&all[i].parentElement.closest('
 }catch(e){}}
 var planned=0;
 function later(){if(planned)return;planned=setTimeout(function(){planned=0;charts();},300);}
-function drawn(list){if(planned||!mq.matches)return;
-for(var i=0;i<list.length;i++){var a=list[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];
-if(n.nodeType===1&&(n.ownerSVGElement||n.tagName==='svg'||n.getElementsByTagName('svg').length)){later();return;}}}}
+var fresh=[],freshPlanned=0;
+function faintFresh(){freshPlanned=0;var l=fresh;fresh=[];for(var i=0;i<l.length&&i<500;i++)if(l[i].isConnected)faintImg(l[i]);}
+function drawn(list){if(!mq.matches)return;
+for(var i=0;i<list.length;i++){var a=list[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType!==1)continue;
+if(n.tagName==='IMG')fresh.push(n);else{var im=n.getElementsByTagName('img');for(var k=0;k<im.length&&k<200;k++)fresh.push(im[k]);}
+if(fresh.length&&!freshPlanned)freshPlanned=setTimeout(faintFresh,50);
+if(!planned&&(n.ownerSVGElement||n.tagName==='svg'||n.getElementsByTagName('svg').length))later();}}}
 function watch(){try{
 new MutationObserver(drawn).observe(document,{childList:true,subtree:true});
 new MutationObserver(check).observe(document.documentElement,{attributes:true,attributeFilter:['style','class','data-theme','data-mode','data-color-scheme']});

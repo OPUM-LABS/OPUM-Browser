@@ -1,0 +1,6 @@
+OPUM Browser v1.1.2
+• Standort für Websites: Im Android-Dialog kannst du jetzt ungefähr statt genau wählen
+• Standortanfragen von Websites klappen unter Android 12 zuverlässiger
+• Die Frage nach dem Standort erscheint nicht mehr doppelt
+• Dunkle Seiten: blasse Ladekreise sind sichtbar
+Idee/ Problem? Einstellungen › Über die App › Feedback senden
