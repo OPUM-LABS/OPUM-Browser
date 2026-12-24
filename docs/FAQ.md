@@ -583,6 +583,13 @@ To find the search, OPUM Browser looks at the open page and, if the site describ
 file once from the address the site names. It does this only when you start typing, at most once per site while the app runs, and keeps
 nothing. **Settings › Search › Search on this site** turns the row off.
 
+### Why are downloads so fast?
+
+Many servers limit the speed of each connection. OPUM Browser therefore loads a larger file in several parts at once and
+joins them at the end: 4 connections on Wi-Fi, 2 on mobile data, with Data Saver on or on phones with little memory.
+Files under 8 MB, and servers that don't support it, use one connection. If your own internet connection is the limit,
+more parts don't help. You can choose the number yourself under **Settings › Downloads › Connections per download**.
+
 ### Where do downloads go, and can I change it?
 
 By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand

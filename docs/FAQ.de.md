@@ -631,6 +631,14 @@ Datei beschreibt, diese Datei einmal von der Adresse, die die Seite angibt. Das 
 pro Seite, solange die App läuft, und es wird nichts gespeichert. **Einstellungen › Suche › Auf dieser Seite suchen**
 schaltet die Zeile aus.
 
+### Warum sind Downloads so schnell?
+
+Viele Server begrenzen das Tempo jeder einzelnen Verbindung. OPUM Browser lädt eine grössere Datei deshalb in mehreren
+Teilen gleichzeitig und setzt sie am Ende zusammen: 4 Verbindungen im WLAN, 2 bei mobilen Daten, mit aktivem
+Datensparmodus oder auf Geräten mit wenig Arbeitsspeicher. Dateien unter 8 MB und Server, die es nicht unterstützen,
+nutzen eine Verbindung. Ist dein eigener Internetanschluss die Grenze, helfen mehr Teile nicht. Die Anzahl wählst du
+selbst unter **Einstellungen › Downloads › Verbindungen pro Download**.
+
 ### Wo landen Downloads, und kann ich das ändern?
 
 Standardmässig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das

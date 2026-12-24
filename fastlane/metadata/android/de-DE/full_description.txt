@@ -49,14 +49,14 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • QR-Code-Scanner, auch für Codes in Bildern
 • Aus der Adressleiste auf der offenen Seite suchen, ihre Suche als Suchmaschine behalten
 • Desktop-Seiten mit einem Schalter, für einen Tab oder alle
-• Download-Manager mit Pause, Fortsetzen und Benachrichtigungen; Datei-Links per Teilen an „Mit OPUM Browser herunterladen“
+• Schneller Download-Manager: mehrere Teile gleichzeitig, Pause, Fortsetzen; Datei-Links per Teilen an „Mit OPUM Browser herunterladen“
 • Eine Seite oder einen Teil davon beobachten und bei Änderungen benachrichtigt werden; Preise im Diagramm verfolgen
 • Seiten speichern, als PDF drucken, PDF-Links, Bilder und Comics öffnen, Texte ansehen und bearbeiten, Audio abspielen
 • SSH-Client wie ein Arbeitsbereich: Leisten, Tabs, Übersicht; Server, Anmeldungen, Schlüssel, Fingerabdruck
 
 <b>Für alle</b>
 • Für Handys und Tablets, im Hoch- und Querformat
-• Grosse Schrift, Sprachen von rechts nach links und Screenreader werden unterstützt
+• Unterstützt grosse Schrift, Sprachen von rechts nach links und Screenreader
 • In 21 Sprachen verfügbar
 
 OPUM Browser ist freie Software unter der GNU General Public License (GPL-3.0-or-later).
