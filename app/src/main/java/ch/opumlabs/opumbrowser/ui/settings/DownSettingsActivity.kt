@@ -219,7 +219,7 @@ class DownSettingsActivity : OpumComposeActivity() {
                     title = stringResource(R.string.down_back_pause),
                     value = backTime.value,
                     range = 1..5,
-                    label = { "$it " + getString(R.string.time_hour) },
+                    label = { ch.opumlabs.opumbrowser.main.TextFormat.timeSpan(context, it, android.icu.util.MeasureUnit.HOUR) },
                     onValueChange = backTime::set,
                 )
             }

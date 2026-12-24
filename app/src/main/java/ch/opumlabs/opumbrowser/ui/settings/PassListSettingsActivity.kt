@@ -112,7 +112,7 @@ class PassListSettingsActivity : OpumComposeActivity() {
             modifier = Modifier.nestedScroll(fab.connection),
             topBar = {
                 SettingsTopBar(
-                    title = stringResource(R.string.password) + " " + stringResource(R.string.list),
+                    title = stringResource(R.string.hd_saved_passwords),
                     onBack = { finish() },
                     actions = {
                         if (!list.isNullOrEmpty()) {

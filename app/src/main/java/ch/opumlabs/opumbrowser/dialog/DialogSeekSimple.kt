@@ -61,24 +61,21 @@ class DialogSeekSimple(
     private val max: Int
     /** Above this value kinds 1 and 2 turn red (heavy on resources). */
     private val warnAbove: Int
-    private val suffix: String
 
     private var value by mutableIntStateOf(0)
     private var resetAsk by mutableStateOf(false)
 
     init {
         when (kind) {
-            0 -> { min = 10; max = 200; warnAbove = Int.MAX_VALUE; suffix = "" }
-            1 -> { min = 2; max = 30; warnAbove = 20; suffix = "" }
-            2 -> { min = 1; max = 9; warnAbove = 5; suffix = "" }
-            3 -> { min = 20; max = 100; warnAbove = Int.MAX_VALUE; suffix = "" }
-            4 -> { min = 0; max = 100; warnAbove = Int.MAX_VALUE; suffix = "" }
-            5 -> { min = 2; max = 100; warnAbove = Int.MAX_VALUE; suffix = "" }
-            6 -> { min = 1; max = 5; warnAbove = Int.MAX_VALUE; suffix = " " + context.getString(R.string.time_hour) }
-            7 -> { min = 1; max = 100; warnAbove = Int.MAX_VALUE; suffix = "" }
-            8 -> { min = 1; max = 50; warnAbove = Int.MAX_VALUE; suffix = "" }
-            12 -> { min = 1; max = 100; warnAbove = Int.MAX_VALUE; suffix = " " + context.getString(R.string.time_day) }
-            else -> { min = 3; max = 100; warnAbove = Int.MAX_VALUE; suffix = "" }
+            0 -> { min = 10; max = 200; warnAbove = Int.MAX_VALUE }
+            1 -> { min = 2; max = 30; warnAbove = 20 }
+            2 -> { min = 1; max = 9; warnAbove = 5 }
+            3 -> { min = 20; max = 100; warnAbove = Int.MAX_VALUE }
+            4 -> { min = 0; max = 100; warnAbove = Int.MAX_VALUE }
+            5 -> { min = 2; max = 100; warnAbove = Int.MAX_VALUE }
+            7 -> { min = 1; max = 100; warnAbove = Int.MAX_VALUE }
+            8 -> { min = 1; max = 50; warnAbove = Int.MAX_VALUE }
+            else -> { min = 3; max = 100; warnAbove = Int.MAX_VALUE }
         }
         value = initialValue.coerceIn(min, max)
         setSheet {
@@ -95,10 +92,9 @@ class DialogSeekSimple(
         2 -> 1
         3 -> 70
         4 -> 10
-        5, 6 -> 2
+        5 -> 2
         7 -> 20
         8, 9, 10, 11 -> 5
-        12 -> 2
         else -> min
     }
 
@@ -109,7 +105,6 @@ class DialogSeekSimple(
     private fun shown(v: Int): String = when (seekKind) {
         0, 3 -> "$v%"
         1, 2 -> "x$v"
-        6, 12 -> "$v$suffix"
         else -> v.toString()
     }
 
@@ -164,7 +159,7 @@ class DialogSeekSimple(
                 )
             }
             DialogButtonRow {
-                if (seekKind < 9 || seekKind > 12) DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
+                if (seekKind < 9 || seekKind > 11) DialogButton(stringResource(R.string.reset), { resetAsk = true }, filled = false)
                 DialogButton(stringResource(R.string.apply), { listener?.onValue(value); dismiss() })
             }
             if (resetAsk) {

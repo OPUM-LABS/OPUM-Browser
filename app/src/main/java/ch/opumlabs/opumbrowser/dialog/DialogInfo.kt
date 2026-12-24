@@ -361,7 +361,7 @@ class DialogInfo(mainActivity: android.app.Activity?, listType: Int, childItem: 
             }
             if (!row5Text.isNullOrEmpty()) {
                 row5.shown = true
-                row5Label.setText(AppR.string.album)
+                row5Label.setText(AppR.string.music_album)
                 row5Value.setText(row5Text)
             }
             if (!row6Text.isNullOrEmpty()) {

@@ -188,7 +188,7 @@ class NewsSettingsActivity : OpumComposeActivity() {
 
         when (choosing) {
             3 -> ChoiceDialog(
-                title = stringResource(R.string.open_with),
+                title = stringResource(R.string.news_open_in),
                 options = openLabels.map { stringResource(it) },
                 selectedIndex = openWith.value,
                 onSelect = { openWith.set(it) },

@@ -39,6 +39,7 @@
     <string name="ubo_rule_not_supported">Not supported: %1$s</string>
     <string name="ads_white">Sites where ads are allowed</string>
     <string name="album">Album</string>
+    <string name="music_album">Album</string>
     <string name="all">All</string>
     <string name="tab_select">Select</string>
     <string name="already_added">Already added</string>
@@ -154,7 +155,7 @@
     <string name="column_count">Columns count</string>
     <string name="continue_input">Continue</string>
     <string name="control_bright">Brightness control</string>
-    <string name="control_seek">Screen navigation</string>
+    <string name="control_seek">Rewind and forward</string>
     <string name="control_volume">Volume control</string>
     <string name="cookie">Cookie</string>
     <string name="cookie_info">Information created during web browsing (e.g. login information)</string>
@@ -227,8 +228,8 @@
     <string name="drag_bright">Brightness control by touch</string>
     <string name="drag_bright_info">Drag the area on the left side of the screen to change the brightness.</string>
     <string name="drag_move_guide">You can move the button by dragging it.</string>
-    <string name="drag_seek">Screen navigation by touch</string>
-    <string name="drag_seek_info">Drag the screen left or right to navigate the screen.</string>
+    <string name="drag_seek">Rewind and forward by touch</string>
+    <string name="drag_seek_info">Drag left or right on the video to rewind or forward it.</string>
     <string name="drag_volume">Volume control by touch</string>
     <string name="drag_volume_info">Drag the area on the right side of the screen to change the volume.</string>
     <string name="duckduckgo">DuckDuckGo</string>
@@ -921,9 +922,7 @@
     <string name="third_cookie">Third party cookies</string>
     <string name="three_lines">3 lines</string>
     <string name="thumb_mode">Thumbnail mode</string>
-    <string name="time_day">day</string>
     <string name="time_h">h</string>
-    <string name="time_hour">hours</string>
     <string name="time_limit">Time limit</string>
     <string name="time_m">m</string>
     <string name="time_s">s</string>
@@ -1061,7 +1060,7 @@
     <string name="space_delete_ask">Delete \"%1$s\" with its tabs, history, bookmarks, favourites, passwords, cookies and site data? Downloaded files stay.</string>
     <string name="space_delete_current">Main opens afterwards</string>
     <string name="space_info">Each workspace has its own tabs, history, bookmarks, favourites, saved passwords, cookies and site data. Settings are shared. Backups include every workspace, but not cookies and site data.</string>
-    <string name="space_open_info">Open a workspace with the Workspaces action of the menu (Edit menu puts it in the menu or on a toolbar). The browser starts again in it.</string>
+    <string name="space_open_info">Open a workspace with the Workspaces action of the menu. You can put it in the menu or on a toolbar under Settings › Toolbars &amp; controls. The browser starts again in it.</string>
     <string name="space_open_main">Open Main</string>
     <string name="space_from_incognito">Opening one leaves incognito mode</string>
     <string name="set_sum_web">Images, zoom, reader mode, user agent, user scripts</string>

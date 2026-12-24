@@ -74,13 +74,12 @@ enum class SeekMode(
 fun SeekDialog(mode: SeekMode, value: Int, onApply: (Int) -> Unit, onDismiss: () -> Unit) {
     var current by remember { mutableIntStateOf(value.coerceIn(mode.min, mode.max)) }
     val warn = mode.warnAbove?.let { current > it } == true
-    val hours = stringResource(R.string.time_hour)
-    val days = stringResource(R.string.time_day)
+    val context = androidx.compose.ui.platform.LocalContext.current
     val label = when (mode.unit) {
         SeekMode.Unit.PERCENT -> "$current%"
         SeekMode.Unit.TIMES -> "x$current"
-        SeekMode.Unit.HOURS -> "$current $hours"
-        SeekMode.Unit.DAYS -> "$current $days"
+        SeekMode.Unit.HOURS -> ch.opumlabs.opumbrowser.main.TextFormat.timeSpan(context, current, android.icu.util.MeasureUnit.HOUR)
+        SeekMode.Unit.DAYS -> ch.opumlabs.opumbrowser.main.TextFormat.timeSpan(context, current, android.icu.util.MeasureUnit.DAY)
         SeekMode.Unit.NONE -> current.toString()
     }
     // a sheet since 2026-11-20 (was a centred dialog): same content, Reset / Apply at the bottom right

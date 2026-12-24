@@ -28,6 +28,11 @@ import kotlin.times
 import kotlin.toString
 
 object TextFormat {
+    /** "1 hour", "3 hours", "30 days" in the app's language, with that language's own plural forms ([unit] of [android.icu.util.MeasureUnit]). */
+    fun timeSpan(context: android.content.Context, amount: Int, unit: android.icu.util.TimeUnit): String =
+        android.icu.text.MeasureFormat.getInstance(context.resources.configuration.locales[0], android.icu.text.MeasureFormat.FormatWidth.WIDE)
+            .format(android.icu.util.Measure(amount, unit))
+
     /** Punctuation, built once (it was compiled on every call). */
     val PUNCT: Pattern = Pattern.compile("\\p{Punct}")
 

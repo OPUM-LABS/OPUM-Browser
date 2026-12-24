@@ -1808,13 +1808,15 @@ class ComposeTabOverview(
                                 val count = selected.size; if (deleteSelected(pane)) offerUndo(pane, count.toString())
                             }, onSplitSelected = { splitSelected(pane) }, onGroupSelected = { groupSelected(pane) })
                         }
-                        // the rail on the left, or on the right ("Tab overview controls on the right", ZoneSettings.tabRailRight)
-                        if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
+                        // the rail on the left, or on the right ("Tab overview controls on the right", ZoneSettings.tabRailRight): the
+                        // real sides, also in right-to-left languages, where a Row starts on the right
+                        val railLast = railRight == (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr)
+                        if (!railLast) { rail(); androidx.compose.material3.VerticalDivider() }
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             searchField()
                             pages(Modifier.weight(1f).fillMaxWidth().then(stickArea))
                         }
-                        if (railRight) { androidx.compose.material3.VerticalDivider(); rail() }
+                        if (railLast) { androidx.compose.material3.VerticalDivider(); rail() }
                     }
                 } else {
             Column(Modifier.fillMaxSize().then(if (mini) Modifier else Modifier.statusBarsPadding())) {

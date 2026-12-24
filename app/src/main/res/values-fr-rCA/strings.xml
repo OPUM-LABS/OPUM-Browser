@@ -9,7 +9,7 @@
     <string name="rss_address">Adresse du flux</string>
     <string name="rss_bad_address">Ce n’est pas une adresse web</string>
     <string name="rss_loading">Chargement des flux…</string>
-    <string name="rss_empty">Aucun flux pour l’instant. Ajoutez-en un avec le bouton des paramètres en haut.</string>
+    <string name="rss_empty">Aucun flux pour l’instant. Touchez + en haut pour en ajouter un.</string>
     <string name="rss_nothing">Aucun article n’a pu être lu dans vos flux.</string>
     <string name="news_top">À la une</string>
     <string name="news_my_feeds">Mes flux</string>
@@ -117,14 +117,14 @@
     <string name="tab_rail_right">Commandes de l’aperçu des onglets à droite (paysage)</string>
     <string name="tab_rail_info">Uniquement sur un téléphone tenu à l’horizontale, où les commandes passent sur le côté.</string>
     <string name="tab_picture">Image de fond derrière les onglets</string>
-    <string name="tab_picture_info">L’image de la page d’accueil, atténuée. Pas en navigation privée.</string>
+    <string name="tab_picture_info">L’image de la page de démarrage, atténuée. Pas en navigation privée.</string>
     <string name="own_picture">Image personnelle…</string>
-    <string name="scroll_lock_hint">Cette page ne défile pas : elle attend une fenêtre que le filtre Web a masquée.</string>
+    <string name="scroll_lock_hint">Cette page ne défile pas : elle attend une fenêtre que le filtre web a masquée.</string>
     <string name="scroll_unlock">Débloquer le défilement</string>
     <string name="scroll_show_dialog">Afficher la fenêtre</string>
     <string name="game_tap_start">Touchez pour commencer</string>
     <string name="game_over">Partie terminée</string>
-    <string name="game_best">Record</string>
+    <string name="game_best">Meilleur de la session</string>
     <string name="game_offline_hint">Vous êtes hors ligne. Sautez avec le bouquetin en attendant.</string>
     <string name="game_play">Jouer</string>
     <string name="buy_coffee_info">Soutenez le développement d\'OPUM Browser</string>
@@ -132,7 +132,7 @@
     <string name="block_title">Bloqué par le filtre web</string>
     <string name="block_reason_list">Cette adresse figure dans une de vos listes de publicités et de traqueurs.</string>
     <string name="block_reason_link">Vous avez ajouté ce site à vos liens bloqués.</string>
-    <string name="block_back">Retour</string>
+    <string name="block_back">Bloquer uniquement en arrière-plan</string>
     <string name="block_open_once">Ouvrir quand même (une fois)</string>
     <string name="block_allow_site">Toujours autoriser ce site</string>
     <string name="block_settings">Paramètres du filtre web</string>
@@ -146,8 +146,8 @@
     <string name="fam_viewers">Visionneuses</string>
     <string name="mg_links">Raccourcis vers les paramètres</string>
     <string name="lock_with">Verrouiller avec</string>
-    <string name="lock_with_app">Le verrouillage de l\'appli</string>
-    <string name="lock_with_own">Un verrouillage à part</string>
+    <string name="lock_with_app">Le verrou d\'application</string>
+    <string name="lock_with_own">Un verrou à part</string>
     <string name="download_with_opum">Télécharger avec OPUM Browser</string>
     <string name="tile_short">Tuile</string>
     <string name="tile_large">Grande tuile</string>
@@ -238,11 +238,11 @@
     <string name="auto_backup_password_note">Il est nécessaire pour restaurer ces sauvegardes. Il reste sur ce téléphone, protégé par le téléphone.</string>
     <string name="auto_backup_turn_on">Activer</string>
     <string name="auto_backup_done">Sauvegarde enregistrée</string>
-    <string name="auto_backup_note">Les sauvegardes automatiques contiennent tout : paramètres, favoris, historique, onglets, mots de passe, adresses, À lire plus tard, pages surveillées et surlignages. Elles se restaurent comme toute sauvegarde, avec « Restaurer une sauvegarde ».</string>
+    <string name="auto_backup_note">Les sauvegardes automatiques contiennent tout : paramètres, favoris, historique, onglets, mots de passe, adresses, liste de lecture, pages surveillées et surlignages. Elles se restaurent comme toute sauvegarde, avec « Restaurer une sauvegarde ».</string>
     <string name="page_watch_what_changed">Ce qui a changé</string>
     <string name="page_watch_number">Suivre un nombre</string>
     <string name="page_watch_number_note">Le premier nombre de la partie surveillée, par exemple un prix. Seuls ses changements comptent, et ils sont gardés pour un graphique.</string>
-    <string name="page_watch_target">Me prévenir seulement à ou sous</string>
+    <string name="page_watch_target">Me prévenir seulement si inférieur ou égal à</string>
     <string name="page_watch_target_note">Vide : à chaque changement du nombre</string>
     <string name="page_watch_no_before">Le texte d\'avant ce changement n\'a pas été gardé.</string>
     <string name="page_watch_open">Ouvrir la page</string>
@@ -291,16 +291,16 @@
     <string name="gesture_swipe_down">Balayer vers le bas</string>
     <string name="swipe_marks">Marquer les boutons qui ont un balayage</string>
     <string name="swipe_marks_sum">Un petit trait côté page indique que balayer le bouton vers la page lance une action</string>
-    <string name="favourites_look">Apparence des favoris</string>
+    <string name="favourites_look">Apparence de l\'accès rapide</string>
     <string name="look_icons">Icônes</string>
     <string name="look_cards">Cartes</string>
     <string name="look_large">Grand</string>
-    <string name="transparency_summary">Les barres et les boutons flottants; avec Verre, aussi les cartes givrées de la page d\'accueil et, un peu, les menus</string>
+    <string name="transparency_summary">Les barres et les boutons flottants; avec Verre, aussi les cartes givrées de la page de démarrage et, un peu, les menus</string>
     <string name="ssh_title">SSH</string>
     <string name="ssh_setting">Client SSH</string>
-    <string name="ssh_setting_summary">Connectez-vous à vos serveurs depuis le navigateur: menu › SSH, ou tapez ssh://user@host</string>
+    <string name="ssh_setting_summary">Connectez-vous à vos serveurs depuis le navigateur : menu › SSH, ou tapez ssh://user@host</string>
     <string name="ssh_keep_awake">Garder l\'écran allumé en SSH</string>
-    <string name="ssh_off">Le client SSH est désactivé: Paramètres › Général › Client SSH</string>
+    <string name="ssh_off">Le client SSH est désactivé : Paramètres › Général › Client SSH</string>
     <string name="ssh_backup_part">Serveurs, clés et identifiants SSH</string>
     <string name="ssh_web">Web</string>
     <string name="ssh_connecting">Connexion à %1$s …</string>
@@ -376,7 +376,7 @@
         <item quantity="other">Supprimer les éléments sélectionnés (%d) ? Un dossier est supprimé avec ses serveurs.</item>
     </plurals>
     <string name="ssh_new_key_title">Serveur inconnu</string>
-    <string name="ssh_new_key_text">C\'est la première connexion à %1$s. Faites-lui confiance seulement si cette empreinte est celle du serveur:</string>
+    <string name="ssh_new_key_text">C\'est la première connexion à %1$s. Faites-lui confiance seulement si cette empreinte est celle du serveur :</string>
     <string name="ssh_trust">Faire confiance et se connecter</string>
     <string name="ssh_changed_title">La clé du serveur a changé!</string>
     <string name="ssh_changed_text">La clé de %1$s n\'est pas celle acceptée auparavant. Quelqu\'un écoute peut-être, ou le serveur a été réinstallé. Continuez seulement si vous savez pourquoi elle a changé.</string>
@@ -470,9 +470,9 @@
     <string name="sftp_saved_servers">Serveurs enregistrés</string>
     <string name="sftp_no_servers">Aucun serveur. Ajoutez-en un d\'abord dans le mode SSH.</string>
     <plurals name="ssh_sessions_open">
-        <item quantity="one">SSH: %d session ouverte</item>
-        <item quantity="many">SSH: %d sessions ouvertes</item>
-        <item quantity="other">SSH: %d sessions ouvertes</item>
+        <item quantity="one">SSH : %d session ouverte</item>
+        <item quantity="many">SSH : %d sessions ouvertes</item>
+        <item quantity="other">SSH : %d sessions ouvertes</item>
     </plurals>
     <plurals name="ssh_open_count">
         <item quantity="one">%d ouverte</item>
@@ -490,7 +490,7 @@
         <item quantity="other">%d fichiers : ouvrez leur dossier, puis Envoyer ici</item>
     </plurals>
     <string name="split_screen">Écran partagé</string>
-    <string name="tab_previews">Aperçu des onglets</string>
+    <string name="tab_previews">Miniatures des onglets</string>
     <string name="tab_bar_screen_top">En haut de l\'écran</string>
     <string name="tab_bar_screen_bottom">En bas de l\'écran</string>
     <string name="above_bots">Au-dessus des barres du bas</string>
@@ -504,7 +504,7 @@
     <string name="split_swap">Inverser les côtés</string>
     <string name="split_open_link">Ouvrir en écran partagé</string>
     <string name="split_with_tab">Partager l\'écran avec cet onglet</string>
-    <string name="split_action">Partager</string>
+    <string name="split_action">Diviser</string>
     <string name="split_separate_action">Séparer</string>
     <string name="split_separated">Onglets séparés</string>
     <string name="group_action">Grouper</string>
@@ -536,7 +536,7 @@
     <string name="stick_tap_once">Toucher</string>
     <string name="stick_tap_push">Toucher, puis pousser</string>
     <string name="stick_tap_push_does">Vers le haut agrandit, vers le bas réduit</string>
-    <string name="stick_two_taps">Deux touches rapides</string>
+    <string name="stick_two_taps">Deux appuis rapides</string>
     <string name="stick_two_taps_does">Retour à la taille normale</string>
     <string name="stick_hold_drag">Maintenir immobile, puis faire glisser</string>
     <string name="stick_hold_drag_does">Déplace le stick</string>
@@ -564,17 +564,17 @@
     <string name="discover_bars_title">Vos propres barres</string>
     <string name="discover_bars">Placez les barres en haut ou en bas, avec les boutons que vous utilisez.</string>
     <string name="discover_split">Deux pages à la fois, côte à côte ou l\'une au-dessus de l\'autre.</string>
-    <string name="discover_tab_bar_title">Barre d\'onglets avec aperçus</string>
+    <string name="discover_tab_bar_title">Barre d\'onglets avec miniatures</string>
     <string name="discover_tab_bar">Voyez vos onglets dans une barre et écartez deux doigts dessus pour voir les pages.</string>
     <string name="discover_workspaces">Séparez le travail du privé, chacun avec ses onglets, ses connexions et ses favoris.</string>
-    <string name="discover_overview">Choisissez l\'aspect de vos onglets : miniatures, liste, pile ou carrousel.</string>
+    <string name="discover_overview">Choisissez l\'aspect de vos onglets : vignettes, liste, pile ou carrousel.</string>
     <string name="discover_reader">Juste le texte, sans le superflu. Changez la police ou faites-le lire à voix haute.</string>
     <string name="discover_read_later">Enregistrez un article, lisez-le hors ligne et reprenez là où vous étiez.</string>
     <string name="discover_highlights_title">Surlignages et notes</string>
     <string name="discover_highlights">Sélectionnez du texte pour le surligner. Il le sera encore à votre retour.</string>
     <string name="discover_watch_title">Surveiller une page</string>
     <string name="discover_watch">Recevez une notification quand une page change ou qu\'un prix baisse.</string>
-    <string name="discover_filter">Bloque les publicités, les pop-ups et les bandeaux de cookies. Choisissez vos propres listes de filtres.</string>
+    <string name="discover_filter">Bloque les publicités, les pop-ups et les bannières de cookies. Choisissez vos propres listes de filtres.</string>
     <string name="discover_lock">Ouvrez l\'application uniquement avec votre empreinte, votre visage ou un code PIN.</string>
     <string name="discover_backup">Une copie chiffrée de vos données, chaque jour ou chaque semaine.</string>
     <string name="discover_ssh">Connectez-vous à vos serveurs et transférez des fichiers, directement dans le navigateur.</string>
@@ -585,7 +585,7 @@
     <string name="discover_daily">Chaque jour un nouvel arrière-plan de Wikipédia ou Bing.</string>
     <string name="discover_new">Nouveau</string>
     <string name="discover_setup">Voir tout ce qu\'il sait faire</string>
-    <string name="tip_discover_title">Il reste à découvrir</string>
+    <string name="tip_discover_title">Il y a encore plus à découvrir</string>
     <string name="tip_discover_text">Faites défiler d\'un seul pouce, partagez l\'écran ou surveillez les changements d\'une page. Tout est dans les paramètres, sous « Découvrir ».</string>
     <string name="media_all_to">Toutes les qualités, jusqu\'à %1$s</string>
     <string name="media_all">Toutes les qualités</string>
@@ -600,10 +600,10 @@
     <string name="widget_locked">Verrouillé. Touchez pour ouvrir</string>
     <string name="widget_search_about">Rechercher sur le Web, aussi à la voix, ouvrir un onglet de navigation privée ou scanner un code QR</string>
     <string name="widget_book_about">Vos favoris et leurs dossiers</string>
-    <string name="widget_fav_about">L\'accès rapide de votre page d\'accueil sous forme d\'icônes</string>
+    <string name="widget_fav_about">L\'accès rapide de votre page de démarrage sous forme d\'icônes</string>
     <string name="widget_read_about">Les articles enregistrés pour plus tard</string>
     <string name="widget_show">Afficher le contenu des widgets</string>
-    <string name="widget_show_sum">Les favoris, l\'accès rapide et les articles enregistrés restent lisibles sur l\'écran d\'accueil, même avec un verrouillage de l\'application</string>
+    <string name="widget_show_sum">Les favoris, l\'accès rapide et les articles enregistrés restent lisibles sur l\'écran d\'accueil, même avec un verrou d\'application</string>
     <string name="photo_hide">Masquer</string>
     <string name="photo_pen">Stylo</string>
     <string name="photo_marker">Surligneur</string>
@@ -714,7 +714,7 @@
     </plurals>
     <string name="text_not_exact">Certains octets de ce fichier ne sont pas du texte dans son jeu de caractères. Pour protéger le fichier, les modifications sont enregistrées dans une copie.</string>
     <string name="text_saved_utf8">Enregistré en UTF-8 : %1$s ne peut pas contenir certains caractères.</string>
-    <string name="lock_wait">Trop d\'essais incorrects. Réessaie dans %1$d s</string>
+    <string name="lock_wait">Trop d\'essais incorrects. Réessayez dans %1$d s</string>
     <plurals name="sftp_upload_skipped">
         <item quantity="one">%1$d fichier ignoré : son nom est inutilisable</item>
         <item quantity="many">%1$d fichiers ignorés : leurs noms sont inutilisables</item>

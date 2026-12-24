@@ -312,12 +312,14 @@ fun SshOverview(
                             sessions, canSplit || apart, apart, if (apart) separateTicked else splitTicked, closeTicked,
                         )
                     }
-                    if (!railRight) { rail(); androidx.compose.material3.VerticalDivider() }
+                    // the real sides, also in right-to-left languages (as the tab overview)
+                    val railLast = railRight == (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr)
+                    if (!railLast) { rail(); androidx.compose.material3.VerticalDivider() }
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         searchField()
                         cards(Modifier.weight(1f).fillMaxWidth())
                     }
-                    if (railRight) { androidx.compose.material3.VerticalDivider(); rail() }
+                    if (railLast) { androidx.compose.material3.VerticalDivider(); rail() }
                 }
             } else {
         Column(Modifier.fillMaxSize().padding(top = if (mini) 8.dp else topPadOf(), bottom = bottomPadOf())) {

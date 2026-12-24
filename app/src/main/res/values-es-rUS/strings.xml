@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="navigate_up">Navegar hacia arriba</string>
+    <string name="navigate_up">Volver</string>
     <string name="search_action">Buscar</string>
     <string name="home_all_bookmarks">Todos los marcadores</string>
     <string name="rss_feeds">Feeds RSS</string>
@@ -9,11 +9,11 @@
     <string name="rss_address">Dirección del feed</string>
     <string name="rss_bad_address">No es una dirección web</string>
     <string name="rss_loading">Cargando feeds…</string>
-    <string name="rss_empty">Aún no hay feeds. Agrega uno con el botón de configuración de arriba.</string>
+    <string name="rss_empty">Aún no hay feeds. Toca + arriba para agregar uno.</string>
     <string name="rss_nothing">No se pudo leer ningún artículo de tus feeds.</string>
     <string name="news_top">Destacadas</string>
     <string name="news_my_feeds">Mis feeds</string>
-    <string name="news_home_button">Botón de noticias en la página principal</string>
+    <string name="news_home_button">Botón de noticias en la página de inicio</string>
     <string name="news_google_top">Destacadas de Google Noticias</string>
     <string name="news_google_info">Se carga desde Google solo mientras esta pestaña está abierta.</string>
     <plurals name="news_feeds_count">
@@ -78,7 +78,7 @@
     <string name="down_rate_waiting">El sitio limita las descargas (demasiadas solicitudes). Esperando para volver a intentarlo…</string>
     <string name="vid_quality">Calidad</string>
     <string name="vid_auto">Automática</string>
-    <string name="vid_off">Desactivados</string>
+    <string name="vid_off">Desactivado</string>
     <string name="vid_sub_file">Cargar archivo de subtítulos</string>
     <string name="vid_lock">Bloquear controles</string>
     <string name="vid_locked">Controles bloqueados</string>
@@ -124,7 +124,7 @@
     <string name="scroll_show_dialog">Mostrar diálogo</string>
     <string name="game_tap_start">Toca para empezar</string>
     <string name="game_over">Fin del juego</string>
-    <string name="game_best">Récord</string>
+    <string name="game_best">Mejor</string>
     <string name="game_offline_hint">Estás sin conexión. Salta con la cabra montés mientras esperas.</string>
     <string name="game_play">Jugar</string>
     <string name="buy_coffee_info">Apoya el desarrollo de OPUM Browser</string>
@@ -132,10 +132,10 @@
     <string name="block_title">Bloqueado por el filtro web</string>
     <string name="block_reason_list">Esta dirección está en una de tus listas de anuncios y rastreadores.</string>
     <string name="block_reason_link">Agregaste este sitio a tus enlaces bloqueados.</string>
-    <string name="block_back">Volver</string>
+    <string name="block_back">Bloquear solo en segundo plano</string>
     <string name="block_open_once">Abrir de todos modos (una vez)</string>
     <string name="block_allow_site">Permitir siempre este sitio</string>
-    <string name="block_settings">Configuración del filtro web</string>
+    <string name="block_settings">Ajustes del filtro web</string>
     <string name="block_edit_links">Editar enlaces bloqueados</string>
     <string name="shot_long">Captura larga</string>
     <string name="block_go_back">Volver</string>
@@ -144,22 +144,22 @@
     <string name="fam_switch">Cambiar de pestaña</string>
     <string name="fam_scroll">Desplazar</string>
     <string name="fam_viewers">Visores</string>
-    <string name="mg_links">Accesos directos a la configuración</string>
+    <string name="mg_links">Accesos directos a ajustes</string>
     <string name="lock_with">Bloquear con</string>
-    <string name="lock_with_app">El bloqueo de la app</string>
+    <string name="lock_with_app">El bloqueo de aplicación</string>
     <string name="lock_with_own">Un bloqueo propio</string>
     <string name="home_tiles_summary">Clima, tipos de cambio y más en la página de inicio</string>
     <string name="tile_add">Agregar mosaico</string>
     <string name="tile_add_title">Agregar un mosaico</string>
     <string name="tile_weather">Clima</string>
-    <string name="tile_settings">Configuración del mosaico</string>
+    <string name="tile_settings">Ajustes del mosaico</string>
     <string name="tile_on_this_day">Un día como hoy</string>
     <string name="tile_downloads_desc">Tus descargas más recientes</string>
-    <string name="tile_clock_choose">Presiona para agregar ciudades</string>
+    <string name="tile_clock_choose">Toca para agregar ciudades</string>
     <string name="tile_clock_add">Agregar una ciudad</string>
-    <string name="tile_note_empty">Presiona para escribir una nota</string>
-    <string name="tile_translate_tap">Presiona para traducir un texto</string>
-    <string name="tile_feed_choose">Presiona para elegir un sitio</string>
+    <string name="tile_note_empty">Toca para escribir una nota</string>
+    <string name="tile_translate_tap">Toca para traducir un texto</string>
+    <string name="tile_feed_choose">Toca para elegir un sitio</string>
     <string name="tile_on_this_day_desc">Lo que pasó un día como hoy, de Wikipedia</string>
     <string name="download_with_opum">Descargar con OPUM Browser</string>
     <string name="tile_short">Mosaico</string>
@@ -591,10 +591,10 @@
     <string name="discover_lock">Abre la aplicación solo con tu huella, tu cara o un PIN.</string>
     <string name="discover_backup">Una copia cifrada de tus datos, cada día o cada semana.</string>
     <string name="discover_ssh">Conéctate a tus servidores y mueve archivos, directamente en el navegador.</string>
-    <string name="discover_back_play">Los vídeos y la música siguen sonando cuando sales de la aplicación.</string>
+    <string name="discover_back_play">Los videos y la música siguen sonando cuando sales de la aplicación.</string>
     <string name="discover_shot_title">Captura de la página entera</string>
     <string name="discover_shot">Una sola imagen de la página, de arriba abajo.</string>
-    <string name="discover_start">Añade mosaicos con el tiempo, notas, noticias y más.</string>
+    <string name="discover_start">Añade mosaicos con el clima, notas, noticias y más.</string>
     <string name="discover_daily">Cada día un fondo nuevo de Wikipedia o Bing.</string>
     <string name="discover_new">Nuevo</string>
     <string name="discover_setup">Mira qué más puede hacer</string>
@@ -616,7 +616,7 @@
     <string name="widget_fav_about">Los favoritos de tu página de inicio como iconos</string>
     <string name="widget_read_about">Artículos que guardaste para leer más tarde</string>
     <string name="widget_show">Mostrar el contenido de los widgets</string>
-    <string name="widget_show_sum">Los marcadores, favoritos y artículos guardados se pueden leer en la pantalla de inicio, incluso con la aplicación bloqueada</string>
+    <string name="widget_show_sum">Los marcadores, favoritos y artículos guardados se pueden leer en la pantalla de inicio, incluso con el bloqueo de aplicación</string>
     <string name="photo_hide">Ocultar</string>
     <string name="photo_pen">Lápiz</string>
     <string name="photo_marker">Marcador</string>

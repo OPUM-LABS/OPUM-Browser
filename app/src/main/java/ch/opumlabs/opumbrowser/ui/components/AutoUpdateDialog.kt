@@ -67,7 +67,7 @@ fun AutoUpdateDialog(context: Context, scripts: Boolean, onDismiss: () -> Unit) 
                     Switch(checked = enabled, onCheckedChange = { enabled = it })
                 }
                 Text(
-                    stringResource(R.string.update_time) + ": " + days + " " + stringResource(R.string.time_day),
+                    stringResource(R.string.update_time) + ": " + ch.opumlabs.opumbrowser.main.TextFormat.timeSpan(androidx.compose.ui.platform.LocalContext.current, days, android.icu.util.MeasureUnit.DAY),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.padding(top = 16.dp),

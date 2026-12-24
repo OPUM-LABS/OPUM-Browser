@@ -145,7 +145,7 @@ Halte eine Taste in der Leiste gedrückt, um weitere Optionen zu sehen.
 Lesezeichen**, danach mit **Rückgängig** und **Bearbeiten** im Hinweis). Wische von der Taste zur Seite hin: Eine
 leuchtende Linie folgt deinem Finger mit dem Namen der Aktion und leuchtet auf, sobald du weit genug gewischt hast.
 Lass los, um sie auszuführen, oder wische zurück, um abzubrechen. Ein kurzer Strich auf der Seitenseite einer Taste
-zeigt, dass sie eine Wischaktion hat; **Tasten mit Wischaktion markieren** auf der Seite „Gesten“ blendet diese
+zeigt, dass sie eine Wischaktion hat; **Schaltflächen mit Wischaktion markieren** auf der Seite „Gesten“ blendet diese
 Striche aus. Mit TalkBack findest du die Wischaktion bei den Aktionen der Taste.
 
 **Scroll-Stick**: ein kleiner Joystick auf der Seite, um nur mit dem Daumen zu scrollen. Schalte ihn ein unter
@@ -232,7 +232,7 @@ entfernt. Einen anderen Weg gibt es nicht: OPUM Browser hat kein Konto und kann 
 **Einstellungen › Webfilter** blockiert:
 
 - **Werbung und Cookie-Banner**, mit Filterlisten deiner Wahl (EasyList, AdGuard und mehr);
-- **Pop-ups und Overlays**, und mit der **Zonenblockierung** jeder Teil einer Seite, den du auswählst (siehe unten);
+- **Pop-ups und Overlays**, und mit **Bereich blockieren** jeder Teil einer Seite, den du auswählst (siehe unten);
 - **Blockierte Links und Bilder**: Adressen, die du selbst sperrst.
 
 Blockiert der Filter eine ganze Seite, sagt eine Hinweisseite das, mit einem Tipp zum Zurückgehen oder Erlauben.
@@ -243,7 +243,7 @@ Tracking-Domains. Sie ist standardmässig aus, weil damit ein paar Seiten mehr n
 
 Funktioniert eine Seite nicht richtig, öffne **Diese Seite** im Menü (oder tippe auf das Schloss in der Adressleiste),
 dann **Website-Einstellungen**, und schalte **Werbung blockieren** oder **Pop-ups blockieren** nur für diese Seite aus.
-Alle Ausnahmen stehen unter **Seiten, auf denen Werbung erlaubt ist** und **Seiten, auf denen Pop-ups erlaubt sind**,
+Alle Ausnahmen stehen unter **Websites, auf denen Werbung erlaubt ist** und **Websites, auf denen Pop-ups erlaubt sind**,
 und je Seite unter **Einstellungen › Datenschutz › Website-Einstellungen**.
 
 Die Kachel **Blockierte Tracker** auf der Startseite zählt, was blockiert wurde. Tippe darauf für die letzten 7 Tage;
@@ -251,7 +251,7 @@ Die Kachel **Blockierte Tracker** auf der Startseite zählt, was blockiert wurde
 
 ### Wie blende ich einen Teil einer Seite dauerhaft aus?
 
-Drücke lange darauf und wähle **Zonenblockierung**, oder starte **Zonenblockierung** im Menü und tippe auf den Teil. Die
+Drücke lange darauf und wähle **Bereich blockieren**, oder starte **Bereich blockieren** im Menü und tippe auf den Teil. Die
 Leiste unten zeigt, was markiert ist:
 
 - **Kleiner** und **Grösser** ändern, wie viel markiert ist, und **Auch ähnliche** nimmt alle Teile derselben Art dazu;
@@ -518,7 +518,7 @@ Hilfreich sind:
   der Seite geht also an Google. Einstellen kannst du es unter **Einstellungen › Übersetzen & Vorlesen › Übersetzer**,
   auch das automatische Übersetzen und Seiten, die nie übersetzt werden.
 - **Vorlesen** (Menü) nutzt die Sprachausgabe von Android. Ob das offline geht, hängt von der Sprachausgabe-Engine ab;
-  wähle sie unter **Einstellungen › Übersetzen & Vorlesen › Text to Speech**.
+  wähle sie unter **Einstellungen › Übersetzen & Vorlesen › Sprachausgabe**.
 
 ### Was ist der Unterschied zwischen Später lesen, gespeicherten Seiten und Lesezeichen?
 
@@ -628,7 +628,7 @@ Suchmaschine** wählen kannst.
 
 Um die Suche zu finden, schaut OPUM Browser auf die offene Seite und liest, wenn die Seite ihre Suche in einer kleinen
 Datei beschreibt, diese Datei einmal von der Adresse, die die Seite angibt. Das geschieht nur, wenn du zu tippen beginnst, höchstens einmal
-pro Seite, solange die App läuft, und es wird nichts gespeichert. **Einstellungen › Suche › Auf dieser Seite suchen**
+pro Seite, solange die App läuft, und es wird nichts gespeichert. **Einstellungen › Suche › Auf dieser Website suchen**
 schaltet die Zeile aus.
 
 ### Warum sind Downloads so schnell?
@@ -659,8 +659,8 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   kleines `>_`, wo ein Arbeitsbereich seinen Farbpunkt zeigt; sie öffnet eine Übersicht der Sitzungen (und des Startbildschirms, solange er offen ist, wie die Startseite im Browser), in derselben Ansicht wie die
   Tab-Übersicht (Raster, Liste, Einfach, Stapel oder Karussell; die Schaltfläche oben ändert sie für beide). Sie sieht
   aus und funktioniert wie die Tab-Übersicht: Der Bildschirm zoomt in seine Karte, das Bild der Startseite kann hinter
-  den Karten stehen, eine zur Seite gewischte Karte schliesst ihre Sitzung (mit „Wischen entfernen“ an), und ihr
-  ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Wischen entfernen. Ihre Suche
+  den Karten stehen, eine zur Seite gewischte Karte schliesst ihre Sitzung (mit „Durch Wischen schliessen“ an), und ihr
+  ⋮-Menü hat dieselben Einstellungen Umrissfarbe, Hintergrundbild, Tabs beginnen und Durch Wischen schliessen. Ihre Suche
   findet eine Sitzung nach Name oder Adresse; halte eine Karte gedrückt, um Sitzungen auszuwählen, dann **Teilen**
   (zwei davon) oder **Schliessen**; und der **Mini-Modus** (im ⋮, wie in der Tab-Übersicht) zeigt sie als kleines Blatt
   über dem Terminal. Start und
@@ -724,7 +724,7 @@ Leiste), und `ssh://user@host` in der Adressleiste öffnet ihn.
   die Tastenzeile unter beiden Hälften tippt in diese Hälfte, und Leisten und Menü wirken auf sie. Die Trennlinie
   rastet bei einem Drittel, der Hälfte und zwei Dritteln ein, doppelt tippen tauscht die Hälften, und an einen Rand
   gezogen löst sie diese Sitzung als eigenen Tab heraus. Ein Tipp auf sie oder **Geteilter Bildschirm** im Menü bietet
-  dann **Tabs trennen**, **Diese Seite schliessen** und **Seiten tauschen**; die Karte in der Übersicht hat eine Taste
+  dann **Tabs trennen**, **Diese Hälfte schliessen** und **Hälften tauschen**; die Karte in der Übersicht hat eine Taste
   zum Trennen. Schliesst du den Tab, enden beide Sitzungen; endet eine
   Sitzung von selbst, bleibt die andere im Tab.
 - **Web** oder **Arbeitsbereiche** im Arbeitsbereich-Menü der Übersicht, oder **SSH** im Menü des Browsers, im
@@ -773,7 +773,7 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
 
 - **Starten**: **Hauptmenü › Alle Aktionen › Geteilter Bildschirm** (mit **Menü bearbeiten** kommt es ins Menü) fragt,
   was in die andere Hälfte kommt: ein neuer Tab oder einer deiner offenen Tabs. Ausserdem: einen Link gedrückt halten ›
-  **Im geteilten Bildschirm öffnen**; einen Tab in der Tab-Leiste gedrückt halten › **Mit diesem Tab teilen**; oder in
+  **Im geteilten Bildschirm öffnen**; einen Tab in der Tab-Leiste gedrückt halten › **Mit diesem Tab aufteilen**; oder in
   der Tab-Übersicht zwei Tabs auswählen › **Teilen**.
 - **Benutzen**: Die Leisten gehören zur Hälfte, die du zuletzt berührt hast (eine dünne farbige Linie zeigt sie); tippe
   auf die andere Hälfte, um zu wechseln, der Tipp kommt auch bei der Seite an. Der Scroll-Regler bleibt in dieser
@@ -781,10 +781,10 @@ wenn der Bildschirm breiter als hoch ist. Auf Handys wie auf Tablets; du entsche
   oder ein Chat geht also neben dem weiter, was du liest.
 - **Die Trennlinie**: Zieh sie, um die Grösse zu ändern (sie rastet bei einem Drittel, der Hälfte und zwei Dritteln
   ein), tippe doppelt, um die Hälften zu tauschen, und zieh sie an einen Rand, um diese Hälfte als eigenen Tab
-  herauszulösen (es wird nichts geschlossen). Einmal tippen öffnet ein kleines Menü: **Tabs trennen**, **Seiten
-  tauschen** und **Diese Seite schliessen** (die Hälfte, die du zuletzt berührt hast). Mit TalkBack bietet die
+  herauszulösen (es wird nichts geschlossen). Einmal tippen öffnet ein kleines Menü: **Tabs trennen**, **Hälften
+  tauschen** und **Diese Hälfte schliessen** (die Hälfte, die du zuletzt berührt hast). Mit TalkBack bietet die
   Trennlinie dasselbe und Grösse ändern als Aktionen an.
-- **Links auf der anderen Seite**: Mit **Einstellungen › Tabs › Tabs öffnen › Links auf der anderen Seite öffnen**
+- **Links in der anderen Hälfte**: Mit **Einstellungen › Tabs › Tabs öffnen › Links in der anderen Hälfte öffnen**
   öffnet sich ein angetippter Link in der anderen Hälfte, so bleibt eine Liste auf der einen Seite und ihre Seiten
   öffnen sich auf der anderen.
 - **Beenden**: Tippe auf die Trennlinie › **Tabs trennen**, oder in der Tab-Übersicht auf das Zeichen für den geteilten

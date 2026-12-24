@@ -73,7 +73,7 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
 
     /** The parts of the preview that can be tapped, and the title of the row each one jumps to. */
     private enum class Part(val row: Int) {
-        STATUS(R.string.show_status), TOP(R.string.scroll_top), BOTTOM(R.string.scroll_bot), NAVI(R.string.show_navi), UP(R.string.location),
+        STATUS(R.string.show_status), TOP(R.string.scroll_top), BOTTOM(R.string.scroll_bot), NAVI(R.string.show_navi), UP(R.string.icon_pos),
         SCROLL(R.string.show_scroll), VOLUME(R.string.vol_scroll), FLOAT(R.string.float_button)
     }
 
@@ -161,7 +161,7 @@ class FullScreenSettingsActivity : OpumComposeActivity() {
             settingsHeader(getString(R.string.show_up))
             item {
                 SettingSegmentedRow(
-                    title = stringResource(R.string.location),
+                    title = stringResource(R.string.icon_pos),
                     options = MainConst.colourKinds.map { stringResource(MainConst.scrollPosNames[it]) },
                     selectedIndex = MainConst.colourKinds.indexOf(upPlace.value.coerceIn(0, 3)),
                     onSelect = { selected = Part.UP; upPlace.set(MainConst.colourKinds[it]) },
