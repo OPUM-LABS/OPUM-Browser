@@ -1408,6 +1408,21 @@ class WebNestView(context: Context?) : MyWebView(context), NestedScrollingChild 
         super.goForward()
     }
 
+    /** [by] entries back (negative) or forward in the WebView's own history (the trail knows). */
+    internal fun webJump(by: Int) {
+        historyByUs = true
+        super.goBackOrForward(by)
+    }
+
+    /** Straight to [place] in this page's history, over any number of steps (web/TabTrail.kt). */
+    internal fun jumpTo(place: ch.opumlabs.opumbrowser.start.StartTrail.Place) {
+        blocking.blockUrl = null
+        blocking.adsBlocked = 0
+        blocking.popsBlocked = 0
+        val (index, size) = history()
+        runStep(trail.jump(place, index, size))
+    }
+
     val validPageUrl: String?
         get() = displayUrl(this.pageUrl)
 

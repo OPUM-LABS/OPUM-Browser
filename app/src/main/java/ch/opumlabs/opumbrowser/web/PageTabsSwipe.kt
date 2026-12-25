@@ -56,7 +56,8 @@ fun PageTabs.previewPrevTabTask(): Runnable {
     }
 }
 
-fun PageTabs.finishPageAnim(direction: Int, pageSwipeForward: kotlin.Boolean) {
+/** Ends the page animation; [toPage] is the kept page to go to (-1: the one before or after, by [pageSwipeForward]). */
+fun PageTabs.finishPageAnim(direction: Int, pageSwipeForward: kotlin.Boolean, toPage: Int = -1) {
     with(wa) {
         if (tabsState.currentFrame == null || this.currentPage == null) {
             return
@@ -88,7 +89,7 @@ fun PageTabs.finishPageAnim(direction: Int, pageSwipeForward: kotlin.Boolean) {
             return
         }
         val pageIndex =
-            if ((pageSwipeForward == true)) currentFrame.pageIndex - 1 else currentFrame.pageIndex + 1
+            if (toPage >= 0) toPage else if ((pageSwipeForward == true)) currentFrame.pageIndex - 1 else currentFrame.pageIndex + 1
         val pageItem = tabsState.currentFrame?.pageItemAt(pageIndex)
         if (pageItem == null) {
             tabsState.currentFrame?.trimBefore()

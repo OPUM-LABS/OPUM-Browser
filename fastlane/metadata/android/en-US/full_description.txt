@@ -24,7 +24,7 @@ OPUM Browser is a fast, private web browser that you can shape to the way you ho
 • Workspaces: separate sets of tabs and logins, such as work and home
 • Throw a tab away with a flick, undo a close by mistake
 • Close duplicates and old tabs in one go, or archive unused ones
-• Bigger cards on tablets, closed groups as stacks
+• History per tab: hold Back, jump to any page
 • Split screen: two pages in one tab, side by side or one above the other
 • Tab previews: the tab bar opens into pictures of your pages
 

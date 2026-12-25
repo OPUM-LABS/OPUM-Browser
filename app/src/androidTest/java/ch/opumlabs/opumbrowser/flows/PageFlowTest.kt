@@ -29,6 +29,7 @@ class PageFlowTest {
             mapOf(
                 "/alpha.html" to TestServer.article("Alpha page"),
                 "/beta.html" to TestServer.article("Beta page"),
+                "/gamma.html" to TestServer.article("Gamma page"),
             ),
         )
         Browser.start()
@@ -60,6 +61,26 @@ class PageFlowTest {
         assertTrue("back to alpha", currentTitleIs("Alpha page"))
         Browser.tapDesc(str(R.string.next_page))
         assertTrue("forward to beta", currentTitleIs("Beta page"))
+    }
+
+    /** Holding Back lists the tab's pages; a tap goes straight to one, and Forward goes on from there. */
+    @Test
+    fun tabHistoryJumpsOverSeveralPages() {
+        for ((path, title) in listOf("/alpha.html" to "Alpha page", "/beta.html" to "Beta page", "/gamma.html" to "Gamma page")) {
+            Browser.open(server.url(path))
+            assertTrue("$title loaded", currentTitleIs(title))
+        }
+        find(By.desc(str(R.string.prev_page))).longClick()
+        assertTrue("the sheet opens", has(By.text(str(R.string.tab_trail))))
+        assertTrue("a page in between is listed", has(By.text("Beta page")))
+        Browser.tapText("Alpha page")
+        assertTrue("straight to the first page", currentTitleIs("Alpha page"))
+        Browser.tapDesc(str(R.string.next_page))
+        assertTrue("forward goes on from there", currentTitleIs("Beta page"))
+
+        find(By.desc(str(R.string.prev_page))).longClick()
+        Browser.tapText("Gamma page")
+        assertTrue("a jump ahead", currentTitleIs("Gamma page"))
     }
 
     @Test

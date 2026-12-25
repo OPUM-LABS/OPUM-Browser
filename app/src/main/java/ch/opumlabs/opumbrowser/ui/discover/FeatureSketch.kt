@@ -261,6 +261,17 @@ private class SketchPen(private val scope: DrawScope, private val c: ColorScheme
                 }
             }
             Feature.OVERVIEW -> {}
+            Feature.TAB_TRAIL -> {
+                // the stops of a tab on their line; the mark jumps from the newest to the first and back
+                val back = time.part(0.15f, 0.4f) - time.part(0.65f, 0.9f)
+                box(15f, 20f, 2f, 84f, c.outlineVariant, 1f)
+                box(5f, 9f + 84f * back, 58f, 22f, c.primaryContainer, 5f)
+                for (i in 0 until 4) {
+                    val y = 20f + i * 28f
+                    dot(16f, y, 6f, if (i == 0 || i == 3) c.primary else c.outline)
+                    lines(28f, y - 5f, 30f, 2, gap = 6f, thick = 3f)
+                }
+            }
             Feature.READER -> {
                 // now and then the page as it was, with all around the text
                 val before = time.hump(0f, 0.15f, 0.5f, 0.7f)

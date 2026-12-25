@@ -2380,4 +2380,9 @@ Spróbuj ponownie później."</string>
     <string name="pdf_open">Otwieraj pliki PDF od razu</string>
     <string name="pdf_open_info">Dotknięcie linku do pliku PDF pokazuje go w OPUM Browser, bez okna pobierania</string>
     <string name="pdf_load_fail">Nie udało się wczytać pliku PDF</string>
+    <string name="tab_trail">Historia tej karty</string>
+    <string name="tab_trail_info">Dotknij strony, aby przejść prosto do niej. Przytrzymaj ją, aby zobaczyć więcej.</string>
+    <string name="tab_trail_empty">Ta karta ma na razie tylko tę stronę.</string>
+    <string name="tab_trail_all">Cała historia</string>
+    <string name="discover_trail">Zobacz strony odwiedzone w tej karcie i przejdź prosto do dowolnej z nich. Także po przytrzymaniu Wstecz.</string>
 </resources>

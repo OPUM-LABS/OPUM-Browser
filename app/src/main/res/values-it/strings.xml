@@ -2363,4 +2363,9 @@ Riprova tra poco."</string>
     <string name="pdf_open">Apri subito i PDF</string>
     <string name="pdf_open_info">Toccando un link a un PDF, il file si apre in OPUM Browser senza la finestra di download</string>
     <string name="pdf_load_fail">Impossibile caricare il PDF</string>
+    <string name="tab_trail">Cronologia di questa scheda</string>
+    <string name="tab_trail_info">Tocca una pagina per andarci direttamente. Tienila premuta per altre opzioni.</string>
+    <string name="tab_trail_empty">Per ora questa scheda ha solo questa pagina.</string>
+    <string name="tab_trail_all">Tutta la cronologia</string>
+    <string name="discover_trail">Guarda le pagine visitate in questa scheda e passa direttamente a una di esse. Anche tenendo premuto Indietro.</string>
 </resources>

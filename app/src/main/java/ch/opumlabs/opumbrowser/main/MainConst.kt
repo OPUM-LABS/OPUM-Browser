@@ -319,7 +319,9 @@ object MainConst {
             // 84 split screen: two pages in one tab (2026-12-07, web/PageSplit.kt)
             AppR.string.split_screen,
             // 85 tab previews: the tab bar opens into page pictures (2026-12-11, web/TabBarPreviews.kt)
-            AppR.string.tab_previews
+            AppR.string.tab_previews,
+            // 86 this tab's history (2026-12-25, web/TabTrail.kt)
+            AppR.string.tab_trail
         )
         mainMenuIconsBlack = intArrayOf(
             AppR.drawable.outline_border_clear_black_24,
@@ -407,7 +409,8 @@ object MainConst {
             AppR.drawable.baseline_star_bolt_black_24,
             AppR.drawable.outline_terminal_black_24,
             AppR.drawable.outline_split_screen_black_24,
-            AppR.drawable.outline_view_carousel_black_24
+            AppR.drawable.outline_view_carousel_black_24,
+            AppR.drawable.outline_tab_trail_black_24
         )
         mainMenuIconsDark = intArrayOf(
             AppR.drawable.outline_border_clear_dark_24,
@@ -495,7 +498,8 @@ object MainConst {
             AppR.drawable.baseline_star_bolt_dark_24,
             AppR.drawable.outline_terminal_dark_24,
             AppR.drawable.outline_split_screen_dark_24,
-            AppR.drawable.outline_view_carousel_dark_24
+            AppR.drawable.outline_view_carousel_dark_24,
+            AppR.drawable.outline_tab_trail_dark_24
         )
         moreIconsBlack = intArrayOf(AppR.drawable.outline_more_vert_black_24, AppR.drawable.outline_qr_code_black_24, AppR.drawable.outline_mic_black_24)
         moreIconsDark = intArrayOf(AppR.drawable.outline_more_vert_dark_24, AppR.drawable.outline_qr_code_dark_24, AppR.drawable.outline_mic_dark_24)

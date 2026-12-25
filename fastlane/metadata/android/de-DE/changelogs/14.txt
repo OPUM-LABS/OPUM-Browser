@@ -1,8 +1,9 @@
 OPUM Browser v1.1.2
+• Neu: Zurück gedrückt halten zeigt den Verlauf dieses Tabs
 • Standort für Websites: Im Android-Dialog kannst du jetzt ungefähr statt genau wählen
 • Standortanfragen von Websites klappen unter Android 12 zuverlässiger
 • Die Frage nach dem Standort erscheint nicht mehr doppelt
 • Dunkle Seiten: blasse Ladekreise sind sichtbar
 • Bessere Übersetzungen in allen Sprachen
-• Weniger Berechtigungen: Die App sieht nicht mehr alle installierten Apps
+• Weniger Berechtigungen
 Idee/ Problem? Einstellungen › Über die App › Feedback senden

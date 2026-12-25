@@ -2322,4 +2322,9 @@ Vui lòng thử lại sau."</string>
     <string name="pdf_open">Mở PDF ngay</string>
     <string name="pdf_open_info">Chạm vào liên kết PDF sẽ hiển thị tệp trong OPUM Browser, không qua cửa sổ tải xuống</string>
     <string name="pdf_load_fail">Không thể tải tệp PDF</string>
+    <string name="tab_trail">Lịch sử của thẻ này</string>
+    <string name="tab_trail_info">Nhấn vào một trang để đến thẳng trang đó. Nhấn giữ để xem thêm.</string>
+    <string name="tab_trail_empty">Thẻ này hiện chỉ có trang này.</string>
+    <string name="tab_trail_all">Toàn bộ lịch sử</string>
+    <string name="discover_trail">Xem các trang mà thẻ này đã đi qua và đến thẳng bất kỳ trang nào. Cũng có thể nhấn giữ nút Quay lại.</string>
 </resources>

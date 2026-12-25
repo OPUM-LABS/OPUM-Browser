@@ -2323,4 +2323,9 @@ HTTPS를 지원하지 않는 사이트는 연결이 안 될 수 있습니다."</
     <string name="pdf_open">PDF 바로 열기</string>
     <string name="pdf_open_info">PDF 링크를 탭하면 다운로드 창 없이 OPUM Browser에서 표시합니다</string>
     <string name="pdf_load_fail">PDF를 불러올 수 없습니다</string>
+    <string name="tab_trail">이 탭의 방문 기록</string>
+    <string name="tab_trail_info">페이지를 탭하면 바로 이동합니다. 길게 누르면 더 많은 옵션이 표시됩니다.</string>
+    <string name="tab_trail_empty">이 탭에는 아직 이 페이지만 있습니다.</string>
+    <string name="tab_trail_all">전체 방문 기록</string>
+    <string name="discover_trail">이 탭에서 연 페이지를 보고 원하는 페이지로 바로 이동하세요. 뒤로 버튼을 길게 눌러도 열립니다.</string>
 </resources>

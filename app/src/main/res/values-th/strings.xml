@@ -2321,4 +2321,9 @@
     <string name="pdf_open">เปิด PDF ทันที</string>
     <string name="pdf_open_info">แตะลิงก์ PDF เพื่อแสดงไฟล์ใน OPUM Browser โดยไม่ผ่านหน้าต่างดาวน์โหลด</string>
     <string name="pdf_load_fail">โหลด PDF ไม่ได้</string>
+    <string name="tab_trail">ประวัติของแท็บนี้</string>
+    <string name="tab_trail_info">แตะหน้าเพื่อไปที่หน้านั้นทันที แตะค้างไว้เพื่อดูเพิ่มเติม</string>
+    <string name="tab_trail_empty">แท็บนี้มีเพียงหน้านี้ในตอนนี้</string>
+    <string name="tab_trail_all">ประวัติทั้งหมด</string>
+    <string name="discover_trail">ดูหน้าที่แท็บนี้เคยเปิดและข้ามไปยังหน้าใดก็ได้ หรือแตะปุ่มย้อนกลับค้างไว้</string>
 </resources>

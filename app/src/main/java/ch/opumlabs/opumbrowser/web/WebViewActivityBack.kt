@@ -282,8 +282,8 @@ fun WebViewActivity.finishPageChange(direction: Int, pageSwipeForward: Boolean, 
 }
 
 /** Ends the page animation; false when nothing more is to do (no kept page to restore: [prevPageListener] was told). */
-internal fun WebViewActivity.startPageChange(direction: Int, pageSwipeForward: Boolean, prevPageListener: PrevPageListener?): Boolean {
-    pageTabs.finishPageAnim(direction, pageSwipeForward)
+internal fun WebViewActivity.startPageChange(direction: Int, pageSwipeForward: Boolean, prevPageListener: PrevPageListener?, toPage: Int = -1): Boolean {
+    pageTabs.finishPageAnim(direction, pageSwipeForward, toPage)
     if (barsState.pageItem == null) {
         refreshAfterPageChange()
         prevPageListener?.onDone()

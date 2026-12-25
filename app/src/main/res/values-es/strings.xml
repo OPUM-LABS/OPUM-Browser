@@ -2356,4 +2356,9 @@ Es posible que los sitios que no admitan HTTPS no puedan conectarse."</string>
     <string name="pdf_open">Abrir los PDF directamente</string>
     <string name="pdf_open_info">Al tocar un enlace a un PDF, se muestra en OPUM Browser sin la ventana de descarga</string>
     <string name="pdf_load_fail">No se pudo cargar el PDF</string>
+    <string name="tab_trail">Historial de esta pestaña</string>
+    <string name="tab_trail_info">Toca una página para ir directamente a ella. Mantenla pulsada para ver más.</string>
+    <string name="tab_trail_empty">Esta pestaña solo tiene esta página por ahora.</string>
+    <string name="tab_trail_all">Todo el historial</string>
+    <string name="discover_trail">Mira por qué páginas ha pasado esta pestaña y salta a cualquiera de ellas. También manteniendo pulsado Atrás.</string>
 </resources>

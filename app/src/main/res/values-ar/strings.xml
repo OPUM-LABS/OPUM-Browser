@@ -2422,4 +2422,9 @@
     <string name="pdf_open">فتح ملفات PDF مباشرةً</string>
     <string name="pdf_open_info">النقر على رابط PDF يعرضه في OPUM Browser دون نافذة التنزيل</string>
     <string name="pdf_load_fail">تعذّر تحميل ملف PDF</string>
+    <string name="tab_trail">سجل علامة التبويب هذه</string>
+    <string name="tab_trail_info">انقر على صفحة للانتقال إليها مباشرة. اضغط عليها مطولًا للمزيد.</string>
+    <string name="tab_trail_empty">لا تحتوي علامة التبويب هذه إلا على هذه الصفحة حتى الآن.</string>
+    <string name="tab_trail_all">السجل بالكامل</string>
+    <string name="discover_trail">شاهد الصفحات التي مرت بها علامة التبويب هذه وانتقل مباشرة إلى أي منها. أيضًا بالضغط المطول على زر الرجوع.</string>
 </resources>

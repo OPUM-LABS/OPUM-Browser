@@ -48,7 +48,9 @@ object MainSettings : SettingStore() {
     /** Bottom bar buttons. */
     val botItems = string("mBotItems") { "26,27,28,29,30,2" }
     /** Bottom bar long-press actions. */
-    val botLongs = string("mBotLongs") { "3,3,44,45,70,65" }
+    val botLongs = string("mBotLongs") { "86,86,44,45,70,65" }
+    /** [moveOldLongs] has run. */
+    private val longsMoved = bool("mLongsMoved") { false }
     /** Button swipes toward the page, by button id ([ch.opumlabs.opumbrowser.pref.BarSwipes], 2026-12-06). */
     val barSwipes = string("mBarSwipes") { "" }
     /** The bottom bar's swipe-up actions by place, before [barSwipes]: moved over once by [moveOldSwipes], then removed. */
@@ -99,6 +101,26 @@ object MainSettings : SettingStore() {
         if (menu != menuItems.value || quick != midItems.value) editLocal { set(menuItems, menu); set(midItems, quick) }
         // PrefMain.r reloads the file while this marker is empty
         PrefMain.loadedTag = "PrefMain"
+    }
+
+    /**
+     * Holding Back or Forward opened the whole history; since 2026-12-25 it is this tab's (action 86, with a way on to
+     * the whole one). Bars that still have the old presets change once, also from a restored older backup; a choice of
+     * the user's own stays, and so does the whole history when it is picked again afterwards.
+     */
+    fun moveOldLongs(context: Context?) {
+        if (longsMoved.value) return
+        val moved = movedLongs(botLongs.value)
+        edit(context) {
+            if (moved != botLongs.value.orEmpty()) set(botLongs, moved)
+            set(longsMoved, true)
+        }
+    }
+
+    internal fun movedLongs(stored: String?): String = when (stored) {
+        "3,3,44,45,70,65" -> "86,86,44,45,70,65"
+        "3,3,51,70,65" -> "86,86,51,70,65"
+        else -> stored.orEmpty()
     }
 
     /**

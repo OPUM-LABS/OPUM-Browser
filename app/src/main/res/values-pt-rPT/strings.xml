@@ -1286,4 +1286,9 @@
         <item quantity="many">%d itens</item>
         <item quantity="other">%d itens</item>
     </plurals>
+    <string name="tab_trail">Histórico deste separador</string>
+    <string name="tab_trail_info">Toque numa página para ir diretamente para ela. Mantenha-a premida para ver mais.</string>
+    <string name="tab_trail_empty">Por agora, este separador só tem esta página.</string>
+    <string name="tab_trail_all">Todo o histórico</string>
+    <string name="discover_trail">Veja as páginas por onde este separador passou e vá diretamente para qualquer uma. Também mantendo Voltar premido.</string>
 </resources>

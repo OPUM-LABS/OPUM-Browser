@@ -2343,4 +2343,9 @@ Kérlek, próbáld újra később."</string>
     <string name="pdf_open">PDF-ek azonnali megnyitása</string>
     <string name="pdf_open_info">Egy PDF-hivatkozásra koppintva a fájl az OPUM Browserben jelenik meg, a letöltési ablak nélkül</string>
     <string name="pdf_load_fail">A PDF nem tölthető be</string>
+    <string name="tab_trail">A lap előzményei</string>
+    <string name="tab_trail_info">Koppints egy oldalra, hogy rögtön odaugorj. Tartsd nyomva a további lehetőségekhez.</string>
+    <string name="tab_trail_empty">Ezen a lapon eddig csak ez az oldal volt.</string>
+    <string name="tab_trail_all">Összes előzmény</string>
+    <string name="discover_trail">Nézd meg, mely oldalakon járt ez a lap, és ugorj bármelyikre. A Vissza gomb nyomva tartásával is.</string>
 </resources>

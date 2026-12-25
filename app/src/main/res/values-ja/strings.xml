@@ -2322,4 +2322,9 @@ HTTPSをサポートしていないサイトには接続できないことがあ
     <string name="pdf_open">PDF をすぐに開く</string>
     <string name="pdf_open_info">PDF のリンクをタップすると、ダウンロード画面を出さずに OPUM Browser で表示します</string>
     <string name="pdf_load_fail">PDF を読み込めませんでした</string>
+    <string name="tab_trail">このタブの履歴</string>
+    <string name="tab_trail_info">ページをタップすると直接移動します。長押しでその他の操作を表示します。</string>
+    <string name="tab_trail_empty">このタブにはまだこのページしかありません。</string>
+    <string name="tab_trail_all">すべての履歴</string>
+    <string name="discover_trail">このタブで開いたページを一覧で見て、どのページにも直接移動できます。「戻る」の長押しでも開きます。</string>
 </resources>

@@ -41,6 +41,13 @@ class StartTrail {
     /** A move back runs first, then the page is opened ([Step.LOAD] from [visited]). */
     private var loadAfterBack = false
 
+    /** A jump is under way to this start page: it shows when the WebView arrives (-1: none). */
+    private var showOnVisit = -1
+
+    /** How far [Step.WEB_JUMP] goes: entries back (negative) or forward. */
+    var jumpBy = 0
+        private set
+
     /** The last entry reported by [visited]. */
     private var lastIndex = -1
 
@@ -66,6 +73,9 @@ class StartTrail {
         /** The WebView goes forward; the start page goes when it arrives. */
         WEB_FORWARD,
 
+        /** The WebView goes [jumpBy] entries in its history; what shows is settled when it arrives. */
+        WEB_JUMP,
+
         /** Load the address now. */
         LOAD,
 
@@ -83,6 +93,52 @@ class StartTrail {
         cutAt = if (size > slot) slot else -1
         resetPending()
         return Step.SHOW
+    }
+
+    /** A place in the tab's history: the start page of slot [at], or the WebView's entry [at]. */
+    data class Place(val at: Int, val start: Boolean)
+
+    /** All places in order, oldest first, for a WebView history of [size] entries at [index]. */
+    fun places(index: Int, size: Int): List<Place> {
+        val list = ArrayList<Place>()
+        // Home was pressed here: the entries after it can't be reached any more
+        val end = if (shownAt >= 0 && cutAt == shownAt) shownAt else Int.MAX_VALUE
+        for (i in 0..size) {
+            if (i in slots) list.add(Place(i, true))
+            if (i >= end || i == size) break
+            list.add(Place(i, false))
+        }
+        return list
+    }
+
+    /** The place shown now. */
+    fun placeNow(index: Int): Place = if (shownAt >= 0) Place(shownAt, true) else Place(index, false)
+
+    /** Goes straight to [place] (one of [places]), over any number of steps. */
+    fun jump(place: Place, index: Int, size: Int): Step {
+        resetPending()
+        if (place !in places(index, size) || place == placeNow(index)) return Step.NONE
+        if (place.start) {
+            // a start page shows over the entry before or after it
+            if (!onMarkerEntry && (index == place.at || index == place.at - 1)) {
+                shownAt = place.at
+                cutAt = -1
+                return Step.SHOW
+            }
+            showOnVisit = place.at
+            return webJump((if (index < place.at) place.at - 1 else place.at).coerceIn(0, size - 1) - index)
+        }
+        if (place.at == index) {
+            shownAt = -1
+            return Step.HIDE
+        }
+        hideOnVisit = shown
+        return webJump(place.at - index)
+    }
+
+    private fun webJump(by: Int): Step {
+        jumpBy = by
+        return Step.WEB_JUMP
     }
 
     fun canGoBack(index: Int): Boolean = when {
@@ -184,6 +240,14 @@ class StartTrail {
             opening = true
             return Step.LOAD
         }
+        if (showOnVisit >= 0) {
+            // a jump to a start page: it shows over the entry beside it
+            shownAt = showOnVisit
+            cutAt = -1
+            onMarkerEntry = false
+            resetPending()
+            return Step.SHOW
+        }
         if (marker) {
             // an old start page entry: shown as the start page
             val was = shown
@@ -239,6 +303,7 @@ class StartTrail {
         opening = false
         clearAfterOpen = false
         loadAfterBack = false
+        showOnVisit = -1
     }
 
     /** The record to keep with the tab's saved history. */
@@ -255,6 +320,18 @@ class StartTrail {
         for (i in 2 until saved.size) if (saved[i] >= 0) slots.add(saved[i])
         // a start page shown is not saved with a history (the tab comes back on a fresh start page)
         cutAt = -1
+    }
+
+    companion object {
+        /** What [save] gave as text, for the tab's row in the database (null: no start pages). */
+        fun toText(saved: IntArray?): String? = saved?.takeIf { it.size > 2 }?.joinToString(",")
+
+        /** [toText] back for [load]; null for none or anything unreadable. */
+        fun fromText(text: String?): IntArray? {
+            if (text.isNullOrEmpty()) return null
+            val parts = text.split(',').map { it.trim().toIntOrNull() ?: return null }
+            return parts.toIntArray().takeIf { it.size > 2 }
+        }
     }
 
     /** The slots, for tests. */

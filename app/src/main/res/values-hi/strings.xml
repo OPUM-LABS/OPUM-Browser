@@ -2341,4 +2341,9 @@
     <string name="pdf_open">PDF तुरंत खोलें</string>
     <string name="pdf_open_info">PDF लिंक पर टैप करने से वह डाउनलोड विंडो के बिना OPUM Browser में दिखता है</string>
     <string name="pdf_load_fail">PDF लोड नहीं हो सका</string>
+    <string name="tab_trail">इस टैब का इतिहास</string>
+    <string name="tab_trail_info">किसी पेज पर सीधे जाने के लिए उस पर टैप करें। ज़्यादा विकल्पों के लिए दबाकर रखें।</string>
+    <string name="tab_trail_empty">इस टैब में अभी सिर्फ़ यही पेज है।</string>
+    <string name="tab_trail_all">पूरा इतिहास</string>
+    <string name="discover_trail">देखें कि यह टैब किन पेजों से गुज़रा और सीधे किसी पर भी जाएं। वापस बटन दबाकर रखने से भी खुलता है।</string>
 </resources>

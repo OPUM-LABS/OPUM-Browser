@@ -1441,6 +1441,17 @@ internal fun mainMenuItemTask(webViewActivity: WebViewActivity): Runnable {
                     return
                 }
 
+                86 -> {
+                    // this tab's history (web/TabTrail.kt): the pages it went through, to jump along
+                    webViewActivity.closeMenuDialogs()
+                    if (!webViewActivity.isClosing && !webViewActivity.isAnyDialogOpen()) {
+                        ch.opumlabs.opumbrowser.ui.browser.TabTrailSheet.show(webViewActivity) {
+                            webViewActivity.mainHandler?.post { if (!webViewActivity.isClosing) webViewActivity.runMenuItem(null, 3) }
+                        }
+                    }
+                    return
+                }
+
                 74 -> {
                     // Workspaces: pick Main, a workspace or a new one (WorkspaceSheet)
                     webViewActivity.closeMenuDialogs()

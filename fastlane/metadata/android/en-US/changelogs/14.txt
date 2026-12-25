@@ -1,4 +1,5 @@
 OPUM Browser v1.1.2
+• New: hold Back for this tab's history, jump to any page
 • Location for websites: you can now choose approximate instead of precise in Android's dialog
 • Location requests from websites work more reliably on Android 12
 • The location question no longer comes up twice

@@ -567,6 +567,8 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
         var blankId: Long = 0
         var pageUrl: String? = null
         var url: String? = null
+        /** The page's title while it is released, for the tab's history (web/TabTrail.kt). */
+        var title: String? = null
         var deskMode: Boolean = false
         var themeColor: Int = 0
         var themeLight: Int = 0
@@ -2041,6 +2043,7 @@ class WebNestFrame(context: Context) : FrameLayout(context) {
                 return
             }
             val pageUrl = webNestView.pageUrl
+            webNestView.title?.takeIf { it.isNotBlank() }?.let { pageItem.title = it }
             pageItem.blankPending = webNestView.blank.blankPending
             pageItem.deskMode = webNestView.deskMode
             pageItem.themeColor = webNestView.themeColor

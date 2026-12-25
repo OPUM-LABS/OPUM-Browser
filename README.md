@@ -82,6 +82,7 @@ archive themselves when you stop using them.
 - Throw a tab away with a flick, undo when you close one by mistake
 - Close duplicates and old tabs in one go
 - Bigger cards on tablets, and closed groups shown as a stack of cards
+- History per tab: hold Back to see the pages a tab went through and jump straight to any of them
 - Split screen: two pages in one tab, side by side or one above the other, with a divider you drag
 - Tab previews: spread two fingers on the tab bar and it opens into pictures of your pages
 

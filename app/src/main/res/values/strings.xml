@@ -2345,4 +2345,9 @@
     <string name="pdf_open">Open PDFs right away</string>
     <string name="pdf_open_info">A tap on a PDF link shows it in OPUM Browser, without the download window</string>
     <string name="pdf_load_fail">The PDF could not be loaded</string>
+    <string name="tab_trail">This tab\'s history</string>
+    <string name="tab_trail_info">Tap a page to go straight to it. Hold it for more.</string>
+    <string name="tab_trail_empty">This tab has only this page so far.</string>
+    <string name="tab_trail_all">All history</string>
+    <string name="discover_trail">See the pages this tab went through and jump to any of them. Also by holding Back.</string>
 </resources>

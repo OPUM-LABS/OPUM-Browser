@@ -1,5 +1,7 @@
 package ch.opumlabs.opumbrowser.db.book
 
+import ch.opumlabs.opumbrowser.start.StartTrail
+import ch.opumlabs.opumbrowser.web.START_TRAIL_KEY
 import ch.opumlabs.opumbrowser.main.AppLog
 import android.content.ContentValues
 import ch.opumlabs.opumbrowser.pref.store.ZtwoSettings
@@ -64,6 +66,7 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
                         && StreamUtil.writeStringEntry(bufferedWriter, "_path", row.getString(row.getColumnIndex("_path")))
                         && StreamUtil.writeStringEntry(bufferedWriter, "_state", row.getString(row.getColumnIndex("_state")))
                         && StreamUtil.writeStringEntry(bufferedWriter, "_pages", row.getString(row.getColumnIndex("_pages")))
+                        && StreamUtil.writeStringEntry(bufferedWriter, "_rsv1", row.getString(row.getColumnIndex("_rsv1")))
             })
         }
 
@@ -91,13 +94,14 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
             }
             var state: String? = null
             var pages: String? = null
+            var trail: String? = null
             var found = false
             var cursor: Cursor? = null
             try {
                 cursor = DbUtil.query(
                     get(context).writableDatabase,
                     "DbTabState_table",
-                    arrayOf<String?>("_state", "_pages"),
+                    arrayOf<String?>("_state", "_pages", "_rsv1"),
                     "_uid=?",
                     arrayOf<String?>(uid.toString()),
                     null
@@ -106,6 +110,7 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
                     state = cursor.getString(cursor.getColumnIndex("_state"))
                     pages =
                         if (ZtwoSettings.addPage.value) cursor.getString(cursor.getColumnIndex("_pages")) else null
+                    trail = cursor.getString(cursor.getColumnIndex("_rsv1"))
                     found = true
                 }
             } catch (_: Exception) {
@@ -122,6 +127,8 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
                     if (bytes != null && bytes.isNotEmpty()) {
                         val bundle = Bundle()
                         bundle.putByteArray("WEBVIEW_CHROMIUM_STATE", bytes)
+                        // where the start pages sit between the sites; without it Back passed them by after a restart
+                        bundle.putIntArray(START_TRAIL_KEY, StartTrail.fromText(trail))
                         item.bundle = bundle
                     }
                 } catch (e: Exception) {
@@ -181,6 +188,7 @@ class DbTabState(context: Context?, name: String?, factory: CursorFactory?, vers
                 contentValues.put("_path", validPageUrl)
                 contentValues.put("_state", stateText)
                 contentValues.put("_pages", listToStr)
+                contentValues.put("_rsv1", if (stateText == null) null else StartTrail.toText(bundle?.getIntArray(START_TRAIL_KEY)))
                 if (exists == 1) {
                     DbUtil.updateWhere(writableDatabase, "DbTabState_table", contentValues, "_uid=?", args)
                 } else {

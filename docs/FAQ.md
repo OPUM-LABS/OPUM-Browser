@@ -131,6 +131,13 @@ Both are in Settings › Appearance › Theme and colours.
 
 Press and hold a button in a bar for more options.
 
+**This tab's history**: hold **Back** or **Forward** in the bottom bar to see the pages this tab went through, the newest
+on top, the open one marked. Tap a page to go straight to it, however many steps away; Back and Forward go on from
+there. Pages you went back from stay in the list, a little paler, until you open another page. Hold a page to open it in
+a new tab (you keep your place) or to copy its address; **All history** opens the history of all tabs. The list belongs
+to the tab and is still there after a restart. It is an action too (**This tab's history** under **All actions**), for
+the menu, a bar, a swipe or a gesture. If you chose other actions for holding these buttons, they stay as they are.
+
 **Button swipes**: in the Layout editor every button on either bar can have its own swipe action, for example the
 address bar opens the tabs, or the star bookmarks the page at once (**Bookmark at once**, with **Undo** and **Edit**
 in the note that follows). Swipe from the button toward the page: a glowing line follows your finger with the

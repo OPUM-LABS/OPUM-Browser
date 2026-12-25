@@ -48,6 +48,7 @@ internal fun WebNestView.runStep(step: Step) {
         Step.HIDE -> startHidden(true)
         Step.WEB_BACK -> webGoBack()
         Step.WEB_FORWARD -> webGoForward()
+        Step.WEB_JUMP -> webJump(trail.jumpBy)
         else -> Unit
     }
 }

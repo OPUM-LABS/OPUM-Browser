@@ -2342,4 +2342,9 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="pdf_open">PDF\'leri hemen aç</string>
     <string name="pdf_open_info">Bir PDF bağlantısına dokununca dosya, indirme penceresi olmadan OPUM Browser\'da gösterilir</string>
     <string name="pdf_load_fail">PDF yüklenemedi</string>
+    <string name="tab_trail">Bu sekmenin geçmişi</string>
+    <string name="tab_trail_info">Doğrudan gitmek için bir sayfaya dokunun. Daha fazlası için basılı tutun.</string>
+    <string name="tab_trail_empty">Bu sekmede şimdilik yalnızca bu sayfa var.</string>
+    <string name="tab_trail_all">Tüm geçmiş</string>
+    <string name="discover_trail">Bu sekmede gezilen sayfaları görün ve istediğinize doğrudan gidin. Geri düğmesini basılı tutarak da açılır.</string>
 </resources>

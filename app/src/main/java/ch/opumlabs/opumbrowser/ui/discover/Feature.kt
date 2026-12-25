@@ -66,6 +66,8 @@ enum class Feature(
     WORKSPACES(FeatureGroup.TABS, R.string.workspaces, R.string.discover_workspaces, FeatureControl.SetUp(SettingsPage.WORKSPACES)),
     OVERVIEW(FeatureGroup.TABS, R.string.hd_tab_overview, R.string.discover_overview, FeatureControl.Try(30, page = SettingsPage.TAB_BAR, row = R.string.hd_tab_overview)),
 
+    TAB_TRAIL(FeatureGroup.TABS, R.string.tab_trail, R.string.discover_trail, FeatureControl.Try(MenuCatalog.TAB_TRAIL), since = 3),
+
     READER(FeatureGroup.READING, R.string.reader_mode, R.string.discover_reader, FeatureControl.Try(31, needsPage = true)),
     READ_LATER(FeatureGroup.READING, R.string.read_later, R.string.discover_read_later, FeatureControl.ItsList(ReadLaterActivity::class.java)),
     HIGHLIGHTS(FeatureGroup.READING, R.string.discover_highlights_title, R.string.discover_highlights, FeatureControl.ItsList(HighlightsActivity::class.java)),
@@ -97,7 +99,7 @@ enum class Feature(
         SSH -> MainSettings.sshOn.value
         BACK_PLAY -> ZoneSettings.backPlay.value
         DAILY_PICTURE -> DailyPicture.enabled()
-        GESTURES, BARS, SPLIT, OVERVIEW, READER, READ_LATER, HIGHLIGHTS, WATCH, TEXT_EDITOR, LONG_SHOT, START_PAGE -> false
+        GESTURES, BARS, SPLIT, OVERVIEW, TAB_TRAIL, READER, READ_LATER, HIGHLIGHTS, WATCH, TEXT_EDITOR, LONG_SHOT, START_PAGE -> false
     }
 
     /** Turns a card with a switch ([FeatureControl.OnOff]) on or off, as its settings page does. */
@@ -114,7 +116,7 @@ enum class Feature(
 
     companion object {
         /** The highest [since] of all cards. */
-        const val NEWEST = 2
+        const val NEWEST = 3
 
         /** The Discover page holds cards the user has not seen. */
         fun anyUnseen(seen: Int): Boolean = seen < NEWEST

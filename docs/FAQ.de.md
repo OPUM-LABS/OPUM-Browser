@@ -140,6 +140,15 @@ Beides findest du unter Einstellungen › Darstellung › Design und Farben.
 
 Halte eine Taste in der Leiste gedrückt, um weitere Optionen zu sehen.
 
+**Verlauf dieses Tabs**: Halte **Zurück** oder **Vorwärts** in der unteren Leiste gedrückt, um die Seiten zu sehen, über
+die dieser Tab ging, die neuste zuoberst, die offene markiert. Tippe auf eine Seite, um direkt dorthin zu springen, egal
+wie viele Schritte es sind; Zurück und Vorwärts gehen von dort aus weiter. Seiten, von denen du zurückgegangen bist,
+bleiben etwas blasser in der Liste, bis du eine andere Seite öffnest. Halte eine Seite gedrückt, um sie in einem neuen
+Tab zu öffnen (du bleibst, wo du bist) oder ihre Adresse zu kopieren; **Ganzer Verlauf** öffnet den Verlauf aller Tabs.
+Die Liste gehört zum Tab und ist auch nach einem Neustart noch da. Es gibt sie auch als Aktion (**Verlauf dieses Tabs**
+unter **Alle Aktionen**), für das Menü, eine Leiste, eine Wischaktion oder eine Geste. Hast du für das Halten dieser
+Tasten andere Aktionen gewählt, bleiben sie, wie sie sind.
+
 **Wischen von Tasten**: Im Layout-Editor kann jede Taste in beiden Leisten eine eigene Wischaktion haben, zum Beispiel
 öffnet die Adressleiste die Tabs, oder der Stern speichert die Seite sofort als Lesezeichen (**Sofort als
 Lesezeichen**, danach mit **Rückgängig** und **Bearbeiten** im Hinweis). Wische von der Taste zur Seite hin: Eine

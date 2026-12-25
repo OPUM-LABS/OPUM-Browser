@@ -2323,4 +2323,9 @@ Silakan coba lagi nanti."</string>
     <string name="pdf_open">Langsung buka PDF</string>
     <string name="pdf_open_info">Mengetuk tautan PDF menampilkannya di OPUM Browser, tanpa jendela unduhan</string>
     <string name="pdf_load_fail">PDF tidak dapat dimuat</string>
+    <string name="tab_trail">Riwayat tab ini</string>
+    <string name="tab_trail_info">Ketuk halaman untuk langsung membukanya. Tahan untuk opsi lainnya.</string>
+    <string name="tab_trail_empty">Tab ini baru berisi halaman ini.</string>
+    <string name="tab_trail_all">Semua riwayat</string>
+    <string name="discover_trail">Lihat halaman yang pernah dibuka di tab ini dan langsung menuju salah satunya. Bisa juga dengan menahan tombol Kembali.</string>
 </resources>

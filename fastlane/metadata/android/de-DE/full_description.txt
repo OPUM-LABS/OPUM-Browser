@@ -23,7 +23,7 @@ OPUM Browser ist ein schneller, privater Webbrowser, den du so einrichtest, wie 
 • Arbeitsbereiche: getrennte Tabs und Anmeldungen, etwa für Arbeit und Zuhause
 • Tabs mit einem Wisch wegwerfen und wiederherstellen
 • Doppelte und alte Tabs auf einmal schliessen, oder ungenutzte Tabs automatisch archivieren
-• Grössere Karten auf Tablets, geschlossene Gruppen als Kartenstapel
+• Verlauf pro Tab: Zurück gedrückt halten, zu jeder Seite springen
 
 <b>Eine Startseite, die für dich arbeitet</b>
 • Kacheln für Wetter, Notizen, eine To-do-Liste, einen Rechner, die Weltuhr, Wechselkurse, Newsfeeds, deine Leseliste, Seitenänderungen und mehr

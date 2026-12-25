@@ -36,7 +36,10 @@ class MemorySettingsActivity : OpumComposeActivity() {
     override fun Content() {
         val context: Context = this
         var mode by remember { mutableIntStateOf(MemoryPlan.mode()) }
-        val addPage = rememberPref({ ZtwoSettings.addPage.value }) { ZtwoSettings.edit(context) { set(ZtwoSettings.addPage, it) } }
+        val addPage = rememberPref({ ZtwoSettings.addPage.value }) {
+            // the mode is kept with it: with none stored, the next start took a switch turned off for limits of the user's own
+            ZtwoSettings.edit(context) { set(ZtwoSettings.addPage, it); set(ZtwoSettings.memoryMode, MemoryPlan.mode()) }
+        }
         // the limits: changing one makes the mode custom
         @Composable
         fun limit(setting: ch.opumlabs.opumbrowser.pref.store.Setting<Int>) = rememberPref({ setting.value }) { value ->

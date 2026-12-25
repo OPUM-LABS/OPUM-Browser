@@ -82,9 +82,9 @@ import ch.opumlabs.opumbrowser.main.ImageUtil
 // the classic layout (also the defaults) and the single bottom bar; shared with the setup wizard
 internal const val DEFAULT_TOP = "63,1,31"
 internal const val DEFAULT_BOT = "26,27,28,29,30,2"
-internal const val DEFAULT_LONG = "3,3,44,45,70,65"
+internal const val DEFAULT_LONG = "86,86,44,45,70,65"
 internal const val SINGLE_BOT = "26,27,1,30,2"
-internal const val SINGLE_LONG = "3,3,51,70,65"
+internal const val SINGLE_LONG = "86,86,51,70,65"
 internal const val ADDRESS_BAR = 1
 private const val MENU_BUTTON = 2
 private const val TAB_LIST = 30

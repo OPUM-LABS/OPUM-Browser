@@ -2319,4 +2319,9 @@
     <string name="pdf_open">直接開啟 PDF</string>
     <string name="pdf_open_info">輕觸 PDF 連結後直接在 OPUM Browser 中顯示，不再彈出下載視窗</string>
     <string name="pdf_load_fail">無法載入 PDF</string>
+    <string name="tab_trail">此分頁的歷史記錄</string>
+    <string name="tab_trail_info">輕觸頁面即可直接前往。長按可查看更多選項。</string>
+    <string name="tab_trail_empty">此分頁目前只有這個頁面。</string>
+    <string name="tab_trail_all">全部歷史記錄</string>
+    <string name="discover_trail">查看此分頁經過的頁面，並直接跳到其中任何一個。長按「上一頁」也可開啟。</string>
 </resources>

@@ -2382,4 +2382,9 @@
     <string name="pdf_open">Сразу открывать PDF</string>
     <string name="pdf_open_info">Нажатие на ссылку на PDF показывает файл в OPUM Browser без окна загрузки</string>
     <string name="pdf_load_fail">Не удалось загрузить PDF</string>
+    <string name="tab_trail">История этой вкладки</string>
+    <string name="tab_trail_info">Нажмите на страницу, чтобы перейти прямо к ней. Удерживайте её, чтобы увидеть больше.</string>
+    <string name="tab_trail_empty">В этой вкладке пока только эта страница.</string>
+    <string name="tab_trail_all">Вся история</string>
+    <string name="discover_trail">Посмотрите, какие страницы открывались в этой вкладке, и перейдите прямо к любой из них. Также удерживанием кнопки «Назад».</string>
 </resources>

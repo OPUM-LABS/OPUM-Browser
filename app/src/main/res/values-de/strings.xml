@@ -2337,4 +2337,9 @@ Bitte versuche es später noch einmal."</string>
     <string name="pdf_open">PDFs direkt öffnen</string>
     <string name="pdf_open_info">Ein Tipp auf einen PDF-Link zeigt die Datei in OPUM Browser, ohne das Download-Fenster</string>
     <string name="pdf_load_fail">Das PDF konnte nicht geladen werden</string>
+    <string name="tab_trail">Verlauf dieses Tabs</string>
+    <string name="tab_trail_info">Tippe auf eine Seite, um direkt dorthin zu springen. Halte sie gedrückt für mehr.</string>
+    <string name="tab_trail_empty">Dieser Tab hat bisher nur diese Seite.</string>
+    <string name="tab_trail_all">Ganzer Verlauf</string>
+    <string name="discover_trail">Sieh, über welche Seiten dieser Tab ging, und springe direkt zu einer davon. Auch per langem Druck auf Zurück.</string>
 </resources>
