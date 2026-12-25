@@ -1,0 +1,6 @@
+OPUM Browser v1.1.3
+• Die Suche in den Einstellungen findet mehr: Aktionen für langes Drücken und Wischen auf Schaltflächen der Leiste sowie Kamera, Mikrofon und Standort für Websites
+• Suche auch nach Auswahlmöglichkeiten, z. B. «PIN», «WebDAV» oder «Dunkel»
+• Mehrere Wörter in beliebiger Reihenfolge, beste Treffer zuerst
+• Weniger doppelte und unklare Treffer
+Idee/ Problem? Einstellungen › Über die App › Feedback senden

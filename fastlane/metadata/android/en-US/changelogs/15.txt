@@ -1,0 +1,6 @@
+OPUM Browser v1.1.3
+• Settings search finds more: what a long press or swipe on a bar button does, and the camera, microphone and location permissions of websites
+• Search by what you can choose, e.g. "PIN", "WebDAV" or "Dark"
+• Several words in any order, best matches first
+• Fewer duplicate and unclear results
+Problem or idea? Settings › About › Send feedback
