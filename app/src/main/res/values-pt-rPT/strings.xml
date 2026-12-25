@@ -1291,4 +1291,6 @@
     <string name="tab_trail_empty">Por agora, este separador só tem esta página.</string>
     <string name="tab_trail_all">Todo o histórico</string>
     <string name="discover_trail">Veja as páginas por onde este separador passou e vá diretamente para qualquer uma. Também mantendo Voltar premido.</string>
+    <string name="bar_hold">Toque longo num botão da barra</string>
+    <string name="bar_button_sum">Toque num botão na pré-visualização para escolher a sua ação</string>
 </resources>

@@ -2342,4 +2342,6 @@ Bitte versuche es später noch einmal."</string>
     <string name="tab_trail_empty">Dieser Tab hat bisher nur diese Seite.</string>
     <string name="tab_trail_all">Ganzer Verlauf</string>
     <string name="discover_trail">Sieh, über welche Seiten dieser Tab ging, und springe direkt zu einer davon. Auch per langem Druck auf Zurück.</string>
+    <string name="bar_hold">Langes Drücken auf eine Schaltfläche der Leiste</string>
+    <string name="bar_button_sum">Tippe in der Vorschau auf eine Schaltfläche, um ihre Aktion zu wählen</string>
 </resources>

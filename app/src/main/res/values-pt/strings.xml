@@ -2367,4 +2367,6 @@ Por favor, tente novamente mais tarde."</string>
     <string name="tab_trail_empty">Por enquanto, esta guia só tem esta página.</string>
     <string name="tab_trail_all">Todo o histórico</string>
     <string name="discover_trail">Veja as páginas por onde esta guia passou e vá direto a qualquer uma. Também mantendo Voltar pressionado.</string>
+    <string name="bar_hold">Toque longo em um botão da barra</string>
+    <string name="bar_button_sum">Toque em um botão na prévia para escolher a ação dele</string>
 </resources>

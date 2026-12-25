@@ -2326,4 +2326,6 @@
     <string name="tab_trail_empty">แท็บนี้มีเพียงหน้านี้ในตอนนี้</string>
     <string name="tab_trail_all">ประวัติทั้งหมด</string>
     <string name="discover_trail">ดูหน้าที่แท็บนี้เคยเปิดและข้ามไปยังหน้าใดก็ได้ หรือแตะปุ่มย้อนกลับค้างไว้</string>
+    <string name="bar_hold">กดค้างที่ปุ่มบนแถบ</string>
+    <string name="bar_button_sum">แตะปุ่มในภาพตัวอย่างเพื่อเลือกการทำงานของปุ่ม</string>
 </resources>

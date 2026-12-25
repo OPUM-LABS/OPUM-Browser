@@ -2328,4 +2328,6 @@ Silakan coba lagi nanti."</string>
     <string name="tab_trail_empty">Tab ini baru berisi halaman ini.</string>
     <string name="tab_trail_all">Semua riwayat</string>
     <string name="discover_trail">Lihat halaman yang pernah dibuka di tab ini dan langsung menuju salah satunya. Bisa juga dengan menahan tombol Kembali.</string>
+    <string name="bar_hold">Tekan lama pada tombol bilah</string>
+    <string name="bar_button_sum">Ketuk tombol di pratinjau untuk memilih tindakannya</string>
 </resources>

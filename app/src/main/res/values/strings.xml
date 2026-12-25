@@ -2350,4 +2350,6 @@
     <string name="tab_trail_empty">This tab has only this page so far.</string>
     <string name="tab_trail_all">All history</string>
     <string name="discover_trail">See the pages this tab went through and jump to any of them. Also by holding Back.</string>
+    <string name="bar_hold">Long press on a bar button</string>
+    <string name="bar_button_sum">Tap a button in the preview to choose its action</string>
 </resources>

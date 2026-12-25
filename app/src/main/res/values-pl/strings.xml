@@ -2385,4 +2385,6 @@ Spróbuj ponownie później."</string>
     <string name="tab_trail_empty">Ta karta ma na razie tylko tę stronę.</string>
     <string name="tab_trail_all">Cała historia</string>
     <string name="discover_trail">Zobacz strony odwiedzone w tej karcie i przejdź prosto do dowolnej z nich. Także po przytrzymaniu Wstecz.</string>
+    <string name="bar_hold">Długie naciśnięcie przycisku na pasku</string>
+    <string name="bar_button_sum">Dotknij przycisku w podglądzie, aby wybrać jego działanie</string>
 </resources>

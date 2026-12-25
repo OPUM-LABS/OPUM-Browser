@@ -2327,4 +2327,6 @@ HTTPSをサポートしていないサイトには接続できないことがあ
     <string name="tab_trail_empty">このタブにはまだこのページしかありません。</string>
     <string name="tab_trail_all">すべての履歴</string>
     <string name="discover_trail">このタブで開いたページを一覧で見て、どのページにも直接移動できます。「戻る」の長押しでも開きます。</string>
+    <string name="bar_hold">バーのボタンを長押し</string>
+    <string name="bar_button_sum">プレビューのボタンをタップして操作を選びます</string>
 </resources>

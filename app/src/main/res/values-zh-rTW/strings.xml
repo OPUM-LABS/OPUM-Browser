@@ -2324,4 +2324,6 @@
     <string name="tab_trail_empty">此分頁目前只有這個頁面。</string>
     <string name="tab_trail_all">全部歷史記錄</string>
     <string name="discover_trail">查看此分頁經過的頁面，並直接跳到其中任何一個。長按「上一頁」也可開啟。</string>
+    <string name="bar_hold">長按工具列按鈕</string>
+    <string name="bar_button_sum">輕觸預覽中的按鈕以選擇其動作</string>
 </resources>

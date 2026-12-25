@@ -255,18 +255,19 @@ class MainSettingsActivity : OpumComposeActivity() {
         val index = remember { SettingSearchIndex.build(this) }
         val needle = query.trim().lowercase()
         val hits = remember(needle) {
-            index.orEmpty().filter { item ->
-                item.titleLower.contains(needle) || (item.summaryLower?.contains(needle) == true)
-            }
+            SettingSearchIndex.search(index.orEmpty(), needle)
         }
         val side = ch.opumlabs.opumbrowser.ui.components.readableSide()
         LazyColumn(modifier = modifier, contentPadding = PaddingValues(horizontal = side)) {
             if (hits.isEmpty() && needle.isNotEmpty()) item { ch.opumlabs.opumbrowser.ui.browser.NothingFound() }
-            items(hits) { item ->
+            items(hits) { hit ->
+                val item = hit.item
+                // found by something that can be chosen on it: named behind the summary, so it is clear why it is here
+                val about = (listOfNotNull(item.summaryText?.takeIf { it.isNotEmpty() }) + hit.by).joinToString(" · ")
                 AppListItem(
                     modifier = Modifier.clickable { onOpen(item.itemId, item.optionId, item.titleText) },
                     headlineContent = { Text(item.titleText) },
-                    supportingContent = item.summaryText?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+                    supportingContent = about.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
                 )
             }
         }

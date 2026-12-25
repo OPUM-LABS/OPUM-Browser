@@ -29,4 +29,16 @@ class SettingsSearchTest {
         assertTrue("search closed", Browser.device.wait(Until.gone(By.clazz("android.widget.EditText")), 5_000) == true)
         assertTrue("setting shown", has(By.text(str(R.string.tab_archive))))
     }
+
+    /** A setting inside an editor (2026-12-25): "tap & hold" finds it, and the editor says how to get to it. */
+    @Test
+    fun searchFindsWhatHoldingABarButtonDoes() {
+        Browser.start()
+        Browser.menu(str(R.string.setting))
+        find(By.desc(str(R.string.search_action))).click()
+        find(By.clazz("android.widget.EditText")).text = "tap & hold"
+        find(By.text(str(R.string.bar_hold))).click()
+        assertTrue("Layout opened", has(By.text(str(R.string.layout_title))))
+        assertTrue("the way to it shown", has(By.text(str(R.string.bar_button_sum))))
+    }
 }

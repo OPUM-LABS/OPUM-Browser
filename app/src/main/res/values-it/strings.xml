@@ -2368,4 +2368,6 @@ Riprova tra poco."</string>
     <string name="tab_trail_empty">Per ora questa scheda ha solo questa pagina.</string>
     <string name="tab_trail_all">Tutta la cronologia</string>
     <string name="discover_trail">Guarda le pagine visitate in questa scheda e passa direttamente a una di esse. Anche tenendo premuto Indietro.</string>
+    <string name="bar_hold">Pressione prolungata su un pulsante della barra</string>
+    <string name="bar_button_sum">Tocca un pulsante nell\'anteprima per scegliere la sua azione</string>
 </resources>

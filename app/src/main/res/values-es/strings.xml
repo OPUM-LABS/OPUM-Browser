@@ -2361,4 +2361,6 @@ Es posible que los sitios que no admitan HTTPS no puedan conectarse."</string>
     <string name="tab_trail_empty">Esta pestaña solo tiene esta página por ahora.</string>
     <string name="tab_trail_all">Todo el historial</string>
     <string name="discover_trail">Mira por qué páginas ha pasado esta pestaña y salta a cualquiera de ellas. También manteniendo pulsado Atrás.</string>
+    <string name="bar_hold">Mantener pulsado un botón de la barra</string>
+    <string name="bar_button_sum">Toca un botón en la vista previa para elegir su acción</string>
 </resources>

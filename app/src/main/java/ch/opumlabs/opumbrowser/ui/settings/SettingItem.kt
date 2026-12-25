@@ -15,7 +15,10 @@ class SettingItem(
     val titleText: String,
     /** The option's summary, or the page name when the option has none. */
     val summaryText: String?,
+    /** Other words the option is found by (what can be chosen on it); shown only when the search needed them. */
+    val words: List<String> = emptyList(),
 ) {
     val titleLower: String = titleText.lowercase()
     val summaryLower: String? = summaryText?.takeIf { it.isNotEmpty() }?.lowercase()
+    val wordsLower: List<String> = words.map { it.lowercase() }
 }

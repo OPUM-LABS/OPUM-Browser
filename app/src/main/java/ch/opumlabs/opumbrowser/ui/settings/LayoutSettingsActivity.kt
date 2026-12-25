@@ -147,7 +147,10 @@ class LayoutSettingsActivity : OpumComposeActivity() {
         // the bars' transparency is set on Appearance › Theme (2026-12-03); the preview only shows it
         val botAlpha = remember { EditorSettings.botAlpha.value.coerceIn(0, 90) }
         val topAlpha = remember { EditorSettings.topAlpha.value.coerceIn(0, 90) }
-        var selectedBar by remember { mutableStateOf<String?>(null) }
+        // opened from the settings search: the bar's height panel, or how to get to a button's actions (2026-12-25)
+        val asked = remember { intent.getStringExtra(ch.opumlabs.opumbrowser.ui.components.EXTRA_FOCUS) }
+        var selectedBar by remember { mutableStateOf(if (asked == getString(R.string.size_height)) BOT else null) }
+        val askedButton = asked == stringResource(R.string.bar_hold) || asked == stringResource(R.string.discover_swipes_title)
         var resetting by remember { mutableStateOf(false) }
         var action by remember { mutableStateOf<Pair<String, Int>?>(null) } // (bar, index)
         // what the picker fills: 0 top, 1 bottom, 2 hold, 3 swipe up, 6 swipe down; index of the button (the button's id for 3 and 6)
@@ -386,7 +389,14 @@ class LayoutSettingsActivity : OpumComposeActivity() {
                         }
                     }
                     val sel = selectedBar
-                    if (sel == null) {
+                    if (sel == null && askedButton) {
+                        Text(
+                            stringResource(R.string.bar_button_sum), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
+                        )
+                    } else if (sel == null) {
                         Text(
                             stringResource(R.string.dnd_hint_layout) + " " + stringResource(R.string.group_hint), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),

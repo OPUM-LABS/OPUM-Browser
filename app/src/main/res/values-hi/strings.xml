@@ -2346,4 +2346,6 @@
     <string name="tab_trail_empty">इस टैब में अभी सिर्फ़ यही पेज है।</string>
     <string name="tab_trail_all">पूरा इतिहास</string>
     <string name="discover_trail">देखें कि यह टैब किन पेजों से गुज़रा और सीधे किसी पर भी जाएं। वापस बटन दबाकर रखने से भी खुलता है।</string>
+    <string name="bar_hold">बार के बटन पर देर तक दबाना</string>
+    <string name="bar_button_sum">किसी बटन की कार्रवाई चुनने के लिए पूर्वावलोकन में उस पर टैप करें</string>
 </resources>

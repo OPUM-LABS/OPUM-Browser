@@ -2327,4 +2327,6 @@
     <string name="tab_trail_empty">此标签页目前只有这个页面。</string>
     <string name="tab_trail_all">全部历史记录</string>
     <string name="discover_trail">查看此标签页经过的页面，并直接跳转到其中任意一个。长按“后退”也可打开。</string>
+    <string name="bar_hold">长按工具栏按钮</string>
+    <string name="bar_button_sum">点按预览中的按钮以选择其操作</string>
 </resources>

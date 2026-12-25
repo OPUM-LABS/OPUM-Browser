@@ -99,6 +99,8 @@ class PdfFlowTest {
     @Test
     fun aWebPageAtAPdfAddressOpensAsPage() {
         openLink("/login.html", "Login link")
+        // the viewer comes up for a moment and hands the address back, which closes an overview opened meanwhile
+        has(By.text("Please sign in"), 15_000)
         assertTrue("shown as a page", currentTitleIs("Please sign in"))
     }
 

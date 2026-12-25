@@ -2,6 +2,8 @@ package ch.opumlabs.opumbrowser.ui.settings
 
 import android.content.Context
 import ch.opumlabs.opumbrowser.R
+import ch.opumlabs.opumbrowser.ui.discover.Feature
+import ch.opumlabs.opumbrowser.ui.discover.FeatureControl
 
 /**
  * The settings search index (rebuilt 2026-11-20). The rows come from [SettingSearchGenerated], which the build writes
@@ -15,7 +17,13 @@ import ch.opumlabs.opumbrowser.R
  */
 object SettingSearchIndex {
     /** Page id, title, summary (0 = the page's name), three ints per entry. */
-    private val manual = intArrayOf(
+    internal val manual = intArrayOf(
+        // the two editors: the hit opens the page itself, not the page with its link
+        SettingsPage.LAYOUT, R.string.layout_title, 0,
+        SettingsPage.MENU, R.string.list_menu, 0,
+        // the Layout editor's button sheet (tap a button in the preview): what holding or swiping it does (2026-12-25)
+        SettingsPage.LAYOUT, R.string.bar_hold, R.string.bar_button_sum,
+        SettingsPage.LAYOUT, R.string.discover_swipes_title, R.string.bar_button_sum,
         // the Layout editor's bar panel (tap a bar chip): height of the top / bottom bar
         SettingsPage.LAYOUT, R.string.size_height, 0,
         SettingsPage.LAYOUT, R.string.layout_single, 0,
@@ -41,9 +49,34 @@ object SettingSearchIndex {
         SettingsPage.GESTURE, R.string.swipe, 0,
         SettingsPage.GESTURE, R.string.swipe_sense, 0,
         SettingsPage.GESTURE, R.string.tab_gesture, 0,
+        // the permissions on the Site settings page come from a list (2026-12-25)
+        *SiteData.permissionKinds.flatMap { (_, label) -> listOf(SettingsPage.SITES, label, 0) }.toIntArray(),
         // the page itself; its cards come from their list
         SettingsPage.DISCOVER, R.string.discover, R.string.discover_sum,
-        *ch.opumlabs.opumbrowser.ui.discover.Feature.entries.flatMap { listOf(SettingsPage.DISCOVER, it.title, it.text) }.toIntArray(),
+        *Feature.entries.flatMap { listOf(SettingsPage.DISCOVER, it.title, it.text) }.toIntArray(),
+    )
+
+    /**
+     * What can be chosen on a row, or done behind it: the search finds the row by these too, without a result of its own
+     * for each (2026-12-25). Only words somebody would look for, not "Never" or "Unlimited".
+     */
+    internal val words: Map<Pair<Int, Int>, List<Int>> = mapOf(
+        (SettingsPage.LAYOUT to R.string.layout_title) to
+            listOf(R.string.address_bar, R.string.at_bottom, R.string.group_action, R.string.move_to_bottom_bar, R.string.move_to_top_bar),
+        (SettingsPage.LAYOUT to R.string.bar_hold) to listOf(R.string.gesture_hold),
+        (SettingsPage.LAYOUT to R.string.discover_swipes_title) to listOf(R.string.gesture_swipe, R.string.gesture_swipe_down),
+        (SettingsPage.MENU to R.string.list_menu) to
+            listOf(R.string.expand_mode, R.string.small_list, R.string.large_list, R.string.column_count),
+        (SettingsPage.THEME to R.string.theme_mode) to listOf(R.string.theme_light, R.string.theme_dark),
+        (SettingsPage.THEME to R.string.color_title) to listOf(R.string.theme_color_wheel),
+        (SettingsPage.TAB_BAR to R.string.show_tab_bar) to listOf(R.string.tab_bar_screen_top, R.string.tab_bar_screen_bottom),
+        (SettingsPage.START_PAGES to R.string.home_page) to listOf(R.string.blank_page),
+        (SettingsPage.SECURITY to R.string.app_lock) to listOf(R.string.lock_pin, R.string.lock_pattern, R.string.finger_print),
+        (SettingsPage.PASSWORD to R.string.hd_saved_passwords) to listOf(R.string.pass_check, R.string.pass_add),
+        (SettingsPage.BOOKMARK_SYNC to R.string.bsync_title) to
+            listOf(R.string.bsync_webdav, R.string.bsync_nc, R.string.bsync_git, R.string.bsync_s3),
+        (SettingsPage.BACKUP to R.string.auto_backup) to listOf(R.string.auto_backup_daily, R.string.auto_backup_weekly),
+        (SettingsPage.MEMORY to R.string.mem_mode) to listOf(R.string.mem_mode_save, R.string.mem_mode_fast),
     )
 
     /** Page names for pages whose own title says nothing in a result list. */
@@ -75,10 +108,11 @@ object SettingSearchIndex {
                 if (!seen.add("$page/$title")) continue
                 val summary = when {
                     rows[i + 2] != 0 -> context.getString(rows[i + 2])
-                    hand && page == SettingsPage.LAYOUT -> pageNames[page]?.let { "$it · $barNames" } ?: barNames
+                    hand && page == SettingsPage.LAYOUT && title != pageNames[page] -> pageNames[page]?.let { "$it · $barNames" } ?: barNames
                     else -> pageNames[page]
                 }
-                out.add(SettingItem(page, i / 3 + if (hand) 1000 else 1, title, summary))
+                val more = words[page to rows[i + 1]].orEmpty().map { context.getString(it) }
+                out.add(SettingItem(page, i / 3 + if (hand) 1000 else 1, title, summary, more))
             }
         }
         add(SettingSearchGenerated.rows, hand = false)
@@ -90,9 +124,57 @@ object SettingSearchIndex {
             if (page != null) pageNames[row.itemId]?.let { openedFrom.putIfAbsent(page, it) }
             page != null
         }
+        // a Discover card that only leads to a setting is left out when that setting is in the list under the same name
+        val cards = Feature.entries.filter { it.control is FeatureControl.SetUp || it.control is FeatureControl.OnOff }
+            .map { context.getString(it.title) }.toSet()
+        val named = out.filter { it.itemId != SettingsPage.DISCOVER }.map { it.titleText }.toSet()
+        out.removeAll { it.itemId == SettingsPage.DISCOVER && it.titleText in cards && it.titleText in named }
         return ArrayList(out.map { row ->
             if (pages[row.itemId] != row.titleText || row.summaryText != row.titleText) row
-            else SettingItem(row.itemId, row.optionId, row.titleText, about[row.itemId] ?: openedFrom[row.itemId] ?: row.summaryText)
+            else SettingItem(row.itemId, row.optionId, row.titleText, about[row.itemId] ?: openedFrom[row.itemId] ?: row.summaryText, row.words)
         })
+    }
+
+    /** A search result: the row, and which of its [SettingItem.words] it took to find it. */
+    class Hit(val item: SettingItem, val by: List<String>)
+
+    private val gaps = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+
+    /**
+     * The rows that hold every word of [query], in any order and at any place in a word ("tap & hold" = tap and hold).
+     * First come those where a word of the title begins with it, then those where a choice does ("pin": the app lock
+     * before "Typing"), then the rest of the titles, the summaries and the choices.
+     */
+    fun search(index: List<SettingItem>, query: String): List<Hit> {
+        val needle = query.trim().lowercase()
+        if (needle.isEmpty()) return emptyList()
+        val parts = needle.split(gaps).filter { it.isNotEmpty() }.ifEmpty { listOf(needle) }
+        val ranked = Array(5) { ArrayList<Hit>() }
+        for (item in index) {
+            val ranks = parts.map { rank(item, it) }
+            if (-1 in ranks) continue
+            val byWord = parts.filterIndexed { i, _ -> ranks[i] == 1 || ranks[i] == 4 }
+            ranked[ranks.max()].add(Hit(item, item.words.filterIndexed { i, _ -> byWord.any { it in item.wordsLower[i] } }))
+        }
+        return ranked.flatMap { it }
+    }
+
+    /** Where [part] is in [item], best place first (see [search]); -1 = nowhere. */
+    private fun rank(item: SettingItem, part: String): Int = when {
+        beginsWord(item.titleLower, part) -> 0
+        item.wordsLower.any { beginsWord(it, part) } -> 1
+        part in item.titleLower -> 2
+        item.summaryLower?.contains(part) == true -> 3
+        item.wordsLower.any { part in it } -> 4
+        else -> -1
+    }
+
+    private fun beginsWord(text: String, part: String): Boolean {
+        var at = text.indexOf(part)
+        while (at >= 0) {
+            if (at == 0 || !text[at - 1].isLetterOrDigit()) return true
+            at = text.indexOf(part, at + 1)
+        }
+        return false
     }
 }

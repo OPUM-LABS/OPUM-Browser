@@ -2327,4 +2327,6 @@ Vui lòng thử lại sau."</string>
     <string name="tab_trail_empty">Thẻ này hiện chỉ có trang này.</string>
     <string name="tab_trail_all">Toàn bộ lịch sử</string>
     <string name="discover_trail">Xem các trang mà thẻ này đã đi qua và đến thẳng bất kỳ trang nào. Cũng có thể nhấn giữ nút Quay lại.</string>
+    <string name="bar_hold">Nhấn giữ một nút trên thanh</string>
+    <string name="bar_button_sum">Nhấn vào một nút trong bản xem trước để chọn thao tác của nút đó</string>
 </resources>

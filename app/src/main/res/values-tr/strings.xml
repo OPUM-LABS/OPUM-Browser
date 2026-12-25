@@ -2347,4 +2347,6 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="tab_trail_empty">Bu sekmede şimdilik yalnızca bu sayfa var.</string>
     <string name="tab_trail_all">Tüm geçmiş</string>
     <string name="discover_trail">Bu sekmede gezilen sayfaları görün ve istediğinize doğrudan gidin. Geri düğmesini basılı tutarak da açılır.</string>
+    <string name="bar_hold">Çubuktaki bir düğmeye uzun basma</string>
+    <string name="bar_button_sum">Eylemini seçmek için önizlemede bir düğmeye dokunun</string>
 </resources>

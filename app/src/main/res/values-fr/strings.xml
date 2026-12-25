@@ -2365,4 +2365,6 @@ Veuillez réessayer plus tard."</string>
     <string name="tab_trail_empty">Cet onglet n\'a que cette page pour l\'instant.</string>
     <string name="tab_trail_all">Tout l\'historique</string>
     <string name="discover_trail">Voyez les pages parcourues dans cet onglet et allez directement à l\'une d\'elles. Aussi par un appui long sur Retour.</string>
+    <string name="bar_hold">Appui long sur un bouton de la barre</string>
+    <string name="bar_button_sum">Touchez un bouton dans l’aperçu pour choisir son action</string>
 </resources>

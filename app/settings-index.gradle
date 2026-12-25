@@ -12,13 +12,18 @@
 // with `summary = stringResource(R.string.y)` right after the title as its summary. A page counts when
 // `settingsPageIntent` in SettingsPages.kt maps a SettingsPage id to its activity; a section counts for the page
 // whose activity calls it. Rows with a computed title, and the sliders inside the Layout editor, are not rows in this
-// sense: they are listed by hand in SettingSearchIndex.manual.
+// sense: they are listed by hand in SettingSearchIndex.manual. What can be
+// chosen on a row (PIN, WebDAV, ...) is no row: SettingSearchIndex.words makes the search find the row by it.
 
 import java.util.regex.Pattern
 
 abstract class SettingsIndexTask extends DefaultTask {
-    /** Titles of dialogs and buttons on the pages, not settings. */
-    static final Set<String> NOT_ROWS = ['reset_setting', 'reset', 'ok', 'cancel', 'delete', 'clear_list', 'tip', 'setting'] as Set
+    /**
+     * Titles of dialogs and buttons on the pages, the workspace "Main", not settings; and rows that only mean something under the one above
+     * them ("How many", "Keep", "Custom", ...), which is in the index itself (2026-12-25).
+     */
+    static final Set<String> NOT_ROWS = ['reset_setting', 'reset', 'ok', 'cancel', 'delete', 'clear_list', 'tip', 'setting',
+            'hd_count', 'hd_keep', 'hd_action', 'list', 'user_defined', 'space_main', 'space_new'] as Set
 
     @InputDirectory
     abstract DirectoryProperty getSettingsDir()

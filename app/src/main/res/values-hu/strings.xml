@@ -2348,4 +2348,6 @@ Kérlek, próbáld újra később."</string>
     <string name="tab_trail_empty">Ezen a lapon eddig csak ez az oldal volt.</string>
     <string name="tab_trail_all">Összes előzmény</string>
     <string name="discover_trail">Nézd meg, mely oldalakon járt ez a lap, és ugorj bármelyikre. A Vissza gomb nyomva tartásával is.</string>
+    <string name="bar_hold">Hosszú nyomás a sáv egyik gombján</string>
+    <string name="bar_button_sum">Koppints egy gombra az előnézetben a művelete kiválasztásához</string>
 </resources>

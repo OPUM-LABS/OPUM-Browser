@@ -2387,4 +2387,6 @@
     <string name="tab_trail_empty">У цій вкладці поки що лише ця сторінка.</string>
     <string name="tab_trail_all">Уся історія</string>
     <string name="discover_trail">Перегляньте, які сторінки відкривалися в цій вкладці, і перейдіть прямо до будь-якої. Також утримуванням кнопки «Назад».</string>
+    <string name="bar_hold">Довге натискання на кнопку панелі</string>
+    <string name="bar_button_sum">Торкніться кнопки в попередньому перегляді, щоб вибрати її дію</string>
 </resources>

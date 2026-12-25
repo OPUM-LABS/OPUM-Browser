@@ -2427,4 +2427,6 @@
     <string name="tab_trail_empty">لا تحتوي علامة التبويب هذه إلا على هذه الصفحة حتى الآن.</string>
     <string name="tab_trail_all">السجل بالكامل</string>
     <string name="discover_trail">شاهد الصفحات التي مرت بها علامة التبويب هذه وانتقل مباشرة إلى أي منها. أيضًا بالضغط المطول على زر الرجوع.</string>
+    <string name="bar_hold">الضغط مطولًا على زر في الشريط</string>
+    <string name="bar_button_sum">انقر على زر في المعاينة لاختيار إجرائه</string>
 </resources>
