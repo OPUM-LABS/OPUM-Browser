@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -20,7 +19,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import ch.opumlabs.opumbrowser.R
-import ch.opumlabs.opumbrowser.db.book.DbBookQuick.Companion.get
 import ch.opumlabs.opumbrowser.lock.FingerActivity
 import ch.opumlabs.opumbrowser.lock.PassActivity
 import ch.opumlabs.opumbrowser.lock.PatternActivity
@@ -41,7 +39,6 @@ import ch.opumlabs.opumbrowser.main.UrlUtil.mimeForUrl
 import ch.opumlabs.opumbrowser.main.WebData.defaultUserAgent
 import ch.opumlabs.opumbrowser.main.WebData.initUserAgent
 import ch.opumlabs.opumbrowser.main.WebData.userAgentPref
-import ch.opumlabs.opumbrowser.pref.PrefMain.Companion.get
 import ch.opumlabs.opumbrowser.pref.store.ImageSettings
 import ch.opumlabs.opumbrowser.pref.store.TtsSettings
 import ch.opumlabs.opumbrowser.ui.state.AppState
@@ -58,8 +55,6 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
 import kotlin.arrayOf
-import kotlin.plus
-import kotlin.times
 import okhttp3.Headers.Companion.toHeaders
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -238,78 +233,19 @@ object AppIntents {
 
     @JvmStatic
     fun openInExternalApp(activity: Activity?, url: String?): Boolean {
-        var resolveInfoResolveActivity: ResolveInfo?
-        if (activity == null) {
-            return false
+        if (activity == null) return false
+        val target = googleRedirectTarget(url)
+        if (target.isNullOrEmpty()) return false
+        // Android itself refuses when no app but a browser takes the link, so the other apps need not be listed here
+        return try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(target))
+            intent.addCategory(Intent.CATEGORY_BROWSABLE)
+            intent.flags = Intent.FLAG_ACTIVITY_REQUIRE_DEFAULT or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER or Intent.FLAG_ACTIVITY_NEW_TASK
+            startInAppActivity(activity, intent)
+            true
+        } catch (_: Exception) {
+            false
         }
-        val redirectTarget = googleRedirectTarget(url)
-        if (redirectTarget.isNullOrEmpty()) {
-            return false
-        }
-        val sdkInt = Build.VERSION.SDK_INT
-        if (sdkInt >= 30) {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(redirectTarget))
-                intent.addCategory(Intent.CATEGORY_BROWSABLE)
-                intent.flags = Intent.FLAG_ACTIVITY_REQUIRE_DEFAULT or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER or Intent.FLAG_ACTIVITY_NEW_TASK
-                startInAppActivity(activity, intent)
-                return true
-            } catch (_: Exception) {
-                return false
-            }
-        }
-        if (!redirectTarget.isNullOrEmpty()) {
-            try {
-                val uri = Intent.parseUri(redirectTarget, Intent.URI_INTENT_SCHEME)
-                activity.packageManager?.let { packageManager ->
-                    var listQueryIntentActivities: MutableList<ResolveInfo?>? = null
-                    try {
-                        resolveInfoResolveActivity = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) packageManager.resolveActivity(
-                            uri,
-                            PackageManager.ResolveInfoFlags.of(0L)
-                        ) else packageManager.resolveActivity(uri, 0)
-                    } catch (_: Exception) {
-                        resolveInfoResolveActivity = null
-                    }
-                    if (resolveInfoResolveActivity == null) {
-                        return false
-                    }
-                    val packageName = resolveInfoResolveActivity.activityInfo.packageName
-                    if (!packageName.isNullOrEmpty() && (packageName == "android" || packageName == "ch.opumlabs.opumbrowser" || packageName.contains(
-                            "chrome"
-                        ))
-                    ) {
-                        return false
-                    }
-                    uri.addCategory(Intent.CATEGORY_BROWSABLE)
-                    uri.component = null
-                    uri.selector = null
-                    try {
-                        listQueryIntentActivities =
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) packageManager.queryIntentActivities(
-                                uri,
-                                PackageManager.ResolveInfoFlags.of(PackageManager.GET_RESOLVED_FILTER.toLong())
-                            ) else packageManager.queryIntentActivities(uri, PackageManager.GET_RESOLVED_FILTER)
-                    } catch (e: Exception) {
-                        AppLog.skipped("AppIntents.openInExternalApp", e)
-                    }
-                    if (listQueryIntentActivities.isNullOrEmpty()) {
-                        return false
-                    }
-                    val it = listQueryIntentActivities.iterator()
-                    while (it.hasNext()) {
-                        val intentFilter = it.next()?.filter
-                        if (intentFilter != null && (intentFilter.countDataAuthorities() != 0 || intentFilter.countDataPaths() != 0)) {
-                            return activity.startActivityIfNeeded(uri, -1)
-                        }
-                    }
-                    return false
-                }
-            } catch (_: Exception) {
-                return false
-            }
-        }
-        return false
     }
 
     @JvmStatic

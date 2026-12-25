@@ -4,5 +4,5 @@ OPUM Browser v1.1.2
 • Die Frage nach dem Standort erscheint nicht mehr doppelt
 • Dunkle Seiten: blasse Ladekreise sind sichtbar
 • Bessere Übersetzungen in allen Sprachen
-• Weniger Berechtigungen
+• Weniger Berechtigungen: Die App sieht nicht mehr alle installierten Apps
 Idee/ Problem? Einstellungen › Über die App › Feedback senden

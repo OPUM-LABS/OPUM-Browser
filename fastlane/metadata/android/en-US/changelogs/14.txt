@@ -4,5 +4,5 @@ OPUM Browser v1.1.2
 • The location question no longer comes up twice
 • Dark pages: faint loading circles are visible
 • Better translations in all languages
-• Fewer permissions
+• Fewer permissions: the app no longer sees all your installed apps
 Problem or idea? Settings › About › Send feedback

@@ -1,7 +1,7 @@
 
 OPUM Browser Datenschutzerklärung
 
-Stand: 6. Dezember 2026
+Stand: 25. Dezember 2026
 
 OPUM Browser wird von OPUM-Labs („wir“, „uns“), Schweiz, entwickelt. Kontakt: app@opum.ch
 
@@ -61,7 +61,7 @@ Die App fragt nur nach Berechtigungen, wenn eine Funktion sie braucht:
 - Benachrichtigungen: für den Fortschritt von Downloads, die Mediensteuerung, die Erinnerung, solange Inkognito-Tabs offen sind, Änderungen an beobachteten Seiten, die Timer-Kachel, eine fehlgeschlagene automatische Sicherung und offene SSH-Sitzungen.
 - Lokales Netzwerk: um Adressen in deinem Heimnetz zu öffnen (Router, NAS, eigener Server) und für den Lesezeichen-Sync mit einem Server dort. Android fragt seit Android 17 danach.
 - Apps installieren: um heruntergeladene App-Dateien (APK) zu öffnen, wenn du sie installieren willst.
-- Andere installierte Apps sehen: um Links in der zuständigen App zu öffnen (zum Beispiel einer Video- oder Karten-App) und installierte Schriften anzubieten.
+- Apps sehen, die Links oder Dateien öffnen: um Name und Symbol der App zu zeigen, die einen Link öffnet (zum Beispiel eine Video- oder Karten-App), und für die App-Liste bei „Öffnen mit“. Die vollständige Liste der installierten Apps sieht die App nicht.
 - Biometrie: zum Entsperren der App-Sperre, wenn du sie einschaltest. Deine Fingerabdruck- oder Gesichtsdaten verlassen das System nie; die App erfährt nur „entsperrt“ oder „nicht entsperrt“.
 - Speicher und Hintergrundbild: um Downloads und Bilder zu speichern und auf deinen Wunsch ein Bild als Hintergrund festzulegen. Für automatische Sicherungen erhält die App nur Zugriff auf den Ordner, den du wählst.
 - Im Vordergrund laufen: damit SSH-Sitzungen offen bleiben, während du andere Apps nutzt, mit einer Benachrichtigung, solange sie offen sind.

@@ -1,6 +1,6 @@
 # OPUM Browser Privacy Policy
 
-Last updated: 6 December 2026
+Last updated: 25 December 2026
 
 OPUM Browser is made by OPUM-Labs ("we", "us"), Switzerland. Contact: app@opum.ch
 
@@ -57,7 +57,7 @@ The app asks for permissions only when a feature needs them:
 - Notifications: for download progress, media playback controls, the reminder while incognito tabs are open, changes on pages you watch, the timer tile, a failed automatic backup and open SSH sessions.
 - Local network: to open addresses in your home network (a router, a NAS, a server of your own), and for bookmark sync with a server there. Android asks for it since Android 17.
 - Install apps: to open app files (APK) you downloaded, if you choose to install them.
-- Seeing other installed apps: to open links in the app that handles them (for example a video or map app) and to offer installed fonts.
+- Seeing apps that open links or files: to show the name and icon of the app that handles a link (for example a video or map app) and to list apps for "Open with". The app does not see the full list of installed apps.
 - Biometrics: to unlock the app lock, if you turn it on. Your fingerprint or face data never leaves the system; the app only gets "unlocked" or "not unlocked".
 - Storage and wallpaper: to save downloads and images and to set an image as wallpaper when you ask for it. For automatic backups, the app gets access only to the folder you pick.
 - Run in the foreground: to keep SSH sessions open while you use other apps, with a notification as long as they are open.

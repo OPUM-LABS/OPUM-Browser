@@ -864,4 +864,5 @@ Nur, wenn eine Funktion sie braucht:
 - **Lokales Netzwerk**: um Adressen in deinem Heimnetz zu öffnen.
 - **Biometrie**: zum Entsperren der App-Sperre. OPUM Browser erfährt nur „entsperrt“ oder nicht.
 - **Apps installieren**: um eine heruntergeladene APK zu öffnen.
-- **Andere Apps sehen**: um Links in der App zu öffnen, die dafür zuständig ist.
+- **Apps sehen, die Links oder Dateien öffnen**: für ihren Namen und ihr Symbol und für die App-Listen bei „Öffnen mit“.
+  Die vollständige Liste deiner installierten Apps sieht OPUM Browser nicht.

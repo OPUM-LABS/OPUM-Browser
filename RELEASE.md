@@ -44,7 +44,6 @@ Play, own website (APK), F-Droid. No crash reporting, no analytics, no ads: the 
       the sites you open, search, filter lists, Google News / Translate on request are your browsing, not collection
       by the app).
 - [ ] Permission declarations:
-  - `QUERY_ALL_PACKAGES`: core function web browser (open links in the app that handles them, list font apps).
   - `REQUEST_INSTALL_PACKAGES`: web browser that downloads files, including APKs the user chooses to install.
   - Foreground service type `dataSync` (download manager; on Android 14+ a user-initiated transfer job instead):
     short video of a download running.

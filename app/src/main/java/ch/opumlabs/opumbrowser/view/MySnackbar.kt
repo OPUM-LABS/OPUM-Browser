@@ -347,7 +347,7 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
         val url = siteUrl
         var pkg: String? = null
         if (!url.isNullOrEmpty()) {
-            pkg = playStorePackage(pm, url)
+            pkg = playStorePackage(url)
             if (pkg.isNullOrEmpty()) {
                 val flags = 268436992
                 try {
@@ -407,14 +407,15 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
         }
     }
 
-    private fun playStorePackage(pm: PackageManager, url: String): String? {
+    /** A Play Store page opens in the Play Store, also when its app is installed. */
+    private fun playStorePackage(url: String): String? {
         if (!url.startsWith("https://play.google.com/store/apps/details?id=")) return null
         try {
             val amp = url.indexOf('&', 46)
             if (amp <= 46 || amp >= url.length) return null
             val id = url.substring(46, amp)
             if (id.isNullOrEmpty()) return null
-            return if (pm.getLaunchIntentForPackage(id) == null) "com.android.vending" else id
+            return "com.android.vending"
         } catch (_: Exception) {
             return null
         }

@@ -7,11 +7,8 @@ import ch.opumlabs.opumbrowser.pref.store.ReadSettings
 import ch.opumlabs.opumbrowser.pref.store.PathSettings
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.AssetManager
 import android.graphics.Typeface
 import android.net.Uri
-import android.os.Build
 import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,20 +58,18 @@ import ch.opumlabs.opumbrowser.ui.components.SettingsTopBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStream
-import java.io.OutputStream
 import ch.opumlabs.opumbrowser.ui.components.Sym
 import ch.opumlabs.opumbrowser.main.StreamUtil
 import ch.opumlabs.opumbrowser.main.AppIntents
 import ch.opumlabs.opumbrowser.main.FileNames
 import ch.opumlabs.opumbrowser.ui.components.listPadding
 
-/** A selectable font file. [path] is a file path, a SAF document URI, or `app://package,dir,file` (an asset of another app). */
+/** A selectable font file. [path] is a file path or a SAF document URI. */
 private class FontEntry(val path: String, val name: String)
 
 /**
- * Custom font for the reader mode (`EXTRA_PAGE` true) or for web pages: pick a font from other font apps, the system
- * or a storage folder (TTF only), see it in a preview, optionally bold. The chosen font file is copied to the app's
+ * Custom font for the reader mode (`EXTRA_PAGE` true) or for web pages: pick a font from the system or a
+ * storage folder (TTF only), see it in a preview, optionally bold. The chosen font file is copied to the app's
  * font file only when saved, so leaving without saving changes nothing. Replaces the old view-pager screen with its
  * WebView preview.
  */
@@ -87,29 +81,7 @@ class FontSettingsActivity : OpumComposeActivity() {
         /** Copies the font at [path] (see [FontEntry]) to [dest]. */
         private fun copyFont(context: Context, path: String?, dest: String?): Boolean {
             if (path.isNullOrEmpty() || dest.isNullOrEmpty()) return false
-            if (!path.startsWith("app://")) return StreamUtil.copyFileOrUri(context, path, dest)
-            val parts = path.substring(6).split(",")
-            if (parts.size != 3 || parts.any { it.isEmpty() }) return false
-            val assets: AssetManager = try {
-                context.createPackageContext(parts[0], 0).assets
-            } catch (_: Exception) {
-                return false
-            }
-            val file = if (parts[1] == "/") parts[2] else parts[1] + "/" + parts[2]
-            var input: InputStream? = null
-            var output: OutputStream? = null
-            return try {
-                input = assets.open(file)
-                val out = StreamUtil.openFileOutput(dest, false) ?: return false
-                output = out
-                input.copyTo(out)
-                true
-            } catch (_: Exception) {
-                false
-            } finally {
-                try { output?.close() } catch (_: Exception) {}
-                try { input?.close() } catch (_: Exception) {}
-            }
+            return StreamUtil.copyFileOrUri(context, path, dest)
         }
 
         private fun isTtf(name: String?): Boolean = name != null && name.lowercase().endsWith(".ttf")
@@ -120,41 +92,6 @@ class FontSettingsActivity : OpumComposeActivity() {
             return files.filter { isTtf(it.name) && it.length() != 0L }
                 .map { FontEntry(it.path, it.name) }
                 .sortedBy { it.name.lowercase() }
-        }
-
-        /** TTF assets (also one folder level down) of installed non-system apps whose package name contains "font". */
-        private fun appFonts(context: Context): List<FontEntry> {
-            val result = ArrayList<FontEntry>()
-            try {
-                val pm = context.packageManager
-                val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(0L))
-                } else {
-                    pm.getInstalledPackages(0)
-                }
-                for (info in packages) {
-                    val pkg = info.packageName
-                    val flags = info.applicationInfo?.flags ?: continue
-                    if ((flags and 1) != 0 || !pkg.lowercase().contains("font")) continue
-                    try {
-                        val assets = context.createPackageContext(pkg, 0).assets
-                        for (entry in assets.list("") ?: emptyArray()) {
-                            if (entry.lastIndexOf('.') == -1) {
-                                for (child in assets.list(entry) ?: emptyArray()) {
-                                    if (isTtf(child)) result.add(FontEntry("app://$pkg,$entry,$child", child))
-                                }
-                            } else if (isTtf(entry)) {
-                                result.add(FontEntry("app://$pkg,/,$entry", entry))
-                            }
-                        }
-                    } catch (e: Exception) {
-                        AppLog.skipped("FontSettingsActivity.appFonts", e)
-                    }
-                }
-            } catch (e: Exception) {
-                AppLog.skipped("FontSettingsActivity.appFonts", e)
-            }
-            return result.sortedBy { it.name.lowercase() }
         }
 
         /** TTF files in the user's font folder (a SAF tree). */
@@ -194,7 +131,6 @@ class FontSettingsActivity : OpumComposeActivity() {
         var bold by remember { mutableStateOf(savedBold) }
         var tab by remember { mutableIntStateOf(0) }
         var folder by remember { mutableStateOf(PathSettings.scanFont.value ?: "") }
-        var appList by remember { mutableStateOf<List<FontEntry>?>(null) }
         var systemList by remember { mutableStateOf<List<FontEntry>?>(null) }
         var folderList by remember { mutableStateOf<List<FontEntry>?>(null) }
         var folderToast by remember { mutableStateOf(false) }
@@ -203,7 +139,6 @@ class FontSettingsActivity : OpumComposeActivity() {
 
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) {
-                appList = appFonts(context)
                 systemList = systemFonts()
             }
         }
@@ -221,7 +156,11 @@ class FontSettingsActivity : OpumComposeActivity() {
             typeface = if (selected.isEmpty()) null else withContext(Dispatchers.IO) {
                 try {
                     val file = File(cacheDir, "font_preview_${System.nanoTime()}.ttf")
-                    if (copyFont(context, selected, file.path)) Typeface.createFromFile(file).also { file.delete() } else null
+                    // a font taken from a font app before 1.1.2 (`app://...`) is only there as the copy the app uses
+                    val source = if (selected == savedPath && selected.startsWith("app://")) {
+                        if (reader) FileNames.readerFontPath(context) else FileNames.userFontPath(context)
+                    } else selected
+                    if (copyFont(context, source, file.path)) Typeface.createFromFile(file).also { file.delete() } else null
                 } catch (_: Exception) {
                     null
                 }
@@ -342,15 +281,12 @@ class FontSettingsActivity : OpumComposeActivity() {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.system_name)) })
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.storage)) })
                 }
-                val apps = appList.orEmpty()
                 val system = systemList.orEmpty()
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = listPadding(16.dp + padding.calculateBottomPadding()),
                 ) {
                     if (tab == 0) {
-                        items(apps, key = { it.path }) { FontRow(it, selected) { path -> selected = path } }
-                        if (apps.isNotEmpty() && system.isNotEmpty()) item { HorizontalDivider() }
                         items(system, key = { it.path }) { FontRow(it, selected) { path -> selected = path } }
                     } else {
                         item {

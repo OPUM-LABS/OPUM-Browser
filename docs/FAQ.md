@@ -782,4 +782,5 @@ Only when a feature needs them:
 - **Local network**: to open addresses in your home network.
 - **Biometrics**: to unlock the app lock. OPUM Browser only learns "unlocked" or not.
 - **Install apps**: to open an APK you downloaded.
-- **Seeing other apps**: to open links in the app that handles them.
+- **Seeing apps that open links or files**: for their name and icon, and for the app lists of "Open with". OPUM Browser does
+  not see the full list of your installed apps.
