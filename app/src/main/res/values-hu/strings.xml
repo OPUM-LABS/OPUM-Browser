@@ -2350,4 +2350,15 @@ Kérlek, próbáld újra később."</string>
     <string name="discover_trail">Nézd meg, mely oldalakon járt ez a lap, és ugorj bármelyikre. A Vissza gomb nyomva tartásával is.</string>
     <string name="bar_hold">Hosszú nyomás a sáv egyik gombján</string>
     <string name="bar_button_sum">Koppints egy gombra az előnézetben a művelete kiválasztásához</string>
+    <string name="down_verified">Ellenőrizve</string>
+    <string name="down_sum_match">Megegyezik a közzétett ellenőrzőösszeggel</string>
+    <string name="down_sum_differs">Nem egyezik a közzétett ellenőrzőösszeggel</string>
+    <string name="down_sum_warn">Ez a fájl nem felel meg a kiadó által közzétett ellenőrzőösszegnek. Lehet, hogy sérült vagy kicserélték, vagy a webhelyen lévő ellenőrzőösszeg elavult. Töltsd le újra, mielőtt megnyitod.</string>
+    <string name="down_sum_keep">Megtartás mindenképp</string>
+    <string name="down_changed">A kiszolgálón lévő fájl többször megváltozott a letöltés közben. Próbáld újra később.</string>
+    <string name="down_sum_paste">Összehasonlítandó ellenőrzőösszeg</string>
+    <string name="down_sum_make">Kiszámítás</string>
+    <string name="down_sum_making">Számítás…</string>
+    <string name="down_sum_same">Az ellenőrzőösszegek megegyeznek</string>
+    <string name="down_sum_other">Az ellenőrzőösszegek nem egyeznek</string>
 </resources>

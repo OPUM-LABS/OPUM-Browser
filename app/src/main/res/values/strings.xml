@@ -2352,4 +2352,15 @@
     <string name="discover_trail">See the pages this tab went through and jump to any of them. Also by holding Back.</string>
     <string name="bar_hold">Long press on a bar button</string>
     <string name="bar_button_sum">Tap a button in the preview to choose its action</string>
+    <string name="down_verified">Verified</string>
+    <string name="down_sum_match">Matches the published checksum</string>
+    <string name="down_sum_differs">Doesn\'t match the published checksum</string>
+    <string name="down_sum_warn">This file is not the one its publisher gave the checksum of. It may be damaged or replaced, or the checksum on the website is out of date. Download it again before you open it.</string>
+    <string name="down_sum_keep">Keep anyway</string>
+    <string name="down_changed">The file on the server kept changing during the download. Please try again later.</string>
+    <string name="down_sum_paste">Checksum to compare</string>
+    <string name="down_sum_make">Calculate</string>
+    <string name="down_sum_making">Calculating…</string>
+    <string name="down_sum_same">The checksums match</string>
+    <string name="down_sum_other">The checksums don\'t match</string>
 </resources>

@@ -2328,4 +2328,15 @@
     <string name="discover_trail">ดูหน้าที่แท็บนี้เคยเปิดและข้ามไปยังหน้าใดก็ได้ หรือแตะปุ่มย้อนกลับค้างไว้</string>
     <string name="bar_hold">กดค้างที่ปุ่มบนแถบ</string>
     <string name="bar_button_sum">แตะปุ่มในภาพตัวอย่างเพื่อเลือกการทำงานของปุ่ม</string>
+    <string name="down_verified">ตรวจสอบแล้ว</string>
+    <string name="down_sum_match">ตรงกับเช็กซัมที่เผยแพร่</string>
+    <string name="down_sum_differs">ไม่ตรงกับเช็กซัมที่เผยแพร่</string>
+    <string name="down_sum_warn">ไฟล์นี้ไม่ตรงกับเช็กซัมที่ผู้เผยแพร่ให้ไว้ ไฟล์อาจเสียหายหรือถูกเปลี่ยน หรือเช็กซัมบนเว็บไซต์อาจล้าสมัย โปรดดาวน์โหลดอีกครั้งก่อนเปิด</string>
+    <string name="down_sum_keep">เก็บไว้อยู่ดี</string>
+    <string name="down_changed">ไฟล์บนเซิร์ฟเวอร์เปลี่ยนแปลงหลายครั้งระหว่างการดาวน์โหลด โปรดลองอีกครั้งภายหลัง</string>
+    <string name="down_sum_paste">เช็กซัมที่จะเปรียบเทียบ</string>
+    <string name="down_sum_make">คำนวณ</string>
+    <string name="down_sum_making">กำลังคำนวณ…</string>
+    <string name="down_sum_same">เช็กซัมตรงกัน</string>
+    <string name="down_sum_other">เช็กซัมไม่ตรงกัน</string>
 </resources>

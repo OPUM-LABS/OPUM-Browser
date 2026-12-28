@@ -2370,4 +2370,15 @@ Riprova tra poco."</string>
     <string name="discover_trail">Guarda le pagine visitate in questa scheda e passa direttamente a una di esse. Anche tenendo premuto Indietro.</string>
     <string name="bar_hold">Pressione prolungata su un pulsante della barra</string>
     <string name="bar_button_sum">Tocca un pulsante nell\'anteprima per scegliere la sua azione</string>
+    <string name="down_verified">Verificato</string>
+    <string name="down_sum_match">Corrisponde al checksum pubblicato</string>
+    <string name="down_sum_differs">Non corrisponde al checksum pubblicato</string>
+    <string name="down_sum_warn">Questo file non corrisponde al checksum pubblicato dal suo autore. Potrebbe essere danneggiato o sostituito, oppure il checksum sul sito web non è aggiornato. Scaricalo di nuovo prima di aprirlo.</string>
+    <string name="down_sum_keep">Conserva comunque</string>
+    <string name="down_changed">Il file sul server è cambiato più volte durante il download. Riprova più tardi.</string>
+    <string name="down_sum_paste">Checksum da confrontare</string>
+    <string name="down_sum_make">Calcola</string>
+    <string name="down_sum_making">Calcolo in corso…</string>
+    <string name="down_sum_same">I checksum corrispondono</string>
+    <string name="down_sum_other">I checksum non corrispondono</string>
 </resources>

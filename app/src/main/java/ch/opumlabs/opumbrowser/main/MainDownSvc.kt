@@ -492,7 +492,9 @@ class MainDownSvc : Service() {
                 mime = null
             } else {
                 if (status == DownStatus.DONE) {
-                    if (!ZoneSettings.notiDown.value) {
+                    if (downItem.check.result == ch.opumlabs.opumbrowser.down.DownCheck.DIFFERS) {
+                        MainUtil.showToast(context, AppR.string.down_sum_differs)
+                    } else if (!ZoneSettings.notiDown.value) {
                         MainUtil.showToast(context, AppR.string.down_complete)
                     }
                 } else if (status == DownStatus.FAILED) {
@@ -651,6 +653,16 @@ class MainDownSvc : Service() {
         var noSpace: Boolean = false
         var sizeMismatch: Boolean = false
         var rangeIgnored: Boolean = false
+        /** The file on the server kept changing while it was downloaded. */
+        var fileChanged: Boolean = false
+        /** How often this download began anew by itself, since the file had changed. */
+        var startedOver: Int = 0
+        /** Counts the starts (also after a pause): the workers of an earlier one stop, two never write the same part. */
+        @Volatile var run: Int = 0
+        /** Version and checksums of the file. */
+        var check: ch.opumlabs.opumbrowser.down.DownCheck = ch.opumlabs.opumbrowser.down.DownCheck()
+        /** Calculates the checksums while a plain file is saved. */
+        var checksums: ch.opumlabs.opumbrowser.down.ChecksumMaker? = null
         /** The playlist is a live stream (no end marker). */
         var isLiveStream: Boolean = false
         /** The server's answer when it refused the download for good (403 …), 0 = none. */
@@ -717,6 +729,9 @@ class MainDownSvc : Service() {
         fun onFinished(downItem: DownItem?)
 
         fun onFailed(downItem: DownItem?)
+
+        /** The parts here and the file on the server no longer fit: the download [run] begins anew. */
+        fun onStartOver(downItem: DownItem, run: Int) {}
     }
 
     interface DownZipListener {
@@ -891,6 +906,8 @@ class MainDownSvc : Service() {
         if (item == null || item.url.isNullOrEmpty() || item.path.isNullOrEmpty() || appCtx == null || uiHandler == null) {
             return
         }
+        // from here on the workers of an earlier start (one still waiting for data after a pause) write nothing any more
+        val run = synchronized(item) { ++item.run }
         var url = item.url
         var audioUrl: String? = null
         if (item.urlType == 15) {
@@ -904,6 +921,7 @@ class MainDownSvc : Service() {
         val fresh = FileNames.downFilePath(appCtx, item.path)?.let { dir ->
             File(dir).listFiles()?.none { it.length() > 0 } ?: true
         } ?: true
+        if (fresh) item.check.restart()
         if (item.readSize > 0L && item.videoLength <= 0L && audioUrl.isNullOrEmpty()) {
             // the size came with the download (sheet): it is the file's length, which splitting needs (it stayed 0,
             // so such downloads were never split)
@@ -981,10 +999,10 @@ class MainDownSvc : Service() {
         val listener: DownSaveListener = finishItemStep()
         // the download connections' own bounded pool (was the app's unbounded one)
         for (index in 0..<item.partCount) {
-            ch.opumlabs.opumbrowser.down.DownPool.execute { savePartStep(item, url, index, partDigits, listener) }
+            ch.opumlabs.opumbrowser.down.DownPool.execute { savePartStep(item, url, index, partDigits, listener, run) }
         }
         if (item.urlType == 15) {
-            ch.opumlabs.opumbrowser.down.DownPool.execute { saveAudioTask(item, audioUrl, listener) }
+            ch.opumlabs.opumbrowser.down.DownPool.execute { saveAudioTask(item, audioUrl, listener, run) }
         }
         uiHandler?.postDelayed({ downloadProgressTask(item) }, 1000L)
     }
@@ -1069,6 +1087,7 @@ class MainDownSvc : Service() {
                     row.urlType = urlType(row.url)
                     row.oldParts = cursor.getInt(cursor.getColumnIndex("_fast"))
                     row.isReserved = false
+                    row.check = ch.opumlabs.opumbrowser.down.DownCheck.decode(cursor.getString(cursor.getColumnIndex("_rsv2")))
                     item = row
                 }
             } catch (e: Exception) {
@@ -1516,7 +1535,8 @@ class MainDownSvc : Service() {
                     sb.append(name)
                     name = sb.toString()
                 }
-                if (downItem.noteFlag) {
+                val differs = downItem.check.result == ch.opumlabs.opumbrowser.down.DownCheck.DIFFERS
+                if (downItem.noteFlag || differs) { // the list explains it
                     intent = Intent(appCtx, ch.opumlabs.opumbrowser.ui.lists.DownloadListActivity::class.java)
                     intent.putExtra("EXTRA_ID", downItem.id)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1533,7 +1553,7 @@ class MainDownSvc : Service() {
                 val builder = NotificationCompat.Builder(this, "Download")
                 builder.setSmallIcon(AppR.drawable.outline_download_done_white_24)
                 builder.setContentTitle(name)
-                builder.setContentText(getString(AppR.string.down_complete))
+                builder.setContentText(getString(if (differs) AppR.string.down_sum_differs else AppR.string.down_complete))
                 builder.setProgress(0, 0, false)
                 builder.setContentIntent(activity)
                 builder.priority = NotificationCompat.PRIORITY_HIGH
@@ -1643,6 +1663,13 @@ class MainDownSvc : Service() {
             downItem.oldParts = parts
             downItem.urlType = urlType(url)
             downItem.isReserved = isReserved
+            if (sync) {
+                downItem.check = ch.opumlabs.opumbrowser.down.DownCheck.decode(DbBookDown.checkOf(appCtx, itemId))
+            } else {
+                // the checksums the page showed for this file; also clears those of an earlier file in this place
+                ch.opumlabs.opumbrowser.web.PageChecksums.take(url)?.let { downItem.check = it }
+                DbBookDown.setCheck(appCtx, itemId, downItem.check.encode())
+            }
             queue.add(downItem)
             if (isReserved) {
                 showProgressNoti(downItem)
@@ -1884,6 +1911,7 @@ class MainDownSvc : Service() {
                 SecretSettings.secretDown.value,
                 false
             )
+            if (downItem.status == DownStatus.DONE) DbBookDown.setCheck(this.appCtx, downItem.id, downItem.check.encode())
             val uriItem: UriItem? = if (downItem.status == DownStatus.DONE) downItem.uriItem else null
             val fileType = if (downItem.status == DownStatus.DONE && uriItem != null) downItem.fileType else 0
             if (downItem.status == DownStatus.DONE && uriItem != null && fileType != 4 && fileType != 5 && fileType != 6) {
@@ -1961,6 +1989,9 @@ class MainDownSvc : Service() {
             }
             if (downItem.sizeMismatch) {
                 return AppR.string.down_size_mismatch
+            }
+            if (downItem.fileChanged) {
+                return AppR.string.down_changed
             }
             if (downItem.rangeIgnored) {
                 return AppR.string.down_no_ranges

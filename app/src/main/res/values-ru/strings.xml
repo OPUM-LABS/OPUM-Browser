@@ -2389,4 +2389,15 @@
     <string name="discover_trail">Посмотрите, какие страницы открывались в этой вкладке, и перейдите прямо к любой из них. Также удерживанием кнопки «Назад».</string>
     <string name="bar_hold">Долгое нажатие на кнопку панели</string>
     <string name="bar_button_sum">Нажмите на кнопку в предпросмотре, чтобы выбрать её действие</string>
+    <string name="down_verified">Проверено</string>
+    <string name="down_sum_match">Совпадает с опубликованной контрольной суммой</string>
+    <string name="down_sum_differs">Не совпадает с опубликованной контрольной суммой</string>
+    <string name="down_sum_warn">Этот файл не соответствует контрольной сумме, которую опубликовал его издатель. Возможно, он повреждён или подменён, либо сумма на сайте устарела. Скачайте его ещё раз, прежде чем открывать.</string>
+    <string name="down_sum_keep">Всё равно оставить</string>
+    <string name="down_changed">Файл на сервере несколько раз изменился во время загрузки. Повторите попытку позже.</string>
+    <string name="down_sum_paste">Контрольная сумма для сравнения</string>
+    <string name="down_sum_make">Вычислить</string>
+    <string name="down_sum_making">Вычисление…</string>
+    <string name="down_sum_same">Контрольные суммы совпадают</string>
+    <string name="down_sum_other">Контрольные суммы не совпадают</string>
 </resources>

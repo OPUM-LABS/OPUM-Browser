@@ -648,6 +648,22 @@ Datensparmodus oder auf Geräten mit wenig Arbeitsspeicher. Dateien unter 8 MB u
 nutzen eine Verbindung. Ist dein eigener Internetanschluss die Grenze, helfen mehr Teile nicht. Die Anzahl wählst du
 selbst unter **Einstellungen › Downloads › Verbindungen pro Download**.
 
+### Woher weiss ich, dass ein Download unversehrt angekommen ist?
+
+OPUM Browser prüft das von selbst. Er vergleicht die Grösse mit der des Servers und beginnt von vorn, wenn sich die Datei
+während des Downloads auf dem Server ändert, damit nie alte und neue Teile gemischt werden.
+
+Ist für die Datei eine Prüfsumme veröffentlicht, vergleicht die App auch diese: eine, die der Server mitschickt, eine auf der
+Seite, von der du herunterlädst, oder eine in einer Prüfsummen-Datei, auf die die Seite verlinkt (etwa `SHA256SUMS`). In den
+**Downloads** steht dann bei Übereinstimmung **Geprüft**; weicht die Datei ab, wirst du gewarnt und kannst sie erneut
+herunterladen oder behalten. Die meisten Websites veröffentlichen keine Prüfsumme, dann sagt die App nichts.
+
+Selbst vergleichen kannst du unter **Details** im ⋮-Menü der Datei: Dort steht der SHA-256-Wert, und in ein Feld kannst du
+eine Prüfsumme einfügen (SHA-256, SHA-512, SHA-1 oder MD5).
+
+Eine passende Prüfsumme heisst, dass du die Datei hast, die die Website veröffentlicht. Sie heisst nicht, dass die Datei
+harmlos ist.
+
 ### Wo landen Downloads, und kann ich das ändern?
 
 Standardmässig im Download-Ordner des Telefons. Unter **Einstellungen › Downloads** änderst du das
@@ -852,6 +868,7 @@ Ausser zu den Seiten, die du öffnest, verbindet sich die App nur, wenn du eine 
   Wahl;
 - Wikipedia oder Bing für das Bild des Tages, wenn du es einschaltest;
 - die Seiten, die du beobachtest, wenn sie geprüft werden;
+- eine Prüfsummen-Datei, auf die die Seite verlinkt, wenn du dort eine Datei herunterlädst;
 - die offene Seite, für die Beschreibung ihrer eigenen Suche, wenn du in der Adressleiste zu tippen beginnst.
 - die SSH-Server, die du hinzufügst, wenn du dich mit ihnen verbindest.
 

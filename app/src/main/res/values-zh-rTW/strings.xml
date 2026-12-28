@@ -2326,4 +2326,15 @@
     <string name="discover_trail">查看此分頁經過的頁面，並直接跳到其中任何一個。長按「上一頁」也可開啟。</string>
     <string name="bar_hold">長按工具列按鈕</string>
     <string name="bar_button_sum">輕觸預覽中的按鈕以選擇其動作</string>
+    <string name="down_verified">已驗證</string>
+    <string name="down_sum_match">與公布的總和檢查碼相符</string>
+    <string name="down_sum_differs">與公布的總和檢查碼不符</string>
+    <string name="down_sum_warn">此檔案與發布者提供的總和檢查碼不符。檔案可能已損毀或遭替換，也可能是網站上的總和檢查碼已過時。開啟前請重新下載。</string>
+    <string name="down_sum_keep">仍要保留</string>
+    <string name="down_changed">下載期間伺服器上的檔案多次變更，請稍後再試。</string>
+    <string name="down_sum_paste">要比較的總和檢查碼</string>
+    <string name="down_sum_make">計算</string>
+    <string name="down_sum_making">正在計算…</string>
+    <string name="down_sum_same">總和檢查碼相符</string>
+    <string name="down_sum_other">總和檢查碼不符</string>
 </resources>

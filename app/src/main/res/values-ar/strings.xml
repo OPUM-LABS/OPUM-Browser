@@ -2429,4 +2429,15 @@
     <string name="discover_trail">شاهد الصفحات التي مرت بها علامة التبويب هذه وانتقل مباشرة إلى أي منها. أيضًا بالضغط المطول على زر الرجوع.</string>
     <string name="bar_hold">الضغط مطولًا على زر في الشريط</string>
     <string name="bar_button_sum">انقر على زر في المعاينة لاختيار إجرائه</string>
+    <string name="down_verified">تم التحقق</string>
+    <string name="down_sum_match">يطابق المجموع الاختباري المنشور</string>
+    <string name="down_sum_differs">لا يطابق المجموع الاختباري المنشور</string>
+    <string name="down_sum_warn">هذا الملف لا يطابق المجموع الاختباري الذي نشره صاحبه. قد يكون تالفًا أو مستبدلًا، أو أن المجموع الاختباري على موقع الويب قديم. نزّله مرة أخرى قبل فتحه.</string>
+    <string name="down_sum_keep">الاحتفاظ به على أي حال</string>
+    <string name="down_changed">تغيّر الملف على الخادم عدة مرات أثناء التنزيل. يُرجى المحاولة لاحقًا.</string>
+    <string name="down_sum_paste">المجموع الاختباري للمقارنة</string>
+    <string name="down_sum_make">حساب</string>
+    <string name="down_sum_making">جارٍ الحساب…</string>
+    <string name="down_sum_same">المجموعان الاختباريان متطابقان</string>
+    <string name="down_sum_other">المجموعان الاختباريان غير متطابقين</string>
 </resources>

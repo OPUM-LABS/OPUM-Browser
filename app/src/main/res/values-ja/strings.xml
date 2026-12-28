@@ -2329,4 +2329,15 @@ HTTPSをサポートしていないサイトには接続できないことがあ
     <string name="discover_trail">このタブで開いたページを一覧で見て、どのページにも直接移動できます。「戻る」の長押しでも開きます。</string>
     <string name="bar_hold">バーのボタンを長押し</string>
     <string name="bar_button_sum">プレビューのボタンをタップして操作を選びます</string>
+    <string name="down_verified">確認済み</string>
+    <string name="down_sum_match">公開されているチェックサムと一致します</string>
+    <string name="down_sum_differs">公開されているチェックサムと一致しません</string>
+    <string name="down_sum_warn">このファイルは、公開元が示すチェックサムと一致しません。破損しているか差し替えられた可能性があります。または、ウェブサイトのチェックサムが古い可能性があります。開く前にもう一度ダウンロードしてください。</string>
+    <string name="down_sum_keep">このまま保持</string>
+    <string name="down_changed">ダウンロード中にサーバー上のファイルが何度も変更されました。しばらくしてからもう一度お試しください。</string>
+    <string name="down_sum_paste">比較するチェックサム</string>
+    <string name="down_sum_make">計算</string>
+    <string name="down_sum_making">計算中…</string>
+    <string name="down_sum_same">チェックサムは一致しています</string>
+    <string name="down_sum_other">チェックサムは一致していません</string>
 </resources>

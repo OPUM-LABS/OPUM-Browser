@@ -2329,4 +2329,15 @@
     <string name="discover_trail">查看此标签页经过的页面，并直接跳转到其中任意一个。长按“后退”也可打开。</string>
     <string name="bar_hold">长按工具栏按钮</string>
     <string name="bar_button_sum">点按预览中的按钮以选择其操作</string>
+    <string name="down_verified">已验证</string>
+    <string name="down_sum_match">与发布的校验和一致</string>
+    <string name="down_sum_differs">与发布的校验和不一致</string>
+    <string name="down_sum_warn">此文件与发布者提供的校验和不一致。文件可能已损坏或被替换，也可能是网站上的校验和已过时。打开前请重新下载。</string>
+    <string name="down_sum_keep">仍然保留</string>
+    <string name="down_changed">下载期间服务器上的文件多次发生变化，请稍后再试。</string>
+    <string name="down_sum_paste">要比较的校验和</string>
+    <string name="down_sum_make">计算</string>
+    <string name="down_sum_making">正在计算…</string>
+    <string name="down_sum_same">校验和一致</string>
+    <string name="down_sum_other">校验和不一致</string>
 </resources>

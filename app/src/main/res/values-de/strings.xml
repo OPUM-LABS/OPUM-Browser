@@ -2344,4 +2344,15 @@ Bitte versuche es später noch einmal."</string>
     <string name="discover_trail">Sieh, über welche Seiten dieser Tab ging, und springe direkt zu einer davon. Auch per langem Druck auf Zurück.</string>
     <string name="bar_hold">Langes Drücken auf eine Schaltfläche der Leiste</string>
     <string name="bar_button_sum">Tippe in der Vorschau auf eine Schaltfläche, um ihre Aktion zu wählen</string>
+    <string name="down_verified">Geprüft</string>
+    <string name="down_sum_match">Stimmt mit der veröffentlichten Prüfsumme überein</string>
+    <string name="down_sum_differs">Stimmt nicht mit der veröffentlichten Prüfsumme überein</string>
+    <string name="down_sum_warn">Diese Datei passt nicht zu der Prüfsumme, die der Anbieter veröffentlicht hat. Vielleicht ist sie beschädigt oder ausgetauscht worden, oder die Prüfsumme auf der Website ist veraltet. Lade sie erneut herunter, bevor du sie öffnest.</string>
+    <string name="down_sum_keep">Trotzdem behalten</string>
+    <string name="down_changed">Die Datei auf dem Server hat sich während des Downloads immer wieder geändert. Bitte versuche es später erneut.</string>
+    <string name="down_sum_paste">Prüfsumme zum Vergleichen</string>
+    <string name="down_sum_make">Berechnen</string>
+    <string name="down_sum_making">Wird berechnet …</string>
+    <string name="down_sum_same">Die Prüfsummen stimmen überein</string>
+    <string name="down_sum_other">Die Prüfsummen stimmen nicht überein</string>
 </resources>

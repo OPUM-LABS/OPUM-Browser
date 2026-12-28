@@ -1293,4 +1293,15 @@
     <string name="discover_trail">Veja as páginas por onde este separador passou e vá diretamente para qualquer uma. Também mantendo Voltar premido.</string>
     <string name="bar_hold">Toque longo num botão da barra</string>
     <string name="bar_button_sum">Toque num botão na pré-visualização para escolher a sua ação</string>
+    <string name="down_verified">Verificado</string>
+    <string name="down_sum_match">Corresponde à soma de verificação publicada</string>
+    <string name="down_sum_differs">Não corresponde à soma de verificação publicada</string>
+    <string name="down_sum_warn">Este ficheiro não corresponde à soma de verificação publicada pelo autor. Pode estar danificado ou ter sido substituído, ou a soma no site está desatualizada. Transfira-o novamente antes de o abrir.</string>
+    <string name="down_sum_keep">Manter mesmo assim</string>
+    <string name="down_changed">O ficheiro no servidor mudou várias vezes durante a transferência. Tente novamente mais tarde.</string>
+    <string name="down_sum_paste">Soma de verificação para comparar</string>
+    <string name="down_sum_make">Calcular</string>
+    <string name="down_sum_making">A calcular…</string>
+    <string name="down_sum_same">As somas de verificação são iguais</string>
+    <string name="down_sum_other">As somas de verificação são diferentes</string>
 </resources>

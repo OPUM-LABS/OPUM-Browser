@@ -2038,4 +2038,15 @@ Por favor, tente novamente mais tarde."</string>
     <string name="discover_trail">Veja as páginas por onde esta guia passou e vá direto a qualquer uma. Também mantendo Voltar pressionado.</string>
     <string name="bar_hold">Toque longo em um botão da barra</string>
     <string name="bar_button_sum">Toque em um botão na prévia para escolher a ação dele</string>
+    <string name="down_verified">Verificado</string>
+    <string name="down_sum_match">Corresponde à soma de verificação publicada</string>
+    <string name="down_sum_differs">Não corresponde à soma de verificação publicada</string>
+    <string name="down_sum_warn">Este arquivo não corresponde à soma de verificação publicada pelo autor. Ele pode estar danificado ou ter sido trocado, ou a soma no site está desatualizada. Baixe-o novamente antes de abrir.</string>
+    <string name="down_sum_keep">Manter mesmo assim</string>
+    <string name="down_changed">O arquivo no servidor mudou várias vezes durante o download. Tente novamente mais tarde.</string>
+    <string name="down_sum_paste">Soma de verificação para comparar</string>
+    <string name="down_sum_make">Calcular</string>
+    <string name="down_sum_making">Calculando…</string>
+    <string name="down_sum_same">As somas de verificação são iguais</string>
+    <string name="down_sum_other">As somas de verificação são diferentes</string>
 </resources>

@@ -100,6 +100,7 @@ archive themselves when you stop using them.
 - Search on the open site right from the address bar, or keep its search as a search engine
 - Desktop sites with one switch
 - Fast download manager: loads larger files in several parts at once, with pause, resume and notifications; share a file link to "Download with OPUM Browser"
+- Downloads checked on arrival: complete, all of the same version, and compared with the published checksum when there is one
 - Watch a page, or a part of it, and get a notification when it changes; follow a price on a chart
 - Tap a PDF link and read it right in the app, with your login on that site; download it only if you want to
 - Save pages, print to PDF

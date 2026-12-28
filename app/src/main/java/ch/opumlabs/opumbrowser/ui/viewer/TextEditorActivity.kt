@@ -381,7 +381,10 @@ class TextEditorActivity : OpumComposeActivity() {
         lifecycleScope.launchWork(context, "TextEditor.save", {
             try {
                 when (at) {
-                    is Place.Local -> writeLocal(context, at.address, bytes)
+                    is Place.Local -> {
+                        writeLocal(context, at.address, bytes)
+                        ch.opumlabs.opumbrowser.db.book.DbBookDown.forgetCheck(context, at.address)
+                    }
                     is Place.Server -> writeServer(at, bytes)
                     else -> Unit
                 }

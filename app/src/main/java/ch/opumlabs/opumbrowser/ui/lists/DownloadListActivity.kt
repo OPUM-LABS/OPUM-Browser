@@ -13,6 +13,7 @@ import ch.opumlabs.opumbrowser.main.VideoType
 import ch.opumlabs.opumbrowser.main.UrlExtract
 import ch.opumlabs.opumbrowser.main.AppLog
 import ch.opumlabs.opumbrowser.async.launchWork
+import ch.opumlabs.opumbrowser.down.DownCheck
 import ch.opumlabs.opumbrowser.down.DownStatus
 import ch.opumlabs.opumbrowser.list.ListKind
 import ch.opumlabs.opumbrowser.list.FileType
@@ -160,7 +161,9 @@ class DownloadListActivity : OpumComposeActivity() {
 
         private fun progress(item: DownItem?) {
             if (!connected || item == null) return
-            DataBookDown.instance(applicationContext).updateState(item.status, item.id, item.readSize, item.totalSize)
+            val cache = DataBookDown.instance(applicationContext)
+            cache.updateState(item.status, item.id, item.readSize, item.totalSize)
+            if (item.status == DownStatus.DONE) cache.itemFor(item.id)?.check = item.check.encode()
             trackSpeed(item.id, item.status, item.totalSize)
             // the site answered 429 (too many requests): the row says so while it waits
             if (item.httpStatus == 429) limited.add(item.id) else limited.remove(item.id)
@@ -301,6 +304,7 @@ class DownloadListActivity : OpumComposeActivity() {
         var menu by remember { mutableStateOf(false) }
         var itemMenu by remember { mutableStateOf<ChildItem?>(null) }
         var details by remember { mutableStateOf<ChildItem?>(null) }
+        var differs by remember { mutableStateOf<ChildItem?>(null) }
         var sorting by remember { mutableStateOf(false) }
         var sortKey by remember { mutableIntStateOf(ListSettings.bookDownItem.value) }
         var reverse by remember { mutableStateOf(ListSettings.bookDownRvse.value) }
@@ -476,6 +480,7 @@ class DownloadListActivity : OpumComposeActivity() {
                                     if (selected.isNotEmpty()) { if (key in selected) selected.remove(key) else selected.add(key) }
                                     else if (item.listType != FileType.SAVED_PAGE && item.status in intArrayOf(1, 2, 4) &&
                                         !(item.listType == FileType.VIDEO && item.status != DownStatus.FAILED && !item.url.isNullOrEmpty() && item.blockPerms > 1)) toggle(item)
+                                    else if (isDifferent(item)) differs = item
                                     else openItem(item)
                                 },
                                 onLongClick = { if (key in selected) selected.remove(key) else selected.add(key) },
@@ -526,6 +531,7 @@ class DownloadListActivity : OpumComposeActivity() {
                         SheetLine(black(R.drawable.outline_apps_black_24, R.drawable.outline_apps_dark_24), stringResource(R.string.open_with)) {
                             itemMenu = null
                             if (!FileNames.isReadableFile(context, item.path)) MainUtil.showToast(context, R.string.invalid_path)
+                            else if (isDifferent(item)) differs = item
                             else openWith(item, true)
                         }
                     }
@@ -555,7 +561,22 @@ class DownloadListActivity : OpumComposeActivity() {
                 if (item.size > 0) append("\n\n").append(TextFormat.sizeLabel(item.size))
                 if (item.time > 0) append("\n").append(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(item.time)))
             }
-            InfoDialog(item.name ?: stringResource(R.string.details), lines) { details = null }
+            if (item.listType == FileType.SAVED_PAGE || item.status != DownStatus.DONE) InfoDialog(item.name ?: stringResource(R.string.details), lines) { details = null }
+            else DownloadDetailsSheet(item, lines) { details = null }
+        }
+        differs?.let { item ->
+            DownloadDiffersSheet(
+                shownName(item),
+                onAgain = {
+                    // into the same place: the file that is there is not the right one
+                    MainApp.from(applicationContext)?.sendDownAction(item.id)
+                },
+                onKeep = {
+                    item.check = DownCheck.decode(item.check).apply { this.result = DownCheck.KEPT }.encode()
+                    DbBookDown.setCheck(context, item.id, item.check.orEmpty())
+                    version++
+                },
+            ) { differs = null }
         }
         if (sorting) {
             ch.opumlabs.opumbrowser.ui.components.OpumSheetDialog(
@@ -620,6 +641,10 @@ class DownloadListActivity : OpumComposeActivity() {
         if (AppIntents.openWithApp(this, path, mime, false, chooser)) return
         DialogOpenType(this, 0, path, chooser)
     }
+
+    /** A finished file that is not the one its publisher gave the checksum of. */
+    private fun isDifferent(item: ChildItem): Boolean =
+        item.listType != FileType.SAVED_PAGE && item.status == DownStatus.DONE && DownCheck.decode(item.check).result == DownCheck.DIFFERS
 
     /** Tap on a row (see the class comment). */
     private fun openItem(item: ChildItem) {
@@ -1010,7 +1035,10 @@ private fun DownloadRow(
                 item.listType == FileType.SAVED_PAGE || status == DownStatus.DONE -> {
                     val date = if (item.time > 0) TextFormat.formatDate(item.time, null, "yyyy.MM.dd") else null
                     val size = if (item.size > 0) TextFormat.sizeLabel(item.size) else null
-                    Text(listOfNotNull(date, size).joinToString("   "))
+                    Column {
+                        Text(listOfNotNull(date, size).joinToString("   "))
+                        if (item.listType != FileType.SAVED_PAGE) DownloadCheckLine(item.check)
+                    }
                 }
                 status == DownStatus.INVALID -> Text(stringResource(R.string.invalid_url))
                 else -> Column {

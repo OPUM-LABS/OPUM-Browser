@@ -597,6 +597,21 @@ joins them at the end: 4 connections on Wi-Fi, 2 on mobile data, with Data Saver
 Files under 8 MB, and servers that don't support it, use one connection. If your own internet connection is the limit,
 more parts don't help. You can choose the number yourself under **Settings › Downloads › Connections per download**.
 
+### How do I know a download arrived intact?
+
+OPUM Browser checks it by itself. It compares the size with the server's, and starts again if the file changes on the server
+during the download, so old and new pieces are never mixed.
+
+If a checksum is published for the file, the app compares that too: one the server sends along, one on the page you downloaded
+from, or one in a checksum file the page links to (such as `SHA256SUMS`). In **Downloads**, a match shows **Verified**; if the
+file differs, you get a warning and can download it again or keep it. Most websites publish no checksum, and then the app
+says nothing.
+
+To compare one yourself, choose **Details** in the file's ⋮ menu: it shows the SHA-256 and has a field to paste a checksum
+(SHA-256, SHA-512, SHA-1 or MD5).
+
+A matching checksum means that you have the file the website published. It does not mean that the file is harmless.
+
 ### Where do downloads go, and can I change it?
 
 By default to the phone's Download folder. **Settings › Downloads** lets you change the **Download location**, hand
@@ -769,6 +784,7 @@ Apart from the sites you open, the app only connects when you use a feature that
   Bank's rates (through Frankfurter), CoinGecko, Wikipedia, DeepL, and the news feeds you choose;
 - Wikipedia or Bing, for the picture of the day, if you turn it on;
 - the pages you watch, when they are checked;
+- a checksum file the page links to, when you download a file there;
 - the open site, for the description of its own search, when you start typing in the address bar.
 - the SSH servers you add, when you connect to them.
 

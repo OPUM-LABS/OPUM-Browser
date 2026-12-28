@@ -1,6 +1,7 @@
 package ch.opumlabs.opumbrowser.down
 
 import android.content.Context
+import ch.opumlabs.opumbrowser.db.book.DbBookDown
 import ch.opumlabs.opumbrowser.pref.store.ZoneSettings
 import android.webkit.URLUtil
 import ch.opumlabs.opumbrowser.main.MainDownSvc
@@ -33,9 +34,10 @@ object DownSavePath {
         wait: Int,
         retries: Int,
         resumed: Boolean,
-        listener: DownSaveListener
+        listener: DownSaveListener,
+        run: Int,
     ) {
-        if (item == null) {
+        if (item == null || item.run != run) {
             return
         }
         if (url.isNullOrEmpty() || item.path.isNullOrEmpty()) {
@@ -55,13 +57,17 @@ object DownSavePath {
         }
         val path = MainDownSvc.segmentName(part, digits, item.segmentDir)
         val attempt =
-            transfer(context, item, url, path, start, length, item.partCount == 1, wait, resumed, listener)
-        if (attempt == null) {
+            transfer(context, item, url, path, start, length, item.partCount == 1, wait, resumed, listener, run)
+        if (attempt == null || item.run != run) {
+            return
+        }
+        if (attempt.startOver) {
+            listener.onStartOver(item, run)
             return
         }
         if (attempt.noConnection) {
             if (item.status == DownStatus.RUNNING) {
-                fetchPathPart(context, item, url, part, digits, 0, retries, null, false, listener)
+                fetchPathPart(context, item, url, part, digits, 0, retries, null, false, listener, 0, run)
             }
             return
         }
@@ -81,11 +87,12 @@ object DownSavePath {
                 part,
                 digits,
                 attempt.wait,
-                if (attempt.progressed) 0 else retries,
+                if (attempt.progressed && !attempt.cutAgain) 0 else retries,
                 attempt.location,
                 attempt.progressed,
                 listener,
                 attempt.retryAfterMs,
+                run,
             )
         } else {
             listener.onFailed(item)
@@ -97,12 +104,16 @@ object DownSavePath {
      * complete (the listener has been told), otherwise what the caller should do next.
      *
      * @param single whether this is the only stream (a range header is then sent only to resume)
+     * @param run    the start of the download this belongs to ([DownItem.run]); a later one ends it
      */
     @JvmStatic
     fun transfer(
         context: Context?, item: DownItem, url: String?, path: String, start: Long, length: Long,
-        single: Boolean, wait: Int, resumed: Boolean, listener: DownSaveListener
+        single: Boolean, wait: Int, resumed: Boolean, listener: DownSaveListener, run: Int
     ): Attempt? {
+        fun going() = item.status == DownStatus.RUNNING && item.run == run
+        /** A plain file (not the streams of a video): its versions and checksums are looked after. */
+        val plain = item.urlType == 0
         val donePath = path + "f"
         val done = File(donePath).length()
         if (done > 0) {
@@ -154,14 +165,24 @@ object DownSavePath {
                 if (single) {
                     countExisting(item, -doneBytes, false)
                     doneBytes = 0
+                } else if (plain) {
+                    result.startOver = true // with one connection
+                    result.retry = false
                 } else {
                     item.rangeIgnored = true
                     result.permanent = true
                     result.retry = false
                 }
             }
-            if (result.permanent) {
+            if (result.permanent || result.startOver) {
                 // handled below (nothing is read)
+            } else if (rangeSent && status == 416 && ContentRange.sizeOnly(conn.getHeaderField("Content-Range")) == start + doneBytes && doneBytes > 0) {
+                // nothing is left to send: the file was complete, only its size had not been known
+                finished = going()
+                result.retry = false
+            } else if (rangeSent && status == 416 && plain && doneBytes > 0) {
+                result.startOver = true // the file is shorter than what is here: another version
+                result.retry = false
             } else if (status in PERMANENT) {
                 item.httpStatus = status
                 result.permanent = true
@@ -180,7 +201,24 @@ object DownSavePath {
                 if (URLUtil.isNetworkUrl(location) && location != url) {
                     result.location = location
                 }
-            } else {
+            } else if (rangeSent && status == 206 && !rangeFits(conn, start + doneBytes)) {
+                // other bytes than asked for: written here they would break the file
+                if (plain) {
+                    result.startOver = true
+                } else if (single) {
+                    countExisting(item, -doneBytes, false)
+                    File(path).delete()
+                    result.location = url
+                } else {
+                    item.rangeIgnored = true
+                    result.permanent = true
+                }
+                result.retry = !result.startOver && !result.permanent
+            } else if (plain && !sameVersion(context, item, conn, status)) {
+                // the file changed on the server since the first byte: old and new pieces must not be joined
+                result.startOver = true
+                result.retry = false
+            } else if (going()) {
                 `in` = conn.inputStream
                 // a file the server says is empty: kept as an empty download, not retried over https
                 item.emptyAnswer = status == 200 && conn.getHeaderField("Content-Length") == "0"
@@ -188,13 +226,18 @@ object DownSavePath {
                 out = StreamUtil.openOutput(context, path, doneBytes > 0)
                 // 64 KB reads (was 1 KB: many more system calls at high speed)
                 val buf = ByteArray(BUFFER_SIZE)
+                val announced = conn.contentLengthLong
+                var received = 0L
+                var cut = false
                 try {
-                    while (true) {
-                        if (item.status != DownStatus.RUNNING) break
+                    while (going()) {
                         val read = `in`.read(buf, 0, buf.size)
                         if (read == -1) break
+                        if (!going()) break // paused or started again while waiting for data
                         addBytes(item, read)
                         (out ?: throw java.io.IOException("no output stream")).write(buf, 0, read)
+                        received += read
+                        doneBytes += read
                         result.progressed = true
                         val now = System.currentTimeMillis()
                         if (item.lastTime == 0L || now - item.lastTime > 800) {
@@ -205,9 +248,14 @@ object DownSavePath {
                         }
                     }
                 } catch (_: EOFException) {
+                    // the connection broke off in an answer without a length: complete only if the size is known and fits
+                    cut = length <= 0 || doneBytes != length
                 }
-                finished = item.status == DownStatus.RUNNING
-                result.retry = false
+                if ((announced >= 0 && received < announced) || (!single && doneBytes < length)) cut = true
+                finished = going() && !cut
+                result.retry = cut
+                // a server that always breaks off at the same place is not asked forever
+                result.cutAgain = cut && doneBytes <= have
             }
         } catch (_: Exception) {
             result.retry = true
@@ -225,10 +273,43 @@ object DownSavePath {
             }
         }
         conn.disconnect()
-        if (finished) {
+        if (finished && item.run == run) {
             File(path).renameTo(File(donePath))
         }
         return result
+    }
+
+    /** The partial answer starts where it was asked to (a server that does not say so is believed). */
+    private fun rangeFits(conn: java.net.HttpURLConnection, from: Long): Boolean {
+        val range = ContentRange.parse(conn.getHeaderField("Content-Range")) ?: return true
+        return range.start == from
+    }
+
+    /**
+     * Compares the version and size of the file with the first answer's and notes the server's checksums. A whole file
+     * sent anew (200) starts from its first byte, so it is the version from here on. False: another version.
+     */
+    private fun sameVersion(context: Context?, item: DownItem, conn: java.net.HttpURLConnection, status: Int): Boolean {
+        val whole = status == 200
+        if (whole) {
+            item.check.restart()
+            val size = conn.contentLengthLong
+            if (size > 0 && size != item.videoLength) {
+                item.videoLength = size
+                item.readSize = size
+                DbBookDown.setSize(context, item.id, size, 0)
+            } else if (size < 0) {
+                item.videoLength = 0
+            }
+        } else if (status == 206) {
+            val total = ContentRange.parse(conn.getHeaderField("Content-Range"))?.total ?: -1L
+            if (total > 0 && item.videoLength > 0 && total != item.videoLength) return false
+        } else {
+            return true
+        }
+        val same = item.check.accept(ServerMark.of(conn)) { DbBookDown.setCheck(context, item.id, item.check.encode()) }
+        if (same) item.check.add(ChecksumText.fromHeaders(whole) { conn.getHeaderField(it) })
+        return same
     }
 
     /** Counts bytes already on disk once (on the first attempt) and keeps totals consistent.  */
@@ -282,10 +363,11 @@ object DownSavePath {
         location: String?,
         progressed: Boolean,
         listener: DownSaveListener,
-        retryAfterMs: Long = 0,
+        retryAfterMs: Long,
+        run: Int,
     ) {
         var retries = retries
-        if (item == null) {
+        if (item == null || item.run != run) {
             return
         }
         val delay: Long
@@ -311,7 +393,7 @@ object DownSavePath {
         }
         try {
             if (delay == 0L) {
-                DownPool.execute(SaveStep(part, digits, wait, retries, context, item, listener, next))
+                DownPool.execute(SaveStep(part, digits, wait, retries, context, item, listener, next, run))
                 return
             }
             val handler = listener.uiHandler()
@@ -328,7 +410,8 @@ object DownSavePath {
                     context,
                     item,
                     listener,
-                    next
+                    next,
+                    run
                 ), delay
             )
         } catch (_: OutOfMemoryError) {
@@ -344,7 +427,8 @@ object DownSavePath {
                                val context: Context?,
                                val downItem: DownItem?,
                                val downSaveListener: DownSaveListener,
-                               val sub: String?
+                               val sub: String?,
+                               val run: Int
     ) : Runnable {
         override fun run() {
             val context = this.context
@@ -356,7 +440,7 @@ object DownSavePath {
             val downSaveListener = this.downSaveListener
             val downItem = this.downItem ?: return
             try {
-                DownPool.execute(SaveStep(part, digits, wait, retries, context, downItem, downSaveListener, sub))
+                DownPool.execute(SaveStep(part, digits, wait, retries, context, downItem, downSaveListener, sub, run))
             } catch (_: OutOfMemoryError) {
                 downItem.outOfMemory = true
                 downSaveListener.onStarted(downItem)
@@ -371,7 +455,8 @@ object DownSavePath {
                             val context: Context?,
                             val downItem: DownItem,
                             val downSaveListener: DownSaveListener,
-                            val sub: String?
+                            val sub: String?,
+                            val run: Int
     ) : Runnable {
         override fun run() {
             val downSaveListener = this.downSaveListener
@@ -380,7 +465,7 @@ object DownSavePath {
                 return
             }
             try {
-                savePathPart(context, downItem, sub, part, digits, wait, retries, true, downSaveListener)
+                savePathPart(context, downItem, sub, part, digits, wait, retries, true, downSaveListener, run)
             } catch (_: OutOfMemoryError) {
                 downItem.outOfMemory = true
                 downSaveListener.onStarted(downItem)
@@ -399,6 +484,10 @@ object DownSavePath {
         var permanent: Boolean = false
         /** The server's Retry-After, in ms (0 = none). */
         var retryAfterMs: Long = 0
+        /** The server has another version of the file by now, or sends other parts than asked: all from the start. */
+        var startOver: Boolean = false
+        /** Broken off without getting further than the attempt before. */
+        var cutAgain: Boolean = false
     }
 
     // ---- 2026-11-20: timeouts, buffer, retry policy -------------------------------------------------------------

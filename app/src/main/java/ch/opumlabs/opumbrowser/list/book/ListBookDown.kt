@@ -412,6 +412,7 @@ class ListBookDown : ListTask() {
                     val colType = cursor.getColumnIndex("_type")
                     val colUrl = cursor.getColumnIndex("_url")
                     val colRsv = cursor.getColumnIndex("_rsv1")
+                    val colCheck = cursor.getColumnIndex("_rsv2")
                     val colDir = cursor.getColumnIndex("_dir")
                     val colDname = cursor.getColumnIndex("_dname")
                     val colPath = cursor.getColumnIndex("_path")
@@ -443,6 +444,7 @@ class ListBookDown : ListTask() {
                         item.status = cursor.getInt(colStatus)
                         item.url = cursor.getString(colUrl)
                         item.referer = cursor.getString(colRsv)
+                        item.check = cursor.getString(colCheck)
                         item.dir = cursor.getString(colDir)
                         item.dirName = cursor.getString(colDname)
                         item.path = path

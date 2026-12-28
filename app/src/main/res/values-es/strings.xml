@@ -2363,4 +2363,15 @@ Es posible que los sitios que no admitan HTTPS no puedan conectarse."</string>
     <string name="discover_trail">Mira por qué páginas ha pasado esta pestaña y salta a cualquiera de ellas. También manteniendo pulsado Atrás.</string>
     <string name="bar_hold">Mantener pulsado un botón de la barra</string>
     <string name="bar_button_sum">Toca un botón en la vista previa para elegir su acción</string>
+    <string name="down_verified">Verificado</string>
+    <string name="down_sum_match">Coincide con la suma de verificación publicada</string>
+    <string name="down_sum_differs">No coincide con la suma de verificación publicada</string>
+    <string name="down_sum_warn">Este archivo no corresponde a la suma de verificación que publicó su autor. Puede estar dañado o haber sido sustituido, o la suma del sitio web está desactualizada. Descárgalo de nuevo antes de abrirlo.</string>
+    <string name="down_sum_keep">Conservar igualmente</string>
+    <string name="down_changed">El archivo del servidor cambió varias veces durante la descarga. Inténtalo de nuevo más tarde.</string>
+    <string name="down_sum_paste">Suma de verificación para comparar</string>
+    <string name="down_sum_make">Calcular</string>
+    <string name="down_sum_making">Calculando…</string>
+    <string name="down_sum_same">Las sumas de verificación coinciden</string>
+    <string name="down_sum_other">Las sumas de verificación no coinciden</string>
 </resources>

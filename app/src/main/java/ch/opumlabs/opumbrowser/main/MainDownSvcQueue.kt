@@ -18,6 +18,8 @@ import ch.opumlabs.opumbrowser.main.MainDownSvc.StartDownloadTask
 import ch.opumlabs.opumbrowser.main.MainDownSvc.ItemDoneTask
 import ch.opumlabs.opumbrowser.main.MainDownSvc.DownItem
 import ch.opumlabs.opumbrowser.main.MainDownSvc.DownSaveListener
+import ch.opumlabs.opumbrowser.down.ChecksumMaker
+import ch.opumlabs.opumbrowser.down.ChecksumText
 
 internal fun MainDownSvc.finishItemStep(): DownSaveListener {
     return object : DownSaveListener {
@@ -56,6 +58,8 @@ internal fun MainDownSvc.finishItemStep(): DownSaveListener {
             }
             handler.postDelayed(this@finishItemStep.ItemDoneTask(downItem), 200L)
         }
+
+        override fun onStartOver(downItem: DownItem, run: Int) = startOver(downItem, run)
     }
 }
 
@@ -113,8 +117,35 @@ internal fun MainDownSvc.removeItem(id: Long, withFile: Boolean) {
 internal fun MainDownSvc.retryLater(downItem: DownItem) {
     downItem.outOfMemory = false
     downItem.noSpace = false; downItem.sizeMismatch = false; downItem.rangeIgnored = false; downItem.httpStatus = 0
+    downItem.fileChanged = false; downItem.startedOver = 0
     runInBackground(StartDownloadTask(downItem))
 }
+
+/**
+ * The parts of start [run] no longer fit the file on the server (it was replaced, or the server sends other parts than
+ * asked): deletes them and loads the file from its first byte over one connection. Gives up when it keeps happening.
+ */
+internal fun MainDownSvc.startOver(downItem: DownItem, run: Int) {
+    synchronized(downItem) {
+        if (downItem.run != run || downItem.status != DownStatus.RUNNING) return
+        downItem.run++ // the other workers stop
+    }
+    if (++downItem.startedOver > MAX_START_OVER) {
+        downItem.fileChanged = true
+        downItem.status = DownStatus.FAILED
+        finishItem(downItem)
+        return
+    }
+    downItem.segmentDir?.let { java.io.File(it).listFiles() }?.forEach { it.delete() }
+    downItem.oldParts = 1
+    downItem.videoLength = 0
+    downItem.readSize = 0
+    downItem.lastSize = 0
+    runInBackground { if (downItem.status == DownStatus.RUNNING) startDownload(downItem) }
+}
+
+/** A file that changes this often while it is downloaded never arrives whole. */
+private const val MAX_START_OVER = 3
 
 internal fun MainDownSvc.stopAll(restart: Boolean, restartPending: Boolean) {
     if (stopping) {
@@ -220,8 +251,10 @@ internal fun MainDownSvc.onItemDone(downItem: DownItem?) {
     downItem.isMerging = true
     val tempPath = downItem.tempPath
     val copied: Boolean = if (downItem.wasResumed) {
+        if (downItem.urlType == 0) prepareChecksums(downItem)
         copyFile(downItem, tempPath, downItem.path, true)
     } else if (downItem.urlType == 0) {
+        prepareChecksums(downItem)
         // plain HTTP download (urlType 0; HLS / video types keep the old join, their sizes are estimates):
         // the parts go straight into the download location (no joined temp copy)
         copyParts(downItem, downItem.path)
@@ -238,12 +271,27 @@ internal fun MainDownSvc.onItemDone(downItem: DownItem?) {
             saveStream(downItem, segmentDir)
         }
     }
+    downItem.checksums?.let { if (copied) downItem.check.finish(it.finish()) }
+    downItem.checksums = null
     downItem.status = if (copied) 3 else 4
     finishItem(downItem)
     if (copied) {
         MainUtil.noOp(downItem.segmentDir)
     }
     joinNextLater(downItem)
+}
+
+/** Loads the checksum files the page linked to, then sets up the calculation for the copy that follows. */
+private fun MainDownSvc.prepareChecksums(downItem: DownItem) {
+    val check = downItem.check
+    if (!check.hasPublished()) {
+        for (address in check.files) {
+            val text = ch.opumlabs.opumbrowser.web.PageChecksums.load(appCtx, address, downItem.referer) ?: continue
+            check.add(ChecksumText.fromFile(ChecksumText.lastPart(address).orEmpty(), text, check.names))
+            if (check.hasPublished()) break
+        }
+    }
+    downItem.checksums = ChecksumMaker(check.algorithms())
 }
 
 /** [downItem] leaves the join line; the next one in line is joined shortly after. */
@@ -349,8 +397,8 @@ internal fun MainDownSvc.loadSaved() {
 
 /** Restarts the download [id] (cancel of a stopped one); one not queued is started again through [handleAction]. */
 internal fun MainDownSvc.cancelItem(id: Long) {
-    queue.locked { items ->
-        if (items.isEmpty() || !clickAllowed()) {
+    queue.locked {
+        if (!clickAllowed()) {
             return@locked
         }
         val downItem = queue.find(id)

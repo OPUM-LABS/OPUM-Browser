@@ -2349,4 +2349,15 @@ Lütfen daha sonra tekrar deneyiniz."</string>
     <string name="discover_trail">Bu sekmede gezilen sayfaları görün ve istediğinize doğrudan gidin. Geri düğmesini basılı tutarak da açılır.</string>
     <string name="bar_hold">Çubuktaki bir düğmeye uzun basma</string>
     <string name="bar_button_sum">Eylemini seçmek için önizlemede bir düğmeye dokunun</string>
+    <string name="down_verified">Doğrulandı</string>
+    <string name="down_sum_match">Yayımlanan sağlama toplamıyla eşleşiyor</string>
+    <string name="down_sum_differs">Yayımlanan sağlama toplamıyla eşleşmiyor</string>
+    <string name="down_sum_warn">Bu dosya, yayıncısının verdiği sağlama toplamına uymuyor. Dosya bozulmuş veya değiştirilmiş olabilir ya da web sitesindeki sağlama toplamı güncel değildir. Açmadan önce yeniden indirin.</string>
+    <string name="down_sum_keep">Yine de sakla</string>
+    <string name="down_changed">Sunucudaki dosya indirme sırasında sürekli değişti. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="down_sum_paste">Karşılaştırılacak sağlama toplamı</string>
+    <string name="down_sum_make">Hesapla</string>
+    <string name="down_sum_making">Hesaplanıyor…</string>
+    <string name="down_sum_same">Sağlama toplamları eşleşiyor</string>
+    <string name="down_sum_other">Sağlama toplamları eşleşmiyor</string>
 </resources>

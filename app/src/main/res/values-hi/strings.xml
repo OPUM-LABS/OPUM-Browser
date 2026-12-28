@@ -2348,4 +2348,15 @@
     <string name="discover_trail">देखें कि यह टैब किन पेजों से गुज़रा और सीधे किसी पर भी जाएं। वापस बटन दबाकर रखने से भी खुलता है।</string>
     <string name="bar_hold">बार के बटन पर देर तक दबाना</string>
     <string name="bar_button_sum">किसी बटन की कार्रवाई चुनने के लिए पूर्वावलोकन में उस पर टैप करें</string>
+    <string name="down_verified">सत्यापित</string>
+    <string name="down_sum_match">प्रकाशित चेकसम से मेल खाता है</string>
+    <string name="down_sum_differs">प्रकाशित चेकसम से मेल नहीं खाता</string>
+    <string name="down_sum_warn">यह फ़ाइल उसके प्रकाशक द्वारा दिए गए चेकसम से मेल नहीं खाती। हो सकता है कि यह ख़राब हो या बदल दी गई हो, या वेबसाइट पर दिया चेकसम पुराना हो। खोलने से पहले इसे फिर से डाउनलोड करें।</string>
+    <string name="down_sum_keep">फिर भी रखें</string>
+    <string name="down_changed">डाउनलोड के दौरान सर्वर पर फ़ाइल बार-बार बदलती रही। कृपया बाद में फिर से कोशिश करें।</string>
+    <string name="down_sum_paste">तुलना के लिए चेकसम</string>
+    <string name="down_sum_make">गणना करें</string>
+    <string name="down_sum_making">गणना हो रही है…</string>
+    <string name="down_sum_same">चेकसम मेल खाते हैं</string>
+    <string name="down_sum_other">चेकसम मेल नहीं खाते</string>
 </resources>

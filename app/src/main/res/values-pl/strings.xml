@@ -2387,4 +2387,15 @@ Spróbuj ponownie później."</string>
     <string name="discover_trail">Zobacz strony odwiedzone w tej karcie i przejdź prosto do dowolnej z nich. Także po przytrzymaniu Wstecz.</string>
     <string name="bar_hold">Długie naciśnięcie przycisku na pasku</string>
     <string name="bar_button_sum">Dotknij przycisku w podglądzie, aby wybrać jego działanie</string>
+    <string name="down_verified">Zweryfikowano</string>
+    <string name="down_sum_match">Zgodny z opublikowaną sumą kontrolną</string>
+    <string name="down_sum_differs">Niezgodny z opublikowaną sumą kontrolną</string>
+    <string name="down_sum_warn">Ten plik nie odpowiada sumie kontrolnej opublikowanej przez wydawcę. Może być uszkodzony lub podmieniony albo suma w witrynie jest nieaktualna. Pobierz go ponownie, zanim go otworzysz.</string>
+    <string name="down_sum_keep">Zachowaj mimo to</string>
+    <string name="down_changed">Plik na serwerze wielokrotnie zmieniał się podczas pobierania. Spróbuj ponownie później.</string>
+    <string name="down_sum_paste">Suma kontrolna do porównania</string>
+    <string name="down_sum_make">Oblicz</string>
+    <string name="down_sum_making">Obliczanie…</string>
+    <string name="down_sum_same">Sumy kontrolne są zgodne</string>
+    <string name="down_sum_other">Sumy kontrolne nie są zgodne</string>
 </resources>

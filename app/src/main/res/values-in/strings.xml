@@ -2330,4 +2330,15 @@ Silakan coba lagi nanti."</string>
     <string name="discover_trail">Lihat halaman yang pernah dibuka di tab ini dan langsung menuju salah satunya. Bisa juga dengan menahan tombol Kembali.</string>
     <string name="bar_hold">Tekan lama pada tombol bilah</string>
     <string name="bar_button_sum">Ketuk tombol di pratinjau untuk memilih tindakannya</string>
+    <string name="down_verified">Terverifikasi</string>
+    <string name="down_sum_match">Cocok dengan checksum yang dipublikasikan</string>
+    <string name="down_sum_differs">Tidak cocok dengan checksum yang dipublikasikan</string>
+    <string name="down_sum_warn">File ini tidak sesuai dengan checksum yang diberikan penerbitnya. Mungkin file rusak atau diganti, atau checksum di situs web sudah usang. Unduh lagi sebelum membukanya.</string>
+    <string name="down_sum_keep">Tetap simpan</string>
+    <string name="down_changed">File di server terus berubah selama pengunduhan. Coba lagi nanti.</string>
+    <string name="down_sum_paste">Checksum untuk dibandingkan</string>
+    <string name="down_sum_make">Hitung</string>
+    <string name="down_sum_making">Menghitung…</string>
+    <string name="down_sum_same">Checksum cocok</string>
+    <string name="down_sum_other">Checksum tidak cocok</string>
 </resources>

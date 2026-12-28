@@ -2329,4 +2329,15 @@ Vui lòng thử lại sau."</string>
     <string name="discover_trail">Xem các trang mà thẻ này đã đi qua và đến thẳng bất kỳ trang nào. Cũng có thể nhấn giữ nút Quay lại.</string>
     <string name="bar_hold">Nhấn giữ một nút trên thanh</string>
     <string name="bar_button_sum">Nhấn vào một nút trong bản xem trước để chọn thao tác của nút đó</string>
+    <string name="down_verified">Đã xác minh</string>
+    <string name="down_sum_match">Khớp với mã kiểm tra đã công bố</string>
+    <string name="down_sum_differs">Không khớp với mã kiểm tra đã công bố</string>
+    <string name="down_sum_warn">Tệp này không khớp với mã kiểm tra do nhà phát hành cung cấp. Có thể tệp bị hỏng hoặc bị thay thế, hoặc mã kiểm tra trên trang web đã cũ. Hãy tải lại trước khi mở.</string>
+    <string name="down_sum_keep">Vẫn giữ lại</string>
+    <string name="down_changed">Tệp trên máy chủ liên tục thay đổi trong khi tải xuống. Vui lòng thử lại sau.</string>
+    <string name="down_sum_paste">Mã kiểm tra để so sánh</string>
+    <string name="down_sum_make">Tính</string>
+    <string name="down_sum_making">Đang tính…</string>
+    <string name="down_sum_same">Các mã kiểm tra khớp nhau</string>
+    <string name="down_sum_other">Các mã kiểm tra không khớp</string>
 </resources>

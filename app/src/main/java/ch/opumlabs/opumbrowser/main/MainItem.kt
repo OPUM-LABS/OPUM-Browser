@@ -40,6 +40,8 @@ class MainItem {
         var order: Long = 0
         var url: String? = null
         var referer: String? = null
+        /** A download's version and checksums ([ch.opumlabs.opumbrowser.down.DownCheck.encode]). */
+        var check: String? = null
         var count: Int = 0
         var index: Int = 0
         var page: Int = 0

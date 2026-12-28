@@ -11,9 +11,9 @@ object DownSaveAudio {
     @JvmStatic
     fun saveAudio(
         context: Context?, item: DownItem?, url: String?, wait: Int, retries: Int, resumed: Boolean,
-        listener: DownSaveListener
+        listener: DownSaveListener, run: Int
     ) {
-        if (item == null) {
+        if (item == null || item.run != run) {
             return
         }
         if (url.isNullOrEmpty() || item.path.isNullOrEmpty()) {
@@ -33,14 +33,15 @@ object DownSaveAudio {
             true,
             wait,
             resumed,
-            listener
+            listener,
+            run
         )
-        if (attempt == null) {
+        if (attempt == null || item.run != run) {
             return
         }
         if (attempt.noConnection) {
             if (item.status == DownStatus.RUNNING) {
-                fetchAudio(context, item, url, 0, retries, null, false, listener)
+                fetchAudio(context, item, url, 0, retries, null, false, listener, 0, run)
             }
             return
         }
@@ -57,11 +58,12 @@ object DownSaveAudio {
                 item,
                 url,
                 attempt.wait,
-                if (attempt.progressed) 0 else retries,
+                if (attempt.progressed && !attempt.cutAgain) 0 else retries,
                 attempt.location,
                 attempt.progressed,
                 listener,
                 attempt.retryAfterMs,
+                run,
             )
         } else {
             listener.onFailed(item)
@@ -79,10 +81,11 @@ object DownSaveAudio {
         location: String?,
         progressed: Boolean,
         listener: DownSaveListener,
-        retryAfterMs: Long = 0,
+        retryAfterMs: Long,
+        run: Int,
     ) {
         var retries = retries
-        if (item == null) {
+        if (item == null || item.run != run) {
             return
         }
         val delay: Long
@@ -108,7 +111,7 @@ object DownSaveAudio {
         }
         try {
             if (delay == 0L) {
-                DownPool.execute(SaveStep(wait, retries, context, item, listener, next))
+                DownPool.execute(SaveStep(wait, retries, context, item, listener, next, run))
                 return
             }
             val handler = listener.uiHandler()
@@ -117,7 +120,7 @@ object DownSaveAudio {
                 return
             }
             handler.postDelayed(
-                StartedTask(wait, retries, context, item, listener, next),
+                StartedTask(wait, retries, context, item, listener, next, run),
                 delay
             )
         } catch (_: OutOfMemoryError) {
@@ -131,7 +134,8 @@ object DownSaveAudio {
                                val context: Context?,
                                val downItem: DownItem?,
                                val downSaveListener: DownSaveListener,
-                               val sub: String?
+                               val sub: String?,
+                               val run: Int
     ) : Runnable {
         override fun run() {
             val context = this.context
@@ -141,7 +145,7 @@ object DownSaveAudio {
             val downSaveListener = this.downSaveListener
             val downItem = this.downItem ?: return
             try {
-                DownPool.execute(SaveStep(wait, retries, context, downItem, downSaveListener, sub))
+                DownPool.execute(SaveStep(wait, retries, context, downItem, downSaveListener, sub, run))
             } catch (_: OutOfMemoryError) {
                 downItem.outOfMemory = true
                 downSaveListener.onStarted(downItem)
@@ -154,7 +158,8 @@ object DownSaveAudio {
                             val context: Context?,
                             val downItem: DownItem,
                             val downSaveListener: DownSaveListener,
-                            val sub: String?
+                            val sub: String?,
+                            val run: Int
     ) : Runnable {
         override fun run() {
             val downSaveListener = this.downSaveListener
@@ -163,7 +168,7 @@ object DownSaveAudio {
                 return
             }
             try {
-                saveAudio(context, downItem, sub, wait, retries, true, downSaveListener)
+                saveAudio(context, downItem, sub, wait, retries, true, downSaveListener, run)
             } catch (_: OutOfMemoryError) {
                 downItem.outOfMemory = true
                 downSaveListener.onStarted(downItem)

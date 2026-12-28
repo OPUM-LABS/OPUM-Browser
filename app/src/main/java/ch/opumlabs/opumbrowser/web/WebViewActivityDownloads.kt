@@ -611,5 +611,7 @@ fun WebViewActivity.openDownloadDialog(url: String?, disposition: String?, mime:
     pageState.fromMenu = false
     val webCoord = this.webCoord ?: return
     val page = currentPage ?: return
+    // a file (0) or a document (2): the page may show its checksum
+    if (type == 0 || type == 2) PageChecksums.look(page, url, disposition)
     webCoord.post(openDownloadDialogTask(this, url = url, disposition = disposition, mime = dialogMime, referer = referer, title = popupTitle, fileName = videoDownListenerText, faceItems = videoJsonResultList, listItems = downloadItems, pageUrl = page.url, pageTitle = page.title, length = length, type = type, external = externalDownload, index = videoJsonIndex, fromBridge = downloadFromBridge))
 }

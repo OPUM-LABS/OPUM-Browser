@@ -43,12 +43,12 @@ import ch.opumlabs.opumbrowser.main.MainDownSvc.M3u8Item
 import ch.opumlabs.opumbrowser.main.MainDownSvc.ParseItem
 import ch.opumlabs.opumbrowser.main.MainDownSvc.SortDown
 
-internal fun MainDownSvc.savePartStep(downItem: DownItem?, url: String?, part: Int, digits: Int, listener: DownSaveListener) {
-    savePathPart(appCtx, downItem, url, part, digits, 0, 0, false, listener)
+internal fun MainDownSvc.savePartStep(downItem: DownItem?, url: String?, part: Int, digits: Int, listener: DownSaveListener, run: Int) {
+    savePathPart(appCtx, downItem, url, part, digits, 0, 0, false, listener, run)
 }
 
-internal fun MainDownSvc.saveAudioTask(downItem: DownItem?, url: String?, listener: DownSaveListener) {
-    saveAudio(appCtx, downItem, url, 0, 0, false, listener)
+internal fun MainDownSvc.saveAudioTask(downItem: DownItem?, url: String?, listener: DownSaveListener, run: Int) {
+    saveAudio(appCtx, downItem, url, 0, 0, false, listener, run)
 }
 
 internal fun MainDownSvc.resolveKeysStep(outer: MainDownSvc, downParseM3u8: DownParseM3u8, downItem: DownItem, m3u8Item: M3u8Item, query: String): DownParseListener {
@@ -553,6 +553,17 @@ internal fun MainDownSvc.appendFile(path: String?, out: OutputStream?): Boolean 
 }
 
 /**
+ * Opens the download's place for writing from its first byte. "wt": with a plain "w" the end of a longer file that was
+ * there before (a broken one, downloaded again) can stay. Places that do not know "wt" get "w".
+ */
+private fun MainDownSvc.openToSave(dest: String): OutputStream? = try {
+    contentResolver.openOutputStream(Uri.parse(dest), "wt")
+} catch (e: Exception) {
+    AppLog.skipped("MainDownSvc.openToSave", e)
+    contentResolver.openOutputStream(Uri.parse(dest))
+}
+
+/**
  * Copies the finished temp file `src` to the destination content uri `dest`, then
  * deletes the temp file. With `track` the copy is shown as progress.
  */
@@ -563,7 +574,7 @@ internal fun MainDownSvc.copyFile(item: DownItem?, src: String?, dest: String?, 
     var ok = false
     try {
         StreamUtil.openFileInput(src)?.use { input ->
-            this@copyFile.contentResolver.openOutputStream(Uri.parse(dest))?.use { out ->
+            openToSave(dest)?.use { out ->
                 val length = File(src).length()
                 val buf = MainUri.bufferFor(length)
                 if (track) {
@@ -580,6 +591,7 @@ internal fun MainDownSvc.copyFile(item: DownItem?, src: String?, dest: String?, 
                         break
                     }
                     out.write(buf, 0, count)
+                    item.checksums?.update(buf, count)
                     addProgress(item, count.toLong())
                 }
                 ok = true
@@ -641,7 +653,7 @@ internal fun MainDownSvc.copyParts(item: DownItem?, dest: String?): Boolean {
     }
     var ok = false
     try {
-        ctx.contentResolver.openOutputStream(Uri.parse(dest))?.use { out ->
+        openToSave(dest)?.use { out ->
             item.cancelRequested = true
             item.startTime = System.currentTimeMillis()
             item.lastTime = 0
@@ -658,6 +670,7 @@ internal fun MainDownSvc.copyParts(item: DownItem?, dest: String?): Boolean {
                             break
                         }
                         out.write(buf, 0, count)
+                        item.checksums?.update(buf, count)
                         addProgress(item, count.toLong())
                     }
                 }

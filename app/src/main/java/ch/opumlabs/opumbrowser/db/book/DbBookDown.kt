@@ -219,6 +219,7 @@ class DbBookDown(context: Context?, name: String?, factory: CursorFactory?, vers
             val archiveIcon = FileNames.archiveIconFor(uriItem.name)
             val count = uriItem.size
             val itemId: Long = insertItem(context, DownStatus.DONE, archiveIcon, url, referer, uriItem, count, count, false, paused, sessionId, true)
+            forgetCheck(context, uriItem.uriString)
             val kind: Int = if (uriItem.size == 0L || archiveIcon == 31) -1 else fileKind(uriItem.name)
             if (kind != 1 && kind != 2 && kind != 3) {
                 return itemId
@@ -353,6 +354,33 @@ class DbBookDown(context: Context?, name: String?, factory: CursorFactory?, vers
                     "_id=?",
                     arrayOf<String?>(id.toString())
                 )
+            }
+        }
+
+        /** Saves what is known about the file's version and checksums ([ch.opumlabs.opumbrowser.down.DownCheck.encode]). */
+        fun setCheck(context: Context?, id: Long, check: String) {
+            if (context == null || id <= 0) return
+            val values = ContentValues()
+            values.put("_rsv2", check)
+            DbUtil.updateWhere(get(context).writableDatabase, "DbBookDown_table", values, "_id=?", arrayOf(id.toString()))
+        }
+
+        /** The file at [path] has other content now (edited, or a new file in its place): its checksums are void. */
+        fun forgetCheck(context: Context?, path: String?) {
+            if (context == null || path.isNullOrEmpty()) return
+            val values = ContentValues()
+            values.putNull("_rsv2")
+            DbUtil.updateWhere(get(context).writableDatabase, "DbBookDown_table", values, "_path=?", arrayOf(path))
+        }
+
+        fun checkOf(context: Context?, id: Long): String? {
+            if (context == null || id <= 0) return null
+            return try {
+                DbUtil.queryById(get(context).writableDatabase, "DbBookDown_table", arrayOf("_rsv2"), id)
+                    ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            } catch (e: Exception) {
+                AppLog.skipped("DbBookDown.checkOf", e)
+                null
             }
         }
 
