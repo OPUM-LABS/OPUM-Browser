@@ -48,6 +48,22 @@ class TabFlowTest {
         assertTrue("closed without undo", Browser.hasTabCount(1))
     }
 
+    /** The bottom bar still takes taps while "Undo" is shown over the page (it did not for 3 seconds, owner, 2026-12-30). */
+    @Test
+    fun theBarWorksWhileUndoIsShown() {
+        Browser.start()
+        Browser.menu(str(R.string.new_url))
+        assertTrue(Browser.hasTabCount(2))
+        val menu = find(By.desc(str(R.string.list_menu))).visibleCenter
+
+        find(Browser.tabButton).longClick()
+        Browser.tapText(str(R.string.delete_tab))
+        assertTrue("undo offered", has(By.text(str(R.string.undo_action))))
+        // at once, and by place: looking the button up first could take until the message is gone
+        Browser.device.click(menu.x, menu.y)
+        assertTrue("the menu opened", has(By.text(str(R.string.new_url)), 1_500))
+    }
+
     @Test
     fun cardOpensTabAndClosesOverview() {
         Browser.start()

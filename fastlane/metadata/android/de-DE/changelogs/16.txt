@@ -1,0 +1,3 @@
+OPUM Browser v1.1.4
+• Behoben: Die untere Leiste reagierte nicht auf Tippen, solange eine Meldung wie «Rückgängig» nach dem Schliessen eines Tabs zu sehen war
+Idee/ Problem? Einstellungen › Über die App › Feedback senden

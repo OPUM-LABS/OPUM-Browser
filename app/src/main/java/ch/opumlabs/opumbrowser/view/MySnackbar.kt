@@ -220,12 +220,16 @@ class MySnackbar(context: Context) : ComposeOverlay(context) {
         try {
             val margin = botMargin
             bottomShift = margin
-            setPaddingRelative(0, 0, 0, if (snackType == 3 || snackType == 4) margin else margin + MainApp.dp8)
+            val below = if (snackType == 3 || snackType == 4) margin else margin + MainApp.dp8
             val stack = (parent as? MyWebCoord)?.let { (context as? ch.opumlabs.opumbrowser.web.WebViewActivity)?.floatingState?.overlays }
+            // elsewhere the views below still get the touches on the empty part
+            if (stack == null) setPaddingRelative(0, 0, 0, below)
             if (stack != null) {
-                // On the browser screen the bar is a slot of the Compose overlay stack (coordinator band).
+                // On the browser screen the bar is a slot of the Compose overlay stack (coordinator band). It ends above
+                // the bottom bars (a margin, not padding): a slot over them takes their taps (fixed 2026-12-30).
                 val params = ch.opumlabs.opumbrowser.ui.browser.OverlayParams(MATCH_PARENT, WRAP_CONTENT)
                 params.gravity = Gravity.BOTTOM
+                params.bottomMargin = below
                 overlays = stack
                 stack.addCoordView(this, params)
                 val bars = appBar
