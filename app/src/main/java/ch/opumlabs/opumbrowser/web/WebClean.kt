@@ -468,10 +468,9 @@ class WebClean {
             return WebResourceResponse("text/html", "UTF-8", ByteArrayInputStream(html.toByteArray()))
         }
         if (verdict == 1) {
-            // $redirect rules answer with their resource instead of an empty body.
-            ch.opumlabs.opumbrowser.web.filter.UboFilter.takeRedirect()?.let { redirect ->
-                return redirect
-            }
+            // $redirect rules answer with their resource, other blocked scripts fail
+            return ch.opumlabs.opumbrowser.web.filter.UboFilter.takeRedirect()
+                ?: ch.opumlabs.opumbrowser.web.filter.UboFilter.blockedResponse(webResourceRequest, url.orEmpty())
         }
         if (verdict == 2) {
             removeImages(webView, url)

@@ -1,3 +1,4 @@
 OPUM Browser v1.1.4
 • Fixed: the bottom bar did not react to taps while a message such as "Undo" was shown after closing a tab
+• Fixed: some sites showed a "Please allow ads" page instead of their content
 Problem or idea? Settings › About › Send feedback

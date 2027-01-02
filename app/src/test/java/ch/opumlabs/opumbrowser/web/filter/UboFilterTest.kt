@@ -25,6 +25,18 @@ class UboFilterTest {
         assertEquals(listOf("xmlhttprequest"), UboFilter.requestTypes(false, mapOf("Accept" to "application/json, text/plain"), "https://api.test/v1"))
     }
 
+    /** Blocked scripts must fail for the page; a frame must not (WebView would show its error page in it). */
+    @Test
+    fun onlyBlockedScriptsFail() {
+        fun fails(accept: String, url: String) = UboFilter.failsWhenBlocked(UboFilter.requestTypes(false, mapOf("Accept" to accept), url))
+        assertTrue(fails("*/*", "https://html-load.test/main.js"))
+        assertTrue("a script without an extension", fails("*/*", "https://ads.test/gtag?id=1"))
+        assertFalse(fails("text/html,application/xhtml+xml", "https://ads.test/frame"))
+        assertFalse(fails("image/avif,image/webp,*/*;q=0.8", "https://ads.test/pixel"))
+        assertFalse(fails("text/css,*/*;q=0.1", "https://ads.test/ads.css"))
+        assertFalse(UboFilter.failsWhenBlocked(UboFilter.requestTypes(true, null, "https://ads.test/")))
+    }
+
     @Test
     fun secFetchDestWinsWhenPresent() {
         assertEquals(listOf("script"), UboFilter.requestTypes(false, mapOf("Sec-Fetch-Dest" to "script", "Accept" to "*/*"), "https://a.test/x"))

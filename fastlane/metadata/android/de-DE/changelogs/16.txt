@@ -1,3 +1,4 @@
 OPUM Browser v1.1.4
 • Behoben: Die untere Leiste reagierte nicht auf Tippen, solange eine Meldung wie «Rückgängig» nach dem Schliessen eines Tabs zu sehen war
+• Behoben: Manche Websites zeigten statt des Inhalts nur eine Seite mit der Bitte, Werbung zuzulassen
 Idee/ Problem? Einstellungen › Über die App › Feedback senden

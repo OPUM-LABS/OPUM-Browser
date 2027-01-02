@@ -263,9 +263,7 @@ object UboFilter {
                         if (ch.opumlabs.opumbrowser.data.book.DataBookAds.instance(app).hasSiteOf(page, pageHost)) return null
                         clearRedirect()
                         if (check(request, url, page) != true) return null
-                        return takeRedirect() ?: android.webkit.WebResourceResponse(
-                            "text/plain", "UTF-8", java.io.ByteArrayInputStream(ByteArray(0)),
-                        )
+                        return takeRedirect() ?: blockedResponse(request, url)
                     }
                 },
             )
@@ -362,6 +360,23 @@ object UboFilter {
         val textual = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json")
         return android.webkit.WebResourceResponse(mime, if (textual) "UTF-8" else null, java.io.ByteArrayInputStream(bytes))
     }
+
+    /**
+     * The answer to a blocked request without a `$redirect`. A script gets an error status, so the page sees it fail
+     * (`onerror`), as in uBlock Origin: an empty but successful answer runs its `onload`, which pages use to find ad
+     * blockers, and the lists' rules against that expect the failure. Everything else stays empty: a frame with an
+     * error status would show WebView's own error page.
+     */
+    @JvmStatic
+    fun blockedResponse(request: WebResourceRequest?, url: String): android.webkit.WebResourceResponse {
+        val empty = java.io.ByteArrayInputStream(ByteArray(0))
+        if (!failsWhenBlocked(requestTypes(request, url))) return android.webkit.WebResourceResponse("text/plain", "UTF-8", empty)
+        return android.webkit.WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", mapOf("Cache-Control" to "no-store"), empty)
+    }
+
+    /** True for request types ([requestTypes]) that are, or may be, a script. */
+    @JvmStatic
+    fun failsWhenBlocked(types: List<String>): Boolean = "script" in types
 
     /** `data:<mime>[;base64],<data>` → mime type and bytes; null when it is not a data URL. */
     @JvmStatic
